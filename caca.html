@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <!-- Mobil uyumluluk ve iOS oto-zoom engelleme -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Skor Ağı - Mobil Uyumlu PRO Stüdyo</title>
+    <title>Skor Ağı - Kusursuz Mobil Stüdyo</title>
+    <!-- Premium Fontlar -->
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,600;0,800;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -29,108 +29,134 @@
             font-family: 'Montserrat', sans-serif;
             display: flex;
             justify-content: center;
-            align-items: flex-start;
             min-height: 100vh;
             padding: 20px;
             overflow-x: hidden;
         }
 
-        .dashboard { display: flex; gap: 40px; max-width: 1700px; width: 100%; }
+        .dashboard { 
+            display: flex; 
+            flex-direction: row-reverse; /* Masaüstünde Önizleme Sağda */
+            gap: 40px; 
+            max-width: 1700px; 
+            width: 100%; 
+        }
+
+        /* --- KUSURSUZ MOBİL ÖNİZLEME (CONTAINER QUERIES) --- */
+        .preview-area { 
+            flex: 1; 
+            display: flex; 
+            justify-content: center; 
+            align-items: flex-start;
+        }
+
+        .preview-wrapper {
+            width: 100%;
+            max-width: 450px; /* Masaüstü limiti */
+            aspect-ratio: 1080 / 1350; /* Gerçek Instagram Oranı */
+            container-type: inline-size; /* Magic CSS: İçeriği bu genişliğe göre oranla */
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .post-canvas {
+            width: 1080px; 
+            height: 1350px; 
+            position: relative; 
+            transform-origin: top left;
+            /* Container (cqw) genişliğine göre 1080px'i kusursuz ölçekler */
+            transform: scale(calc(100cqw / 1080)); 
+            background-color: var(--brand-dark);
+            background-image: url('https://images.unsplash.com/photo-1518605368461-1e1e1a5a019e?q=80&w=1080&auto=format&fit=crop');
+            background-size: cover; 
+            background-position: center;
+        }
 
         /* --- KONTROL PANELİ --- */
         .controls {
-            flex: 1; max-width: 450px; background: var(--panel-bg); border-radius: 12px; padding: 30px; 
-            border: 1px solid rgba(255, 255, 255, 0.05); height: fit-content; max-height: 95vh; overflow-y: auto;
+            flex: 1; 
+            max-width: 450px; 
+            background: var(--panel-bg); 
+            border-radius: 16px; 
+            padding: 25px; 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+            height: fit-content;
         }
-        .controls::-webkit-scrollbar { width: 4px; }
-        .controls::-webkit-scrollbar-thumb { background: var(--theme-accent); }
 
-        .controls-header { margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px; }
-        .controls-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--text-light); letter-spacing: 2px; transition: color 0.3s;}
+        .controls-header { margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px; }
+        .controls-header h2 { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: var(--text-light); letter-spacing: 2px;}
         .controls-header h2 span { color: var(--theme-accent); }
 
-        .input-group { margin-bottom: 20px; }
-        .input-row { display: flex; gap: 15px; }
+        .input-group { margin-bottom: 15px; }
+        .input-row { display: flex; gap: 10px; }
         .input-row > div { flex: 1; }
 
-        label { display: block; margin-bottom: 8px; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        label { display: block; margin-bottom: 6px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 
-        /* iOS'ta zoom engellemek için font-size minimum 16px olmalı */
         input[type="text"], input[type="number"], select, textarea {
-            width: 100%; padding: 14px 15px; background: var(--input-bg); border: 1px solid transparent; border-radius: 8px; 
+            width: 100%; padding: 14px; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; 
             color: #fff; font-size: 16px; outline: none; transition: 0.3s; font-family: 'Montserrat', sans-serif;
-            -webkit-appearance: none;
+            -webkit-appearance: none; /* iOS Safari düzeltmesi */
         }
-        input:focus, select:focus, textarea:focus { border-bottom: 1px solid var(--theme-accent); background: #222; }
+        input:focus, select:focus, textarea:focus { border-color: var(--theme-accent); background: #222; }
 
         .file-upload {
-            display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px; 
-            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; 
-            cursor: pointer; font-size: 14px; font-weight: 600; color: var(--theme-accent); transition: 0.3s; position: relative;
+            display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; 
+            background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.2); border-radius: 8px; 
+            cursor: pointer; font-size: 14px; font-weight: 600; color: var(--theme-accent); position: relative;
         }
-        .file-upload:hover { border-color: var(--theme-accent); }
         .file-upload input { position: absolute; opacity: 0; width: 100%; height: 100%; top: 0; left: 0; cursor: pointer; }
 
         .btn-download {
-            width: 100%; padding: 18px; background: var(--text-light); color: var(--brand-dark); border: none; border-radius: 8px; 
-            font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 1px; cursor: pointer; transition: 0.3s; margin-top: 10px;
+            width: 100%; padding: 18px; background: var(--text-light); color: var(--brand-dark); border: none; border-radius: 12px; 
+            font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; letter-spacing: 1px; cursor: pointer; transition: 0.3s; margin-top: 10px;
         }
         .btn-download:hover { background: var(--theme-accent); color: #fff; box-shadow: 0 0 20px var(--theme-glow); }
 
         .dynamic-group { display: none; }
-        .dynamic-group.active { display: block; animation: fadeIn 0.4s ease; }
+        .dynamic-group.active { display: block; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        .admin-table-row { background: #111; padding: 10px; border-radius: 6px; margin-bottom: 10px; border-left: 3px solid var(--theme-accent); }
+        .admin-table-row { background: #111; padding: 10px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid var(--theme-accent); }
 
-        /* --- SAĞ PANEL (PREMIUM CANVAS) --- */
-        .preview-area { display: flex; justify-content: center; align-items: flex-start; flex: 2; position: relative; }
-        .canvas-scaler { transform: scale(0.60); transform-origin: top center; width: 1080px; height: 1350px; box-shadow: 0 40px 80px rgba(0,0,0,1); }
-        
-        .post-canvas {
-            width: 1080px; height: 1350px; position: relative; background-color: var(--brand-dark);
-            background-image: url('https://images.unsplash.com/photo-1518605368461-1e1e1a5a019e?q=80&w=1080&auto=format&fit=crop');
-            background-size: cover; background-position: center; overflow: hidden;
+        /* --- MOBİL İÇİN TAM UYUMLULUK (YENİ) --- */
+        @media (max-width: 900px) {
+            body { padding: 10px 10px 100px 10px; } /* Altta buton için boşluk */
+            .dashboard { flex-direction: column; gap: 20px; }
+            
+            /* Önizleme ekranı mobilde %100 genişliğe oturur */
+            .preview-wrapper { max-width: 100%; border-radius: 12px; }
+            
+            /* Kontrol paneli çizgileri ve arka planı temizlenir */
+            .controls { max-width: 100%; padding: 15px; border: none; background: transparent; }
+            
+            /* İndir Butonu Yapışkan (Sticky/Fixed) Olur */
+            .btn-download {
+                position: fixed;
+                bottom: 15px;
+                left: 5%;
+                width: 90%;
+                z-index: 1000;
+                box-shadow: 0 10px 40px rgba(0,0,0,0.9);
+                background: var(--theme-accent);
+                color: #fff;
+                border: 2px solid rgba(255,255,255,0.1);
+            }
         }
 
-        .noise-overlay {
-            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyBAMAAADsEZWCAAAAGFBMVEUAAAAAAP//////////////////////pUaYAAAACHRSTlMAMwAAMwAzM9m+E5wAAABVSURBVDjLxdAxCgAwCAPRM/T/b3sFTx0c0kvo2MUkIQBwiYjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjY+ABkOQIhY0+R/AAAAABJRU5ErkJggg==');
-            opacity: 0.15; mix-blend-mode: overlay; z-index: 2; pointer-events: none;
-        }
+        /* --- ŞABLON İÇERİK STİLLERİ --- */
+        .noise-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyBAMAAADsEZWCAAAAGFBMVEUAAAAAAP//////////////////////pUaYAAAACHRSTlMAMwAAMwAzM9m+E5wAAABVSURBVDjLxdAxCgAwCAPRM/T/b3sFTx0c0kvo2MUkIQBwiYjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjY+ABkOQIhY0+R/AAAAABJRU5ErkJggg=='); opacity: 0.15; mix-blend-mode: overlay; z-index: 2; pointer-events: none; }
         .bg-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--cinematic-gradient); z-index: 3; }
         .watermark { position: absolute; top: 50px; left: 60px; font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: #fff; letter-spacing: 4px; z-index: 10; }
         .watermark span { color: var(--theme-accent); transition: color 0.3s; }
         .template-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 5; display: none; padding: 80px 60px; flex-direction: column; justify-content: flex-end; }
         .template-layer.active { display: flex; }
 
-        /* --- MOBİL TASARIM (RESPONSIVE) --- */
-        @media (max-width: 900px) {
-            body { padding: 10px; }
-            .dashboard { flex-direction: column; gap: 20px; align-items: center; }
-            
-            /* Önizleme alanı mobilde en üste geçer */
-            .preview-area { width: 100%; order: -1; margin-bottom: 10px;}
-            
-            /* Kontrol paneli ekranı tam kaplar */
-            .controls { max-width: 100%; width: 100%; max-height: none; overflow: visible; padding: 20px; border: none; background: transparent;}
-            
-            /* İndir butonu mobilde ekranın altına yapışır (Sticky) */
-            .btn-download {
-                position: sticky;
-                bottom: 20px;
-                z-index: 100;
-                box-shadow: 0 10px 40px rgba(0,0,0,0.9);
-                background: var(--theme-accent);
-                color: #fff;
-                padding: 20px;
-            }
-        }
-
-        /* ORTAK ŞABLON STİLLERİ */
         .bg-huge-text { position: absolute; bottom: 250px; left: -20px; font-family: 'Bebas Neue', sans-serif; font-size: 20rem; color: rgba(255,255,255,0.03); white-space: nowrap; z-index: -1; pointer-events: none; line-height: 1; }
-        .badge { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--theme-accent); letter-spacing: 2px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; transition: color 0.3s;}
-        .badge::after { content: ''; display: block; width: 50px; height: 2px; background: var(--theme-accent); transition: background 0.3s;}
+        .badge { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; color: var(--theme-accent); letter-spacing: 2px; margin-bottom: 15px; display: flex; align-items: center; gap: 15px; }
+        .badge::after { content: ''; display: block; width: 50px; height: 2px; background: var(--theme-accent); }
         .headline { font-family: 'Bebas Neue', sans-serif; font-size: 10rem; line-height: 0.85; color: #fff; margin-bottom: 30px; text-transform: uppercase; word-wrap: break-word; max-width: 960px; }
         .description { font-family: 'Montserrat', sans-serif; font-size: 2.2rem; font-weight: 400; color: #d1d1d1; line-height: 1.5; max-width: 900px; border-left: 2px solid rgba(255,255,255,0.2); padding-left: 25px; }
         
@@ -140,7 +166,7 @@
         .team-block img { width: 250px; height: 250px; object-fit: contain; margin-bottom: 30px; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.8)); }
         .team-block span { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; color: #fff; letter-spacing: 2px; text-align: center; }
         .score-center { display: flex; align-items: center; gap: 20px; }
-        .score-num { font-family: 'Bebas Neue', sans-serif; font-size: 15rem; color: var(--theme-accent); line-height: 1; text-shadow: 0 0 40px var(--theme-glow); transition: 0.3s;}
+        .score-num { font-family: 'Bebas Neue', sans-serif; font-size: 15rem; color: var(--theme-accent); line-height: 1; text-shadow: 0 0 40px var(--theme-glow); }
         .score-div { font-family: 'Montserrat', sans-serif; font-size: 4rem; color: #444; font-weight: 300; }
         
         .md-vertical-text { font-family: 'Bebas Neue', sans-serif; font-size: 8rem; color: #fff; letter-spacing: 15px; margin-bottom: 60px; position: relative; text-align:center;}
@@ -162,12 +188,11 @@
         .tr-desc { font-family: 'Montserrat', sans-serif; font-size: 2.2rem; color: #ccc; text-align: center; max-width: 800px; line-height: 1.5; font-weight: 400; margin:0 auto;}
         .tr-desc strong { color: #fff; }
 
-        /* PUAN DURUMU STİLLERİ */
         #layer-puan5, #layer-puan20 { justify-content: flex-end; padding-bottom: 60px;}
         .table-title { font-family: 'Bebas Neue', sans-serif; font-size: 7rem; color: #fff; letter-spacing: 5px; margin-bottom: 30px; text-shadow: 0 10px 30px rgba(0,0,0,0.9);}
         .table-title span { color: var(--theme-accent); text-shadow: 0 0 20px var(--theme-glow);}
         .table-header { display: flex; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: rgba(255,255,255,0.4); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 10px; text-transform: uppercase; align-items: center;}
-        .table-row { display: flex; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.04); font-family: 'Montserrat', sans-serif; font-weight: 700; color: #fff; transition: background 0.3s; position: relative;}
+        .table-row { display: flex; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.04); font-family: 'Montserrat', sans-serif; font-weight: 700; color: #fff; position: relative;}
         .table-row.zone-champ::before { content: ''; position: absolute; left: -20px; top: 10%; height: 80%; width: 4px; background: var(--theme-accent); border-radius: 4px; box-shadow: 0 0 10px var(--theme-glow);}
         .table-row.zone-rel::before { content: ''; position: absolute; left: -20px; top: 10%; height: 80%; width: 4px; background: #ff2a2a; border-radius: 4px; }
         .col-pos { width: 8%; font-family: 'Bebas Neue', sans-serif; color: #666; text-align: center;}
@@ -195,109 +220,10 @@
 <body>
 
     <div class="dashboard">
-        
-        <!-- KONTROL PANELİ -->
-        <div class="controls">
-            <div class="controls-header">
-                <h2>SKOR AĞI <span>PRO</span></h2>
-            </div>
 
-            <div class="input-group">
-                <label style="color:var(--text-light);"><i class="fa-solid fa-palette"></i> TURNUVA TEMASI</label>
-                <select id="globalThemeSelect" style="border: 1px solid var(--theme-accent); background: rgba(255,255,255,0.05); font-weight:bold;">
-                    <option value="superlig">Süper Lig / Standart (Turuncu)</option>
-                    <option value="ucl">Şampiyonlar Ligi (Gece Mavisi)</option>
-                    <option value="uel">Avrupa Ligi (Kehribar)</option>
-                    <option value="uecl">Konferans Ligi (Neon Yeşil)</option>
-                </select>
-            </div>
-
-            <div class="input-group">
-                <label>Gönderi Şablonu</label>
-                <select id="templateSelect">
-                    <option value="haber">Özel Haber</option>
-                    <option value="skor">Maç Sonucu</option>
-                    <option value="puan5">Puan Durumu (Top 5)</option>
-                    <option value="puan20">Puan Durumu (Tam 20)</option>
-                    <option value="matchday">Maç Günü (Matchday)</option>
-                    <option value="transfer">Transfer Haberi</option>
-                    <option value="quote">Açıklama / Alıntı</option>
-                </select>
-            </div>
-
-            <div class="input-group">
-                <label>Genel Arka Plan Görseli</label>
-                <label class="file-upload"><i class="fa-solid fa-camera"></i> Fotoğraf Seç <input type="file" id="bgInput" accept="image/*"></label>
-            </div>
-
-            <hr style="border-color: rgba(255,255,255,0.05); margin: 25px 0;">
-
-            <!-- İÇERİK: HABER -->
-            <div id="inputs-haber" class="dynamic-group active">
-                <div class="input-group"><label>Filigran (Arkaplan Yazı)</label><input type="text" id="haberBgText" value="ASENSIO"></div>
-                <div class="input-group"><label>Kategori</label><input type="text" id="haberBadge" value="BREAKING"></div>
-                <div class="input-group"><label>Manşet</label><textarea id="haberTitle" rows="3">MARCO ASENSIO FENERBAHÇE'DE</textarea></div>
-                <div class="input-group"><label>Detay</label><textarea id="haberDesc" rows="4">İspanyol yıldız, sağlık kontrollerinden geçmek ve 3 yıllık sözleşmeyi imzalamak üzere bu akşam İstanbul'da olacak.</textarea></div>
-            </div>
-
-            <!-- İÇERİK: SKOR -->
-            <div id="inputs-skor" class="dynamic-group">
-                <div class="input-group"><label>Üst Başlık</label><input type="text" id="skorHeader" value="FULL TIME"></div>
-                <div class="input-row">
-                    <div class="input-group"><label>Ev Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> <input type="file" id="logo1Input" accept="image/*"></label></div>
-                    <div class="input-group"><label>Dep Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> <input type="file" id="logo2Input" accept="image/*"></label></div>
-                </div>
-                <div class="input-row">
-                    <div class="input-group"><label>Ev</label><input type="text" id="skorTeam1" value="FENERBAHÇE"></div>
-                    <div class="input-group"><label>Dep</label><input type="text" id="skorTeam2" value="GALATASARAY"></div>
-                </div>
-                <div class="input-row">
-                    <div class="input-group"><label>Skor 1</label><input type="text" id="skorRes1" value="2"></div>
-                    <div class="input-group"><label>Skor 2</label><input type="text" id="skorRes2" value="0"></div>
-                </div>
-            </div>
-
-            <!-- İÇERİK: PUAN DURUMU -->
-            <div id="inputs-puan5" class="dynamic-group">
-                <div class="input-group"><label>Tablo Başlığı</label><input type="text" id="p5Title" value="TRENDYOL SÜPER LİG"></div>
-                <div id="p5Container"></div>
-            </div>
-
-            <div id="inputs-puan20" class="dynamic-group">
-                <div class="input-group"><label>Tablo Başlığı</label><input type="text" id="p20Title" value="SÜPER LİG STANDINGS"></div>
-                <div id="p20Container"></div>
-            </div>
-
-            <!-- DİĞERLERİ -->
-            <div id="inputs-matchday" class="dynamic-group">
-                <div class="input-row">
-                    <div class="input-group"><label>Ev Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> <input type="file" id="mdLogo1Input" accept="image/*"></label></div>
-                    <div class="input-group"><label>Dep Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> <input type="file" id="mdLogo2Input" accept="image/*"></label></div>
-                </div>
-                <div class="input-group"><label>Bilgi</label><input type="text" id="mdInfo" value="TONIGHT <span>|</span> 21:00"></div>
-            </div>
-
-            <div id="inputs-transfer" class="dynamic-group">
-                <div class="input-group"><label>Filigran</label><input type="text" id="trBgText" value="KAHVECİ"></div>
-                <div class="input-group"><label>Etiket</label><input type="text" id="trBadge" value="DONE DEAL"></div>
-                <div class="input-group"><label>İsim</label><textarea id="trHeadline" rows="2">İRFAN CAN KAHVECİ</textarea></div>
-                <div class="input-row">
-                    <div class="input-group"><label>Eski Takım</label><label class="file-upload"><i class="fa-solid fa-upload"></i> <input type="file" id="trLogo1Input" accept="image/*"></label></div>
-                    <div class="input-group"><label>Yeni Takım</label><label class="file-upload"><i class="fa-solid fa-upload"></i> <input type="file" id="trLogo2Input" accept="image/*"></label></div>
-                </div>
-            </div>
-
-            <div id="inputs-quote" class="dynamic-group">
-                <div class="input-group"><label>Söz</label><textarea id="quoteText" rows="4">"Bizim hedefimiz her zaman şampiyonluktur. Bu camianın genlerinde pes etmek yok."</textarea></div>
-                <div class="input-group"><label>Söyleyen</label><input type="text" id="quoteAuthor" value="JOSE MOURINHO"></div>
-            </div>
-
-            <button class="btn-download" id="downloadBtn">EXPORT GÖRSELİ İNDİR</button>
-        </div>
-
-        <!-- SAĞ PANEL (PREVIEW) -->
-        <div class="preview-area" id="previewArea">
-            <div class="canvas-scaler" id="canvasScaler">
+        <!-- SAĞ PANEL (PREVIEW) - Mobilde Üste Geçecek -->
+        <div class="preview-area">
+            <div class="preview-wrapper">
                 <div class="post-canvas" id="exportCanvas">
                     <div class="noise-overlay"></div>
                     <div class="bg-overlay"></div>
@@ -361,31 +287,111 @@
                         </div>
                         <div id="outPuan20List"></div>
                     </div>
-
                 </div>
             </div>
         </div>
+
+        
+        <!-- KONTROL PANELİ -->
+        <div class="controls">
+            <div class="controls-header">
+                <h2>SKOR AĞI <span>PRO</span></h2>
+            </div>
+
+            <div class="input-group">
+                <label style="color:var(--text-light);"><i class="fa-solid fa-palette"></i> TURNUVA TEMASI</label>
+                <select id="globalThemeSelect" style="border: 1px solid var(--theme-accent); background: rgba(255,255,255,0.05); font-weight:bold;">
+                    <option value="superlig">Süper Lig / Standart (Turuncu)</option>
+                    <option value="ucl">Şampiyonlar Ligi (Gece Mavisi)</option>
+                    <option value="uel">Avrupa Ligi (Kehribar)</option>
+                    <option value="uecl">Konferans Ligi (Neon Yeşil)</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Gönderi Şablonu</label>
+                <select id="templateSelect">
+                    <option value="haber">Özel Haber</option>
+                    <option value="skor">Maç Sonucu</option>
+                    <option value="puan5">Puan Durumu (Top 5)</option>
+                    <option value="puan20">Puan Durumu (Tam 20)</option>
+                    <option value="matchday">Maç Günü (Matchday)</option>
+                    <option value="transfer">Transfer Haberi</option>
+                    <option value="quote">Açıklama / Alıntı</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Arka Plan Görseli</label>
+                <label class="file-upload"><i class="fa-solid fa-camera"></i> Fotoğraf Seç <input type="file" id="bgInput" accept="image/*"></label>
+            </div>
+
+            <hr style="border-color: rgba(255,255,255,0.05); margin: 25px 0;">
+
+            <!-- İÇERİKLER -->
+            <div id="inputs-haber" class="dynamic-group active">
+                <div class="input-group"><label>Filigran (Arkaplan Yazı)</label><input type="text" id="haberBgText" value="ASENSIO"></div>
+                <div class="input-group"><label>Kategori</label><input type="text" id="haberBadge" value="BREAKING"></div>
+                <div class="input-group"><label>Manşet</label><textarea id="haberTitle" rows="3">MARCO ASENSIO FENERBAHÇE'DE</textarea></div>
+                <div class="input-group"><label>Detay</label><textarea id="haberDesc" rows="4">İspanyol yıldız, sağlık kontrollerinden geçmek ve 3 yıllık sözleşmeyi imzalamak üzere bu akşam İstanbul'da olacak.</textarea></div>
+            </div>
+
+            <div id="inputs-skor" class="dynamic-group">
+                <div class="input-group"><label>Üst Başlık</label><input type="text" id="skorHeader" value="FULL TIME"></div>
+                <div class="input-row">
+                    <div class="input-group"><label>Ev Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> Seç <input type="file" id="logo1Input" accept="image/*"></label></div>
+                    <div class="input-group"><label>Dep Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> Seç <input type="file" id="logo2Input" accept="image/*"></label></div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group"><label>Ev</label><input type="text" id="skorTeam1" value="FENERBAHÇE"></div>
+                    <div class="input-group"><label>Dep</label><input type="text" id="skorTeam2" value="GALATASARAY"></div>
+                </div>
+                <div class="input-row">
+                    <div class="input-group"><label>Skor 1</label><input type="number" id="skorRes1" value="2"></div>
+                    <div class="input-group"><label>Skor 2</label><input type="number" id="skorRes2" value="0"></div>
+                </div>
+            </div>
+
+            <div id="inputs-puan5" class="dynamic-group">
+                <div class="input-group"><label>Tablo Başlığı</label><input type="text" id="p5Title" value="TRENDYOL SÜPER LİG"></div>
+                <div id="p5Container"></div>
+            </div>
+
+            <div id="inputs-puan20" class="dynamic-group">
+                <div class="input-group"><label>Tablo Başlığı</label><input type="text" id="p20Title" value="SÜPER LİG STANDINGS"></div>
+                <div id="p20Container"></div>
+            </div>
+
+            <div id="inputs-matchday" class="dynamic-group">
+                <div class="input-row">
+                    <div class="input-group"><label>Ev Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> Seç <input type="file" id="mdLogo1Input" accept="image/*"></label></div>
+                    <div class="input-group"><label>Dep Logo</label><label class="file-upload"><i class="fa-solid fa-upload"></i> Seç <input type="file" id="mdLogo2Input" accept="image/*"></label></div>
+                </div>
+                <div class="input-group"><label>Bilgi</label><input type="text" id="mdInfo" value="TONIGHT <span>|</span> 21:00"></div>
+            </div>
+
+            <div id="inputs-transfer" class="dynamic-group">
+                <div class="input-group"><label>Filigran</label><input type="text" id="trBgText" value="KAHVECİ"></div>
+                <div class="input-group"><label>Etiket</label><input type="text" id="trBadge" value="DONE DEAL"></div>
+                <div class="input-group"><label>İsim</label><textarea id="trHeadline" rows="2">İRFAN CAN KAHVECİ</textarea></div>
+                <div class="input-row">
+                    <div class="input-group"><label>Eski Takım</label><label class="file-upload"><i class="fa-solid fa-upload"></i> Seç <input type="file" id="trLogo1Input" accept="image/*"></label></div>
+                    <div class="input-group"><label>Yeni Takım</label><label class="file-upload"><i class="fa-solid fa-upload"></i> Seç <input type="file" id="trLogo2Input" accept="image/*"></label></div>
+                </div>
+            </div>
+
+            <div id="inputs-quote" class="dynamic-group">
+                <div class="input-group"><label>Söz</label><textarea id="quoteText" rows="4">"Bizim hedefimiz her zaman şampiyonluktur. Bu camianın genlerinde pes etmek yok."</textarea></div>
+                <div class="input-group"><label>Söyleyen</label><input type="text" id="quoteAuthor" value="JOSE MOURINHO"></div>
+            </div>
+
+            <button class="btn-download" id="downloadBtn">İNDİR (1080x1350)</button>
+        </div>
+
     </div>
 
     <script>
-        // --- MOBİL AUTO-SCALE SİSTEMİ ---
-        function resizeCanvas() {
-            const previewArea = document.getElementById('previewArea');
-            const scaler = document.getElementById('canvasScaler');
-            if (window.innerWidth <= 900) {
-                // Ekran genişliğine göre canvas'ı otomatik küçült
-                const availableWidth = previewArea.clientWidth; 
-                const scale = availableWidth / 1080;
-                scaler.style.transform = `scale(${scale})`;
-                // Wrapper'ın yüksekliğini scale'e göre ayarla (taşmayı önlemek için)
-                previewArea.style.height = `${1350 * scale}px`;
-            } else {
-                scaler.style.transform = `scale(0.60)`;
-                previewArea.style.height = 'auto';
-            }
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
+        // JS tabanlı eski karmaşık hesaplamalar kaldırıldı, hepsi CSS Container Queries'e bırakıldı.
 
         // TEMA YÖNETİCİSİ
         const themes = {
@@ -447,7 +453,7 @@
                         <div class="input-row" style="margin-bottom:5px;">
                             <span style="color:#888; width:20px;">${i+1}.</span><input type="text" id="in_${inContId}_${i}" value="${data}">
                         </div>
-                        <label class="file-upload" style="padding:10px;"><i class="fa-solid fa-image"></i> Logo Yükle <input type="file" id="logo_${inContId}_${i}" accept="image/*"></label>
+                        <label class="file-upload"><i class="fa-solid fa-image"></i> Logo Yükle <input type="file" id="logo_${inContId}_${i}" accept="image/*"></label>
                     </div>`;
                     
                 outCont.innerHTML += `
