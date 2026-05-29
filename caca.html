@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Skor Ağı - Kusursuz PRO Stüdyo V8</title>
+    <title>Skor Ağı - Ultra PRO Stüdyo V9</title>
     <!-- Premium Fontlar -->
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,600;0,800;1,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- html2canvas -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
@@ -31,38 +30,28 @@
 
         .dashboard { display: flex; flex-direction: row-reverse; gap: 40px; max-width: 1700px; width: 100%; }
 
-        /* --- KUSURSUZ ÖNİZLEME (YENİ MİMARİ) --- */
-        .preview-area { 
-            flex: 1; display: flex; justify-content: center; align-items: flex-start; 
-        }
+        /* --- KUSURSUZ ÖNİZLEME ALANI --- */
+        .preview-area { flex: 1; display: flex; justify-content: center; align-items: flex-start; }
         
         .preview-container {
-            width: 100%;
-            max-width: 420px; /* Masaüstünde çok büyük durmaması için */
-            margin: 0 auto;
-            aspect-ratio: 1080 / 1350; /* Tam Instagram oranı */
-            position: relative;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 15px 50px rgba(0,0,0,0.9);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: #000;
+            width: 100%; max-width: 420px; margin: 0 auto; position: relative; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.9); border: 1px solid rgba(255, 255, 255, 0.1); background: #000;
+            transition: aspect-ratio 0.3s ease;
         }
+
+        /* FORMAT MODLARI */
+        .preview-container.format-post { aspect-ratio: 1080 / 1350; }
+        .preview-container.format-story { aspect-ratio: 1080 / 1920; }
 
         .post-canvas {
-            width: 1080px; 
-            height: 1350px; 
-            position: absolute; 
-            top: 0; 
-            left: 0; 
-            transform-origin: top left; 
-            /* Ölçekleme artık CSS ile değil, JS ile anlık hesaplanacak */
-            background-color: var(--brand-dark); 
-            z-index: 1;
+            width: 1080px; position: absolute; top: 0; left: 0; transform-origin: top left; 
+            background-color: var(--brand-dark); z-index: 1; transition: height 0.3s ease;
         }
+        .post-canvas.format-post { height: 1350px; }
+        .post-canvas.format-story { height: 1920px; }
 
         /* KATMANLAR */
-        .bg-image-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://images.unsplash.com/photo-1518605368461-1e1e1a5a019e?q=80&w=1080&auto=format&fit=crop'); background-size: cover; background-position: center; background-repeat: no-repeat; transition: filter 0.3s, transform 0.3s; z-index: 2; }
+        .bg-image-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('https://images.unsplash.com/photo-1518605368461-1e1e1a5a019e?q=80&w=1080&auto=format&fit=crop'); background-size: cover; background-position: 50% 50%; background-repeat: no-repeat; transition: filter 0.1s, transform 0.1s, background-position 0.1s; z-index: 2; }
         .noise-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyBAMAAADsEZWCAAAAGFBMVEUAAAAAAP//////////////////////pUaYAAAACHRSTlMAMwAAMwAzM9m+E5wAAABVSURBVDjLxdAxCgAwCAPRM/T/b3sFTx0c0kvo2MUkIQBwiYjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjY+ABkOQIhY0+R/AAAAABJRU5ErkJggg=='); opacity: 0.15; mix-blend-mode: overlay; pointer-events: none; z-index: 3; }
         .bg-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--cinematic-gradient); pointer-events: none; z-index: 4; }
         .watermark { position: absolute; top: 50px; left: 60px; font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; color: #fff; letter-spacing: 4px; z-index: 5; }
@@ -78,6 +67,11 @@
         .controls-header h2 span { color: var(--theme-accent); }
         .toast-msg { background: var(--theme-accent); color: #fff; padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; opacity: 0; transition: opacity 0.3s; }
 
+        /* FORMAT ŞALTERİ */
+        .format-toggle { display: flex; background: var(--input-bg); border-radius: 8px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.05); overflow: hidden;}
+        .format-btn { flex: 1; padding: 12px; background: transparent; border: none; color: #888; font-family: 'Montserrat', sans-serif; font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: 0.3s; text-transform: uppercase;}
+        .format-btn.active { background: var(--theme-accent); color: #fff; }
+
         .input-group { margin-bottom: 15px; }
         .input-row { display: flex; gap: 10px; align-items: flex-end;}
         .input-row > div { flex: 1; }
@@ -87,7 +81,6 @@
         input[type="text"], input[type="number"], select, textarea { width: 100%; padding: 14px; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; color: #fff; font-size: 16px; outline: none; transition: 0.3s; font-family: 'Montserrat', sans-serif; -webkit-appearance: none; }
         input:focus, select:focus, textarea:focus { border-color: var(--theme-accent); background: #222; }
 
-        /* YENİ: Renk Seçici Tasarımı */
         input[type="color"] { -webkit-appearance: none; border: none; width: 100%; height: 50px; border-radius: 8px; cursor: pointer; padding: 0; background: var(--input-bg); }
         input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
         input[type="color"]::-webkit-color-swatch { border: none; border-radius: 8px; }
@@ -110,16 +103,9 @@
         @media (max-width: 900px) {
             body { padding: 0; flex-direction: column; }
             .dashboard { flex-direction: column; gap: 0; width: 100%; }
-            
-            /* Önizleme ekranı mobilde en üste sabitlenir (Sticky) */
-            .preview-area { 
-                position: sticky; top: 0; z-index: 999; background: var(--brand-dark); 
-                padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); width: 100%;
-            }
-            .preview-container { 
-                max-width: 220px; /* Ekranda az yer kaplasın ve klavye alanına yer bıraksın */
-            }
-            
+            .preview-area { position: sticky; top: 0; z-index: 999; background: var(--brand-dark); padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); width: 100%; }
+            .preview-container { max-width: 220px; }
+            .preview-container.format-story { max-width: 170px; /* Hikaye modunda klavyeye yer kalsın */ }
             .controls { max-width: 100%; padding: 20px 15px 100px 15px; border: none; background: transparent; overflow: visible;}
             .btn-download { position: fixed; bottom: 15px; left: 5%; width: 90%; z-index: 1000; box-shadow: 0 10px 40px rgba(0,0,0,0.9); background: var(--theme-accent); color: #fff; border: 2px solid rgba(255,255,255,0.1); }
         }
@@ -132,6 +118,7 @@
         .headline { font-family: 'Bebas Neue', sans-serif; font-size: 10rem; line-height: 0.85; color: #fff; margin-bottom: 30px; text-transform: uppercase; word-wrap: break-word; max-width: 960px; text-shadow: 0 10px 30px rgba(0,0,0,0.9); }
         .description { font-family: 'Montserrat', sans-serif; font-size: 2.2rem; font-weight: 600; color: #e2e2e2; line-height: 1.5; max-width: 900px; border-left: 6px solid var(--theme-accent); padding-left: 25px; text-shadow: 0 5px 15px rgba(0,0,0,0.9);}
         
+        /* 1. SKOR */
         .match-header { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: #fff; letter-spacing: 8px; margin-bottom: 80px; opacity: 0.8; text-align:center; width:100%;}
         .score-wrap { display: flex; align-items: center; justify-content: center; width: 100%; margin-bottom: 60px; gap: 50px; }
         .team-block { display: flex; flex-direction: column; align-items: center; width: 350px; }
@@ -141,19 +128,31 @@
         .score-num { font-family: 'Bebas Neue', sans-serif; font-size: 15rem; color: var(--theme-accent); line-height: 1; text-shadow: 0 0 40px var(--theme-glow); }
         .score-div { font-family: 'Montserrat', sans-serif; font-size: 4rem; color: #444; font-weight: 300; }
         
-        #layer-vs { justify-content: center; align-items: center; padding-top: 100px;}
-        .vs-title { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; color: #fff; letter-spacing: 10px; margin-bottom: 60px; text-transform: uppercase; }
-        .vs-container { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; padding: 0 20px; }
-        .vs-player { width: 40%; display: flex; flex-direction: column; align-items: center; }
-        .vs-player img { width: 280px; height: 280px; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.8)); margin-bottom: 20px; border-bottom: 4px solid var(--theme-accent); padding-bottom: 10px;}
-        .vs-name { font-family: 'Bebas Neue', sans-serif; font-size: 4.5rem; color: #fff; text-align: center; line-height: 1; margin-bottom: 40px; }
-        .vs-stats-col { width: 100%; display: flex; flex-direction: column; gap: 20px; }
-        .vs-stat-box { background: rgba(255,255,255,0.05); padding: 15px; text-align: center; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); }
-        .vs-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: var(--theme-accent); line-height: 1; }
-        .vs-center { width: 20%; display: flex; flex-direction: column; align-items: center; padding-top: 360px; gap: 20px;}
-        .vs-center-label { font-family: 'Montserrat', sans-serif; font-size: 1.8rem; font-weight: 800; color: #888; text-transform: uppercase; padding: 15px 0; height: 90px; display: flex; align-items: center; justify-content: center;}
+        /* 2. TWEET KARTI (YENİ) */
+        #layer-tweet { justify-content: center; align-items: center; }
+        .tweet-card { background: rgba(10,10,10,0.7); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px); border: 1px solid rgba(255,255,255,0.15); border-radius: 30px; padding: 60px; width: 90%; box-shadow: 0 30px 60px rgba(0,0,0,0.8); }
+        .tw-header { display: flex; align-items: center; gap: 25px; margin-bottom: 40px; position: relative;}
+        .tw-avatar { width: 120px; height: 120px; border-radius: 50%; object-fit: cover !important; border: 2px solid rgba(255,255,255,0.1);}
+        .tw-name { font-family: 'Montserrat', sans-serif; font-size: 2.8rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px;}
+        .tw-name i { color: #1D9BF0; font-size: 2.5rem; }
+        .tw-user { font-family: 'Montserrat', sans-serif; font-size: 2rem; font-weight: 400; color: #888; }
+        .tw-logo { position: absolute; right: 0; top: 10px; font-size: 4.5rem; color: #1D9BF0; opacity: 0.8;}
+        .tw-body { font-family: 'Montserrat', sans-serif; font-size: 3.2rem; font-weight: 400; color: #fff; line-height: 1.4; margin-bottom: 40px; word-wrap: break-word;}
+        .tw-body span { color: #1D9BF0; }
+        .tw-footer { font-family: 'Montserrat', sans-serif; font-size: 1.8rem; font-weight: 600; color: #888; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 25px;}
 
-        #layer-puan5, #layer-puan20 { justify-content: flex-end; padding-bottom: 60px;}
+        /* 3. KAYDIRMALI CAROUSEL DETAY (YENİ) */
+        #layer-carousel { justify-content: center; }
+        .cr-swipe-icon { position: absolute; right: 60px; top: 50%; transform: translateY(-50%); font-size: 6rem; color: var(--theme-accent); opacity: 0.5; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { transform: translateY(-50%) translateX(0); opacity: 0.5;} 50% { transform: translateY(-50%) translateX(20px); opacity: 1;} 100% { transform: translateY(-50%) translateX(0); opacity: 0.5;} }
+        .cr-title { font-family: 'Bebas Neue', sans-serif; font-size: 7rem; color: #fff; margin-bottom: 40px; text-transform: uppercase; border-bottom: 4px solid var(--theme-accent); padding-bottom: 15px; width: fit-content;}
+        .cr-list { display: flex; flex-direction: column; gap: 30px; max-width: 850px;}
+        .cr-item { display: flex; align-items: flex-start; gap: 20px; }
+        .cr-bullet { font-size: 2rem; color: var(--theme-accent); margin-top: 5px;}
+        .cr-text { font-family: 'Montserrat', sans-serif; font-size: 2.5rem; font-weight: 600; color: #e2e2e2; line-height: 1.4; }
+        .cr-text strong { color: #fff; }
+
+        /* PUAN DURUMU & DİĞERLERİ */
         .table-title { font-family: 'Bebas Neue', sans-serif; font-size: 7rem; color: #fff; letter-spacing: 5px; margin-bottom: 30px; text-shadow: 0 10px 30px rgba(0,0,0,0.9);}
         .table-title span { color: var(--theme-accent); text-shadow: 0 0 20px var(--theme-glow);}
         .table-header { display: flex; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.5rem; color: rgba(255,255,255,0.4); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px; margin-bottom: 10px; text-transform: uppercase; align-items: center;}
@@ -173,42 +172,7 @@
         #outPuan5List .col-pos { font-size: 4rem; }
         #outPuan5List .col-logo img { height: 75px; }
         #outPuan5List .col-pts { font-size: 5rem; }
-        #layer-puan20 { padding: 40px 60px; }
-        #layer-puan20 .table-title { font-size: 4.5rem; margin-bottom: 20px;}
-        #layer-puan20 .table-header { font-size: 1.2rem; padding-bottom: 10px; margin-bottom: 5px;}
-        #outPuan20List .table-row { padding: 12px 0; font-size: 1.4rem; }
-        #outPuan20List .col-pos { font-size: 1.8rem; }
-        #outPuan20List .col-logo img { height: 35px; }
-        #outPuan20List .col-pts { font-size: 2rem; }
 
-        .md-vertical-text { font-family: 'Bebas Neue', sans-serif; font-size: 8rem; color: #fff; letter-spacing: 15px; margin-bottom: 60px; position: relative; text-align:center;}
-        .md-vertical-text::after { content: ''; position: absolute; bottom: -20px; left: 50%; transform: translateX(-50%); width: 50px; height: 4px; background: var(--theme-accent); }
-        .md-teams { display: flex; align-items: center; justify-content:center; gap: 80px; margin-bottom: 80px; width:100%;}
-        .md-teams img { width: 300px; height: 300px; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.9));}
-        .md-teams .vs { font-family: 'Bebas Neue', sans-serif; font-size: 6rem; color: #555; }
-        .md-bottom-info { font-family: 'Montserrat', sans-serif; font-size: 2rem; font-weight: 600; color: #fff; letter-spacing: 2px; border: 1px solid rgba(255,255,255,0.2); padding: 15px 40px; border-radius: 50px; margin:0 auto;}
-        .md-bottom-info span { color: var(--theme-accent); }
-
-        .tr-headline { font-family: 'Bebas Neue', sans-serif; font-size: 11rem; color: #fff; text-align: center; line-height: 0.9; margin-bottom: 80px; text-transform: uppercase;}
-        .tr-logos { display: flex; align-items: center; gap: 60px; margin-bottom: 60px; justify-content:center;}
-        .tr-logos img { width: 220px; height: 220px; filter: drop-shadow(0 15px 30px rgba(0,0,0,0.8));}
-        .tr-arrow { font-size: 4rem; color: var(--theme-accent); }
-        .tr-desc { font-family: 'Montserrat', sans-serif; font-size: 2.2rem; color: #ccc; text-align: center; max-width: 800px; line-height: 1.5; font-weight: 400; margin:0 auto;}
-        .tr-desc strong { color: #fff; }
-
-        .quote-icon { font-family: 'Bebas Neue', sans-serif; font-size: 12rem; color: var(--theme-accent); line-height: 0.5; margin-bottom: 40px; }
-        .quote-text { font-family: 'Montserrat', sans-serif; font-size: 3.5rem; font-weight: 600; color: #fff; line-height: 1.4; max-width: 960px; margin-bottom: 50px; }
-        .quote-author { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: var(--theme-accent); letter-spacing: 2px; }
-
-        #layer-fikstur { justify-content: flex-end; padding-bottom: 100px;}
-        .fix-date { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: var(--theme-accent); letter-spacing: 5px; margin-bottom: 10px; }
-        .fix-title { font-family: 'Bebas Neue', sans-serif; font-size: 8rem; color: #fff; line-height: 1; margin-bottom: 50px; text-transform: uppercase; }
-        .fix-list { display: flex; flex-direction: column; gap: 30px; width: 100%; }
-        .fix-row { display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 30px; }
-        .fix-team { font-family: 'Bebas Neue', sans-serif; font-size: 4rem; color: #fff; width: 40%; text-transform: uppercase; }
-        .fix-team.right { text-align: right; }
-        .fix-team.left { text-align: left; }
-        .fix-time { font-family: 'Montserrat', sans-serif; font-size: 1.8rem; font-weight: 800; color: #000; background: var(--theme-accent); padding: 8px 25px; border-radius: 4px; text-align: center; }
         .admin-table-row { background: #111; padding: 10px; border-radius: 8px; margin-bottom: 10px; border-left: 3px solid var(--theme-accent); }
     </style>
 </head>
@@ -218,8 +182,8 @@
 
         <!-- SAĞ PANEL (PREVIEW) -->
         <div class="preview-area" id="previewArea">
-            <div class="preview-container" id="previewContainer">
-                <div class="post-canvas" id="exportCanvas">
+            <div class="preview-container format-post" id="previewContainer">
+                <div class="post-canvas format-post" id="exportCanvas">
                     
                     <div class="bg-image-layer" id="bgImageLayer"></div>
                     <div class="noise-overlay"></div>
@@ -242,30 +206,30 @@
                         </div>
                     </div>
 
-                    <div class="template-layer" id="layer-vs">
-                        <div class="vs-title" id="outVsTitle">İSTATİSTİK KARŞILAŞTIRMASI</div>
-                        <div class="vs-container">
-                            <div class="vs-player">
-                                <img id="outVsImg1" src="https://upload.wikimedia.org/wikipedia/tr/8/86/Fenerbah%C3%A7e_SK.png">
-                                <div class="vs-name" id="outVsName1">EDIN<br>DZEKO</div>
-                                <div class="vs-stats-col">
-                                    <div class="vs-stat-box"><div class="vs-stat-val" id="outVsS1_1">32</div></div>
-                                    <div class="vs-stat-box"><div class="vs-stat-val" id="outVsS1_2">20</div></div>
-                                    <div class="vs-stat-box"><div class="vs-stat-val" id="outVsS1_3">5</div></div>
+                    <!-- YENİ: TWEET KARTI -->
+                    <div class="template-layer" id="layer-tweet">
+                        <div class="tweet-card">
+                            <div class="tw-header">
+                                <img id="outTwAvatar" class="tw-avatar" src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Fabrizio_Romano_2023.jpg/800px-Fabrizio_Romano_2023.jpg">
+                                <div>
+                                    <div class="tw-name" id="outTwName">Fabrizio Romano <i class="fa-solid fa-circle-check"></i></div>
+                                    <div class="tw-user" id="outTwUser">@FabrizioRomano</div>
                                 </div>
+                                <i class="fa-brands fa-twitter tw-logo"></i>
                             </div>
-                            <div class="vs-center">
-                                <div class="vs-center-label">MAÇ</div><div class="vs-center-label">GOL</div><div class="vs-center-label">ASİST</div>
-                            </div>
-                            <div class="vs-player">
-                                <img id="outVsImg2" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Galatasaray_Sports_Club_Logo.png/800px-Galatasaray_Sports_Club_Logo.png">
-                                <div class="vs-name" id="outVsName2">MAURO<br>ICARDI</div>
-                                <div class="vs-stats-col">
-                                    <div class="vs-stat-box"><div class="vs-stat-val" id="outVsS2_1">30</div></div>
-                                    <div class="vs-stat-box"><div class="vs-stat-val" id="outVsS2_2">21</div></div>
-                                    <div class="vs-stat-box"><div class="vs-stat-val" id="outVsS2_3">8</div></div>
-                                </div>
-                            </div>
+                            <div class="tw-body" id="outTwText">🚨 Marco Asensio to Fenerbahçe, <span>here we go!</span> Agreement in place on a 3-year deal. 🟡🔵</div>
+                            <div class="tw-footer" id="outTwTime">19:07 · 29 May 26</div>
+                        </div>
+                    </div>
+
+                    <!-- YENİ: CAROUSEL -->
+                    <div class="template-layer" id="layer-carousel">
+                        <i class="fa-solid fa-chevron-right cr-swipe-icon"></i>
+                        <div class="cr-title" id="outCrTitle">ANLAŞMA DETAYLARI</div>
+                        <div class="cr-list">
+                            <div class="cr-item"><i class="fa-solid fa-circle-check cr-bullet"></i><div class="cr-text" id="outCr1"><strong>Sözleşme Süresi:</strong> 3 Yıl (Opsiyonsuz)</div></div>
+                            <div class="cr-item"><i class="fa-solid fa-circle-check cr-bullet"></i><div class="cr-text" id="outCr2"><strong>Yıllık Maaş:</strong> 4.5 Milyon Euro net garanti ücret.</div></div>
+                            <div class="cr-item"><i class="fa-solid fa-circle-check cr-bullet"></i><div class="cr-text" id="outCr3"><strong>Geliş Tarihi:</strong> Çarşamba günü saat 19:07'de İstanbul'da olacak.</div></div>
                         </div>
                     </div>
 
@@ -273,44 +237,6 @@
                         <div class="table-title" id="outP5Title">TRENDYOL <span>SÜPER LİG</span></div>
                         <div class="table-header"><div class="col-pos">#</div><div class="col-logo"></div><div class="col-team">TEAM</div><div class="col-stat">P</div><div class="col-stat">W</div><div class="col-stat">D</div><div class="col-stat">L</div><div class="col-pts">PTS</div></div>
                         <div id="outPuan5List"></div>
-                    </div>
-
-                    <div class="template-layer" id="layer-puan20">
-                        <div class="table-title" id="outP20Title">SÜPER LİG <span>STANDINGS</span></div>
-                        <div class="table-header"><div class="col-pos">#</div><div class="col-logo"></div><div class="col-team">TEAM</div><div class="col-stat">P</div><div class="col-stat">W</div><div class="col-stat">D</div><div class="col-stat">L</div><div class="col-pts">PTS</div></div>
-                        <div id="outPuan20List"></div>
-                    </div>
-
-                    <div class="template-layer" id="layer-fikstur">
-                        <div class="fix-date" id="outFixDate">SUNDAY, 12 MAY</div>
-                        <div class="fix-title" id="outFixTitle">TODAY'S FIXTURES</div>
-                        <div class="fix-list" id="outFixList"></div>
-                    </div>
-
-                    <div class="template-layer" id="layer-transfer">
-                        <div class="bg-huge-text" id="outTrBgText">KAHVECİ</div>
-                        <div class="badge" id="outTrBadge">DONE DEAL</div>
-                        <div class="tr-headline" id="outTrHeadline">İRFAN CAN KAHVECİ</div>
-                        <div class="tr-logos">
-                            <img id="outTrLogo1" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
-                            <i class="fa-solid fa-arrow-right tr-arrow"></i>
-                            <img id="outTrLogo2" src="https://upload.wikimedia.org/wikipedia/tr/8/86/Fenerbah%C3%A7e_SK.png">
-                        </div>
-                        <div class="tr-desc" id="outTrDesc"><strong>Sözleşme Uzatıldı.</strong> Milli yıldız 3 yıl daha takımda.</div>
-                    </div>
-
-                    <div class="template-layer" id="layer-matchday">
-                        <div class="md-vertical-text">MATCHDAY</div>
-                        <div class="md-teams">
-                            <img id="outMdLogo1" src="https://upload.wikimedia.org/wikipedia/tr/8/86/Fenerbah%C3%A7e_SK.png"><div class="vs">X</div><img id="outMdLogo2" src="https://upload.wikimedia.org/wikipedia/en/thumb/e/eb/Olympiacos_FC_logo.svg/1200px-Olympiacos_FC_logo.svg.png">
-                        </div>
-                        <div class="md-bottom-info" id="outMdInfo">TONIGHT <span>|</span> 21:00</div>
-                    </div>
-
-                    <div class="template-layer" id="layer-quote">
-                        <div class="quote-icon">"</div>
-                        <div class="quote-text" id="outQuoteText">"Bizim hedefimiz her zaman şampiyonluktur. Bu camianın genlerinde pes etmek yok."</div>
-                        <div class="quote-author" id="outQuoteAuthor">JOSE MOURINHO</div>
                     </div>
 
                 </div>
@@ -325,7 +251,12 @@
                 <div class="toast-msg" id="toastMsg">Kaydedildi</div>
             </div>
 
-            <!-- YENİ: SINIRSIZ RENK SEÇİCİ -->
+            <!-- YENİ: FORMAT ŞALTERİ (Gönderi/Hikaye) -->
+            <div class="format-toggle">
+                <button class="format-btn active" id="btnFormatPost" onclick="setFormat('post')"><i class="fa-solid fa-square"></i> Gönderi (4:5)</button>
+                <button class="format-btn" id="btnFormatStory" onclick="setFormat('story')"><i class="fa-solid fa-mobile-screen"></i> Hikaye (9:16)</button>
+            </div>
+
             <div class="input-group" style="background: rgba(255,255,255,0.02); padding: 15px; border-radius: 8px;">
                 <label style="color:var(--theme-accent);"><i class="fa-solid fa-palette"></i> ANA MARKA RENGİ (Neon)</label>
                 <input type="color" id="customColorPicker" value="#FF5500">
@@ -335,10 +266,10 @@
                 <label style="color:var(--text-light); font-size:0.85rem; margin-bottom:15px;"><i class="fa-solid fa-image"></i> ARKA PLAN MOTORU</label>
                 
                 <div class="input-group">
-                    <label>Sığdırma (Fotoğraf Çok Büyükse Sığdır Yap)</label>
+                    <label>Sığdırma (Fotoğraf Çok Büyükse)</label>
                     <select id="bgSizeMode">
                         <option value="cover">Tam Kapla (Cover)</option>
-                        <option value="contain">Ekrana Sığdır (Contain - Büyümeyi Önler)</option>
+                        <option value="contain">Ekrana Sığdır (Contain)</option>
                     </select>
                 </div>
 
@@ -350,6 +281,11 @@
                     <div><label>Karartma</label><input type="range" id="bgBright" data-save="false" min="0.1" max="1" step="0.1" value="0.8"></div>
                     <div><label>Yakınlaştırma</label><input type="range" id="bgZoom" data-save="false" min="1" max="2" step="0.05" value="1"></div>
                 </div>
+                <!-- YENİ: CAROUSEL İÇİN PANORAMA X EKSENİ KAYDIRMA -->
+                <div style="margin-top:15px;">
+                    <label style="color:var(--theme-accent);">Panorama / X Ekseni (Kaydırmalı Postlar İçin)</label>
+                    <input type="range" id="bgPosX" data-save="false" min="0" max="100" step="1" value="50">
+                </div>
             </div>
 
             <div class="input-group">
@@ -357,13 +293,9 @@
                 <select id="templateSelect">
                     <option value="haber">Özel Haber</option>
                     <option value="skor">Maç Sonucu</option>
-                    <option value="vs">Maç Önü Karşılaştırma</option>
+                    <option value="tweet">Tweet (X) Kartı - YENİ</option>
+                    <option value="carousel">Kaydırmalı Seri (Detay) - YENİ</option>
                     <option value="puan5">Puan Durumu (Top 5)</option>
-                    <option value="puan20">Puan Durumu (Tam 20)</option>
-                    <option value="fikstur">Fikstür / Günün Maçları</option>
-                    <option value="transfer">Transfer Haberi</option>
-                    <option value="matchday">Maç Günü</option>
-                    <option value="quote">Açıklama / Alıntı</option>
                 </select>
             </div>
 
@@ -393,52 +325,31 @@
                 </div>
             </div>
 
-            <div id="inputs-vs" class="dynamic-group">
-                <div class="input-group"><label>Üst Başlık</label><input type="text" id="in_vsTitle" data-bind="outVsTitle" value="İSTATİSTİK KARŞILAŞTIRMASI"></div>
-                <div style="border-left:2px solid var(--theme-accent); padding-left:10px; margin-bottom:15px;">
-                    <label style="color:#fff;">SOL OYUNCU/TAKIM</label>
-                    <div class="input-row" style="margin-bottom:10px;"><label class="file-upload">Seç <input type="file" data-img-target="outVsImg1" accept="image/*"></label><input type="text" id="in_vsName1" data-bind="outVsName1" value="EDIN DZEKO"></div>
-                    <div class="input-row"><input type="text" id="in_vsS1_1" data-bind="outVsS1_1" value="32" placeholder="Maç"><input type="text" id="in_vsS1_2" data-bind="outVsS1_2" value="20" placeholder="Gol"><input type="text" id="in_vsS1_3" data-bind="outVsS1_3" value="5" placeholder="Asist"></div>
+            <!-- YENİ: TWEET INPUTLARI -->
+            <div id="inputs-tweet" class="dynamic-group">
+                <div class="input-row" style="margin-bottom:15px;">
+                    <div class="input-group"><label>Profil Fotoğrafı</label><label class="file-upload">Seç <input type="file" data-img-target="outTwAvatar" accept="image/*"></label></div>
                 </div>
-                <div style="border-left:2px solid #555; padding-left:10px;">
-                    <label style="color:#fff;">SAĞ OYUNCU/TAKIM</label>
-                    <div class="input-row" style="margin-bottom:10px;"><label class="file-upload">Seç <input type="file" data-img-target="outVsImg2" accept="image/*"></label><input type="text" id="in_vsName2" data-bind="outVsName2" value="MAURO ICARDI"></div>
-                    <div class="input-row"><input type="text" id="in_vsS2_1" data-bind="outVsS2_1" value="30" placeholder="Maç"><input type="text" id="in_vsS2_2" data-bind="outVsS2_2" value="21" placeholder="Gol"><input type="text" id="in_vsS2_3" data-bind="outVsS2_3" value="8" placeholder="Asist"></div>
+                <div class="input-row">
+                    <div class="input-group"><label>İsim</label><input type="text" id="in_twName" data-bind="outTwName" value="Fabrizio Romano <i class='fa-solid fa-circle-check'></i>"></div>
+                    <div class="input-group"><label>Kullanıcı Adı</label><input type="text" id="in_twUser" data-bind="outTwUser" value="@FabrizioRomano"></div>
                 </div>
+                <div class="input-group"><label>Tweet Metni (HTML/Span ile renk verilebilir)</label><textarea id="in_twText" data-bind="outTwText" rows="4">🚨 Marco Asensio to Fenerbahçe, <span>here we go!</span> Agreement in place on a 3-year deal. 🟡🔵</textarea></div>
+                <div class="input-group"><label>Tarih / Saat</label><input type="text" id="in_twTime" data-bind="outTwTime" value="19:07 · 29 May 26"></div>
+            </div>
+
+            <!-- YENİ: CAROUSEL INPUTLARI -->
+            <div id="inputs-carousel" class="dynamic-group">
+                <p style="font-size:0.75rem; color:#888; margin-bottom:15px;">İpucu: Arka planı "Panorama" çubuğundan yana kaydırarak serinin 2. ve 3. sayfalarını arka arkaya indirebilirsiniz.</p>
+                <div class="input-group"><label>Üst Başlık</label><input type="text" id="in_crTitle" data-bind="outCrTitle" value="ANLAŞMA DETAYLARI"></div>
+                <div class="input-group"><label>Madde 1</label><textarea id="in_cr1" data-bind="outCr1" rows="2"><strong>Sözleşme Süresi:</strong> 3 Yıl (Opsiyonsuz)</textarea></div>
+                <div class="input-group"><label>Madde 2</label><textarea id="in_cr2" data-bind="outCr2" rows="2"><strong>Yıllık Maaş:</strong> 4.5 Milyon Euro net garanti ücret.</textarea></div>
+                <div class="input-group"><label>Madde 3</label><textarea id="in_cr3" data-bind="outCr3" rows="2"><strong>Geliş Tarihi:</strong> Çarşamba günü saat 19:07'de İstanbul'da olacak.</textarea></div>
             </div>
 
             <div id="inputs-puan5" class="dynamic-group">
                 <div class="input-group"><label>Tablo Başlığı</label><input type="text" id="in_p5Title" data-bind="outP5Title" value="TRENDYOL SÜPER LİG"></div>
                 <div id="p5Container"></div>
-            </div>
-
-            <div id="inputs-puan20" class="dynamic-group">
-                <div class="input-group"><label>Tablo Başlığı</label><input type="text" id="in_p20Title" data-bind="outP20Title" value="SÜPER LİG STANDINGS"></div>
-                <div id="p20Container"></div>
-            </div>
-
-            <div id="inputs-fikstur" class="dynamic-group">
-                <div class="input-group"><label>Tarih</label><input type="text" id="in_fixDate" data-bind="outFixDate" value="SUNDAY, 12 MAY"></div>
-                <div class="input-group"><label>Başlık</label><input type="text" id="in_fixTitle" data-bind="outFixTitle" value="TODAY'S FIXTURES"></div>
-                <div id="fixContainer"></div>
-            </div>
-
-            <div id="inputs-transfer" class="dynamic-group">
-                <div class="input-group"><label>Filigran</label><input type="text" id="in_trBgText" data-bind="outTrBgText" value="KAHVECİ"></div>
-                <div class="input-group"><label>Etiket</label><input type="text" id="in_trBadge" data-bind="outTrBadge" value="DONE DEAL"></div>
-                <div class="input-group"><label>İsim</label><textarea id="in_trHeadline" data-bind="outTrHeadline" rows="2">İRFAN CAN KAHVECİ</textarea></div>
-                <div class="input-row"><div class="input-group"><label>Eski Takım</label><label class="file-upload">Seç <input type="file" data-img-target="outTrLogo1" accept="image/*"></label></div><div class="input-group"><label>Yeni Takım</label><label class="file-upload">Seç <input type="file" data-img-target="outTrLogo2" accept="image/*"></label></div></div>
-                <div class="input-group"><label>Detay</label><textarea id="in_trDesc" data-bind="outTrDesc" rows="3"><strong>Sözleşme Uzatıldı.</strong> Milli yıldız 3 yıl daha takımda.</textarea></div>
-            </div>
-
-            <div id="inputs-matchday" class="dynamic-group">
-                <div class="input-row"><div class="input-group"><label>Ev Logo</label><label class="file-upload">Seç <input type="file" data-img-target="outMdLogo1" accept="image/*"></label></div><div class="input-group"><label>Dep Logo</label><label class="file-upload">Seç <input type="file" data-img-target="outMdLogo2" accept="image/*"></label></div></div>
-                <div class="input-group"><label>Bilgi</label><input type="text" id="in_mdInfo" data-bind="outMdInfo" value="TONIGHT <span>|</span> 21:00"></div>
-            </div>
-
-            <div id="inputs-quote" class="dynamic-group">
-                <div class="input-group"><label>Söz</label><textarea id="in_quoteText" data-bind="outQuoteText" rows="4">"Bizim hedefimiz her zaman şampiyonluktur. Bu camianın genlerinde pes etmek yok."</textarea></div>
-                <div class="input-group"><label>Söyleyen</label><input type="text" id="in_quoteAuthor" data-bind="outQuoteAuthor" value="JOSE MOURINHO"></div>
             </div>
 
             <button class="btn-download" id="downloadBtn"><i class="fa-solid fa-download"></i> GÖRSELİ İNDİR</button>
@@ -447,47 +358,60 @@
     </div>
 
     <script>
-        // --- 1. KUSURSUZ JAVASCRIPT ÖLÇEKLEME MOTORU (BULLETPROOF SCALING) ---
-        // Telefonlarda CSS hatalarını önlemek için tuvali her zaman 1080px'den kutu genişliğine böler.
+        // --- 1. KUSURSUZ JAVASCRIPT ÖLÇEKLEME MOTORU ---
         const resizePreview = () => {
             const container = document.getElementById('previewContainer');
             const canvas = document.getElementById('exportCanvas');
             if(container && canvas) {
+                // Konteyner genişliğine göre canvası 1080 referansıyla ölçekle
                 const scale = container.clientWidth / 1080;
                 canvas.style.transform = `scale(${scale})`;
             }
         };
-        // Hem yüklenirken hem ekran boyutu değişirken tetikle
         window.addEventListener('resize', resizePreview);
-        window.addEventListener('load', () => {
-            resizePreview();
-            setTimeout(resizePreview, 100);
-        });
+        window.addEventListener('load', () => { resizePreview(); setTimeout(resizePreview, 100); });
 
-        // --- 2. RENK SEÇİCİ ---
+        // --- 2. FORMAT ŞALTERİ (Gönderi / Hikaye) ---
+        function setFormat(type) {
+            const container = document.getElementById('previewContainer');
+            const canvas = document.getElementById('exportCanvas');
+            const btnPost = document.getElementById('btnFormatPost');
+            const btnStory = document.getElementById('btnFormatStory');
+
+            if(type === 'post') {
+                container.classList.replace('format-story', 'format-post');
+                canvas.classList.replace('format-story', 'format-post');
+                btnPost.classList.add('active'); btnStory.classList.remove('active');
+            } else {
+                container.classList.replace('format-post', 'format-story');
+                canvas.classList.replace('format-post', 'format-story');
+                btnStory.classList.add('active'); btnPost.classList.remove('active');
+            }
+            setTimeout(resizePreview, 350); // Animasyon bitince yeniden boyutla
+        }
+
+        // --- 3. RENK SEÇİCİ ---
         document.getElementById('customColorPicker').addEventListener('input', (e) => {
             const color = e.target.value;
             document.documentElement.style.setProperty('--theme-accent', color);
-            // Parlama efekti için hex kodu alıp opaklaştıran ufak bir hile
             document.documentElement.style.setProperty('--theme-glow', color + '66');
             localStorage.setItem('skorAgiColor', color);
         });
 
-        // --- 3. TOAST MESAJ SİSTEMİ ---
         const showToast = (msg) => {
             const toast = document.getElementById('toastMsg');
-            toast.innerText = msg;
-            toast.style.opacity = '1';
+            toast.innerText = msg; toast.style.opacity = '1';
             setTimeout(() => { toast.style.opacity = '0'; }, 2000);
         };
 
-        // --- 4. EVRENSEL VERİ BAĞLAMA (DATA-BINDING) ---
+        // --- 4. EVRENSEL VERİ BAĞLAMA ---
         const bindData = () => {
             const inputs = document.querySelectorAll('[data-bind]');
             inputs.forEach(input => {
                 const targetId = input.getAttribute('data-bind');
                 const targetEl = document.getElementById(targetId);
-                const isHtml = input.tagName.toLowerCase() === 'textarea' || targetId === 'outMdInfo';
+                // HTML render edilmesi gereken alanları isimleriyle (veya textarea olmalarıyla) belirle
+                const isHtml = input.tagName.toLowerCase() === 'textarea' || targetId.includes('TwName') || targetId.includes('Cr');
 
                 const update = () => {
                     if(!targetEl) return;
@@ -496,7 +420,7 @@
                 };
 
                 input.addEventListener('input', () => { update(); saveState(); });
-                update(); // İlk yükleme
+                update(); 
             });
         };
 
@@ -505,11 +429,11 @@
             document.querySelectorAll('input[type="text"], textarea, input[type="number"]').forEach(el => {
                 if(el.id && el.getAttribute('data-save') !== 'false') state[el.id] = el.value;
             });
-            localStorage.setItem('skorAgiV8State', JSON.stringify(state));
+            localStorage.setItem('skorAgiV9State', JSON.stringify(state));
         };
 
         const loadState = () => {
-            const saved = localStorage.getItem('skorAgiV8State');
+            const saved = localStorage.getItem('skorAgiV9State');
             if(saved) {
                 const state = JSON.parse(saved);
                 for(let id in state) {
@@ -524,7 +448,7 @@
             }
         };
 
-        // --- 5. RESİM YÜKLEME ---
+        // --- 5. RESİM YÜKLEME VE YAPIŞTIRMA ---
         const setupImages = () => {
             document.querySelectorAll('[data-img-target]').forEach(input => {
                 input.addEventListener('change', (e) => {
@@ -535,7 +459,7 @@
                             const targetId = input.getAttribute('data-img-target');
                             if(targetId === 'bgImageLayer') {
                                 document.getElementById(targetId).style.backgroundImage = `url('${ev.target.result}')`;
-                                document.getElementById('bgZoom').value = 1; document.getElementById('bgBright').value = 0.8; updateBackground();
+                                document.getElementById('bgZoom').value = 1; document.getElementById('bgBright').value = 0.8; document.getElementById('bgPosX').value = 50; updateBackground();
                             } else {
                                 document.getElementById(targetId).src = ev.target.result;
                             }
@@ -546,14 +470,31 @@
             });
         };
 
-        // --- 6. ARKA PLAN MOTORU ---
+        document.addEventListener('paste', (e) => {
+            const items = e.clipboardData.items;
+            for(let i=0; i<items.length; i++) {
+                if(items[i].type.indexOf('image') !== -1) {
+                    const file = items[i].getAsFile();
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        document.getElementById('bgImageLayer').style.backgroundImage = `url('${ev.target.result}')`;
+                        showToast("Arka Plan Yapıştırıldı!");
+                    };
+                    reader.readAsDataURL(file);
+                    break;
+                }
+            }
+        });
+
+        // --- 6. ARKA PLAN MOTORU (PANORAMA EKLENDİ) ---
         const bgLayer = document.getElementById('bgImageLayer');
         const updateBackground = () => {
             bgLayer.style.filter = `brightness(${document.getElementById('bgBright').value})`;
             bgLayer.style.transform = `scale(${document.getElementById('bgZoom').value})`;
             bgLayer.style.backgroundSize = document.getElementById('bgSizeMode').value;
+            bgLayer.style.backgroundPosition = `${document.getElementById('bgPosX').value}% 50%`;
         };
-        ['bgBright', 'bgZoom'].forEach(id => document.getElementById(id).addEventListener('input', updateBackground));
+        ['bgBright', 'bgZoom', 'bgPosX'].forEach(id => document.getElementById(id).addEventListener('input', updateBackground));
         document.getElementById('bgSizeMode').addEventListener('change', updateBackground);
 
         // --- 7. SEKME YÖNETİMİ ---
@@ -562,10 +503,10 @@
             document.getElementById(`inputs-${e.target.value}`).classList.add('active');
             document.getElementById(`layer-${e.target.value}`).classList.add('active');
             localStorage.setItem('skorAgiTemplate', e.target.value);
-            resizePreview(); // Şablon değişince boyutu yeniden hesapla
+            resizePreview(); 
         });
 
-        // --- 8. DİNAMİK LİSTE OLUŞTURUCULARI ---
+        // --- 8. PUAN DURUMU ---
         const dummyLogo = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23333"><path d="M12 2L3 6v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V6l-9-4z"/></svg>';
         
         const initStandings = (count, inContId, outContId, defaultData) => {
@@ -573,7 +514,7 @@
             inCont.innerHTML = ''; outCont.innerHTML = '';
             for(let i=0; i<count; i++) {
                 const data = defaultData[i] || `Takım ${i+1}, 0, 0, 0, 0, 0`;
-                let zoneClass = ''; if(i === 0) zoneClass = 'zone-champ'; else if(count === 20 && i >= 16) zoneClass = 'zone-rel';
+                let zoneClass = ''; if(i === 0) zoneClass = 'zone-champ'; 
                 
                 inCont.innerHTML += `<div class="admin-table-row"><div class="input-row" style="margin-bottom:5px;"><span style="color:#888; width:20px;">${i+1}.</span><input type="text" id="in_${inContId}_${i}" value="${data}" data-save="true"></div><label class="file-upload">Logo Yükle <input type="file" data-img-target="outlogo_${inContId}_${i}" accept="image/*"></label></div>`;
                 outCont.innerHTML += `<div class="table-row ${zoneClass}" id="row_${inContId}_${i}"><div class="col-pos">${i+1}</div><div class="col-logo"><img id="outlogo_${inContId}_${i}" src="${dummyLogo}"></div><div class="col-team" id="outteam_${inContId}_${i}">-</div><div class="col-stat" id="outp_${inContId}_${i}">0</div><div class="col-stat" id="outw_${inContId}_${i}">0</div><div class="col-stat" id="outd_${inContId}_${i}">0</div><div class="col-stat" id="outl_${inContId}_${i}">0</div><div class="col-pts" id="outpts_${inContId}_${i}">0</div></div>`;
@@ -592,38 +533,14 @@
             }
         };
 
-        const initFixtures = () => {
-            const inCont = document.getElementById('fixContainer'); const outCont = document.getElementById('outFixList');
-            const defaultMatches = ["FENERBAHÇE | 19:00 | BEŞİKTAŞ", "GALATASARAY | 20:00 | TRABZONSPOR", "REAL MADRID | 22:00 | BARCELONA", "MAN. CITY | 22:30 | ARSENAL"];
-            inCont.innerHTML = ''; outCont.innerHTML = '';
-            for(let i=0; i<4; i++) {
-                inCont.innerHTML += `<div class="input-group" style="margin-bottom:10px;"><input type="text" id="in_fix_${i}" value="${defaultMatches[i]}" data-save="true"></div>`;
-                outCont.innerHTML += `<div class="fix-row" id="out_fix_${i}"></div>`;
-            }
-            for(let i=0; i<4; i++) {
-                const input = document.getElementById(`in_fix_${i}`);
-                const updateFix = () => {
-                    const parts = input.value.split('|').map(s => s.trim());
-                    document.getElementById(`out_fix_${i}`).innerHTML = `<div class="fix-team right">${parts[0] || 'TEAM A'}</div><div class="fix-time">${parts[1] || '00:00'}</div><div class="fix-team left">${parts[2] || 'TEAM B'}</div>`;
-                    saveState();
-                };
-                input.addEventListener('input', updateFix);
-            }
-        };
-
         // --- 9. SİSTEMİ BAŞLAT ---
         const initSystem = () => {
             const defaultTop5 = ["FENERBAHÇE, 38, 31, 6, 1, 99", "GALATASARAY, 38, 33, 3, 2, 102", "TRABZONSPOR, 38, 21, 4, 13, 67", "BEŞİKTAŞ, 38, 16, 8, 14, 56", "KASIMPAŞA, 38, 16, 8, 14, 56"];
             initStandings(5, 'p5Container', 'outPuan5List', defaultTop5);
-            const default20 = Array.from({length: 20}, (_, i) => `TAKIM ${i+1}, 38, 10, 10, 18, ${50-i}`); default20[0] = defaultTop5[0]; default20[1] = defaultTop5[1]; default20[2] = defaultTop5[2]; default20[3] = defaultTop5[3];
-            initStandings(20, 'p20Container', 'outPuan20List', default20);
-            initFixtures();
 
             loadState();
             
             for(let i=0; i<5; i++) document.getElementById(`in_p5Container_${i}`).dispatchEvent(new Event('input'));
-            for(let i=0; i<20; i++) document.getElementById(`in_p20Container_${i}`).dispatchEvent(new Event('input'));
-            for(let i=0; i<4; i++) document.getElementById(`in_fix_${i}`).dispatchEvent(new Event('input'));
 
             const savedTemplate = localStorage.getItem('skorAgiTemplate');
             if(savedTemplate) { document.getElementById('templateSelect').value = savedTemplate; document.getElementById('templateSelect').dispatchEvent(new Event('change')); }
@@ -633,14 +550,17 @@
             resizePreview();
 
             document.getElementById('outlogo_p5Container_0').src = "https://upload.wikimedia.org/wikipedia/tr/8/86/Fenerbah%C3%A7e_SK.png"; 
-            document.getElementById('outlogo_p20Container_0').src = "https://upload.wikimedia.org/wikipedia/tr/8/86/Fenerbah%C3%A7e_SK.png";
         };
 
         // İNDİRME İŞLEMİ
         document.getElementById('downloadBtn').addEventListener('click', function() {
             const btn = this; const txt = btn.innerHTML; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> İŞLENİYOR...';
+            // Hikaye veya Post formatına göre arkaplan rengini ayarla
             html2canvas(document.getElementById('exportCanvas'), { scale: 1, useCORS: true, backgroundColor: "#050505" }).then(canvas => {
-                const link = document.createElement('a'); link.download = `SkorAgi_${Date.now()}.png`; link.href = canvas.toDataURL('image/png', 1.0); link.click(); 
+                const link = document.createElement('a'); 
+                const format = document.getElementById('previewContainer').classList.contains('format-story') ? 'Hikaye' : 'Post';
+                link.download = `SkorAgi_${format}_${Date.now()}.png`; 
+                link.href = canvas.toDataURL('image/png', 1.0); link.click(); 
                 btn.innerHTML = txt; showToast("Galeriye Kaydedildi!");
             }).catch(err => {
                 alert("Görsel indirilirken hata oluştu."); btn.innerHTML = txt;
