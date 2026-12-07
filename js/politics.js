@@ -221,6 +221,7 @@ function inviteCoalition(pid) {
   if (!S.coalition) S.coalition = { gov: "p", partners: [] };
   if (rngNext(S) < coalitionAccept(pid)) {
     S.coalition.partners.push(pid); relAdd(pid, 0.15);
+    if (S.cabinet) { const mid = ["tarim", "sehir", "ulasim"].find((k) => S.cabinet[k] && S.cabinet[k].from === "p"); if (mid) S.cabinet[mid] = { ...makeMinister("parti", pid), since: S.turn }; }
     addNews(`${PL().short} ile ${party(pid).short} koalisyon protokolü imzaladı. Hükümetin Meclis'te ${govSeats()} sandalyesi var.`, "meclis");
     return { ok: true, msg: `${party(pid).short} hükümete katıldı.` };
   }

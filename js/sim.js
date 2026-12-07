@@ -40,6 +40,7 @@ function newGame(setup) {
     polls: [], news: [], history: [], ach: {}, cd: {}, fin: null, pendingEvent: null,
     stats: { rallies: 0, projects: 0 }, lastBagis: -9, scandalRisk: 0, alliance: null,
     tut: setup.tutorial ? { s: 0 } : null, chain: [], evLog: {},
+    budget: { yatirim: 40, sosyal: 25, hizmet: 25, borc: 10 }, cabinet: null,
   };
   // oyuncu partisi
   const pp = setup.party;
@@ -383,18 +384,13 @@ function endTurn() {
   };
   fin.net = fin.aidat + fin.bagis + fin.hazine - fin.gider;
   S.money += fin.net; S.fin = fin;
-  for (const id of PLATES) {
-    const ps = S.prov[id];
-    if (ps.mayor === "p") ps.bud += 0.25 + (PROVS[id].pop / 1000) * 1.0;
-  }
-  if (S.president === "p") S.stateBud += 45 * (1 + S.eco.g / 20);
+  govTurn();
 
   // sönümleme ve memnuniyet
   for (const id of PLATES) {
     const ps = S.prov[id];
     for (const k in ps.gw) ps.gw[k] *= 0.92;
-    if (ps.mayor === "p") ps.hap = clamp(ps.hap - 0.45 + rnd(S, -0.6, 0.6), 5, 100);
-    else ps.hap = clamp(ps.hap + (58 - ps.hap) * 0.03 + rnd(S, -1.4, 1.6), 10, 92);
+    if (ps.mayor !== "p") ps.hap = clamp(ps.hap + (58 - ps.hap) * 0.03 + rnd(S, -1.4, 1.6), 10, 92);
     if (ps.off === 0 && ps.orgB > 0) { ps.orgB = Math.max(0, ps.orgB - 0.004); syncPlayerOrg(id); }
     ps.ral = ps.ral.filter((t) => S.turn - t < 6);
   }
@@ -431,8 +427,12 @@ function endTurn() {
   }
   // olay: önce vakti gelen zincirleme olay, yoksa rastgele gündem
   if (!election && S.turn > 1) {
-    const ci = S.chain.findIndex((c) => c.at <= S.turn);
-    if (ci >= 0) { const c = S.chain.splice(ci, 1)[0]; S.pendingEvent = { id: c.id, d: c.d }; }
+    let c = null;
+    for (let ci; !c && (ci = S.chain.findIndex((x) => x.at <= S.turn)) >= 0; ) {
+      const x = S.chain.splice(ci, 1)[0], ev = EVENTS.find((e) => e.id === x.id);
+      if (ev && ev.cond(x.d)) c = x; // koşulu bozulan zincir olayı sessizce düşer
+    }
+    if (c) S.pendingEvent = { id: c.id, d: c.d };
     else if (rngNext(S) < 0.45) { const ev = pickEvent(); if (ev) S.pendingEvent = ev; }
   }
   checkAchievements();
@@ -477,7 +477,7 @@ function updateEco(init) {
   const e = S.eco;
   if (!init) {
     let pol = ECO_POLICIES.find((p) => p.id === (S.president === "p" ? e.policy : "denge"));
-    const ekoSkill = party(S.president).leader.stats.eko;
+    const ekoSkill = S.president === "p" ? (PL().leader.stats.eko + hazineSkill()) / 2 : party(S.president).leader.stats.eko;
     const lw = S.laws ? lawEcoSum() : { dg: 0, di: 0, du: 0 };
     e.g = clamp(e.g + (3 - e.g) * 0.08 + gauss(S) * 0.35 + pol.dg + lw.dg + (ekoSkill - 5) * 0.01, -6, 9);
     e.inf = clamp(e.inf + (24 - e.inf) * 0.03 + gauss(S) * 1.1 + pol.di + lw.di * 4 - (ekoSkill - 5) * 0.04, 3, 120);
@@ -616,8 +616,8 @@ function applyGeneral(gen, pres1, pres2) {
   S.nextPres = { y: S.date.y + 5, m: S.date.m };
   S.govBill = null; S.nextGovBill = S.turn + 3;
   const wasPartner = inCoalition("p");
-  if (win === "p") { S.coalition = { gov: "p", partners: [] }; if (seatsOf("p") < 301) S.pendingEvent = { id: "koalisyon_kur", d: {} }; }
-  else formCoalitionAI(false);
+  if (win === "p") { if (prev !== "p" || !S.cabinet) S.cabinet = newCabinet(); S.coalition = { gov: "p", partners: [] }; if (seatsOf("p") < 301) S.pendingEvent = { id: "koalisyon_kur", d: {} }; }
+  else { S.cabinet = null; formCoalitionAI(false); }
   if (wasPartner && !inCoalition("p") && !(S.pendingEvent && S.pendingEvent.id === "koalisyon_teklif")) S.minBud = 0;
   S.history.push({ type: "genel", y: S.date.y, m: S.date.m, nat: gen.nat, seats: gen.seats, pres1: pres1.nat, pres2: pres2 ? pres2.nat : null, win });
   for (const P of S.parties) if (P.ai) P.base = clamp(P.base * 0.85 + P.brand * 0.15, 0.3, 1.4);
@@ -628,7 +628,7 @@ function applyGeneral(gen, pres1, pres2) {
 function applyLocal(loc) {
   for (const id of PLATES) {
     const ps = S.prov[id], w = loc.winners[id];
-    if (ps.mayor !== w) { ps.mayor = w; ps.hap = clamp(ps.hap * 0.6 + 50 * 0.4, 0, 100); if (w === "p") ps.bud = 0.5 + PROVS[id].pop / 1000; }
+    if (ps.mayor !== w) { ps.mayor = w; ps.hap = clamp(ps.hap * 0.6 + 50 * 0.4, 0, 100); if (w === "p") { ps.bud = 0.5 + PROVS[id].pop / 1000; ps.mName = personName(rngNext(S) < 0.35 ? "k" : "e"); ps.pol = "dengeli"; } }
   }
   S.lastLocal = loc.count;
   S.nextLocal = { y: S.date.y + 5, m: S.date.m };
@@ -878,6 +878,8 @@ function migrateSave(d) {
   if (!d.evLog) d.evLog = {};
   if (d.tut === undefined) d.tut = null;
   initPolitics(d);
+  if (!d.budget) d.budget = { yatirim: 40, sosyal: 25, hizmet: 25, borc: 10 };
+  if (d.cabinet === undefined) d.cabinet = null;
   return d;
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }

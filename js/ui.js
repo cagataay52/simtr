@@ -241,6 +241,7 @@ function dossierHTML(id) {
   if (mayor) h += `<div class="mayor-line"><div class="ava">${renderLogo(mayor, 40)}</div><div><b>Belediye: ${esc(mayor.name)}</b><small>Halkın memnuniyeti %${Math.round(ps.hap)}${ps.mayor === "p" ? ` · Bütçe ${fmtMoney(ps.bud)}` : ""}</small></div></div>`;
   h += `<div class="kv" style="margin-bottom:12px"><div><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
   h += `<div class="card"><h3>${icon("chart")} Anket</h3>${supportBars(ps.sh)}<h4>Halkın öncelikleri</h4><div class="issues">${st.issues.map((k) => `<span class="${P.issues.includes(k) ? "match" : ""}">${ISSUES[k]}</span>`).join("")}</div></div>`;
+  h += munCardHTML(id);
   // kampanya
   const off = ps.off >= 5 ? null : costOffice(id, ps.off + 1);
   const recent = ps.ral.filter((t) => S.turn - t < 3).length;
@@ -293,6 +294,7 @@ function countryHTML() {
     <p class="muted" style="margin-top:10px">Devlet bütçesi: <b class="num">${fmtMoney(S.stateBud)}</b>. Bir ile girip devlet yatırımı başlatabilirsin.</p>`;
   } else h += `<p class="muted" style="margin-top:10px">Ekonomi kötüleştikçe iktidar partisi oy kaybeder. Cumhurbaşkanı olursan ekonomi politikasını sen belirlersin.</p>`;
   h += `</div>`;
+  h += budgetCardHTML() + cabinetCardHTML();
   h += calendarCard();
   if (S.alliance) h += `<div class="card"><h3>${icon("hand")} İttifak</h3><p>${esc(party(S.alliance.with).name)} ile ittifaktasın. Ayrıntılar Meclis sekmesinde.</p></div>`;
   return h;
@@ -305,6 +307,7 @@ function partyHTML() {
   h += `<div class="card"><div class="leader-card"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem }, w: 120, h: 138 })}</div><div><h3>${esc(P.leader.name)}</h3><div class="muted">${P.leader.age} yaşında · ${bg.name} · ${PROVS[P.leader.birth].name} doğumlu</div><div class="muted" style="margin:4px 0 8px;font-size:14px">${bg.perk}</div>${STATS.map((s) => `<div class="statrow" style="padding:4px 0;border:0"><span>${s.name}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st[s.id] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div></div></div>`;
   h += `<div class="card"><h3>${icon("users")} Örgüt</h3><div class="kv"><div><div class="k">Üye</div><div class="v">${fmtInt(S.members)}</div></div><div><div class="k">Teşkilat</div><div class="v">${officeCount()}/81</div></div><div><div class="k">Belediye</div><div class="v">${mayorCount()}</div></div><div><div class="k">Milletvekili</div><div class="v">${S.parliament.p || 0}</div></div><div><div class="k">Marka</div><div class="v">${Math.round(P.brand * 100)}</div></div><div><div class="k">İmza</div><div class="v">${fmtInt(S.sigs)}</div></div></div>
   <h4>Program başlıkları</h4><div class="issues">${P.issues.map((k) => `<span class="match">${ISSUES[k]}</span>`).join("")}</div></div>`;
+  h += myMunsHTML();
   if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div><div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
   h += `<div class="card"><h3>${icon("trophy")} Hedefler</h3><div class="ach">${ACHIEVEMENTS.map((a) => `<div class="${S.ach[a.id] !== undefined ? "got" : ""}"><b>${a.name}</b>${a.desc}</div>`).join("")}</div></div>`;
   return h;
@@ -382,6 +385,7 @@ function onPanelClick(e) {
   let r = null;
   if (a === "sel") { selectProvince(+b.dataset.id, true); return; }
   if (meclisClick(a, b)) return;
+  if (govClick(a, b)) return;
   if (a === "rally") r = actRally(id);
   else if (a === "door") r = actDoor(id);
   else if (a === "ad") r = actAd(id);
