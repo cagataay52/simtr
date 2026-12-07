@@ -71,7 +71,22 @@ function setupPWA() {
   });
 }
 
+/* Çift dokunma ve iki parmakla sayfa büyütmeyi engelle (haritanın kendi yakınlaştırması çalışmaya devam eder) */
+function lockZoom() {
+  const block = (e) => e.preventDefault();
+  ["gesturestart", "gesturechange", "gestureend"].forEach((t) => document.addEventListener(t, block, { passive: false }));
+  document.addEventListener("touchmove", (e) => { if (e.touches.length > 1 && !e.target.closest(".map-host")) e.preventDefault(); }, { passive: false });
+  let last = 0;
+  document.addEventListener("touchend", (e) => {
+    const now = e.timeStamp;
+    if (now - last < 350 && e.touches.length === 0 && !e.target.closest("button, a, input, select, textarea, label, [role=button], .map-host, .choice")) e.preventDefault();
+    last = now;
+  }, { passive: false });
+  document.addEventListener("dblclick", (e) => { if (!e.target.closest("input, textarea")) e.preventDefault(); }, { passive: false });
+}
+
 function boot(hotData) {
+  lockZoom();
   const ld = document.getElementById("boot"); if (ld) ld.remove();
   $("#btnNew").addEventListener("click", () => { SFX.init(); SFX.click(); newGameFlow(); });
   $("#btnSaves").addEventListener("click", () => { SFX.init(); SFX.click(); openSaves("load"); });
