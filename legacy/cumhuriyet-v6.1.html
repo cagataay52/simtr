@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1320" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Cumhuriyet" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>CUMHURİYET: YÜZYILIN MİMARI v6.1</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-deep: #0b1320;
+      --navy-card: #131e33;
+      --navy-glass: rgba(17, 27, 46, 0.94);
+      --gold: #d4af37;
+      --gold-bright: #f3d06b;
+      --gold-border: rgba(212, 175, 55, 0.32);
+      --parchment: #f4ead5;
+      --parchment-2: #e5d5b5;
+      --parchment-border: #bfa87e;
+      --ink: #1c1917;
+      --party-color: #b91c1c;
+      --party-secondary: #f3d06b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--navy-deep);
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, sans-serif;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+
+    button, a, input, select, .btn-tac, .tab, .modal, svg {
+      touch-action: manipulation;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .font-cinzel { font-family: 'Cinzel', serif; }
+    .font-serif-state { font-family: 'Playfair Display', Georgia, serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    .war-panel {
+      background: var(--navy-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(243, 208, 107, 0.12);
+    }
+
+    .party-bg { background-color: var(--party-color); }
+    .party-border { border-color: var(--party-color); }
+    .party-text { color: var(--party-secondary); }
+
+    .parchment {
+      background-color: var(--parchment);
+      background-image:
+        radial-gradient(rgba(139, 109, 63, 0.08) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 253, 247, 0.78) 0%, rgba(229, 213, 181, 0.72) 100%);
+      background-size: 16px 16px, 100% 100%;
+      color: var(--ink);
+      border: 2px solid var(--parchment-border);
+      box-shadow: 0 22px 56px rgba(0, 0, 0, 0.8), inset 0 0 36px rgba(139, 109, 63, 0.16);
+    }
+
+    .mit-folder {
+      background-color: #e8dcc0;
+      background-image: repeating-linear-gradient(0deg, rgba(28,25,23,0.03) 0px, rgba(28,25,23,0.03) 1px, transparent 1px, transparent 22px);
+      color: #1c1917;
+      border: 2px solid #a89670;
+      box-shadow: 0 22px 56px rgba(0,0,0,0.85);
+    }
+
+    .newsprint {
+      background-color: #efe7d6;
+      color: #18181b;
+      border: 2px solid #a8a29e;
+      box-shadow: 0 22px 56px rgba(0,0,0,0.85);
+    }
+
+    .crisis-panel {
+      background: linear-gradient(180deg, #2c080d 0%, #140507 100%);
+      border: 2px solid #ef4444;
+      box-shadow: 0 0 44px rgba(220, 38, 38, 0.45);
+    }
+
+    .scroll-touch {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    .custom-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .custom-scroll::-webkit-scrollbar-track { background: rgba(11, 19, 32, 0.35); }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 99px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .btn-tac { transition: transform 0.12s ease, opacity 0.15s ease; cursor: pointer; }
+    .btn-tac:active { transform: scale(0.96); }
+
+    #map-stage {
+      touch-action: none;
+      background: radial-gradient(circle at 50% 45%, #162b4d 0%, #0b1320 72%, #050912 100%);
+    }
+
+    .province-path {
+      stroke: rgba(11, 19, 32, 0.85);
+      stroke-width: 0.75px;
+      transition: fill 0.25s ease, stroke 0.15s ease;
+      cursor: pointer;
+    }
+    .province-path:hover { stroke: #f3d06b; stroke-width: 1.5px; filter: brightness(1.14); }
+    .province-selected { stroke: #fde047 !important; stroke-width: 2.2px !important; filter: drop-shadow(0 0 7px rgba(212,175,55,0.85)); }
+    .province-route { stroke: var(--party-secondary) !important; stroke-width: 2.3px !important; }
+
+    @keyframes slideUp { from { transform: translateY(28px) scale(0.98); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    .anim-enter { animation: slideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.5) rotate(-18deg); opacity: 0; }
+      65% { transform: scale(0.92) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-9deg); opacity: 0.96; }
+    }
+    .stamp-slam { animation: stampSlam 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes drawSig { from { stroke-dashoffset: 380; } to { stroke-dashoffset: 0; } }
+    .sig-path { stroke-dasharray: 380; stroke-dashoffset: 380; animation: drawSig 0.6s ease-out forwards; }
+
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    .yht-flow { stroke-dasharray: 7 7; animation: dashFlow 1.1s linear infinite; }
+    .air-flow { stroke-dasharray: 3 8; animation: dashFlow 2.4s linear infinite; }
+    .bus-flow { stroke-dasharray: 6 6; animation: dashFlow 0.85s linear infinite; }
+
+    @keyframes faultPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    .fault-line { animation: faultPulse 2s ease-in-out infinite; filter: drop-shadow(0 0 5px #ef4444); }
+
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .turbine-spin { transform-box: fill-box; transform-origin: center; animation: spinSlow 4s linear infinite; }
+
+    @keyframes seaDrift { 0%, 100% { transform: translateX(0px); opacity: 0.2; } 50% { transform: translateX(12px); opacity: 0.36; } }
+    .sea-wave { animation: seaDrift 6s ease-in-out infinite; }
+
+    @keyframes cloudGlide {
+      0% { transform: translate(-120px, -16px); opacity: 0; }
+      15% { opacity: 0.16; }
+      85% { opacity: 0.14; }
+      100% { transform: translate(620px, 38px); opacity: 0; }
+    }
+    .cloud-shadow { animation: cloudGlide 28s linear infinite; }
+
+    @keyframes snowFall {
+      0% { transform: translate(0, -10px); opacity: 0; }
+      15% { opacity: 0.85; }
+      90% { opacity: 0.7; }
+      100% { transform: translate(-18px, 140px); opacity: 0; }
+    }
+    .snow-flake { animation: snowFall 5.5s linear infinite; }
+
+    @keyframes fireworkPop {
+      0% { transform: scale(0.15); opacity: 1; }
+      65% { transform: scale(1.45); opacity: 0.9; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    .fw-burst { transform-box: fill-box; transform-origin: center; animation: fireworkPop 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes radarPing {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+    .radar-ring { transform-box: fill-box; transform-origin: center; animation: radarPing 1.8s ease-out infinite; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. PARTİ KURULUŞ STÜDYOSU & LİDER PROFİLİ ==================== -->
+  <div id="setup-screen" class="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-5 bg-[#060b15] scroll-touch">
+    <div class="absolute inset-0 pointer-events-none opacity-40"
+         style="background: radial-gradient(circle at 15% 15%, var(--party-color) 0%, transparent 48%), radial-gradient(circle at 85% 85%, rgba(212,175,55,0.3) 0%, transparent 48%);"></div>
+
+    <div class="relative w-full max-w-2xl war-panel rounded-3xl p-4 sm:p-6 my-auto max-h-[94dvh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-[#d4af37]/25 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div id="wiz-mini-flag" class="w-11 h-8 rounded-lg overflow-hidden border border-[#d4af37] shrink-0 shadow"></div>
+          <div class="min-w-0">
+            <div class="text-[9px] font-bold tracking-[0.2em] uppercase text-[#f3d06b]">CUMHURİYET: YÜZYILIN MİMARI v6.1</div>
+            <h1 class="font-cinzel text-sm sm:text-lg font-black text-[#f4ead5] truncate">PARTİ & LİDER KURULUŞ STÜDYOSU</h1>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-pwa-wiz" class="btn-tac px-2.5 py-2 rounded-xl bg-[#0b1320] border border-[#d4af37]/50 text-[#f3d06b] text-[10px] font-extrabold shadow">📲 Yükle</button>
+          <button id="btn-continue" class="hidden btn-tac px-3 py-2 rounded-xl bg-emerald-700 border border-emerald-300/50 text-white text-[11px] font-extrabold shadow">▶ Devam Et</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-1.5 py-2.5 shrink-0">
+        <button data-step="0" class="wiz-tab btn-tac py-2 rounded-xl text-[11px] font-extrabold border border-[#f3d06b] party-bg text-white">1. Mod & Kimlik</button>
+        <button data-step="1" class="wiz-tab btn-tac py-2 rounded-xl text-[11px] font-bold border border-slate-700 bg-[#0b1320] text-slate-300">2. Bayrak & Tüzük</button>
+        <button data-step="2" class="wiz-tab btn-tac py-2 rounded-xl text-[11px] font-bold border border-slate-700 bg-[#0b1320] text-slate-300">3. Lider Profili</button>
+      </div>
+
+      <div id="wiz-body" class="flex-1 scroll-touch custom-scroll pr-1 space-y-3"></div>
+
+      <div class="pt-3 mt-2 border-t border-[#d4af37]/25 flex items-center justify-between gap-2 shrink-0">
+        <button id="wiz-prev" class="btn-tac px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">← Geri</button>
+        <div class="flex gap-2">
+          <button id="wiz-next" class="btn-tac px-5 py-2.5 rounded-xl bg-[#d4af37] text-[#0b1320] text-xs font-extrabold">İleri →</button>
+          <button id="wiz-launch" class="hidden btn-tac px-5 py-2.5 rounded-xl party-bg border border-[#f3d06b] text-white font-cinzel text-xs font-black tracking-wider shadow-xl">🏛️ SİYASETE ATIL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ANA OYUN KABUĞU ==================== -->
+  <div id="game-shell" class="hidden flex flex-col w-full h-[100dvh] overflow-hidden bg-[#0b1320]">
+
+    <!-- ÜST HUD -->
+    <header class="war-panel z-30 px-2.5 pt-2 pb-1.5 shrink-0 border-x-0 border-t-0" style="border-bottom: 2px solid var(--party-color);">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="hud-flag" class="w-10 h-7 rounded-md overflow-hidden border border-[#d4af37] shrink-0 shadow"></div>
+          <div class="leading-tight min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="hud-date" class="font-cinzel text-xs sm:text-sm font-bold text-[#f4ead5] truncate">❄️ Ocak 2026</span>
+              <span id="hud-role-badge" class="px-1.5 py-0.5 rounded text-[9px] font-extrabold party-bg text-white">İKTİDAR</span>
+            </div>
+            <div id="hud-election" class="font-mono-code text-[10px] font-bold text-[#f3d06b] truncate">Yerel: 18 Ay • CB: 30 Ay</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1">
+          <button id="badge-mit" title="Gizli MİT Dosyası" class="hidden btn-tac px-2 h-8 rounded-lg bg-amber-900/90 border border-amber-400 text-[10px] font-extrabold text-amber-200 animate-pulse">📁</button>
+          <button id="badge-news" title="Cumhuriyet Postası" class="hidden btn-tac px-2 h-8 rounded-lg bg-[#f4ead5] border border-[#d4af37] text-[10px] font-extrabold text-[#1c1917]">📰</button>
+          <button id="badge-crisis" title="AFAD Kriz Masası" class="hidden btn-tac px-2 h-8 rounded-lg bg-red-700 border border-red-300 text-[10px] font-extrabold text-white animate-pulse">🚨</button>
+
+          <button id="btn-advance" class="btn-tac px-2.5 h-8 rounded-xl party-bg border border-[#f3d06b]/70 text-white text-[11px] font-extrabold shadow">İlerle ▶</button>
+          <button id="btn-pwa-hud" title="Uygulama Olarak Yükle" class="btn-tac w-8 h-8 rounded-xl bg-[#060b15] border border-[#d4af37]/40 flex items-center justify-center text-xs text-[#f3d06b]">📲</button>
+          <button id="btn-mute" title="Ses" class="btn-tac w-8 h-8 rounded-xl bg-[#060b15] border border-[#d4af37]/30 flex items-center justify-center text-xs">🔊</button>
+          <button id="btn-settings" title="Ayarlar" class="btn-tac w-8 h-8 rounded-xl bg-[#060b15] border border-[#d4af37]/30 flex items-center justify-center text-xs">⚙️</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-1.5 mt-1.5">
+        <div class="bg-[#060b15]/90 rounded-xl px-2 py-1 border border-slate-800">
+          <div id="hud-treasury-lbl" class="text-[9px] uppercase text-slate-400 font-semibold">Hazine</div>
+          <div id="hud-treasury" class="font-mono-code text-xs font-bold text-emerald-400 truncate">240 M₺</div>
+        </div>
+        <div class="bg-[#060b15]/90 rounded-xl px-2 py-1 border border-slate-800">
+          <div class="text-[9px] uppercase text-slate-400 font-semibold">Ulusal Oy</div>
+          <div id="hud-support" class="font-mono-code text-xs font-bold party-text truncate">%38.5</div>
+        </div>
+        <div class="bg-[#060b15]/90 rounded-xl px-2 py-1 border border-slate-800">
+          <div class="text-[9px] uppercase text-slate-400 font-semibold">Enf / USD</div>
+          <div id="hud-macro" class="font-mono-code text-xs font-bold text-[#f3d06b] truncate">%24 | 35₺</div>
+        </div>
+        <div class="bg-[#060b15]/90 rounded-xl px-2 py-1 border border-slate-800">
+          <div class="text-[9px] uppercase text-slate-400 font-semibold">Belediye</div>
+          <div id="hud-munis" class="font-mono-code text-xs font-bold text-sky-400 truncate">32/81 İl</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="relative flex-1 overflow-hidden">
+
+      <!-- 1. CANLI 81 İL HARİTASI -->
+      <div id="map-stage" class="relative w-full h-full overflow-hidden">
+        <svg id="turkey-map-svg" class="w-full h-full block"></svg>
+
+        <!-- 6 Harita Lensi -->
+        <div class="absolute top-2.5 left-2.5 right-14 z-10 flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          <button data-lens="belediye" class="lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold party-bg text-white border border-[#f3d06b]/70 shadow">🏛️ Belediyeler</button>
+          <button data-lens="support" class="lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold war-panel text-slate-200">🗳️ Oy Oranı</button>
+          <button data-lens="dev" class="lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold war-panel text-slate-200">🏗️ Gelişim</button>
+          <button data-lens="gdp" class="lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold war-panel text-slate-200">💰 GSYİH</button>
+          <button data-lens="disaster" class="lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold war-panel text-rose-300">🌋 Afet Riski</button>
+          <button data-lens="night" class="lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold war-panel text-amber-300">✨ Gece Işıkları</button>
+        </div>
+
+        <button id="btn-open-search" class="btn-tac absolute top-2.5 right-2.5 z-10 war-panel w-9 h-9 rounded-xl text-sm flex items-center justify-center text-[#f3d06b] shadow-lg">🔍</button>
+
+        <!-- Miting Otobüsü Rota Planlayıcı -->
+        <div id="bus-planner-bar" class="hidden absolute top-14 left-2.5 right-2.5 z-10 war-panel rounded-2xl p-2.5 border border-[#f3d06b]/70 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[11px] font-extrabold text-[#f3d06b]">🚌 MİTİNG OTOBÜSÜ ROTASI (3 İl Seçin)</div>
+            <div id="bus-route-text" class="text-[10px] text-slate-300 truncate">Haritadan illere dokunun...</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button id="btn-bus-cancel" class="btn-tac px-2.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-[10px] font-bold">İptal</button>
+            <button id="btn-bus-go" class="btn-tac px-3 py-1.5 rounded-xl party-bg border border-[#f3d06b] text-white text-[10px] font-extrabold">OTOBÜSÜ KALDIR</button>
+          </div>
+        </div>
+
+        <!-- Alt Sol: Miting & Lejant -->
+        <div class="absolute bottom-3 left-3 z-10 flex flex-col gap-1.5 max-w-[74%]">
+          <button id="btn-toggle-bus" class="btn-tac self-start px-3 py-1.5 rounded-xl party-bg border border-[#f3d06b]/70 text-[11px] font-extrabold text-white shadow-lg flex items-center gap-1.5">
+            <span>🚌</span> <span>Miting Turu Planla</span>
+          </button>
+          <div id="map-legend" class="war-panel px-2.5 py-1 rounded-xl text-[10px] text-slate-200 flex flex-wrap items-center gap-2"></div>
+        </div>
+
+        <!-- Alt Sağ: Hava Efekti & Zoom -->
+        <div class="absolute bottom-3 right-3 z-10 flex flex-col gap-1.5">
+          <button id="btn-weather-toggle" title="Mevsim & Bulut Efektleri" class="btn-tac w-9 h-9 rounded-xl war-panel text-sky-300 font-bold text-xs flex items-center justify-center border border-sky-400/40">☁️</button>
+          <button id="btn-zoom-in" class="btn-tac w-9 h-9 rounded-xl war-panel text-[#f4ead5] font-black text-base flex items-center justify-center">+</button>
+          <button id="btn-zoom-out" class="btn-tac w-9 h-9 rounded-xl war-panel text-[#f4ead5] font-black text-base flex items-center justify-center">−</button>
+          <button id="btn-zoom-reset" class="btn-tac w-9 h-9 rounded-xl war-panel text-[#f3d06b] font-bold text-xs flex items-center justify-center">⌖</button>
+        </div>
+      </div>
+
+      <!-- 2. SEKMELER -->
+      <div id="tab-panel" class="hidden absolute inset-0 z-20 bg-[#0b1320]/98 backdrop-blur-md scroll-touch custom-scroll p-3 sm:p-5 pb-20">
+        <div id="tab-inner" class="max-w-3xl mx-auto"></div>
+      </div>
+
+      <!-- 81 İL ARAMA MODALI -->
+      <div id="search-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+        <div class="anim-enter w-full max-w-lg max-h-[82dvh] war-panel rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden">
+          <div class="p-3 border-b border-[#d4af37]/25 flex items-center gap-2 shrink-0">
+            <input id="inp-city-search" type="text" placeholder="İl adı veya plaka ara (örn: 34, İstanbul)..."
+                   class="flex-1 min-h-[40px] px-3 rounded-xl bg-[#060b15] border border-[#d4af37]/30 text-xs text-white focus:outline-none" />
+            <button id="btn-close-search" class="btn-tac w-9 h-9 rounded-xl bg-slate-800 text-slate-300 font-bold">✕</button>
+          </div>
+          <div id="city-search-list" class="p-3 scroll-touch custom-scroll grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- İL DOSYASI (BOTTOM SHEET) -->
+      <div id="dossier-backdrop" class="hidden fixed inset-0 z-30 bg-black/65 backdrop-blur-[2px] flex items-end justify-center">
+        <div class="anim-enter w-full max-w-2xl max-h-[88dvh] war-panel rounded-t-3xl flex flex-col overflow-hidden border-t-2 border-[#d4af37]/60">
+          <div class="relative h-32 w-full shrink-0 overflow-hidden bg-[#060b15] border-b border-[#d4af37]/30">
+            <div id="dos-skyline" class="absolute inset-0 w-full h-full"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0b1320] via-[#0b1320]/40 to-transparent"></div>
+            <button id="btn-close-dossier" class="btn-tac absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-xl bg-[#060b15]/85 border border-slate-700 text-slate-200 font-bold">✕</button>
+            <div class="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2 z-10">
+              <div class="flex items-center gap-2 min-w-0">
+                <div id="dos-plate" class="font-mono-code w-9 h-9 rounded-xl party-bg border border-[#f3d06b] text-white font-black text-sm flex items-center justify-center shrink-0">34</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h2 id="dos-name" class="font-cinzel text-base font-black text-[#f4ead5] truncate">İstanbul</h2>
+                    <span id="dos-metro-badge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-[#d4af37] text-[#0b1320]">★ BÜYÜKŞEHİR</span>
+                  </div>
+                  <div id="dos-sub" class="text-[10px] text-amber-200/90 truncate"></div>
+                </div>
+              </div>
+              <div id="dos-mayor-badge" class="flex items-center gap-1.5 px-2 py-1 rounded-xl text-[10px] font-bold border shrink-0"></div>
+            </div>
+          </div>
+          <div id="dossier-body" class="p-3 scroll-touch custom-scroll space-y-3"></div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- 5 SEKMELİ ALT NAVİGASYON -->
+    <nav class="war-panel z-30 border-x-0 border-b-0 px-1.5 py-1.5 shrink-0">
+      <div class="grid grid-cols-5 gap-1 max-w-2xl mx-auto">
+        <button data-tab="map" class="nav-btn btn-tac min-h-[46px] flex flex-col items-center justify-center rounded-xl party-bg text-white border border-[#f3d06b]/60">
+          <span class="text-sm leading-none">🗺️</span><span class="text-[10px] font-bold mt-1">Harita</span>
+        </button>
+        <button data-tab="politics" class="nav-btn btn-tac min-h-[46px] flex flex-col items-center justify-center rounded-xl text-slate-400">
+          <span class="text-sm leading-none">🧭</span><span class="text-[10px] font-bold mt-1">Siyaset</span>
+        </button>
+        <button data-tab="economy" class="nav-btn btn-tac min-h-[46px] flex flex-col items-center justify-center rounded-xl text-slate-400">
+          <span class="text-sm leading-none">🏦</span><span class="text-[10px] font-bold mt-1">Ekonomi</span>
+        </button>
+        <button data-tab="diplomacy" class="nav-btn btn-tac min-h-[46px] flex flex-col items-center justify-center rounded-xl text-slate-400">
+          <span class="text-sm leading-none">📜</span><span class="text-[10px] font-bold mt-1">Diplomasi</span>
+        </button>
+        <button data-tab="media" class="nav-btn btn-tac min-h-[46px] flex flex-col items-center justify-center rounded-xl text-slate-400">
+          <span class="text-sm leading-none">📰</span><span class="text-[10px] font-bold mt-1">Kriz/Medya</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- GENEL MODAL KONTEYNERİ -->
+  <div id="modal-root" class="hidden fixed inset-0 z-50 bg-black/84 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4 scroll-touch"></div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl war-panel border border-[#f3d06b]/70 text-xs font-bold text-[#f4ead5] shadow-2xl text-center max-w-[90vw]"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================================
+     1. GÜVENLİ WEB AUDIO SENTEZLEYİCİ
+     ========================================================================= */
+  const SFX = {
+    ctx: null,
+    muted: false,
+    init() {
+      try {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      } catch (e) {}
+    },
+    tone(freq, dur = 0.08, type = "sine", vol = 0.06, delay = 0) {
+      if (this.muted) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const o = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        g.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.0008, this.ctx.currentTime + delay + dur);
+        o.connect(g);
+        g.connect(this.ctx.destination);
+        o.start(this.ctx.currentTime + delay);
+        o.stop(this.ctx.currentTime + delay + dur);
+      } catch (e) {}
+    },
+    click() { this.tone(540, 0.035, "triangle", 0.04); },
+    paper() {
+      if (this.muted) return;
+      try {
+        this.init();
+        if (!this.ctx) return;
+        const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.12, this.ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.35));
+        const src = this.ctx.createBufferSource();
+        const flt = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        flt.type = "bandpass"; flt.frequency.value = 1700; g.gain.value = 0.07;
+        src.buffer = buf; src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
+        src.start();
+      } catch (e) {}
+    },
+    pen() {
+      this.tone(920, 0.04, "sine", 0.025, 0);
+      this.tone(1140, 0.05, "sine", 0.02, 0.06);
+      this.tone(860, 0.05, "sine", 0.02, 0.12);
+    },
+    stamp() {
+      this.tone(100, 0.14, "sawtooth", 0.12, 0);
+      this.tone(58, 0.2, "sine", 0.16, 0.02);
+    },
+    klaxon() {
+      this.tone(440, 0.18, "sawtooth", 0.08, 0);
+      this.tone(330, 0.22, "sawtooth", 0.08, 0.2);
+    },
+    firework() {
+      this.tone(720, 0.08, "sine", 0.05, 0);
+      this.tone(1180, 0.12, "triangle", 0.06, 0.09);
+      this.tone(1520, 0.16, "sine", 0.05, 0.16);
+    },
+    ribbon() {
+      this.tone(1200, 0.05, "sawtooth", 0.06, 0);
+      this.playAnthem(state ? state.anthem : "symphonic");
+    },
+    playAnthem(style = "symphonic") {
+      const melodies = {
+        symphonic: [[392,0.16,"triangle",0],[523.25,0.18,"triangle",0.16],[659.25,0.18,"triangle",0.34],[783.99,0.34,"triangle",0.52]],
+        electro: [[440,0.1,"sawtooth",0],[554.37,0.1,"sawtooth",0.11],[659.25,0.1,"sawtooth",0.22],[880,0.28,"sawtooth",0.33]],
+        anadolu: [[293.66,0.16,"triangle",0],[329.63,0.14,"triangle",0.16],[349.23,0.16,"triangle",0.30],[440,0.28,"triangle",0.46],[392,0.22,"triangle",0.74]]
+      };
+      (melodies[style] || melodies.symphonic).forEach(n => this.tone(n[0], n[1], n[2], 0.07, n[3]));
+    }
+  };
+
+  /* =========================================================================
+     2. SABİT VERİLER (81 İL, YATIRIMLAR, DİPLOMASİ, KABİNE, KARARNAMELER)
+     ========================================================================= */
+  const SAVE_KEY = "cumhuriyet_v61_save";
+  const MONTHS = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+  const METRO_PLATES = new Set([1,6,7,9,10,16,20,21,25,26,27,31,33,34,35,38,41,42,44,45,46,47,48,52,54,55,59,61,63,65]);
+  const SPOTLIGHT_METROS = [34, 6, 35, 16, 7, 1, 42, 27];
+  const SNOW_PLATES = new Set([4,6,8,12,13,14,18,23,24,25,29,30,36,37,38,40,42,44,49,50,51,58,60,62,65,66,68,69,70,71,75,76,78]);
+  const AIRPORT_HUBS = [[34,6],[34,35],[34,7],[6,61],[6,27],[34,25],[35,7]];
+
+  const CURATED_PALETTES = [
+    { name:"Cumhuriyet", primary:"#b91c1c", accent:"#f3d06b" },
+    { name:"Turkuaz", primary:"#0891b2", accent:"#fef08a" },
+    { name:"Zümrüt", primary:"#059669", accent:"#fde047" },
+    { name:"Bozkır", primary:"#d97706", accent:"#fef3c7" },
+    { name:"Boğaz", primary:"#1d4ed8", accent:"#93c5fd" },
+    { name:"Asil Mor", primary:"#7c3aed", accent:"#f5d0fe" },
+    { name:"Bordo", primary:"#881337", accent:"#fda4af" },
+    { name:"İndigo", primary:"#4338ca", accent:"#c7d2fe" },
+    { name:"Orman", primary:"#15803d", accent:"#bbf7d0" },
+    { name:"Bakır", primary:"#c2410c", accent:"#fed7aa" }
+  ];
+
+  const FLAG_PATTERNS = [
+    { id:"solid", name:"Düz" }, { id:"vsplit", name:"Dikey" },
+    { id:"hsplit", name:"Yatay" }, { id:"diag", name:"Çapraz" }, { id:"quarter", name:"Dörtlü" }
+  ];
+  const FLAG_FRAMES = [
+    { id:"circle", name:"Daire" }, { id:"shield", name:"Kalkan" },
+    { id:"stars", name:"Yıldızlı" }, { id:"none", name:"Çerçevesiz" }
+  ];
+  const FLAG_ICONS = [
+    { id:"torch", name:"Meşale" }, { id:"wheat", name:"Başak" }, { id:"sun", name:"Güneş" },
+    { id:"gear", name:"Dişli" }, { id:"crescent", name:"Hilal" },
+    { id:"olive", name:"Zeytin" }, { id:"eagle", name:"Kartal" }, { id:"scales", name:"Terazi" }
+  ];
+
+  const DOCTRINES = [
+    { id:"tech", name:"Teknoloji Atılımı", icon:"💻", desc:"Teknokent -%15, Gençler +8", compass:[15, 22], seg:{ gencler:8, beyaz:6 } },
+    { id:"social", name:"Sosyal Devlet", icon:"🤝", desc:"Emekli & Kamu +8", compass:[-28, 10], seg:{ emekli:8, kamu:8 } },
+    { id:"agri", name:"Tarım & Üretim", icon:"🌾", desc:"Çiftçi +10, Enf -%1.5", compass:[-12, -14], seg:{ ciftci:10, esnaf:5 } },
+    { id:"market", name:"Serbest Piyasa", icon:"📈", desc:"Sanayici +10, +35 M₺", compass:[32, 6], seg:{ sanayi:10, beyaz:5 } },
+    { id:"green", name:"Yeşil Dönüşüm", icon:"🌿", desc:"Enerji +%20, Gençler +6", compass:[-5, 26], seg:{ gencler:7, beyaz:6 } },
+    { id:"defense", name:"Güçlü Savunma", icon:"🛡️", desc:"Diplomasi +8, +4 M₺/ay", compass:[4, -18], seg:{ kamu:6, sanayi:6 } }
+  ];
+
+  const BACKGROUNDS = [
+    { id:"mayor", name:"Eski Büyükşehir Başkanı", icon:"🏙️", desc:"Yerel oy +%4, Belediye yatırımı -%15" },
+    { id:"econ", name:"Ekonomist", icon:"📊", desc:"TCMB güveni, Enflasyon -%2" },
+    { id:"diplomat", name:"Kariyer Diplomatı", icon:"🌍", desc:"Zirve antlaşma kabul +%18" },
+    { id:"engineer", name:"Savunma Mühendisi", icon:"🚀", desc:"Mega Proje & Teknokent -%20" }
+  ];
+
+  const VOTER_SEGMENTS = [
+    { id:"gencler", name:"Gençler", icon:"🎧" },
+    { id:"emekli", name:"Emekliler", icon:"🧓" },
+    { id:"ciftci", name:"Çiftçiler", icon:"🌾" },
+    { id:"esnaf", name:"Esnaf & KOBİ", icon:"🏪" },
+    { id:"beyaz", name:"Beyaz Yaka", icon:"💼" },
+    { id:"sanayi", name:"Sanayiciler", icon:"🏭" },
+    { id:"kamu", name:"Kamu Çalışanları", icon:"🏛️" }
+  ];
+
+  // [plate, name, region, lat, lng, pop(M), gdpIdx, terrain, riskType, riskScore, socioProfile]
+  const RAW_81 = [
+    [1,"Adana","Akdeniz",37.00,35.32,2.27,72,"coastal","seismic",78,"ind"],[2,"Adıyaman","Güneydoğu Anadolu",37.76,38.28,0.61,48,"plateau","seismic",86,"agri"],
+    [3,"Afyonkarahisar","Ege",38.75,30.54,0.75,58,"plateau","seismic",65,"agri"],[4,"Ağrı","Doğu Anadolu",39.72,43.05,0.51,40,"mountain","seismic",70,"east"],
+    [5,"Amasya","Karadeniz",40.65,35.83,0.34,52,"mountain","seismic",80,"agri"],[6,"Ankara","İç Anadolu",39.93,32.86,5.80,92,"metro","drought",55,"metro"],
+    [7,"Antalya","Akdeniz",36.89,30.71,2.70,85,"coastal","fire",84,"coast"],[8,"Artvin","Karadeniz",41.18,41.82,0.17,50,"mountain","fire",42,"east"],
+    [9,"Aydın","Ege",37.85,27.84,1.16,68,"coastal","seismic",82,"coast"],[10,"Balıkesir","Marmara",39.65,27.88,1.27,69,"coastal","seismic",80,"coast"],
+    [11,"Bilecik","Marmara",40.14,29.98,0.23,60,"plateau","seismic",75,"ind"],[12,"Bingöl","Doğu Anadolu",38.88,40.50,0.28,43,"mountain","seismic",90,"east"],
+    [13,"Bitlis","Doğu Anadolu",38.40,42.11,0.35,44,"mountain","seismic",76,"east"],[14,"Bolu","Karadeniz",40.73,31.61,0.32,63,"mountain","seismic",88,"agri"],
+    [15,"Burdur","Akdeniz",37.72,30.29,0.27,56,"plateau","seismic",74,"agri"],[16,"Bursa","Marmara",40.19,29.06,3.21,86,"metro","seismic",88,"ind"],
+    [17,"Çanakkale","Marmara",40.15,26.41,0.57,67,"coastal","fire",82,"coast"],[18,"Çankırı","İç Anadolu",40.60,33.61,0.20,50,"plateau","seismic",72,"agri"],
+    [19,"Çorum","Karadeniz",40.55,34.95,0.53,58,"plateau","drought",56,"agri"],[20,"Denizli","Ege",37.77,29.09,1.06,74,"plateau","seismic",82,"ind"],
+    [21,"Diyarbakır","Güneydoğu Anadolu",37.91,40.24,1.82,58,"plateau","drought",74,"east"],[22,"Edirne","Marmara",41.68,26.56,0.42,64,"plateau","drought",48,"agri"],
+    [23,"Elazığ","Doğu Anadolu",38.67,39.22,0.60,55,"mountain","seismic",88,"east"],[24,"Erzincan","Doğu Anadolu",39.75,39.49,0.24,52,"mountain","seismic",92,"east"],
+    [25,"Erzurum","Doğu Anadolu",39.90,41.27,0.75,56,"mountain","seismic",76,"east"],[26,"Eskişehir","İç Anadolu",39.77,30.52,0.92,78,"plateau","drought",58,"metro"],
+    [27,"Gaziantep","Güneydoğu Anadolu",37.06,37.38,2.16,79,"metro","seismic",84,"ind"],[28,"Giresun","Karadeniz",40.91,38.39,0.46,53,"coastal","fire",40,"agri"],
+    [29,"Gümüşhane","Karadeniz",40.46,39.48,0.15,46,"mountain","seismic",55,"east"],[30,"Hakkari","Doğu Anadolu",37.57,43.74,0.28,39,"mountain","seismic",78,"east"],
+    [31,"Hatay","Akdeniz",36.20,36.16,1.55,66,"coastal","seismic",94,"ind"],[32,"Isparta","Akdeniz",37.76,30.55,0.45,60,"plateau","seismic",70,"agri"],
+    [33,"Mersin","Akdeniz",36.80,34.63,1.94,76,"coastal","fire",76,"coast"],[34,"İstanbul","Marmara",41.01,28.98,15.90,99,"metro","seismic",95,"metro"],
+    [35,"İzmir","Ege",38.42,27.14,4.48,89,"coastal","seismic",90,"metro"],[36,"Kars","Doğu Anadolu",40.60,43.10,0.28,46,"mountain","seismic",64,"east"],
+    [37,"Kastamonu","Karadeniz",41.38,33.78,0.39,53,"mountain","seismic",68,"agri"],[38,"Kayseri","İç Anadolu",38.73,35.49,1.45,73,"mountain","drought",62,"ind"],
+    [39,"Kırklareli","Marmara",41.73,27.22,0.38,65,"plateau","drought",44,"agri"],[40,"Kırşehir","İç Anadolu",39.15,34.17,0.25,53,"plateau","drought",66,"agri"],
+    [41,"Kocaeli","Marmara",40.77,29.92,2.10,91,"coastal","seismic",92,"ind"],[42,"Konya","İç Anadolu",37.87,32.48,2.32,74,"plateau","drought",86,"agri"],
+    [43,"Kütahya","Ege",39.42,29.98,0.58,60,"plateau","seismic",76,"agri"],[44,"Malatya","Doğu Anadolu",38.35,38.31,0.75,59,"plateau","seismic",88,"agri"],
+    [45,"Manisa","Ege",38.61,27.43,1.47,77,"plateau","seismic",84,"ind"],[46,"Kahramanmaraş","Akdeniz",37.58,36.94,1.12,62,"mountain","seismic",92,"ind"],
+    [47,"Mardin","Güneydoğu Anadolu",37.31,40.74,0.89,54,"plateau","drought",78,"east"],[48,"Muğla","Ege",37.21,28.36,1.07,80,"coastal","fire",92,"coast"],
+    [49,"Muş","Doğu Anadolu",38.74,41.51,0.40,42,"mountain","seismic",82,"east"],[50,"Nevşehir","İç Anadolu",38.62,34.71,0.32,64,"plateau","drought",68,"coast"],
+    [51,"Niğde","İç Anadolu",37.97,34.68,0.38,54,"plateau","drought",72,"agri"],[52,"Ordu","Karadeniz",40.98,37.88,0.78,56,"coastal","fire",42,"agri"],
+    [53,"Rize","Karadeniz",41.02,40.52,0.35,59,"coastal","fire",38,"agri"],[54,"Sakarya","Marmara",40.78,30.40,1.10,75,"plateau","seismic",90,"ind"],
+    [55,"Samsun","Karadeniz",41.29,36.33,1.38,70,"coastal","seismic",66,"coast"],[56,"Siirt","Güneydoğu Anadolu",37.93,41.94,0.34,45,"mountain","seismic",72,"east"],
+    [57,"Sinop","Karadeniz",42.02,35.15,0.23,54,"coastal","fire",35,"coast"],[58,"Sivas","İç Anadolu",39.75,37.01,0.65,57,"plateau","drought",62,"agri"],
+    [59,"Tekirdağ","Marmara",40.98,27.51,1.17,81,"coastal","seismic",86,"ind"],[60,"Tokat","Karadeniz",40.31,36.55,0.61,52,"plateau","seismic",84,"agri"],
+    [61,"Trabzon","Karadeniz",41.00,39.72,0.82,66,"coastal","fire",40,"coast"],[62,"Tunceli","Doğu Anadolu",39.11,39.55,0.09,48,"mountain","seismic",84,"east"],
+    [63,"Şanlıurfa","Güneydoğu Anadolu",37.16,38.79,2.21,59,"plateau","drought",84,"agri"],[64,"Uşak","Ege",38.68,29.41,0.38,61,"plateau","seismic",70,"ind"],
+    [65,"Van","Doğu Anadolu",38.50,43.38,1.13,50,"mountain","seismic",86,"east"],[66,"Yozgat","İç Anadolu",39.82,34.81,0.42,50,"plateau","drought",70,"agri"],
+    [67,"Zonguldak","Karadeniz",41.45,31.79,0.59,64,"coastal","seismic",66,"ind"],[68,"Aksaray","İç Anadolu",38.37,34.03,0.44,60,"plateau","drought",78,"agri"],
+    [69,"Bayburt","Karadeniz",40.26,40.22,0.09,45,"mountain","seismic",60,"east"],[70,"Karaman","İç Anadolu",37.18,33.22,0.26,61,"plateau","drought",80,"agri"],
+    [71,"Kırıkkale","İç Anadolu",39.85,33.51,0.28,62,"plateau","drought",64,"ind"],[72,"Batman","Güneydoğu Anadolu",37.88,41.13,0.64,53,"plateau","drought",74,"east"],
+    [73,"Şırnak","Güneydoğu Anadolu",37.52,42.46,0.57,46,"mountain","seismic",70,"east"],[74,"Bartın","Karadeniz",41.64,32.34,0.21,54,"coastal","seismic",62,"agri"],
+    [75,"Ardahan","Doğu Anadolu",41.11,42.70,0.09,43,"mountain","seismic",64,"east"],[76,"Iğdır","Doğu Anadolu",39.92,44.04,0.21,47,"mountain","seismic",68,"east"],
+    [77,"Yalova","Marmara",40.65,29.27,0.30,72,"coastal","seismic",92,"coast"],[78,"Karabük","Karadeniz",41.20,32.62,0.25,63,"mountain","seismic",74,"ind"],
+    [79,"Kilis","Güneydoğu Anadolu",36.72,37.12,0.16,49,"plateau","drought",72,"agri"],[80,"Osmaniye","Akdeniz",37.07,36.25,0.56,59,"plateau","seismic",84,"agri"],
+    [81,"Düzce","Karadeniz",40.84,31.16,0.41,65,"plateau","seismic",90,"ind"]
+  ];
+
+  const PROFILE_WEIGHTS = {
+    metro: { gencler:0.22, beyaz:0.25, emekli:0.15, esnaf:0.12, sanayi:0.10, kamu:0.12, ciftci:0.04 },
+    ind:   { sanayi:0.26, esnaf:0.18, gencler:0.16, beyaz:0.12, emekli:0.12, kamu:0.08, ciftci:0.08 },
+    agri:  { ciftci:0.34, esnaf:0.20, emekli:0.14, kamu:0.10, gencler:0.10, sanayi:0.06, beyaz:0.06 },
+    coast: { esnaf:0.22, gencler:0.18, beyaz:0.18, emekli:0.18, ciftci:0.10, kamu:0.08, sanayi:0.06 },
+    east:  { ciftci:0.26, gencler:0.24, kamu:0.16, esnaf:0.16, emekli:0.08, sanayi:0.05, beyaz:0.05 }
+  };
+
+  const INVESTMENTS = [
+    { id:"tech", name:"Teknokent", icon:"💻", cost:20, rev:3.2, sup:2.0, dev:1, seg:{ gencler:3, beyaz:3 }, compass:[4, 4], desc:"Teknoloji ihracatı ve genç istihdamı." },
+    { id:"yht", name:"YHT Hattı", icon:"🚄", cost:24, rev:2.8, sup:2.6, dev:1, seg:{ beyaz:2, esnaf:2 }, compass:[-3, 3], desc:"Haritada canlı YHT koridoru açar." },
+    { id:"energy", name:"Yenilenebilir Enerji", icon:"⚡", cost:16, rev:2.2, sup:1.6, dev:1, seg:{ gencler:2, sanayi:2 }, compass:[2, 4], desc:"Haritada dönen rüzgar türbinleri kurar." },
+    { id:"defense", name:"Savunma Sanayi", icon:"🛡️", cost:22, rev:3.5, sup:2.2, dev:1, seg:{ sanayi:3, kamu:2 }, compass:[2, -3], desc:"Yüksek katma değerli savunma ihracatı." },
+    { id:"health", name:"Şehir Hastanesi", icon:"🏥", cost:16, rev:1.0, sup:3.4, dev:1, seg:{ emekli:4, kamu:3 }, compass:[-5, 2], desc:"Emekli ve halk desteğini hızla yükseltir." },
+    { id:"uni", name:"Üniversite", icon:"🎓", cost:15, rev:1.4, sup:2.1, dev:1, seg:{ gencler:4, beyaz:2 }, compass:[-2, 4], desc:"Gençlerin memnuniyetini artırır." },
+    { id:"tourism", name:"Turizm & Liman", icon:"⚓", cost:17, rev:2.9, sup:1.8, dev:1, seg:{ esnaf:4, beyaz:2 }, compass:[4, 1], desc:"Döviz girdisi ve yerel ticaret artışı." },
+    { id:"urban", name:"Kentsel Dönüşüm", icon:"🏙️", cost:18, rev:1.2, sup:3.1, dev:1, res:35, seg:{ emekli:2, esnaf:2 }, compass:[-4, 1], desc:"Deprem dayanıklılığını +35 artırır!" }
+  ];
+
+  const TENDER_MODELS = [
+    { id:"public", name:"Kamu Öz Kaynak", costMult:1.0, revMult:1.0, supBonus:1.2, desc:"Tam devlet bütçesi, %100 gelir." },
+    { id:"bot", name:"Yap-İşlet-Devret", costMult:0.58, revMult:0.65, supBonus:0.2, desc:"%42 düşük peşin maliyet." },
+    { id:"muni", name:"Belediye Ortaklığı", costMult:0.82, revMult:0.92, supBonus:1.5, desc:"Belediye bizdeyse ekstra -%15!" }
+  ];
+
+  const DECREES = [
+    { id:"tax_cut", title:"KOBİ & Esnaf Vergi İndirimi Kararnamesi", cost:14, desc:"Esnaf +6, Sanayici +4, Enflasyon -%1", eff: s => { shiftSegments(s,{esnaf:6,sanayi:4}); s.inflation=Math.max(4,s.inflation-1); shiftCompass(s,6,0); } },
+    { id:"pension_up", title:"Emekli Refah Payı & Sosyal Destek Yasası", cost:18, desc:"Emekli +8, Kamu +4, +2.5 Oy", eff: s => { shiftSegments(s,{emekli:8,kamu:4}); shiftCompass(s,-8,2); } },
+    { id:"youth_tech", title:"Genç Girişimci Sıfır Vergi Kanunu", cost:12, desc:"Gençler +8, Beyaz Yaka +5", eff: s => { shiftSegments(s,{gencler:8,beyaz:5}); shiftCompass(s,4,8); } },
+    { id:"agri_sub", title:"Anadolu Çiftçi Mazot & Gübre Desteği", cost:15, desc:"Çiftçi +9, Enflasyon -%1.5", eff: s => { shiftSegments(s,{ciftci:9,esnaf:2}); s.inflation=Math.max(4,s.inflation-1.5); shiftCompass(s,-5,-4); } }
+  ];
+
+  const CORRIDORS = [
+    { id:"gap", name:"GAP Tarım & Enerji Ağı", plates:[63, 27, 21, 47], targetDev:12, bonus:"+10 M₺/ay, Enf -%1.5", eff:{ rev:10, infl:-1.5 } },
+    { id:"ege", name:"Ege Teknoloji Koridoru", plates:[35, 45, 20, 9], targetDev:14, bonus:"+12 M₺/ay, USD -0.8₺", eff:{ rev:12, fx:-0.8 } },
+    { id:"karadeniz", name:"Karadeniz Lojistik Hattı", plates:[61, 55, 52, 53], targetDev:12, bonus:"+9 M₺/ay, +%2.5 Oy", eff:{ rev:9, sup:2.5 } },
+    { id:"marmara", name:"Marmara İleri Sanayi Ağı", plates:[34, 41, 16, 59], targetDev:16, bonus:"+15 M₺/ay, GSYİH +%1", eff:{ rev:15, sup:2.0 } }
+  ];
+
+  const MEGA_PROJECTS = [
+    { id:"kaan2", name:"Milli Muharip Uçak Seri Üretim", icon:"✈️", stageCost:38, bonus:"+14 M₺/ay İhracat, +%4 Oy", eff:{ rev:14, sup:4 } },
+    { id:"fusion", name:"Nükleer / Füzyon Enerji Merkezi", icon:"⚛️", stageCost:42, bonus:"Enflasyon -%3.5, +12 M₺/ay", eff:{ rev:12, infl:-3.5 } },
+    { id:"space", name:"Anadolu Uzay Fırlatma Üssü", icon:"🚀", stageCost:40, bonus:"+%5 Oy, Diplomasi +12", eff:{ sup:5, diplo:12 } },
+    { id:"trans", name:"Trans-Anadolu Yük Koridoru", icon:"🚄", stageCost:36, bonus:"+16 M₺/ay Ticaret", eff:{ rev:16 } }
+  ];
+
+  const DIPLO_ACTORS = [
+    { id:"eu", name:"Avrupa Birliği", flag:"🇪🇺", envoy:"Elise Van Der Berg", role:"AB Yüksek Temsilcisi", skin:"#f5d0b5", hair:"#d97706", suit:"#1e3a8a", score:56,
+      greeting:"Sayın Lider, Brüksel Gümrük Birliği güncellemesi ve vize serbestisi için reformlarınızı izliyor.",
+      treaty:{ title:"AB Gümrük Birliği & Vize Protokolü", clauses:[
+        { title:"Madde 1: Vize Serbestisi", gain:"+%3.5 Oy", mod:-14, active:true, eff:{ sup:3.5 } },
+        { title:"Madde 2: Yeşil Dönüşüm Hibesi", gain:"+35 M₺", mod:-16, active:true, eff:{ cash:35 } },
+        { title:"Madde 3: Karbon Uyumu (Taviz)", gain:"-10 M₺, +%24 Kabul", mod:+24, active:false, eff:{ cash:-10 } }
+      ]}
+    },
+    { id:"usa", name:"ABD", flag:"🇺🇸", envoy:"Marcus Vance", role:"ABD Özel Temsilcisi", skin:"#e8bea0", hair:"#334155", suit:"#0f172a", score:54,
+      greeting:"Washington savunma sanayi ve finans piyasalarında yeni bir stratejik sayfa açmaya hazır.",
+      treaty:{ title:"Stratejik Savunma & Finans Ortaklığı", clauses:[
+        { title:"Madde 1: Eximbank Kredisi", gain:"+40 M₺, USD -0.9₺", mod:-16, active:true, eff:{ cash:40, fx:-0.9 } },
+        { title:"Madde 2: Ortak Savunma Siparişi", gain:"+6 M₺/ay", mod:-12, active:true, eff:{ rev:6 } },
+        { title:"Madde 3: Enerji Uyumu (Taviz)", gain:"Rusya -10, +%24 Kabul", mod:+24, active:false, eff:{ rival:"rus" } }
+      ]}
+    },
+    { id:"rus", name:"Rusya", flag:"🇷🇺", envoy:"Sergey Volkov", role:"Enerji Elçisi", skin:"#f1d4c2", hair:"#94a3b8", suit:"#1e293b", score:52,
+      greeting:"Karadeniz enerji merkezi ve turizm koridorunda pragmatik adımlar atabiliriz.",
+      treaty:{ title:"Avrasya Enerji & Turizm Antlaşması", clauses:[
+        { title:"Madde 1: İndirimli Doğalgaz", gain:"Enflasyon -%2.4", mod:-15, active:true, eff:{ infl:-2.4 } },
+        { title:"Madde 2: Turizm & Tarım", gain:"+5.5 M₺/ay", mod:-10, active:true, eff:{ rev:5.5 } },
+        { title:"Madde 3: Yerel Para Kotası (Taviz)", gain:"AB -8, +%22 Kabul", mod:+22, active:false, eff:{ rival:"eu" } }
+      ]}
+    },
+    { id:"chn", name:"Çin", flag:"🇨🇳", envoy:"Li Wei", role:"Kuşak & Yol Temsilcisi", skin:"#f0cca8", hair:"#111827", suit:"#1e293b", score:55,
+      greeting:"Orta Koridor ve batarya fabrikaları için finansman paketimiz masada.",
+      treaty:{ title:"Orta Koridor & YHT Sözleşmesi", clauses:[
+        { title:"Madde 1: YHT Altyapı Fonu", gain:"+45 M₺", mod:-18, active:true, eff:{ cash:45 } },
+        { title:"Madde 2: EV Batarya Fabrikası", gain:"+6 M₺/ay", mod:-12, active:true, eff:{ rev:6 } },
+        { title:"Madde 3: Liman Ortaklığı (Taviz)", gain:"ABD -8, +%24 Kabul", mod:+24, active:false, eff:{ rival:"usa" } }
+      ]}
+    },
+    { id:"tdt", name:"Türk Devletleri", flag:"🇹🇷", envoy:"Alparslan Kılıç", role:"TDT Genel Sekreteri", skin:"#e8c1a0", hair:"#3f3f46", suit:"#0f172a", score:84,
+      greeting:"Türk dünyası ortak pazar ve Hazar enerji hattı için imzanızı bekliyor.",
+      treaty:{ title:"TDT Ortak Pazar Antlaşması", clauses:[
+        { title:"Madde 1: Gümrüksüz Ortak Pazar", gain:"+6.5 M₺/ay", mod:-8, active:true, eff:{ rev:6.5 } },
+        { title:"Madde 2: Hazar Enerji Hattı", gain:"Enf -%1.8, +%3 Oy", mod:-8, active:true, eff:{ infl:-1.8, sup:3 } }
+      ]}
+    },
+    { id:"gulf", name:"Körfez Birliği", flag:"🌙", envoy:"Şeyh Tarık El-Mansur", role:"Varlık Fonu Başkanı", skin:"#d9a782", hair:"#111827", suit:"#14532d", score:66,
+      greeting:"Türkiye'nin kalkınma projelerine doğrudan sermaye ile ortak olmaya hazırız.",
+      treaty:{ title:"Varlık Fonu Yatırım Sözleşmesi", clauses:[
+        { title:"Madde 1: Doğrudan Döviz Girişi", gain:"+50 M₺, USD -1.1₺", mod:-16, active:true, eff:{ cash:50, fx:-1.1 } },
+        { title:"Madde 2: Vergi Teşviki (Taviz)", gain:"-%1 Oy, +%24 Kabul", mod:+24, active:false, eff:{ sup:-1 } }
+      ]}
+    },
+    { id:"nato", name:"NATO", flag:"🛡️", envoy:"Amiral H. Lindqvist", role:"Stratejik Temsilci", skin:"#f3d2c1", hair:"#cbd5e1", suit:"#172554", score:62,
+      greeting:"Türkiye ittifakın güney kanadının bel kemiğidir. Savunma tedarikini büyütelim.",
+      treaty:{ title:"Müttefik Savunma Protokolü", clauses:[
+        { title:"Madde 1: Türk SİHA Envanteri", gain:"+6.5 M₺/ay", mod:-14, active:true, eff:{ rev:6.5 } },
+        { title:"Madde 2: Karadeniz Lojistik (Taviz)", gain:"-8 M₺, +%22 Kabul", mod:+22, active:false, eff:{ cash:-8 } }
+      ]}
+    }
+  ];
+
+  const MIT_SCENARIOS = [
+    { code:"MİT-26/014", title:"Büyükşehir İhale Usulsüzlüğü", summary:"Büyükşehirlerden birinde imar ve ihale süreçlerinde usulsüzlük tespit edildi.",
+      choices:[
+        { label:"🕵️ Sessizce Tasfiye Et (-8 M₺)", eff: s => { s.treasury -= 8; s.stability = Math.min(100, s.stability + 3); } },
+        { label:"⚖️ Kamuoyuna Açıkla (+%3 Oy)", eff: s => { shiftSegments(s, { gencler:4, beyaz:4 }); } }
+      ]
+    },
+    { code:"MİT-26/029", title:"Spekülatif Döviz Atağı İstihbaratı", summary:"Yabancı fonların kur üzerinde atak hazırlığında olduğu 30 gün önceden öğrenildi.",
+      choices:[
+        { label:"🛡️ TCMB Rezerv Kalkanı (-12 M₺, USD -1.4₺)", eff: s => { s.treasury -= 12; s.fx = Math.max(20, s.fx - 1.4); } },
+        { label:"🤝 Körfez Swap Hattı (+20 M₺, USD -0.7₺)", eff: s => { s.treasury += 20; s.fx = Math.max(20, s.fx - 0.7); } }
+      ]
+    },
+    { code:"MİT-26/045", title:"Siber Saldırı Uyarısı", summary:"Ulusal enerji şebekesine yönelik organize siber saldırı hazırlığı tespit edildi.",
+      choices:[
+        { label:"💻 Milli Siber Kalkan (-10 M₺, +%2.5 Oy)", eff: s => { s.treasury -= 10; shiftSegments(s, { gencler:3, kamu:3 }); } },
+        { label:"🛡️ NATO Ortak Savunma (Ücretsiz, NATO +10)", eff: s => { adjDiplo("nato", 10); } }
+      ]
+    }
+  ];
+
+  const TV_QUESTIONS = [
+    { q:"Vatandaşlar artan kira ve market fiyatlarından şikayetçi. Enflasyonu nasıl düşüreceksiniz?",
+      opts:[
+        { style:"Teknokratik", text:"\"TCMB ile tam uyum içinde, üretim ve enerji yatırımlarıyla kalıcı düşüş sağlıyoruz.\"", fx:-0.4, seg:{ beyaz:4, sanayi:4 }, compass:[6, 2] },
+        { style:"Sosyal", text:"\"Emeklimizi ve dar gelirliyi enflasyona ezdirmeyeceğiz, sosyal destekleri artırıyoruz!\"", fx:0.5, cash:-10, seg:{ emekli:6, kamu:4 }, compass:[-8, 0] },
+        { style:"Karizmatik", text:"\"Türkiye büyümeye devam ediyor; fırsatçılara asla geçit vermeyeceğiz!\"", fx:0, seg:{ esnaf:4, ciftci:3 }, compass:[-2, -4] }
+      ]
+    },
+    { q:"Gençler teknoloji istihdamı ve özgürlükler konusunda ne bekliyor? Vaadiniz nedir?",
+      opts:[
+        { style:"Reformist", text:"\"Her ilde Teknokent, sıfır vergili genç girişim fonu ve dijital özgürlük yasası getiriyoruz!\"", fx:-0.2, seg:{ gencler:7, beyaz:4 }, compass:[5, 8] },
+        { style:"Devletçi", text:"\"Kamuda ve savunma sanayinde 100 bin genç mühendis istihdamı açıyoruz!\"", cash:-8, seg:{ gencler:5, kamu:5 }, compass:[-6, 2] },
+        { style:"Geleneksel", text:"\"Güçlü aile, güçlü eğitim ve Anadolu'da yeni üniversite kampüsleri kuruyoruz!\"", fx:0, seg:{ ciftci:4, emekli:4 }, compass:[-2, -6] }
+      ]
+    }
+  ];
+
+  const TR_BORDER = [[26.3,41.7],[28.0,41.9],[29.1,41.2],[31.5,41.5],[33.8,42.0],[35.2,42.0],[37.8,41.1],[40.5,41.0],[41.6,41.5],[43.4,41.1],[44.8,39.7],[44.3,38.0],[44.7,37.1],[42.5,37.1],[40.5,37.0],[38.0,36.8],[36.6,36.8],[36.1,35.8],[35.8,36.5],[34.5,36.7],[32.8,36.0],[30.6,36.8],[29.1,36.5],[27.3,37.0],[26.7,38.3],[26.2,39.6],[26.0,40.6],[26.3,41.7]];
+  const FAULT_LINES = [
+    [[27.0,40.7],[29.0,40.8],[30.5,40.7],[32.5,40.8],[35.8,40.7],[38.0,40.2],[40.0,39.6],[41.5,39.0]],
+    [[36.1,36.2],[37.0,37.5],[38.3,38.3],[39.3,38.7],[40.5,38.9],[41.5,39.0]],
+    [[27.0,38.5],[28.0,38.2],[29.1,37.8],[30.0,38.6]]
+  ];
+
+  /* =========================================================================
+     3. SVG ÜRETİCİLERİ
+     ========================================================================= */
+  function renderPartyFlagSVG(cfg, cls = "w-full h-full") {
+    const p = cfg.primary || "#b91c1c";
+    const a = cfg.accent || "#f3d06b";
+    let bg = `<rect width="120" height="80" fill="${p}"/>`;
+    if (cfg.pattern === "vsplit") bg = `<rect width="60" height="80" fill="${p}"/><rect x="60" width="60" height="80" fill="${a}"/>`;
+    else if (cfg.pattern === "hsplit") bg = `<rect width="120" height="40" fill="${p}"/><rect y="40" width="120" height="40" fill="${a}"/>`;
+    else if (cfg.pattern === "diag") bg = `<rect width="120" height="80" fill="${p}"/><polygon points="0,80 120,0 120,80" fill="${a}" opacity="0.88"/>`;
+    else if (cfg.pattern === "quarter") bg = `<rect width="60" height="40" fill="${p}"/><rect x="60" width="60" height="40" fill="${a}"/><rect y="40" width="60" height="40" fill="${a}"/><rect x="60" y="40" width="60" height="40" fill="${p}"/>`;
+
+    let frame = "";
+    const icColor = (cfg.pattern === "solid") ? a : "#ffffff";
+    const badgeFill = (cfg.pattern === "solid") ? "rgba(0,0,0,0.22)" : p;
+    if (cfg.frame === "circle") frame = `<circle cx="60" cy="40" r="24" fill="${badgeFill}" stroke="${a}" stroke-width="2.5"/>`;
+    else if (cfg.frame === "shield") frame = `<path d="M40,18 L80,18 L80,44 C80,58 60,66 60,66 C60,66 40,58 40,44 Z" fill="${badgeFill}" stroke="${a}" stroke-width="2.5"/>`;
+    else if (cfg.frame === "stars") frame = `<circle cx="60" cy="40" r="24" fill="${badgeFill}" stroke="${a}" stroke-width="2" stroke-dasharray="3 4"/>`;
+
+    const icons = {
+      torch: `<path d="M56,54 L64,54 L62,40 L58,40 Z" fill="${icColor}"/><path d="M60,22 C66,29 66,38 60,41 C54,38 54,29 60,22 Z" fill="${a}"/>`,
+      wheat: `<path d="M60,56 L60,24 M60,48 L51,42 M60,48 L69,42 M60,40 L51,34 M60,40 L69,34 M60,32 L53,27 M60,32 L67,27" stroke="${icColor}" stroke-width="2.6" stroke-linecap="round"/>`,
+      sun: `<circle cx="60" cy="40" r="9" fill="${icColor}"/><g stroke="${icColor}" stroke-width="2.2" stroke-linecap="round"><line x1="60" y1="22" x2="60" y2="27"/><line x1="60" y1="53" x2="60" y2="58"/><line x1="42" y1="40" x2="47" y2="40"/><line x1="73" y1="40" x2="78" y2="40"/><line x1="47" y1="27" x2="51" y2="31"/><line x1="69" y1="49" x2="73" y2="53"/><line x1="73" y1="27" x2="69" y2="31"/><line x1="51" y1="49" x2="47" y2="53"/></g>`,
+      gear: `<circle cx="60" cy="40" r="11" fill="none" stroke="${icColor}" stroke-width="4.5" stroke-dasharray="5 3.5"/><circle cx="60" cy="40" r="5" fill="${icColor}"/>`,
+      crescent: `<path d="M61,25 A15,15 0 1,0 61,55 A12,12 0 1,1 61,25 Z" fill="${icColor}"/><polygon points="69,34 71,38 75,38 72,41 73,45 69,43 65,45 66,41 63,38 67,38" fill="${a}"/>`,
+      olive: `<path d="M48,52 Q44,36 56,26 M72,52 Q76,36 64,26" fill="none" stroke="${icColor}" stroke-width="2.6" stroke-linecap="round"/><circle cx="60" cy="40" r="5" fill="${a}"/>`,
+      eagle: `<path d="M42,35 Q52,27 60,36 Q68,27 78,35 L70,44 L60,54 L50,44 Z" fill="${icColor}"/>`,
+      scales: `<line x1="60" y1="24" x2="60" y2="54" stroke="${icColor}" stroke-width="2.5"/><line x1="44" y1="31" x2="76" y2="31" stroke="${icColor}" stroke-width="2.5"/><path d="M40,42 L48,42 L44,31 Z M72,42 L80,42 L76,31 Z" fill="${a}"/>`
+    };
+    return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice" class="${cls}">${bg}${frame}${icons[cfg.icon] || icons.torch}</svg>`;
+  }
+
+  function renderLeaderSVG(av, partyColor = "#b91c1c") {
+    const skin = av.skin || "#e8c1a0";
+    const hair = av.hairColor || "#1e293b";
+    const suit = av.suit || "#0f172a";
+    let hairPath = `<path d="M40,44 C40,26 50,22 60,22 C70,22 80,26 80,44 C76,34 68,31 60,31 C52,31 44,34 40,44 Z" fill="${hair}"/>`;
+    if (av.hairStyle === "long") hairPath = `<path d="M36,68 C36,24 46,20 60,20 C74,20 84,24 84,68 L78,68 C78,36 72,31 60,31 C48,31 42,36 42,68 Z" fill="${hair}"/>`;
+    else if (av.hairStyle === "bald") hairPath = `<path d="M40,44 C40,38 43,36 45,38 M80,44 C80,38 77,36 75,38" stroke="${hair}" stroke-width="3" fill="none"/>`;
+
+    const glasses = av.glasses ? `<rect x="44" y="43" width="13" height="9" rx="3" fill="none" stroke="#f3d06b" stroke-width="1.8"/><rect x="63" y="43" width="13" height="9" rx="3" fill="none" stroke="#f3d06b" stroke-width="1.8"/><line x1="57" y1="47" x2="63" y2="47" stroke="#f3d06b" stroke-width="1.6"/>` : "";
+    let beard = "";
+    if (av.facial === "mustache") beard = `<path d="M52,55 Q60,52 68,55 Q60,58 52,55 Z" fill="${hair}"/>`;
+    else if (av.facial === "beard") beard = `<path d="M43,52 C44,66 52,71 60,71 C68,71 76,66 77,52 C72,60 66,62 60,62 C54,62 48,60 43,52 Z" fill="${hair}" opacity="0.9"/>`;
+
+    return `<svg viewBox="0 0 120 120" class="w-full h-full">
+      <rect width="120" height="120" fill="#0b1320"/>
+      <circle cx="60" cy="52" r="46" fill="${partyColor}" opacity="0.22"/>
+      <path d="M18,120 C22,88 38,80 60,80 C82,80 98,88 102,120 Z" fill="${suit}"/>
+      <polygon points="52,80 60,104 68,80" fill="#f8fafc"/>
+      <polygon points="57,84 60,104 63,84" fill="${partyColor}"/>
+      <circle cx="76" cy="96" r="3.5" fill="${partyColor}" stroke="#f3d06b" stroke-width="1"/>
+      <rect x="52" y="64" width="16" height="18" rx="6" fill="${skin}"/>
+      <ellipse cx="60" cy="48" rx="20" ry="23" fill="${skin}"/>
+      ${hairPath}
+      <circle cx="51" cy="47" r="2.2" fill="#0f172a"/><circle cx="69" cy="47" r="2.2" fill="#0f172a"/>
+      ${glasses}${beard}
+      <path d="M54,58 Q60,61 66,58" fill="none" stroke="#78350f" stroke-width="1.7" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function renderCitySkylineSVG(p) {
+    const b = p.buildings || {};
+    const skyTop = p.terrain === "coastal" ? "#0c2d48" : p.terrain === "mountain" ? "#1e1b4b" : "#131e33";
+    let st = `<rect x="24" y="74" width="18" height="36" fill="#334155"/><rect x="46" y="60" width="22" height="50" fill="#1e293b"/><rect x="72" y="80" width="16" height="30" fill="#334155"/>`;
+    if (b.tech) st += `<polygon points="108,110 120,30 144,30 156,110" fill="#0284c7" opacity="0.9"/><circle cx="132" cy="22" r="3" fill="#f3d06b"/>`;
+    if (b.energy) st += `<g transform="translate(188,60)"><line x1="0" y1="0" x2="0" y2="50" stroke="#e2e8f0" stroke-width="2.5"/><g class="turbine-spin"><line x1="0" y1="0" x2="0" y2="-18" stroke="#f8fafc" stroke-width="2"/><line x1="0" y1="0" x2="15" y2="10" stroke="#f8fafc" stroke-width="2"/><line x1="0" y1="0" x2="-15" y2="10" stroke="#f8fafc" stroke-width="2"/></g></g>`;
+    if (b.health) st += `<rect x="218" y="68" width="42" height="42" rx="4" fill="#e2e8f0"/><rect x="236" y="76" width="6" height="18" fill="#b91c1c"/><rect x="230" y="82" width="18" height="6" fill="#b91c1c"/>`;
+    if (b.defense) st += `<rect x="274" y="74" width="44" height="36" fill="#475569"/><rect x="284" y="54" width="8" height="20" fill="#64748b"/>`;
+    if (b.urban) st += `<rect x="334" y="46" width="20" height="64" rx="3" fill="#d4af37" opacity="0.9"/><rect x="358" y="60" width="18" height="50" rx="3" fill="#059669" opacity="0.85"/>`;
+    if (b.yht) st += `<rect x="0" y="98" width="420" height="4" fill="#38bdf8" opacity="0.75"/><rect x="145" y="91" width="56" height="8" rx="4" fill="#f8fafc"/>`;
+    return `<svg viewBox="0 0 420 120" preserveAspectRatio="xMidYMid slice" class="w-full h-full"><rect width="420" height="120" fill="${skyTop}"/><circle cx="360" cy="26" r="10" fill="#f3d06b" opacity="0.65"/>${st}</svg>`;
+  }
+
+  function renderPoliticalCompassSVG() {
+    const w = 280, h = 210, cx = 140, cy = 105;
+    const dots = state.parties.map(pt => {
+      const x = cx + (pt.compass[0] / 100) * 110;
+      const y = cy - (pt.compass[1] / 100) * 82;
+      const isP = pt.id === "player";
+      return `<g transform="translate(${x},${y})">
+        <circle r="${isP ? 12 : 9}" fill="${pt.color}" stroke="${isP ? "#f3d06b" : "#fff"}" stroke-width="${isP ? 2.5 : 1.2}"/>
+        <text y="3" text-anchor="middle" fill="#fff" font-size="${isP ? 7.5 : 6.5}" font-weight="900" font-family="JetBrains Mono">${pt.abbr}</text>
+      </g>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" class="w-full max-w-[300px] mx-auto block bg-[#060b15] rounded-2xl border border-slate-800">
+      <line x1="20" y1="${cy}" x2="${w-20}" y2="${cy}" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="${cx}" y1="18" x2="${cx}" y2="${h-18}" stroke="#334155" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text x="${cx}" y="13" text-anchor="middle" fill="#f3d06b" font-size="8.5" font-weight="800">REFORMİST</text>
+      <text x="${cx}" y="${h-5}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="800">GELENEKSEL</text>
+      <text x="12" y="${cy-4}" fill="#38bdf8" font-size="8" font-weight="800">DEVLETÇİ</text>
+      <text x="${w-12}" y="${cy-4}" text-anchor="end" fill="#34d399" font-size="8" font-weight="800">PİYASACI</text>
+      ${dots}
+    </svg>`;
+  }
+
+  function renderTBMMHemicycle(seatsArr) {
+    let cur = Math.PI;
+    const cx = 150, cy = 105, ro = 88, ri = 48;
+    let paths = "";
+    seatsArr.forEach(s => {
+      if (s.seats <= 0) return;
+      const sw = (s.seats / 600) * Math.PI;
+      const a1 = cur, a2 = cur - sw;
+      const x1 = cx + ro * Math.cos(a1), y1 = cy - ro * Math.sin(a1);
+      const x2 = cx + ro * Math.cos(a2), y2 = cy - ro * Math.sin(a2);
+      const x3 = cx + ri * Math.cos(a2), y3 = cy - ri * Math.sin(a2);
+      const x4 = cx + ri * Math.cos(a1), y4 = cy - ri * Math.sin(a1);
+      paths += `<path d="M${x1},${y1} A${ro},${ro} 0 0,1 ${x2},${y2} L${x3},${y3} A${ri},${ri} 0 0,0 ${x4},${y4} Z" fill="${s.color}" stroke="#060b15" stroke-width="1"/>`;
+      cur = a2;
+    });
+    return `<svg viewBox="0 0 300 115" class="w-full max-w-[240px] mx-auto block">${paths}<text x="150" y="90" text-anchor="middle" fill="#f3d06b" font-size="13" font-weight="900" font-family="JetBrains Mono">600 MV</text><text x="150" y="104" text-anchor="middle" fill="#94a3b8" font-size="9">Çoğunluk: 301</text></svg>`;
+  }
+
+  /* =========================================================================
+     4. PWA KURULUM & RENK YARDIMCILARI
+     ========================================================================= */
+  let deferredInstallPrompt = null;
+
+  function generatePWAIconDataURL(size) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(size*0.5, size*0.4, size*0.08, size*0.5, size*0.5, size*0.65);
+      g.addColorStop(0, "#172544"); g.addColorStop(1, "#0b1320");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = "#d4af37"; ctx.lineWidth = size * 0.04;
+      ctx.strokeRect(size*0.06, size*0.06, size*0.88, size*0.88);
+      ctx.fillStyle = "#b91c1c";
+      ctx.beginPath(); ctx.arc(size*0.5, size*0.44, size*0.24, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = "#f3d06b"; ctx.lineWidth = size * 0.025; ctx.stroke();
+      ctx.fillStyle = "#f4ead5";
+      ctx.beginPath(); ctx.arc(size*0.48, size*0.44, size*0.13, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#b91c1c";
+      ctx.beginPath(); ctx.arc(size*0.53, size*0.44, size*0.105, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#f3d06b";
+      ctx.font = `900 ${Math.round(size*0.105)}px serif`;
+      ctx.textAlign = "center";
+      ctx.fillText("CUMHURİYET", size*0.5, size*0.82);
+      return c.toDataURL("image/png");
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function initPWA() {
+    try {
+      const icon192 = generatePWAIconDataURL(192);
+      const icon512 = generatePWAIconDataURL(512);
+      if (icon192) {
+        const l1 = document.createElement("link"); l1.rel = "apple-touch-icon"; l1.href = icon192; document.head.appendChild(l1);
+        const l2 = document.createElement("link"); l2.rel = "icon"; l2.type = "image/png"; l2.href = icon192; document.head.appendChild(l2);
+      }
+      const manifest = {
+        name: "Cumhuriyet: Yüzyılın Mimarı",
+        short_name: "Cumhuriyet",
+        start_url: ".",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0b1320",
+        theme_color: "#0b1320",
+        icons: icon192 ? [
+          { src: icon192, sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: icon512, sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ] : []
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const lm = document.createElement("link"); lm.rel = "manifest"; lm.href = URL.createObjectURL(blob); document.head.appendChild(lm);
+    } catch (e) {}
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+  }
+
+  function openPWAInstallModal() {
+    SFX.click();
+    const ua = navigator.userAgent || "";
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+
+    openModal(`
+      <div class="anim-enter w-full max-w-md war-panel rounded-3xl p-5 border border-[#f3d06b]/60">
+        <div class="flex justify-between items-center mb-3">
+          <div class="flex items-center gap-2"><span class="text-xl">📲</span><h3 class="font-cinzel text-sm font-black text-[#f3d06b]">UYGULAMA OLARAK YÜKLE</h3></div>
+          <button id="pwa-x" class="btn-tac w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold">✕</button>
+        </div>
+        ${deferredInstallPrompt ? `<button id="pwa-direct-btn" class="btn-tac w-full py-3 rounded-2xl party-bg border border-[#f3d06b] text-white font-cinzel font-black text-xs mb-3 shadow-lg">🚀 TELEFONUNA YÜKLE</button>` : ""}
+        <div class="bg-[#060b15] rounded-2xl p-3 border border-slate-800 text-xs text-slate-200 space-y-2 mb-3">
+          ${isIOS ? `
+            <div class="font-extrabold text-[#f3d06b]">🍎 iPhone / iPad (Safari):</div>
+            <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+              <li>Alt menüdeki <strong>Paylaş (↑)</strong> simgesine dokunun.</li>
+              <li><strong>"Ana Ekrana Ekle"</strong> seçeneğine dokunun.</li>
+              <li>Sağ üstten <strong>"Ekle"</strong> butonuna basın.</li>
+            </ol>` : isAndroid ? `
+            <div class="font-extrabold text-[#f3d06b]">🤖 Android (Chrome / Edge):</div>
+            <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+              <li>Sağ üstteki <strong>⋮ (Menü)</strong> simgesine dokunun.</li>
+              <li><strong>"Uygulamayı Yükle"</strong> veya <strong>"Ana Ekrana Ekle"</strong> seçin.</li>
+            </ol>` : `
+            <div class="font-extrabold text-[#f3d06b]">💻 Tarayıcı Kurulumu:</div>
+            <p class="text-[11px] text-slate-300">Adres çubuğundaki <strong>Yükle (⊕)</strong> simgesiyle veya aşağıdaki çevrimdışı indirme butonuyla kurabilirsiniz.</p>`}
+        </div>
+        <button id="pwa-download-html" class="btn-tac w-full py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-[#f4ead5] text-xs font-bold">⬇️ Çevrimdışı İndir (.html)</button>
+      </div>
+    `);
+    document.getElementById("pwa-x").onclick = closeModal;
+    const direct = document.getElementById("pwa-direct-btn");
+    if (direct) {
+      direct.onclick = async () => {
+        try {
+          deferredInstallPrompt.prompt();
+          await deferredInstallPrompt.userChoice;
+          deferredInstallPrompt = null;
+          closeModal();
+        } catch (e) {}
+      };
+    }
+    document.getElementById("pwa-download-html").onclick = () => {
+      try {
+        const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "Cumhuriyet_Yuzyilin_Mimari_v61.html";
+        document.body.appendChild(a); a.click(); a.remove();
+        toast("⬇️ Çevrimdışı oyun indirildi!");
+      } catch (e) { toast("İndirme bu tarayıcıda kısıtlı."); }
+    };
+  }
+
+  function hexToRgb(hex) {
+    const h = (hex || "#b91c1c").replace("#", "");
+    return [parseInt(h.slice(0,2),16)||185, parseInt(h.slice(2,4),16)||28, parseInt(h.slice(4,6),16)||28];
+  }
+  function colorDist(c1, c2) {
+    const a = hexToRgb(c1), b = hexToRgb(c2);
+    return Math.hypot(a[0]-b[0], a[1]-b[1], a[2]-b[2]);
+  }
+  function pickSafeRivalColor(preferred, usedColors) {
+    const pool = [preferred, "#2563eb", "#d97706", "#0891b2", "#7c3aed", "#059669", "#dc2626", "#db2777", "#65a30d", "#ea580c"];
+    for (const c of pool) {
+      if (usedColors.every(u => colorDist(c, u) > 75)) return c;
+    }
+    return preferred;
+  }
+  function applyPartyTheme(primary, secondary) {
+    document.documentElement.style.setProperty("--party-color", primary);
+    document.documentElement.style.setProperty("--party-secondary", secondary);
+  }
+  function getSeasonInfo(m) {
+    if (m === 11 || m === 0 || m === 1) return { id:"winter", name:"Kış", icon:"❄️" };
+    if (m >= 2 && m <= 4) return { id:"spring", name:"İlkbahar", icon:"🌸" };
+    if (m >= 5 && m <= 7) return { id:"summer", name:"Yaz", icon:"☀️" };
+    return { id:"autumn", name:"Sonbahar", icon:"🍂" };
+  }
+
+  /* =========================================================================
+     5. KURULUŞ STÜDYOSU (WIZARD)
+     ========================================================================= */
+  const wiz = {
+    step: 0, mode: "power",
+    partyName: "Yeni Cumhuriyet Partisi", abbr: "YCP", slogan: "Güçlü Türkiye, Adil Gelecek",
+    primary: "#b91c1c", accent: "#f3d06b",
+    pattern: "solid", frame: "circle", icon: "torch",
+    doctrines: ["tech", "social"], anthem: "symphonic",
+    leaderName: "Mustafa Demir", background: "mayor",
+    avatar: { hairStyle:"short", hairColor:"#1e293b", glasses:false, facial:"none", suit:"#0f172a", skin:"#e8c1a0" }
+  };
+
+  function renderWizard() {
+    applyPartyTheme(wiz.primary, wiz.accent);
+    document.getElementById("wiz-mini-flag").innerHTML = renderPartyFlagSVG(wiz);
+    document.querySelectorAll(".wiz-tab").forEach((t, i) => {
+      t.className = `wiz-tab btn-tac py-2 rounded-xl text-[11px] font-extrabold border ${i===wiz.step ? "border-[#f3d06b] party-bg text-white" : "border-slate-700 bg-[#0b1320] text-slate-400"}`;
+    });
+    document.getElementById("wiz-prev").style.visibility = wiz.step === 0 ? "hidden" : "visible";
+    document.getElementById("wiz-next").classList.toggle("hidden", wiz.step === 2);
+    document.getElementById("wiz-launch").classList.toggle("hidden", wiz.step !== 2);
+
+    const body = document.getElementById("wiz-body");
+    if (wiz.step === 0) {
+      body.innerHTML = `
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-widest text-[#f3d06b] mb-1.5">Başlangıç Modu</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button data-m="power" class="wm-btn btn-tac text-left p-3 rounded-2xl border ${wiz.mode==="power"?"border-[#f3d06b] bg-[#172642]":"border-slate-700 bg-[#0b1320]"}">
+              <div class="text-xs font-extrabold text-[#f4ead5]">🏛️ İktidardan Başla</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">%38 Oy, 32 Belediye, tam yürütme ve bütçe yetkisi.</div>
+            </button>
+            <button data-m="opposition" class="wm-btn btn-tac text-left p-3 rounded-2xl border ${wiz.mode==="opposition"?"border-[#f3d06b] bg-amber-950/40":"border-slate-700 bg-[#0b1320]"}">
+              <div class="text-xs font-extrabold text-[#f3d06b]">🔥 Muhalefetten İktidara (Sıfırdan)</div>
+              <div class="text-[10px] text-slate-300 mt-0.5">%7 Oy, 0 Belediye. Miting ve TV ile büyüyüp iktidarı al!</div>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Parti Adı</label>
+            <input id="w-pname" value="${wiz.partyName}" maxlength="28" class="w-full min-h-[40px] px-3 rounded-xl bg-[#0b1320] border border-[#d4af37]/35 text-xs font-bold text-white"/>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Kısaltma</label>
+            <input id="w-abbr" value="${wiz.abbr}" maxlength="4" class="w-full min-h-[40px] px-3 rounded-xl bg-[#0b1320] border border-[#d4af37]/35 text-xs font-mono-code font-black uppercase text-white"/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Parti Sloganı</label>
+          <input id="w-slogan" value="${wiz.slogan}" maxlength="42" class="w-full min-h-[40px] px-3 rounded-xl bg-[#0b1320] border border-[#d4af37]/35 text-xs text-white"/>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-[10px] font-bold uppercase text-[#f3d06b]">Parti Renk Paleti</label>
+            <div class="flex items-center gap-1.5 text-[10px]">
+              <span>Özel:</span>
+              <input id="w-c1" type="color" value="${wiz.primary}" class="w-6 h-6 rounded bg-transparent cursor-pointer"/>
+              <input id="w-c2" type="color" value="${wiz.accent}" class="w-6 h-6 rounded bg-transparent cursor-pointer"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            ${CURATED_PALETTES.map((cp, i) => `
+              <button data-pi="${i}" class="wp-btn btn-tac p-1.5 rounded-xl border ${wiz.primary===cp.primary?"border-white scale-105":"border-slate-700"} flex flex-col items-center gap-1" style="background:${cp.primary}">
+                <span class="w-4 h-1.5 rounded-full" style="background:${cp.accent}"></span>
+                <span class="text-[8px] font-bold text-white truncate w-full text-center">${cp.name}</span>
+              </button>`).join("")}
+          </div>
+        </div>`;
+
+      body.querySelectorAll(".wm-btn").forEach(b => b.onclick = () => { SFX.click(); wiz.mode = b.dataset.m; renderWizard(); });
+      document.getElementById("w-pname").oninput = e => wiz.partyName = e.target.value;
+      document.getElementById("w-abbr").oninput = e => wiz.abbr = e.target.value.toUpperCase();
+      document.getElementById("w-slogan").oninput = e => wiz.slogan = e.target.value;
+      document.getElementById("w-c1").oninput = e => { wiz.primary = e.target.value; renderWizard(); };
+      document.getElementById("w-c2").oninput = e => { wiz.accent = e.target.value; renderWizard(); };
+      body.querySelectorAll(".wp-btn").forEach(b => b.onclick = () => {
+        SFX.click(); const cp = CURATED_PALETTES[Number(b.dataset.pi)];
+        wiz.primary = cp.primary; wiz.accent = cp.accent; renderWizard();
+      });
+    } else if (wiz.step === 1) {
+      body.innerHTML = `
+        <div class="flex items-center gap-3 bg-[#060b15] p-3 rounded-2xl border border-[#d4af37]/40">
+          <div class="w-28 h-20 rounded-xl overflow-hidden border-2 border-[#f3d06b] shrink-0 shadow-lg">${renderPartyFlagSVG(wiz)}</div>
+          <div class="min-w-0">
+            <div class="font-cinzel text-sm font-black text-[#f4ead5] truncate">${wiz.partyName} (${wiz.abbr})</div>
+            <div class="text-[11px] italic text-[#f3d06b] truncate">"${wiz.slogan}"</div>
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              ${[["symphonic","🎺 Senfonik"],["electro","⚡ Elektro"],["anadolu","🪕 Anadolu"]].map(([id,lbl]) => `
+                <button data-an="${id}" class="wan-btn btn-tac px-2 py-1 rounded-lg text-[10px] font-bold border ${wiz.anthem===id?"border-[#f3d06b] party-bg text-white":"border-slate-700 bg-slate-900 text-slate-300"}">${lbl}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Bayrak Deseni</label>
+            <div class="flex flex-wrap gap-1">${FLAG_PATTERNS.map(p => `<button data-fp="${p.id}" class="wfp px-2 py-1 rounded-lg text-[10px] font-bold border ${wiz.pattern===p.id?"border-[#f3d06b] party-bg text-white":"border-slate-700 bg-[#0b1320] text-slate-300"}">${p.name}</button>`).join("")}</div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Çerçeve</label>
+            <div class="flex flex-wrap gap-1">${FLAG_FRAMES.map(f => `<button data-ff="${f.id}" class="wff px-2 py-1 rounded-lg text-[10px] font-bold border ${wiz.frame===f.id?"border-[#f3d06b] party-bg text-white":"border-slate-700 bg-[#0b1320] text-slate-300"}">${f.name}</button>`).join("")}</div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Amblem Simgesi</label>
+          <div class="grid grid-cols-4 gap-1.5">${FLAG_ICONS.map(ic => `<button data-fi="${ic.id}" class="wfi py-1.5 rounded-xl text-[10px] font-bold border ${wiz.icon===ic.id?"border-[#f3d06b] party-bg text-white":"border-slate-700 bg-[#0b1320] text-slate-300"}">${ic.name}</button>`).join("")}</div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Kurucu İlkeler (${wiz.doctrines.length}/2)</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${DOCTRINES.map(d => {
+              const on = wiz.doctrines.includes(d.id);
+              return `<button data-doc="${d.id}" class="wdoc btn-tac text-left p-2 rounded-xl border ${on?"border-[#f3d06b] bg-[#172642]":"border-slate-700 bg-[#0b1320]"}">
+                <div class="text-[11px] font-extrabold text-[#f4ead5]">${d.icon} ${d.name}</div>
+                <div class="text-[9px] text-slate-300">${d.desc}</div>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>`;
+
+      body.querySelectorAll(".wan-btn").forEach(b => b.onclick = () => { wiz.anthem = b.dataset.an; SFX.playAnthem(wiz.anthem); renderWizard(); });
+      body.querySelectorAll(".wfp").forEach(b => b.onclick = () => { SFX.click(); wiz.pattern = b.dataset.fp; renderWizard(); });
+      body.querySelectorAll(".wff").forEach(b => b.onclick = () => { SFX.click(); wiz.frame = b.dataset.ff; renderWizard(); });
+      body.querySelectorAll(".wfi").forEach(b => b.onclick = () => { SFX.click(); wiz.icon = b.dataset.fi; renderWizard(); });
+      body.querySelectorAll(".wdoc").forEach(b => b.onclick = () => {
+        SFX.click(); const id = b.dataset.doc;
+        if (wiz.doctrines.includes(id)) { if (wiz.doctrines.length > 1) wiz.doctrines = wiz.doctrines.filter(x => x !== id); }
+        else { if (wiz.doctrines.length >= 2) wiz.doctrines.shift(); wiz.doctrines.push(id); }
+        renderWizard();
+      });
+    } else {
+      body.innerHTML = `
+        <div class="flex items-center gap-3 bg-[#060b15] p-3 rounded-2xl border border-[#d4af37]/40">
+          <div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-[#f3d06b] shrink-0">${renderLeaderSVG(wiz.avatar, wiz.primary)}</div>
+          <div class="flex-1 space-y-2">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-0.5">Genel Başkan / Lider Adı</label>
+              <input id="w-lname" value="${wiz.leaderName}" maxlength="24" class="w-full min-h-[36px] px-3 rounded-xl bg-[#0b1320] border border-[#d4af37]/35 text-xs font-bold text-white"/>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${[["short","Kısa"],["long","Uzun"],["bald","Açık"]].map(([id,l]) => `<button data-hs="${id}" class="whs px-2 py-1 rounded-lg text-[10px] font-bold border ${wiz.avatar.hairStyle===id?"border-[#f3d06b] party-bg text-white":"border-slate-700 bg-slate-900 text-slate-300"}">${l}</button>`).join("")}
+              <button id="w-gl" class="px-2 py-1 rounded-lg text-[10px] font-bold border ${wiz.avatar.glasses?"border-[#f3d06b] party-bg text-white":"border-slate-700 bg-slate-900 text-slate-300"}">👓 Gözlük</button>
+              ${[["none","Sakalsız"],["mustache","Bıyık"],["beard","Sakal"]].map(([id,l]) => `<button data-fa="${id}" class="wfa px-2 py-1 rounded-lg text-[10px] font-bold border ${wiz.avatar.facial===id?"border-[#f3d06b] party-bg text-white":"border-slate-700 bg-slate-900 text-slate-300"}">${l}</button>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Saç Rengi</label>
+            <div class="flex gap-1.5">${["#1e293b","#78350f","#94a3b8","#d97706","#451a03"].map(c => `<button data-hc="${c}" class="whc w-7 h-7 rounded-full border-2 ${wiz.avatar.hairColor===c?"border-white scale-110":"border-slate-700"}" style="background:${c}"></button>`).join("")}</div>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1">Takım Elbise</label>
+            <div class="flex gap-1.5">${["#0f172a","#1e3a8a","#374151","#14532d","#4c1d95"].map(c => `<button data-sc="${c}" class="wsc w-7 h-7 rounded-full border-2 ${wiz.avatar.suit===c?"border-white scale-110":"border-slate-700"}" style="background:${c}"></button>`).join("")}</div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-[#f3d06b] mb-1.5">Siyasi Geçmiş & Uzmanlık</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${BACKGROUNDS.map(bg => `
+              <button data-bg="${bg.id}" class="wbg btn-tac text-left p-2.5 rounded-xl border ${wiz.background===bg.id?"border-[#f3d06b] bg-[#172642]":"border-slate-700 bg-[#0b1320]"}">
+                <div class="text-xs font-extrabold text-[#f4ead5]">${bg.icon} ${bg.name}</div>
+                <div class="text-[10px] text-slate-300 mt-0.5">${bg.desc}</div>
+              </button>`).join("")}
+          </div>
+        </div>`;
+
+      document.getElementById("w-lname").oninput = e => wiz.leaderName = e.target.value;
+      body.querySelectorAll(".whs").forEach(b => b.onclick = () => { SFX.click(); wiz.avatar.hairStyle = b.dataset.hs; renderWizard(); });
+      document.getElementById("w-gl").onclick = () => { SFX.click(); wiz.avatar.glasses = !wiz.avatar.glasses; renderWizard(); };
+      body.querySelectorAll(".wfa").forEach(b => b.onclick = () => { SFX.click(); wiz.avatar.facial = b.dataset.fa; renderWizard(); });
+      body.querySelectorAll(".whc").forEach(b => b.onclick = () => { SFX.click(); wiz.avatar.hairColor = b.dataset.hc; renderWizard(); });
+      body.querySelectorAll(".wsc").forEach(b => b.onclick = () => { SFX.click(); wiz.avatar.suit = b.dataset.sc; renderWizard(); });
+      body.querySelectorAll(".wbg").forEach(b => b.onclick = () => { SFX.click(); wiz.background = b.dataset.bg; renderWizard(); });
+    }
+  }
+
+  /* =========================================================================
+     6. OYUN DURUMU (STATE) & KAYIT YÖNETİMİ
+     ========================================================================= */
+  let state = null;
+  let activeTab = "map";
+  let mapLens = "belediye";
+  let selectedPlate = null;
+  let busPlanning = false;
+  let busRoutePlates = [];
+  let weatherEnabled = true;
+  let mapGeo = null, mapProj = null, mapZoom = null, mapSvg = null;
+
+  function createGameStateFromWizard() {
+    const used = [wiz.primary];
+    const c1 = pickSafeRivalColor("#2563eb", used); used.push(c1);
+    const c2 = pickSafeRivalColor("#d97706", used); used.push(c2);
+    const c3 = pickSafeRivalColor("#0891b2", used); used.push(c3);
+    const c4 = pickSafeRivalColor("#7c3aed", used); used.push(c4);
+
+    const isPower = wiz.mode === "power";
+    let cx = 0, cy = 0;
+    const segments = { gencler:52, emekli:50, ciftci:50, esnaf:52, beyaz:50, sanayi:52, kamu:52 };
+    wiz.doctrines.forEach(did => {
+      const d = DOCTRINES.find(x => x.id === did);
+      if (d) {
+        cx += d.compass[0]; cy += d.compass[1];
+        Object.entries(d.seg).forEach(([k, v]) => segments[k] = Math.min(95, segments[k] + v));
+      }
+    });
+
+    const parties = [
+      {
+        id:"player", name: wiz.partyName || "Yeni Cumhuriyet Partisi", abbr: wiz.abbr || "YCP", slogan: wiz.slogan,
+        leader: wiz.leaderName || "Mustafa Demir", color: wiz.primary, accent: wiz.accent,
+        flag: { primary:wiz.primary, accent:wiz.accent, pattern:wiz.pattern, frame:wiz.frame, icon:wiz.icon },
+        avatar: { ...wiz.avatar }, share: isPower ? 38.5 : 7.2, allied: true, compass: [cx, cy], busPlate: 6
+      },
+      {
+        id:"hep", name:"Halkçı Emek Partisi", abbr:"HEP", leader:"Kemal Aydın", color:c1, accent:"#ffffff",
+        flag:{ primary:c1, accent:"#ffffff", pattern:"hsplit", frame:"circle", icon:"olive" },
+        share: isPower ? 24.5 : 33.0, allied:false, compass:[-55, 42], busPlate: 34
+      },
+      {
+        id:"amb", name:"Anadolu Muhafazakar Birliği", abbr:"AMB", leader:"Alperen Kaya", color:c2, accent:"#fef3c7",
+        flag:{ primary:c2, accent:"#fef3c7", pattern:"solid", frame:"shield", icon:"crescent" },
+        share: isPower ? 17.5 : 30.8, allied:false, compass:[15, -58], busPlate: 42
+      },
+      {
+        id:"oph", name:"Özgür Piyasa Hareketi", abbr:"ÖPH", leader:"Selin Yılmaz", color:c3, accent:"#ecfeff",
+        flag:{ primary:c3, accent:"#ecfeff", pattern:"diag", frame:"circle", icon:"gear" },
+        share: isPower ? 11.0 : 16.0, allied:false, compass:[65, 38], busPlate: 35
+      },
+      {
+        id:"bvi", name:"Büyük Vatan İttifakı", abbr:"BVİ", leader:"Demir Karahan", color:c4, accent:"#f3e8ff",
+        flag:{ primary:c4, accent:"#f3e8ff", pattern:"vsplit", frame:"stars", icon:"eagle" },
+        share: isPower ? 8.5 : 13.0, allied:false, compass:[-20, -45], busPlate: 61
+      }
+    ];
+
+    const provinces = RAW_81.map((r, idx) => {
+      const isMetro = METRO_PLATES.has(r[0]);
+      let mayorParty = "amb";
+      if (isPower) {
+        mayorParty = idx % 2 === 0 && idx < 64 ? "player" : idx % 5 === 1 ? "hep" : idx % 5 === 3 ? "oph" : idx % 7 === 0 ? "bvi" : "amb";
+      } else {
+        mayorParty = idx % 4 === 0 ? "hep" : idx % 4 === 1 ? "amb" : idx % 4 === 2 ? "oph" : "bvi";
+      }
+      return {
+        plate:r[0], name:r[1], region:r[2], lat:r[3], lng:r[4], pop:r[5], gdp:r[6],
+        terrain:r[7], riskType:r[8], riskScore:r[9], profile:r[10], isMetro,
+        mayorParty, dev: r[6] >= 80 ? 3 : r[6] >= 62 ? 2 : 1,
+        resilience: r[6] >= 80 ? 30 : 20, support: isPower ? 38.5 : 7.2, buildings: {}
+      };
+    });
+    provinces.find(p => p.plate === 34).buildings.yht = 1;
+    provinces.find(p => p.plate === 6).buildings.yht = 1;
+
+    const cabinet = [
+      { id:"finance", ministry:"Hazine ve Maliye", icon:"💰", name:"Dr. Hakan Özdemir", skill:82, pop:76, loyalty:52 },
+      { id:"foreign", ministry:"Dışişleri", icon:"🌍", name:"Büyükelçi Emre Kaya", skill:85, pop:68, loyalty:74 },
+      { id:"interior", ministry:"İçişleri", icon:"🛡️", name:"Süleyman Korkmaz", skill:75, pop:80, loyalty:44 },
+      { id:"education", ministry:"Milli Eğitim", icon:"🎓", name:"Prof. Ayşe Demirtaş", skill:80, pop:72, loyalty:66 },
+      { id:"defense", ministry:"Milli Savunma", icon:"⚔️", name:"Em. Org. Metin Tunç", skill:88, pop:74, loyalty:82 }
+    ];
+
+    const s = {
+      inPower: isPower, background: wiz.background, doctrines: [...wiz.doctrines], anthem: wiz.anthem,
+      year: 2026, month: 0, totalMonths: 0, term: 1,
+      monthsToLocal: 18, monthsToPres: 30,
+      treasury: isPower ? (wiz.doctrines.includes("market") ? 275 : 240) : 55,
+      policyRate: 30.0, inflation: wiz.background === "econ" ? 22.0 : 24.0,
+      fx: 35.0, gdpGrowth: 4.2, stability: 74, bonusMonthly: wiz.doctrines.includes("defense") ? 4 : 0,
+      segments, parties, provinces, cabinet,
+      splinterSpawned: false, corridorsUnlocked: [], passedDecrees: [],
+      megaStages: { kaan2:0, fusion:0, space:0, trans:0 },
+      diplomacy: DIPLO_ACTORS.map(a => ({ id:a.id, score: Math.min(100, a.score + (wiz.doctrines.includes("defense") ? 8 : 0)), signed:false })),
+      lastTvMonth: -12, unreadMit: null, unreadNews: false, newspapers: [], activeDisaster: null,
+      recentHeadline: isPower ? `${wiz.leaderName} (${wiz.abbr}) Cumhurbaşkanlığı görevine başladı!` : `${wiz.leaderName} liderliğindeki ${wiz.partyName} (${wiz.abbr}) siyaset sahnesinde!`
+    };
+    recomputeSupportFromSegments(s);
+    publishNewspaper(s, true);
+    return s;
+  }
+
+  function shiftSegments(s, deltaObj) {
+    Object.entries(deltaObj).forEach(([k, v]) => {
+      if (s.segments[k] !== undefined) s.segments[k] = Math.max(10, Math.min(98, s.segments[k] + v));
+    });
+    recomputeSupportFromSegments(s);
+  }
+
+  function shiftCompass(s, dx, dy) {
+    const p = s.parties[0];
+    p.compass[0] = Math.max(-95, Math.min(95, p.compass[0] + dx));
+    p.compass[1] = Math.max(-95, Math.min(95, p.compass[1] + dy));
+  }
+
+  function recomputeSupportFromSegments(s) {
+    const segAvg = Object.values(s.segments).reduce((a, b) => a + b, 0) / 7;
+    const base = s.inPower ? 12 + segAvg * 0.56 : 3 + (segAvg - 44) * 0.72;
+    const mayorBonus = s.background === "mayor" ? 3.5 : 0;
+    const target = Math.max(4, Math.min(82, +(base + mayorBonus).toFixed(1)));
+    s.parties[0].share = +(s.parties[0].share * 0.65 + target * 0.35).toFixed(1);
+
+    const rem = Math.max(10, 100 - s.parties[0].share);
+    const rivals = s.parties.slice(1);
+    const rSum = rivals.reduce((a, r) => a + r.share, 0) || 1;
+    rivals.forEach(r => r.share = +((r.share / rSum) * rem).toFixed(1));
+
+    s.provinces.forEach(p => {
+      const w = PROFILE_WEIGHTS[p.profile] || PROFILE_WEIGHTS.agri;
+      let weighted = 0;
+      Object.entries(w).forEach(([k, wt]) => weighted += (s.segments[k] || 50) * wt);
+      const localBoost = (p.mayorParty === "player" ? 4.5 : 0) + (p.dev - 1) * 1.4;
+      p.support = Math.max(4, Math.min(88, +(s.parties[0].share + (weighted - segAvg) * 0.7 + localBoost).toFixed(1)));
+    });
+  }
+
+  function getParty(id) { return state.parties.find(p => p.id === id) || state.parties[0]; }
+  function adjDiplo(id, delta) {
+    const d = state.diplomacy.find(x => x.id === id);
+    if (d) d.score = Math.max(0, Math.min(100, d.score + delta));
+  }
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.remove("hidden");
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2500);
+  }
+  function openModal(html) {
+    const root = document.getElementById("modal-root");
+    root.innerHTML = html; root.classList.remove("hidden");
+  }
+  function closeModal() {
+    const root = document.getElementById("modal-root");
+    root.classList.add("hidden"); root.innerHTML = "";
+  }
+  function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+  /* =========================================================================
+     7. ANINDA AÇILAN 81 İL HARİTASI (VORONOI + ARKA PLANDA GEOJSON YÜKSELTME)
+     ========================================================================= */
+  function normTr(str) {
+    return (str || "").toLocaleLowerCase("tr-TR").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ı/g,"i").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,"");
+  }
+  function matchPlate(props) {
+    if (!props) return null;
+    const num = props.number || props.plaka || props.plate || props.id || props.ID_1;
+    if (num && !isNaN(Number(num)) && Number(num) >= 1 && Number(num) <= 81) return Number(num);
+    const n = normTr(props.name || props.NAME_1 || props.il || "");
+    if (!n) return null;
+    if (n.includes("afyon")) return 3; if (n.includes("icel") || n.includes("mersin")) return 33;
+    if (n.includes("maras")) return 46; if (n.includes("urfa")) return 63; if (n.includes("antep")) return 27;
+    const f = RAW_81.find(r => normTr(r[1]) === n || normTr(r[1]).includes(n) || n.includes(normTr(r[1])));
+    return f ? f[0] : null;
+  }
+
+  async function fetchGeoJSONWithTimeout() {
+    const urls = [
+      "https://raw.githubusercontent.com/cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json",
+      "https://cdn.jsdelivr.net/gh/cihadturhan/tr-geojson@master/geo/tr-cities-utf8.json"
+    ];
+    for (const url of urls) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 4000);
+        const res = await fetch(url, { mode: "cors", signal: ctrl.signal });
+        clearTimeout(tid);
+        if (!res.ok) continue;
+        const json = await res.json();
+        if (json && json.features && json.features.length >= 75) {
+          json.features.forEach(f => { f.properties = f.properties || {}; f.properties._plate = matchPlate(f.properties); });
+          return json;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function initMap() {
+    if (typeof d3 === "undefined") { toast("Harita motoru yükleniyor..."); return; }
+    const stage = document.getElementById("map-stage");
+    const w = stage.clientWidth || window.innerWidth;
+    const h = stage.clientHeight || Math.max(360, window.innerHeight * 0.7);
+
+    mapSvg = d3.select("#turkey-map-svg").attr("viewBox", `0 0 ${w} ${h}`);
+    mapSvg.selectAll("*").remove();
+
+    const defs = mapSvg.append("defs");
+    const shadow = defs.append("filter").attr("id", "land-shadow").attr("x", "-10%").attr("y", "-10%").attr("width", "120%").attr("height", "120%");
+    shadow.append("feDropShadow").attr("dx", 0).attr("dy", 4).attr("stdDeviation", 4).attr("flood-color", "#020617").attr("flood-opacity", 0.78);
+
+    const gRoot = mapSvg.append("g").attr("id", "map-root-g");
+    const gSea = gRoot.append("g").attr("id", "map-sea-g").attr("pointer-events", "none");
+    const gLand = gRoot.append("g").attr("id", "map-land-g").attr("filter", "url(#land-shadow)");
+    const gSeason = gRoot.append("g").attr("id", "map-season-g").attr("pointer-events", "none");
+    const gOverlay = gRoot.append("g").attr("id", "map-overlay-g").attr("pointer-events", "none");
+    const gLabels = gRoot.append("g").attr("id", "map-labels-g").attr("pointer-events", "none");
+    const gWeather = gRoot.append("g").attr("id", "map-weather-g").attr("pointer-events", "none");
+    gRoot.append("g").attr("id", "map-fx-g").attr("pointer-events", "none");
+
+    for (let i = 0; i < 9; i++) {
+      const y = (h / 9) * i + 18;
+      gSea.append("path")
+        .attr("d", `M-40,${y} Q${w*0.25},${y-10} ${w*0.5},${y} T${w+40},${y}`)
+        .attr("fill", "none").attr("stroke", "#38bdf8").attr("stroke-width", 1)
+        .attr("class", "sea-wave").style("animation-delay", `${i * 0.6}s`);
+    }
+
+    // 1. ANINDA VORONOI 81 İL HARİTASI ÇİZ (<200ms)
+    const borderGeo = { type:"Feature", geometry:{ type:"Polygon", coordinates:[TR_BORDER] } };
+    mapProj = d3.geoMercator().fitExtent([[14, 52], [w - 14, h - 28]], borderGeo);
+    const borderPathGen = d3.geoPath().projection(mapProj);
+    defs.append("clipPath").attr("id", "tr-clip").append("path").attr("d", borderPathGen(borderGeo));
+    const pts = RAW_81.map(r => mapProj([r[4], r[3]]));
+    const vor = d3.Delaunay.from(pts).voronoi([0, 0, w, h]);
+    const clipG = gLand.append("g").attr("clip-path", "url(#tr-clip)");
+    RAW_81.forEach((r, i) => {
+      clipG.append("path").attr("class", "province-path").attr("data-plate", r[0]).attr("d", vor.renderCell(i))
+        .on("click", ev => { ev.stopPropagation(); onProvinceTap(r[0]); });
+    });
+    gLand.append("path").attr("d", borderPathGen(borderGeo)).attr("fill", "none").attr("stroke", "#d4af37").attr("stroke-width", 1.2).attr("pointer-events", "none");
+
+    function drawCityLabels() {
+      gLabels.selectAll("*").remove();
+      [34,6,35,7,16,42,1,27,61,25,21,55,65,38].forEach(pl => {
+        const p = RAW_81.find(r => r[0] === pl);
+        const [px, py] = mapProj([p[4], p[3]]);
+        gLabels.append("text").attr("x", px).attr("y", py + 3).attr("text-anchor", "middle")
+          .attr("fill", "#f4ead5").attr("font-size", pl === 34 || pl === 6 ? "9.5px" : "8px")
+          .attr("font-weight", "800").attr("style", "text-shadow:0 1px 4px rgba(0,0,0,0.95);").text(p[1]);
+      });
+    }
+    drawCityLabels();
+
+    mapZoom = d3.zoom().scaleExtent([0.85, 6]).on("zoom", ev => gRoot.attr("transform", ev.transform));
+    mapSvg.call(mapZoom).on("dblclick.zoom", null);
+    document.getElementById("btn-zoom-in").onclick = () => { SFX.click(); mapSvg.transition().duration(200).call(mapZoom.scaleBy, 1.35); };
+    document.getElementById("btn-zoom-out").onclick = () => { SFX.click(); mapSvg.transition().duration(200).call(mapZoom.scaleBy, 0.74); };
+    document.getElementById("btn-zoom-reset").onclick = () => { SFX.click(); mapSvg.transition().duration(240).call(mapZoom.transform, d3.zoomIdentity); };
+
+    updateMapVisuals();
+
+    // 2. ARKA PLANDA GERÇEK 81 İL GEOJSON İNDİR VE PÜRÜZSÜZCE DEĞİŞTİR
+    fetchGeoJSONWithTimeout().then(geo => {
+      if (!geo) return;
+      mapGeo = geo;
+      mapProj = d3.geoMercator().fitExtent([[14, 52], [w - 14, h - 28]], geo);
+      const pathGen = d3.geoPath().projection(mapProj);
+      gLand.selectAll("*").remove();
+      gLand.selectAll("path").data(geo.features).enter().append("path")
+        .attr("class", "province-path").attr("data-plate", d => d.properties._plate || 0).attr("d", pathGen)
+        .on("click", (ev, d) => { ev.stopPropagation(); if (d.properties._plate) onProvinceTap(d.properties._plate); });
+      drawCityLabels();
+      updateMapVisuals();
+    });
+  }
+
+  function onProvinceTap(plate) {
+    SFX.click();
+    if (busPlanning) {
+      if (busRoutePlates.includes(plate)) busRoutePlates = busRoutePlates.filter(x => x !== plate);
+      else {
+        if (busRoutePlates.length >= 3) { toast("Miting rotası için en fazla 3 il seçin!"); return; }
+        busRoutePlates.push(plate);
+      }
+      document.getElementById("bus-route-text").textContent = busRoutePlates.length ? busRoutePlates.map(pl => state.provinces.find(p => p.plate === pl).name).join(" → ") : "Haritadan 3 il seçin...";
+      updateMapVisuals();
+      return;
+    }
+    openDossier(plate);
+  }
+
+  function getProvinceFill(p) {
+    if (mapLens === "belediye") return getParty(p.mayorParty).color;
+    if (mapLens === "support") {
+      const ratio = Math.max(0.15, Math.min(1, p.support / 65));
+      return d3.interpolate("#1e293b", state.parties[0].color)(ratio);
+    }
+    if (mapLens === "dev") return p.dev >= 5 ? "#d4af37" : p.dev >= 3 ? "#059669" : p.dev >= 2 ? "#0284c7" : "#1e3a5f";
+    if (mapLens === "gdp") return p.gdp >= 85 ? "#d4af37" : p.gdp >= 70 ? "#0ea5e9" : p.gdp >= 55 ? "#2563eb" : "#1e293b";
+    if (mapLens === "disaster") {
+      const effRisk = Math.max(10, p.riskScore - p.resilience * 0.65);
+      return effRisk >= 70 ? "#dc2626" : effRisk >= 50 ? "#d97706" : effRisk >= 35 ? "#eab308" : "#059669";
+    }
+    if (mapLens === "night") return "#060a14";
+    return "#1e293b";
+  }
+
+  function updateMapVisuals() {
+    if (!mapSvg || !state || !mapProj) return;
+    mapSvg.selectAll(".province-path").each(function() {
+      const pl = Number(this.getAttribute("data-plate"));
+      const p = state.provinces.find(x => x.plate === pl);
+      if (p) {
+        this.setAttribute("fill", getProvinceFill(p));
+        this.classList.toggle("province-selected", pl === selectedPlate);
+        this.classList.toggle("province-route", busRoutePlates.includes(pl));
+      }
+    });
+
+    const gOv = mapSvg.select("#map-overlay-g"); gOv.selectAll("*").remove();
+    const gSeason = mapSvg.select("#map-season-g"); gSeason.selectAll("*").remove();
+    const gWeather = mapSvg.select("#map-weather-g"); gWeather.selectAll("*").remove();
+
+    const season = getSeasonInfo(state.month);
+
+    if (mapLens !== "night") {
+      const ranges = [
+        [[29.8,37.0],[32.0,37.2],[34.5,37.6],[36.5,37.9]],
+        [[37.5,40.6],[39.5,40.7],[41.5,40.9]],
+        [[40.0,39.4],[42.0,39.2],[43.8,39.6]]
+      ];
+      const rLine = d3.line().x(d => mapProj(d)[0]).y(d => mapProj(d)[1]).curve(d3.curveCatmullRom);
+      ranges.forEach(rg => {
+        gSeason.append("path").attr("d", rLine(rg)).attr("fill", "none")
+          .attr("stroke", season.id === "winter" ? "rgba(241,245,249,0.42)" : "rgba(15,23,42,0.28)")
+          .attr("stroke-width", 7).attr("stroke-linecap", "round");
+      });
+      if (season.id === "winter") {
+        state.provinces.filter(p => SNOW_PLATES.has(p.plate)).forEach(p => {
+          const [px, py] = mapProj([p.lng, p.lat]);
+          gSeason.append("circle").attr("cx", px).attr("cy", py).attr("r", 9).attr("fill", "#f8fafc").attr("opacity", 0.24);
+        });
+      } else if (season.id === "summer") {
+        [7, 48, 35, 33, 1].forEach(pl => {
+          const p = state.provinces.find(x => x.plate === pl);
+          if (!p) return;
+          const [px, py] = mapProj([p.lng, p.lat]);
+          gSeason.append("circle").attr("cx", px).attr("cy", py).attr("r", 15).attr("fill", "#fde047").attr("opacity", 0.14);
+        });
+      }
+    }
+
+    if (weatherEnabled && mapLens !== "night") {
+      [0, 1, 2].forEach(i => {
+        gWeather.append("ellipse").attr("cx", 40 + i * 110).attr("cy", 75 + i * 55).attr("rx", 52).attr("ry", 18)
+          .attr("fill", "#ffffff").attr("class", "cloud-shadow").style("animation-delay", `${i * 8.5}s`);
+      });
+      if (season.id === "winter" || season.id === "spring") {
+        const count = season.id === "winter" ? 16 : 9;
+        for (let i = 0; i < count; i++) {
+          gWeather.append("circle")
+            .attr("cx", 30 + ((i * 53) % 440)).attr("cy", 20 + ((i * 37) % 120))
+            .attr("r", season.id === "winter" ? 1.8 : 1.3)
+            .attr("fill", season.id === "winter" ? "#f8fafc" : "#a7f3d0")
+            .attr("class", "snow-flake").style("animation-delay", `${(i * 0.45) % 5}s`);
+        }
+      }
+    }
+
+    if (mapLens === "night") {
+      state.provinces.forEach(p => {
+        const [px, py] = mapProj([p.lng, p.lat]);
+        const r = Math.min(14, 2 + p.dev * 1.4 + p.pop * 0.45);
+        gOv.append("circle").attr("cx", px).attr("cy", py).attr("r", r * 1.9).attr("fill", "#f3d06b").attr("opacity", 0.16);
+        gOv.append("circle").attr("cx", px).attr("cy", py).attr("r", r * 0.65).attr("fill", "#fef08a").attr("opacity", 0.9);
+      });
+    }
+
+    AIRPORT_HUBS.forEach(([aPl, bPl], idx) => {
+      const a = state.provinces.find(x => x.plate === aPl), b = state.provinces.find(x => x.plate === bPl);
+      const [x1, y1] = mapProj([a.lng, a.lat]), [x2, y2] = mapProj([b.lng, b.lat]);
+      const pathId = `air-arc-${idx}`;
+      const dStr = `M${x1},${y1} Q${(x1+x2)/2},${(y1+y2)/2 - 16} ${x2},${y2}`;
+      gOv.append("path").attr("id", pathId).attr("d", dStr)
+        .attr("fill", "none").attr("stroke", "rgba(244,234,213,0.24)").attr("stroke-width", 1.1).attr("class", "air-flow");
+      if (weatherEnabled && idx < 4) {
+        const plane = gOv.append("text").attr("font-size", "7px").attr("text-anchor", "middle").text("✈️");
+        plane.append("animateMotion").attr("dur", `${7 + idx * 1.8}s`).attr("repeatCount", "indefinite")
+          .append("mpath").attr("href", `#${pathId}`);
+      }
+    });
+
+    state.provinces.filter(p => (p.buildings.energy || 0) > 0).forEach(p => {
+      const [px, py] = mapProj([p.lng, p.lat]);
+      const tg = gOv.append("g").attr("transform", `translate(${px + 6}, ${py - 4})`);
+      tg.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 7).attr("stroke", "#e2e8f0").attr("stroke-width", 1.1);
+      const blades = tg.append("g").attr("class", "turbine-spin");
+      blades.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", -4.5).attr("stroke", "#fef08a").attr("stroke-width", 1);
+      blades.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 3.8).attr("y2", 2.4).attr("stroke", "#fef08a").attr("stroke-width", 1);
+      blades.append("line").attr("x1", 0).attr("y1", 0).attr("x2", -3.8).attr("y2", 2.4).attr("stroke", "#fef08a").attr("stroke-width", 1);
+    });
+
+    const yhtP = state.provinces.filter(p => (p.buildings.yht || 0) > 0);
+    for (let i = 0; i < yhtP.length - 1; i++) {
+      const [x1, y1] = mapProj([yhtP[i].lng, yhtP[i].lat]), [x2, y2] = mapProj([yhtP[i+1].lng, yhtP[i+1].lat]);
+      gOv.append("line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2).attr("stroke", "#38bdf8").attr("stroke-width", 2).attr("class", "yht-flow");
+    }
+
+    if (mapLens === "belediye") {
+      state.provinces.filter(p => p.isMetro).forEach(p => {
+        const [px, py] = mapProj([p.lng, p.lat]);
+        gOv.append("text").attr("x", px).attr("y", py - 5).attr("text-anchor", "middle").attr("fill", "#f3d06b").attr("font-size", "7px").text("★");
+      });
+    }
+
+    if (mapLens === "disaster") {
+      const lineGen = d3.line().x(d => mapProj(d)[0]).y(d => mapProj(d)[1]).curve(d3.curveCatmullRom);
+      FAULT_LINES.forEach(fl => gOv.append("path").attr("d", lineGen(fl)).attr("fill", "none").attr("stroke", "#ef4444").attr("stroke-width", 2.4).attr("class", "fault-line"));
+      state.provinces.filter(p => p.riskScore - p.resilience * 0.65 >= 72).slice(0, 6).forEach(p => {
+        const [px, py] = mapProj([p.lng, p.lat]);
+        gOv.append("circle").attr("cx", px).attr("cy", py).attr("r", 6).attr("fill", "none").attr("stroke", "#ef4444").attr("stroke-width", 1.5).attr("class", "radar-ring");
+      });
+    }
+
+    state.parties.forEach(pt => {
+      const p = state.provinces.find(x => x.plate === (pt.busPlate || 6));
+      if (!p) return;
+      const [px, py] = mapProj([p.lng, p.lat]);
+      gOv.append("circle").attr("cx", px).attr("cy", py).attr("r", 6.5).attr("fill", pt.color).attr("stroke", "#fff").attr("stroke-width", 1.2);
+      gOv.append("text").attr("x", px).attr("y", py + 2.5).attr("text-anchor", "middle").attr("font-size", "6.5px").text("🚌");
+    });
+
+    if (busRoutePlates.length > 1) {
+      for (let i = 0; i < busRoutePlates.length - 1; i++) {
+        const a = state.provinces.find(x => x.plate === busRoutePlates[i]), b = state.provinces.find(x => x.plate === busRoutePlates[i+1]);
+        const [x1, y1] = mapProj([a.lng, a.lat]), [x2, y2] = mapProj([b.lng, b.lat]);
+        gOv.append("line").attr("x1", x1).attr("y1", y1).attr("x2", x2).attr("y2", y2).attr("stroke", state.parties[0].accent).attr("stroke-width", 3).attr("class", "bus-flow");
+      }
+    }
+
+    const leg = document.getElementById("map-legend");
+    if (mapLens === "belediye") leg.innerHTML = state.parties.map(pt => `<span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:${pt.color}"></span>${pt.abbr}</span>`).join("") + `<span class="text-[#f3d06b]">★ Büyükşehir</span>`;
+    else if (mapLens === "night") leg.innerHTML = `<span class="text-amber-300">✨ Gelişmişlik & Nüfus Işıkları</span>`;
+    else if (mapLens === "disaster") leg.innerHTML = `<span class="text-red-400">━ Fay Hattı</span><span class="text-emerald-400">● Güvenli</span>`;
+    else leg.innerHTML = `<span class="text-emerald-400">● Yüksek</span><span class="text-amber-400">● Orta</span><span class="text-slate-400">● Düşük</span>`;
+  }
+
+  function triggerMapFirework(plate) {
+    if (!mapSvg || !mapProj) return;
+    const p = state.provinces.find(x => x.plate === plate);
+    if (!p) return;
+    const [px, py] = mapProj([p.lng, p.lat]);
+    const gFx = mapSvg.select("#map-fx-g");
+    SFX.firework();
+    [state.parties[0].color, "#f3d06b", "#38bdf8"].forEach((col, i) => {
+      const fg = gFx.append("g").attr("transform", `translate(${px + (i - 1) * 7}, ${py - i * 4})`).attr("class", "fw-burst");
+      fg.append("circle").attr("r", 9).attr("fill", "none").attr("stroke", col).attr("stroke-width", 2.2).attr("stroke-dasharray", "3 4");
+      fg.append("circle").attr("r", 3.5).attr("fill", "#fef08a");
+      setTimeout(() => fg.remove(), 1200);
+    });
+  }
+
+  /* =========================================================================
+     8. İL DOSYASI & PARŞÖMEN İHALE SÖZLEŞMESİ
+     ========================================================================= */
+  function openDossier(plate) {
+    selectedPlate = plate;
+    updateMapVisuals();
+    const p = state.provinces.find(x => x.plate === plate);
+    const mp = getParty(p.mayorParty);
+    const isAllied = p.mayorParty === "player";
+    const canInvest = state.inPower || isAllied;
+
+    document.getElementById("dos-skyline").innerHTML = renderCitySkylineSVG(p);
+    document.getElementById("dos-plate").textContent = String(p.plate).padStart(2, "0");
+    document.getElementById("dos-name").textContent = p.name;
+    document.getElementById("dos-metro-badge").classList.toggle("hidden", !p.isMetro);
+    document.getElementById("dos-sub").textContent = `${p.region} • Nüfus: ${p.pop}M • Risk: ${p.riskScore}`;
+
+    const mb = document.getElementById("dos-mayor-badge");
+    mb.style.background = `${mp.color}44`; mb.style.borderColor = mp.color; mb.style.color = "#f4ead5";
+    mb.innerHTML = `<span class="w-5 h-3.5 rounded overflow-hidden inline-block">${renderPartyFlagSVG(mp.flag)}</span><span>${mp.abbr}</span>`;
+
+    const body = document.getElementById("dossier-body");
+    body.innerHTML = `
+      <div class="grid grid-cols-3 gap-1.5 text-center">
+        <div class="p-2 rounded-xl bg-[#060b15] border border-slate-800"><div class="text-[9px] text-slate-400">Partimiz Oyu</div><div class="font-mono-code text-xs font-bold party-text">%${p.support.toFixed(1)}</div></div>
+        <div class="p-2 rounded-xl bg-[#060b15] border border-slate-800"><div class="text-[9px] text-slate-400">Gelişim / Direnç</div><div class="font-mono-code text-xs font-bold text-sky-400">Sv.${p.dev} | ${p.resilience}</div></div>
+        <div class="p-2 rounded-xl bg-[#060b15] border border-slate-800"><div class="text-[9px] text-slate-400">Belediye</div><div class="text-[10px] font-bold ${isAllied?"text-emerald-400":"text-slate-300"}">${isAllied?"Bizde (-%15)":mp.abbr}</div></div>
+      </div>
+
+      ${!canInvest ? `<div class="p-2.5 rounded-xl bg-amber-950/50 border border-amber-500/40 text-[11px] text-amber-200">ℹ️ Muhalefette olduğunuz için yalnızca kendi belediyelerinize yatırım yapabilirsiniz. Miting turuyla oylarınızı artırın!</div>` : ""}
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${INVESTMENTS.map(inv => {
+          const cur = p.buildings[inv.id] || 0;
+          const bgDisc = (state.background === "mayor" && isAllied) || (state.background === "engineer" && inv.id === "tech") ? 0.85 : 1;
+          const cost = Math.round(inv.cost * (1 + cur * 0.45) * (isAllied ? 0.85 : 1) * bgDisc);
+          return `
+            <div class="p-2.5 rounded-2xl bg-[#060b15] border border-slate-800 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center"><span class="text-xs font-extrabold text-[#f4ead5]">${inv.icon} ${inv.name}</span><span class="font-mono-code text-[10px] text-[#f3d06b]">Sv.${cur}/3</span></div>
+                <div class="text-[10px] text-slate-400 mt-0.5 mb-2">${inv.desc}</div>
+              </div>
+              <button data-inv="${inv.id}" class="btn-open-tender btn-tac w-full min-h-[34px] rounded-xl text-[11px] font-bold ${cur>=3||!canInvest?"bg-slate-800 text-slate-500":"party-bg text-white border border-[#f3d06b]/50"}" ${cur>=3||!canInvest?"disabled":""}>
+                ${cur>=3 ? "✓ Maksimum" : !canInvest ? "🔒 Yetki Yok" : `📜 İhale Sözleşmesi • ~${cost} M₺`}
+              </button>
+            </div>`;
+        }).join("")}
+      </div>`;
+
+    body.querySelectorAll(".btn-open-tender").forEach(b => b.onclick = () => openTenderModal(p, INVESTMENTS.find(x => x.id === b.dataset.inv)));
+    document.getElementById("dossier-backdrop").classList.remove("hidden");
+  }
+
+  function openTenderModal(p, inv) {
+    SFX.paper();
+    const cur = p.buildings[inv.id] || 0;
+    const isAllied = p.mayorParty === "player";
+    let modelId = isAllied ? "muni" : "public";
+
+    function render() {
+      const m = TENDER_MODELS.find(x => x.id === modelId);
+      const cost = Math.round(inv.cost * (1 + cur * 0.45) * m.costMult * (isAllied && modelId === "muni" ? 0.85 : 1));
+      const rev = +(inv.rev * (cur + 1) * m.revMult * (isAllied && modelId === "muni" ? 1.2 : 1)).toFixed(1);
+      openModal(`
+        <div class="anim-enter relative w-full max-w-lg parchment rounded-2xl p-4 sm:p-5 my-auto max-h-[90dvh] scroll-touch custom-scroll">
+          <div class="h-1.5 w-full rounded-full mb-2.5" style="background:var(--party-color)"></div>
+          <button id="tm-close" class="btn-tac absolute top-4 right-3 w-8 h-8 rounded-lg bg-[#1c1917]/10 text-[#1c1917] font-bold">✕</button>
+          <div class="flex items-center justify-center gap-2 border-b-2 border-[#bfa87e] pb-2 mb-3">
+            <div class="w-9 h-6 rounded overflow-hidden border border-[#1c1917]">${renderPartyFlagSVG(state.parties[0].flag)}</div>
+            <div class="text-center">
+              <div class="font-cinzel text-[10px] font-extrabold text-[#b91c1c]">RESMİ YATIRIM & İHALE SÖZLEŞMESİ</div>
+              <h2 class="font-cinzel text-sm font-black text-[#1c1917]">${p.name.toUpperCase()} • ${inv.name.toUpperCase()}</h2>
+            </div>
+          </div>
+
+          <p class="font-serif-state italic text-xs bg-[#e5d5b5] p-2 rounded-xl border border-[#bfa87e] mb-3">"Sayın Lider, ${p.name} halkı ${inv.name} projesinin temelinin atılmasını heyecanla bekliyor." — <strong>${p.name} Valiliği</strong></p>
+
+          <div class="grid grid-cols-3 gap-1.5 mb-3">
+            ${TENDER_MODELS.map(tm => `
+              <button data-mid="${tm.id}" class="tm-m btn-tac text-left p-2 rounded-xl border ${modelId===tm.id?"bg-[#fbf6e8] border-[#b91c1c]":"bg-[#e5d5b5]/70 border-[#bfa87e] opacity-75"}">
+                <div class="text-[10px] font-extrabold text-[#1c1917]">${tm.name}</div>
+                <div class="text-[9px] text-[#57534e] mt-0.5">${tm.desc}</div>
+              </button>`).join("")}
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center bg-[#1c1917]/5 border border-[#bfa87e] rounded-xl p-2 mb-3">
+            <div><div class="text-[9px] text-[#57534e]">Maliyet</div><div class="font-mono-code text-xs font-black ${state.treasury>=cost?"text-[#1c1917]":"text-red-700"}">${cost} M₺</div></div>
+            <div><div class="text-[9px] text-[#57534e]">Aylık Gelir</div><div class="font-mono-code text-xs font-black text-emerald-700">+${rev} M₺</div></div>
+            <div><div class="text-[9px] text-[#57534e]">Oy Etkisi</div><div class="font-mono-code text-xs font-black text-amber-700">+%${(inv.sup + m.supBonus).toFixed(1)}</div></div>
+          </div>
+
+          <div class="relative flex items-center justify-between pt-2 border-t-2 border-[#bfa87e] mb-3">
+            <div class="text-center w-1/2"><div class="text-[9px] font-bold text-[#57534e]">${state.parties[0].leader}</div><div id="tm-sig" class="h-8 flex items-center justify-center text-[10px] italic text-[#78716c]">İmza bekleniyor...</div></div>
+            <div class="text-center w-1/2"><div class="text-[9px] font-bold text-[#57534e]">${p.name} Kurulu</div><div class="font-serif-state text-xs font-bold text-[#1c1917]">Hazır ✓</div></div>
+            <div id="tm-stamp" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center">
+              <div class="stamp-slam px-3 py-1 rounded-lg border-4 border-[#b91c1c] text-[#b91c1c] bg-[#f4ead5]/95 font-cinzel font-black text-sm tracking-widest">T.C. YATIRIM ONAYLANDI</div>
+            </div>
+          </div>
+
+          <button id="tm-sign" class="btn-tac w-full min-h-[44px] rounded-xl party-bg text-white font-cinzel font-extrabold text-xs border border-[#f3d06b] shadow-lg">✒️ İMZALA VE MÜHÜRLE (${cost} M₺)</button>
+        </div>
+      `);
+      document.getElementById("tm-close").onclick = closeModal;
+      document.querySelectorAll(".tm-m").forEach(b => b.onclick = () => { SFX.click(); modelId = b.dataset.mid; render(); });
+      document.getElementById("tm-sign").onclick = () => {
+        if (state.treasury < cost) { toast("Yetersiz Bütçe!"); return; }
+        document.getElementById("tm-sign").disabled = true;
+        SFX.pen();
+        document.getElementById("tm-sig").innerHTML = `<svg viewBox="0 0 140 36" class="w-28 h-8"><path class="sig-path" d="M10,26 C22,6 32,28 45,18 C58,8 65,28 82,16 C96,6 112,24 130,14" fill="none" stroke="#1e3a8a" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+        setTimeout(() => {
+          SFX.stamp();
+          document.getElementById("tm-stamp").classList.remove("hidden");
+          state.treasury -= cost;
+          p.buildings[inv.id] = cur + 1; p.dev += inv.dev; p.gdp = Math.min(100, p.gdp + 2.5);
+          if (inv.res) p.resilience = Math.min(100, p.resilience + inv.res);
+          if (inv.seg) shiftSegments(state, inv.seg);
+          if (inv.compass) shiftCompass(state, inv.compass[0], inv.compass[1]);
+          state.bonusMonthly += rev * 0.45;
+          state.recentHeadline = `${p.name} ilinde ${inv.name} yatırımı ${state.parties[0].abbr} tarafından mühürlendi!`;
+          checkCorridors();
+          updateUI();
+          triggerMapFirework(p.plate);
+          setTimeout(() => { closeModal(); openDossier(p.plate); }, 900);
+        }, 420);
+      };
+    }
+    render();
+  }
+
+  function checkCorridors() {
+    CORRIDORS.forEach(c => {
+      if (state.corridorsUnlocked.includes(c.id)) return;
+      const sumDev = c.plates.reduce((a, pl) => a + state.provinces.find(p => p.plate === pl).dev, 0);
+      if (sumDev >= c.targetDev) {
+        state.corridorsUnlocked.push(c.id);
+        if (c.eff.rev) state.bonusMonthly += c.eff.rev;
+        if (c.eff.infl) state.inflation = Math.max(4, state.inflation + c.eff.infl);
+        if (c.eff.fx) state.fx = Math.max(20, state.fx + c.eff.fx);
+        SFX.ribbon(); toast(`🌟 KORİDOR AÇILDI: ${c.name}!`);
+      }
+    });
+  }
+
+  /* =========================================================================
+     9. MİTİNG OTOBÜSÜ, KOPUŞ, SEÇİMLER, AFAD & GAZETE
+     ========================================================================= */
+  function launchCampaignBus() {
+    if (busRoutePlates.length < 3) { toast("Lütfen haritadan 3 il seçin!"); return; }
+    if (state.treasury < 12) { toast("Miting turu için 12 M₺ gerekli!"); return; }
+    state.treasury -= 12;
+    busPlanning = false;
+    document.getElementById("bus-planner-bar").classList.add("hidden");
+    SFX.playAnthem(state.anthem);
+
+    const route = [...busRoutePlates];
+    let idx = 0;
+    function visitNext() {
+      if (idx >= route.length) {
+        busRoutePlates = []; updateMapVisuals(); toast("🚌 Miting Turu tamamlandı!"); updateUI(); return;
+      }
+      const p = state.provinces.find(x => x.plate === route[idx]);
+      state.parties[0].busPlate = p.plate;
+      updateMapVisuals();
+      const promises = [
+        { label:"🌾 Tarım & Çiftçi Desteği", seg:{ ciftci:5, esnaf:2 }, compass:[-4,-2] },
+        { label:"🎧 Gençlik & Teknoloji Fonu", seg:{ gencler:5, beyaz:3 }, compass:[4,5] },
+        { label:"🚇 Metro, Konut & Emekli Refahı", seg:{ emekli:5, kamu:3 }, compass:[-5,1] }
+      ];
+      openModal(`
+        <div class="anim-enter w-full max-w-md war-panel rounded-3xl p-4 border border-[#f3d06b]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded-full party-bg text-white text-[10px] font-extrabold">🚌 MİTİNG ${idx+1}/3</span>
+            <span class="font-mono-code text-xs font-bold text-[#f3d06b]">${p.name} (%${p.support.toFixed(1)})</span>
+          </div>
+          <h3 class="font-cinzel text-base font-black text-[#f4ead5] mb-2">${p.name} Meydanında Konuşma</h3>
+          <div class="space-y-2">
+            ${promises.map((pr, i) => `<button data-i="${i}" class="bus-pr btn-tac w-full text-left p-3 rounded-xl bg-[#060b15] border border-slate-700 text-xs font-bold text-[#f4ead5] flex justify-between"><span>${pr.label}</span><span class="text-emerald-400">Vaat Ver →</span></button>`).join("")}
+          </div>
+        </div>
+      `);
+      document.querySelectorAll(".bus-pr").forEach(b => b.onclick = () => {
+        SFX.click();
+        const pr = promises[Number(b.dataset.i)];
+        shiftSegments(state, pr.seg);
+        shiftCompass(state, pr.compass[0], pr.compass[1]);
+        p.support = Math.min(90, p.support + 4.5);
+        closeModal(); idx++; setTimeout(visitNext, 300);
+      });
+    }
+    visitNext();
+  }
+
+  function triggerSplinterParty(minister) {
+    state.splinterSpawned = true;
+    const used = state.parties.map(p => p.color);
+    const spColor = pickSafeRivalColor("#db2777", used);
+    const sp = {
+      id:"splinter", name:"Yeni Yön Partisi", abbr:"YYP", leader: minister.name,
+      color: spColor, accent:"#ffffff",
+      flag:{ primary:spColor, accent:"#ffffff", pattern:"diag", frame:"stars", icon:"sun" },
+      share: 5.5, allied:false, compass:[state.parties[0].compass[0] + 18, state.parties[0].compass[1] - 12], busPlate: 34
+    };
+    state.parties[0].share = Math.max(8, +(state.parties[0].share - 5.5).toFixed(1));
+    state.parties.push(sp);
+    state.provinces.filter(p => p.mayorParty === "player").slice(0, 3).forEach(p => p.mayorParty = "splinter");
+    state.recentHeadline = `ŞOK KOPUŞ! Görevden alınan ${minister.name} "Yeni Yön Partisi (YYP)"ni kurdu!`;
+    SFX.klaxon();
+    openModal(`
+      <div class="anim-enter w-full max-w-md war-panel rounded-3xl p-5 text-center border-2 border-rose-500">
+        <div class="w-16 h-11 mx-auto rounded-lg overflow-hidden border border-white mb-2">${renderPartyFlagSVG(sp.flag)}</div>
+        <h3 class="font-cinzel text-base font-black text-rose-400">⚡ PARTİ İÇİ KOPUŞ!</h3>
+        <p class="text-xs text-slate-200 mt-1 mb-3">Yüksek popülerlikli <strong>${minister.name}</strong> istifa edip <strong>${sp.name} (${sp.abbr})</strong>'ni kurdu! Tabanınızdan %5.5 oy ve 3 belediye kopardı.</p>
+        <button id="sp-ok" class="btn-tac px-5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">ANLADIM</button>
+      </div>
+    `);
+    document.getElementById("sp-ok").onclick = () => { closeModal(); updateUI(); };
+  }
+
+  function startElection(type, isRunoff = false, runnerUp = null) {
+    SFX.playAnthem(state.anthem);
+    const isLocal = type === "local";
+    openModal(`
+      <div class="w-full max-w-2xl war-panel rounded-3xl p-4 border-2 my-auto max-h-[92dvh] scroll-touch custom-scroll" style="border-color:var(--party-color)">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-5 rounded overflow-hidden border border-[#f3d06b]">${renderPartyFlagSVG(state.parties[0].flag)}</div>
+            <span class="font-cinzel text-xs sm:text-sm font-black text-[#f4ead5]">${isLocal ? `YEREL SEÇİMLER • ${state.year}` : isRunoff ? `CUMHURBAŞKANLIĞI 2. TUR • ${state.year}` : `CUMHURBAŞKANLIĞI & TBMM • ${state.year}`}</span>
+          </div>
+          <span id="el-pct" class="font-mono-code text-xs font-extrabold text-[#f3d06b]">SANDIK: %0</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-3"><div id="el-bar" class="h-full party-bg" style="width:0%"></div></div>
+        <div class="bg-[#060b15] rounded-2xl border border-[#d4af37]/25 h-36 mb-3 overflow-hidden"><svg id="el-map" class="w-full h-full block"></svg></div>
+        <div id="el-body" class="space-y-2 mb-3"></div>
+        <div id="el-footer"></div>
+      </div>
+    `);
+
+    const elSvg = d3.select("#el-map").attr("viewBox", "0 0 560 200");
+    if (mapGeo && mapGeo.features) {
+      const proj = d3.geoMercator().fitExtent([[6, 6], [554, 194]], mapGeo);
+      elSvg.selectAll("path").data(mapGeo.features).enter().append("path")
+        .attr("class", "el-p").attr("data-plate", d => d.properties._plate || 0).attr("d", d3.geoPath().projection(proj))
+        .attr("fill", "#1e293b").attr("stroke", "#060b15").attr("stroke-width", 0.5);
+    } else {
+      const bGeo = { type:"Feature", geometry:{ type:"Polygon", coordinates:[TR_BORDER] } };
+      const proj = d3.geoMercator().fitExtent([[6, 6], [554, 194]], bGeo);
+      const pts = RAW_81.map(r => proj([r[4], r[3]]));
+      const vor = d3.Delaunay.from(pts).voronoi([0, 0, 560, 200]);
+      elSvg.append("defs").append("clipPath").attr("id", "el-clip").append("path").attr("d", d3.geoPath().projection(proj)(bGeo));
+      const cg = elSvg.append("g").attr("clip-path", "url(#el-clip)");
+      RAW_81.forEach((r, i) => cg.append("path").attr("class", "el-p").attr("data-plate", r[0]).attr("d", vor.renderCell(i)).attr("fill", "#1e293b").attr("stroke", "#060b15").attr("stroke-width", 0.5));
+    }
+
+    const allyBonus = state.parties.filter(p => p.id !== "player" && p.allied).reduce((a, p) => a + p.share * 0.65, 0);
+    const localRes = state.provinces.map(p => {
+      const pVote = Math.max(5, Math.min(82, p.support + (Math.random() * 8 - 4)));
+      let bestId = "player", bestV = pVote;
+      state.parties.slice(1).forEach(r => {
+        const rv = r.share + (Math.random() * 14 - 5);
+        if (rv > bestV) { bestV = rv; bestId = r.id; }
+      });
+      return { plate:p.plate, name:p.name, isMetro:p.isMetro, win:bestId, v:+pVote.toFixed(1) };
+    });
+
+    const pTarget = Math.max(6, Math.min(82, +(state.parties[0].share + allyBonus + (isRunoff ? 6 : 0) + (Math.random()*4-2)).toFixed(1)));
+    const cands = isRunoff
+      ? [{ ...state.parties[0], target: pTarget }, { ...runnerUp, target: +(100 - pTarget).toFixed(1) }]
+      : [{ ...state.parties[0], target: pTarget }, ...state.parties.slice(1).map(r => ({ ...r, target: +((r.share / Math.max(1, 100 - state.parties[0].share)) * (100 - pTarget)).toFixed(1) }))];
+
+    const shuffled = [...localRes].sort(() => Math.random() - 0.5);
+    let opened = 0;
+
+    const iv = setInterval(() => {
+      opened = Math.min(100, opened + 5);
+      const pctEl = document.getElementById("el-pct");
+      if (!pctEl) { clearInterval(iv); return; }
+      pctEl.textContent = `SANDIK: %${opened}`;
+      document.getElementById("el-bar").style.width = `${opened}%`;
+
+      const cnt = Math.round((opened / 100) * 81);
+      let pTot = 0, pMet = 0;
+      for (let i = 0; i < cnt; i++) {
+        const r = shuffled[i];
+        elSvg.select(`.el-p[data-plate="${r.plate}"]`).attr("fill", getParty(r.win).color);
+        if (r.win === "player") { pTot++; if (r.isMetro) pMet++; }
+      }
+
+      if (isLocal) {
+        document.getElementById("el-body").innerHTML = `
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-[#060b15] border border-[#d4af37]/40"><div class="text-[10px] text-slate-400">Kazanılan İl</div><div class="font-mono-code text-base font-black text-[#f3d06b]">${pTot}/81</div></div>
+            <div class="p-2 rounded-xl bg-[#060b15] border border-[#d4af37]/40"><div class="text-[10px] text-slate-400">Büyükşehir</div><div class="font-mono-code text-base font-black text-emerald-400">${pMet}/30</div></div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            ${SPOTLIGHT_METROS.map(pl => {
+              const r = localRes.find(x => x.plate === pl), pt = getParty(r.win);
+              return `<div class="p-2 rounded-xl bg-[#060b15] border border-slate-800 flex justify-between items-center"><div class="min-w-0"><div class="text-[11px] font-bold truncate">${r.name}</div><div class="text-[9px] font-extrabold" style="color:${pt.color}">${pt.abbr}</div></div><span class="font-mono-code text-[10px]">%${r.v}</span></div>`;
+            }).join("")}
+          </div>`;
+      } else {
+        const seats = cands.map(c => ({ color: c.color, seats: Math.round((c.target / 100) * 600) }));
+        document.getElementById("el-body").innerHTML = `
+          <div class="space-y-1.5">
+            ${cands.map(c => `
+              <div>
+                <div class="flex justify-between text-xs font-bold"><span>${c.leader} (${c.abbr})</span><span class="font-mono-code text-[#f3d06b]">%${c.target}</span></div>
+                <div class="relative w-full h-2.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full" style="width:${c.target}%;background:${c.color}"></div><div class="absolute top-0 bottom-0 left-1/2 w-0.5 bg-[#f3d06b]"></div></div>
+              </div>`).join("")}
+          </div>
+          ${!isRunoff ? renderTBMMHemicycle(seats) : ""}`;
+      }
+
+      if (opened >= 100) {
+        clearInterval(iv);
+        const foot = document.getElementById("el-footer");
+        if (isLocal) {
+          SFX.ribbon();
+          localRes.forEach(r => { state.provinces.find(p => p.plate === r.plate).mayorParty = r.win; });
+          state.monthsToLocal = 24;
+          state.recentHeadline = `YEREL SEÇİM: ${state.parties[0].abbr} ${pTot} il ve ${pMet} Büyükşehir kazandı!`;
+          foot.innerHTML = `<button id="el-ok" class="btn-tac w-full py-3 rounded-xl party-bg border border-[#f3d06b] text-white font-extrabold text-xs">HARİTAYA DÖN</button>`;
+          document.getElementById("el-ok").onclick = () => { closeModal(); updateUI(); };
+        } else {
+          const sorted = [...cands].sort((a, b) => b.target - a.target);
+          if (!isRunoff && sorted[0].target <= 50.0) {
+            const second = sorted[0].id === "player" ? sorted[1] : sorted[0];
+            const third = state.parties.find(p => p.id !== "player" && p.id !== second.id && !p.allied);
+            foot.innerHTML = `
+              <div class="p-3 rounded-2xl bg-amber-950/50 border border-[#d4af37] text-center">
+                <div class="font-cinzel text-sm font-black text-[#f3d06b] mb-2">⚡ SEÇİM 2. TURA KALDI!</div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${third ? `<button id="el-ally" class="btn-tac py-2.5 rounded-xl bg-[#d4af37] text-[#0b1320] font-extrabold text-xs">📜 ${third.abbr} İttifak Protokolü</button>` : ""}
+                  <button id="el-r2" class="btn-tac py-2.5 rounded-xl party-bg text-white font-extrabold text-xs">🗳️ 2. Tura Geç</button>
+                </div>
+              </div>`;
+            if (third) document.getElementById("el-ally").onclick = () => { third.allied = true; SFX.stamp(); toast(`🤝 ${third.name} 2. turda sizi destekliyor!`); startElection("pres", true, second); };
+            document.getElementById("el-r2").onclick = () => startElection("pres", true, second);
+          } else if (sorted[0].id === "player") {
+            SFX.ribbon();
+            state.inPower = true; state.term++; state.monthsToPres = 36;
+            state.treasury = Math.max(state.treasury, 180);
+            state.recentHeadline = `TARİHİ ZAFER! ${state.parties[0].leader} (%${pTarget}) Cumhurbaşkanı seçildi!`;
+            foot.innerHTML = `<div class="p-3 rounded-2xl bg-emerald-950/60 border border-emerald-400 text-center"><div class="font-cinzel text-base font-black text-white mb-2">🏆 CUMHURBAŞKANI SEÇİLDİNİZ! (%${pTarget})</div><button id="el-ok" class="btn-tac px-6 py-2.5 rounded-xl bg-[#d4af37] text-[#0b1320] font-extrabold text-xs">İKTİDARI DEVRAL</button></div>`;
+            document.getElementById("el-ok").onclick = () => { closeModal(); updateUI(); };
+          } else {
+            state.inPower = false; state.monthsToPres = 30;
+            state.recentHeadline = `SEÇİM SONUCU: ${sorted[0].leader} (${sorted[0].abbr}) kazandı; ${state.parties[0].abbr} muhalefette!`;
+            foot.innerHTML = `<div class="p-3 rounded-2xl bg-slate-900 border border-amber-400 text-center"><div class="font-cinzel text-sm font-black text-amber-300 mb-2">Muhalefetten Mücadeleye Devam!</div><button id="el-ok" class="btn-tac px-6 py-2.5 rounded-xl bg-amber-600 text-white font-extrabold text-xs">DEVAM ET</button></div>`;
+            document.getElementById("el-ok").onclick = () => { closeModal(); updateUI(); };
+          }
+        }
+      }
+    }, 75);
+  }
+
+  function publishNewspaper(s, silent = false) {
+    const rival = s.parties[1 + (s.totalMonths % (s.parties.length - 1))];
+    const quote = s.inflation > 25 ? `"Enflasyon halkın belini büküyor, acil reform şart!"` : `"Seçimlere hazırız, sandıkta değişim gelecek!"`;
+    s.newspapers.unshift({
+      no: s.newspapers.length + 1, date: `${MONTHS[s.month]} ${s.year}`,
+      headline: s.recentHeadline,
+      rivalQuote: `${rival.leader} (${rival.abbr}): ${quote}`,
+      fx: s.fx.toFixed(2), infl: s.inflation.toFixed(1), share: s.parties[0].share.toFixed(1)
+    });
+    if (s.newspapers.length > 6) s.newspapers.pop();
+    if (!silent) s.unreadNews = true;
+  }
+
+  function openNewspaperModal(n) {
+    SFX.paper(); state.unreadNews = false; updateBadges();
+    openModal(`
+      <div class="anim-enter relative w-full max-w-lg newsprint rounded-xl p-4 sm:p-5 my-auto">
+        <button id="np-x" class="btn-tac absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/10 text-black font-bold">✕</button>
+        <div class="text-center border-b-4 border-double border-zinc-800 pb-2 mb-3">
+          <div class="text-[9px] font-bold tracking-[0.25em] text-zinc-600">SAYI ${n.no} • ${n.date.toUpperCase()}</div>
+          <h2 class="font-serif-state text-2xl font-black text-zinc-900">CUMHURİYET POSTASI</h2>
+        </div>
+        <h3 class="font-serif-state text-lg font-black text-zinc-900 mb-2">${n.headline}</h3>
+        <p class="font-serif-state italic text-xs text-zinc-800 bg-black/5 p-2.5 rounded mb-3">📢 Muhalefet Tepkisi — ${n.rivalQuote}</p>
+        <div class="flex justify-between bg-zinc-900 text-[#f4ead5] px-3 py-1.5 rounded text-[10px] font-mono-code">
+          <span>USD/TL: ${n.fx}₺</span><span>ENF: %${n.infl}</span><span>${state.parties[0].abbr}: %${n.share}</span>
+        </div>
+      </div>
+    `);
+    document.getElementById("np-x").onclick = closeModal;
+  }
+
+  function openDisasterModal() {
+    if (!state.activeDisaster) return;
+    const d = state.activeDisaster;
+    const p = state.provinces.find(x => x.plate === d.plate);
+    SFX.klaxon();
+    openModal(`
+      <div class="anim-enter w-full max-w-md crisis-panel rounded-3xl p-5">
+        <div class="flex justify-between items-center mb-2">
+          <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">🚨 AFAD KRİZ MASASI</span>
+          <span class="font-mono-code text-xs text-red-300">${p.name}</span>
+        </div>
+        <h3 class="font-cinzel text-base font-black text-white mb-1">${d.title}</h3>
+        <p class="text-xs text-red-100/90 mb-3">${d.desc} (Şehir Direnci: ${p.resilience}/100)</p>
+        <div class="space-y-2">
+          <button id="cr-full" class="btn-tac w-full text-left p-3 rounded-xl bg-red-950/80 border border-red-400/60 text-xs font-bold text-white">🚁 Tam Seferberlik & Acil Fon (-18 M₺, +%3 Oy)</button>
+          <button id="cr-std" class="btn-tac w-full text-left p-3 rounded-xl bg-slate-900/90 border border-slate-600 text-xs font-bold text-slate-200">🚑 Standart AFAD Müdahalesi (-8 M₺)</button>
+        </div>
+      </div>
+    `);
+    document.getElementById("cr-full").onclick = () => {
+      SFX.stamp(); state.treasury -= 18; shiftSegments(state, { emekli:3, kamu:3, esnaf:2 });
+      state.activeDisaster = null; toast("🚁 AFAD seferberliği ile kriz hızla kontrol altına alındı!"); closeModal(); updateUI();
+    };
+    document.getElementById("cr-std").onclick = () => {
+      SFX.click(); state.treasury -= 8; if (p.resilience < 40) shiftSegments(state, { emekli:-2, esnaf:-2 });
+      state.activeDisaster = null; toast("🚑 AFAD ekipleri bölgeye sevk edildi."); closeModal(); updateUI();
+    };
+  }
+
+  /* =========================================================================
+     10. SEKMELER (SİYASET, EKONOMİ, DİPLOMASİ, KRİZ/MEDYA)
+     ========================================================================= */
+  function switchTab(tab) {
+    SFX.click(); activeTab = tab;
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.className = `nav-btn btn-tac min-h-[46px] flex flex-col items-center justify-center rounded-xl ${on ? "party-bg text-white border border-[#f3d06b]/60" : "text-slate-400"}`;
+    });
+    const panel = document.getElementById("tab-panel");
+    if (tab === "map") panel.classList.add("hidden");
+    else { panel.classList.remove("hidden"); renderTab(); }
+  }
+
+  function renderTab() {
+    const el = document.getElementById("tab-inner");
+    if (activeTab === "politics") renderPoliticsTab(el);
+    else if (activeTab === "economy") renderEconomyTab(el);
+    else if (activeTab === "diplomacy") renderDiploTab(el);
+    else if (activeTab === "media") renderMediaTab(el);
+  }
+
+  function renderPoliticsTab(el) {
+    const p = state.parties[0];
+    el.innerHTML = `
+      <div class="war-panel rounded-3xl p-4 mb-4 flex items-center justify-between gap-3" style="border-left:5px solid var(--party-color)">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-16 h-12 rounded-xl overflow-hidden border border-[#f3d06b] shrink-0">${renderPartyFlagSVG(p.flag)}</div>
+          <div class="w-12 h-12 rounded-xl overflow-hidden border border-slate-600 shrink-0">${renderLeaderSVG(p.avatar, p.color)}</div>
+          <div class="min-w-0">
+            <div class="font-cinzel text-sm font-black text-[#f4ead5] truncate">${p.name} (${p.abbr})</div>
+            <div class="text-[11px] text-[#f3d06b] truncate">${p.leader} • "${p.slogan}"</div>
+          </div>
+        </div>
+        <button id="btn-play-anthem" class="btn-tac px-3 py-2 rounded-xl party-bg border border-[#f3d06b] text-white text-xs font-bold shrink-0">🎵 Marş</button>
+      </div>
+
+      <!-- KABİNE MASASI -->
+      <div class="war-panel rounded-2xl p-3.5 mb-4">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="font-cinzel text-xs font-black text-[#f3d06b]">👔 KABİNE MASASI</h3>
+          <span class="text-[10px] text-rose-300">Düşük sadakatli popüler bakan kopuş yapabilir!</span>
+        </div>
+        <div class="space-y-2">
+          ${state.cabinet.map((m, i) => `
+            <div class="bg-[#060b15] p-2.5 rounded-xl border border-slate-800 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#f4ead5]">${m.icon} ${m.ministry}: <span class="text-[#f3d06b]">${m.name}</span></div>
+                <div class="font-mono-code text-[10px] text-slate-400">Yetenek: ${m.skill} • Popülerlik: ${m.pop} • Sadakat: <span class="${m.loyalty<48?"text-rose-400 font-bold":"text-emerald-400"}">${m.loyalty}</span></div>
+              </div>
+              <div class="flex gap-1.5 shrink-0">
+                <button data-i="${i}" class="cab-boost btn-tac px-2 py-1.5 rounded-lg bg-emerald-900/60 border border-emerald-500/40 text-[10px] font-bold text-emerald-200">+Sadakat</button>
+                <button data-i="${i}" class="cab-fire btn-tac px-2 py-1.5 rounded-lg bg-rose-900/60 border border-rose-500/40 text-[10px] font-bold text-rose-200">Değiştir</button>
+              </div>
+            </div>`).join("")}
+        </div>
+      </div>
+
+      <!-- TBMM KARARNAMELERİ -->
+      <div class="war-panel rounded-2xl p-3.5 mb-4">
+        <h3 class="font-cinzel text-xs font-black text-[#f3d06b] mb-2">📜 TBMM KARARNAMELERİ</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${DECREES.map(d => {
+            const done = state.passedDecrees.includes(d.id);
+            return `<div class="bg-[#060b15] p-2.5 rounded-xl border border-slate-800 flex flex-col justify-between">
+              <div><div class="text-xs font-extrabold text-[#f4ead5]">${d.title}</div><div class="text-[10px] text-slate-400 my-1">${d.desc}</div></div>
+              <button data-did="${d.id}" class="pass-dec btn-tac w-full py-1.5 rounded-lg text-[11px] font-bold ${done||!state.inPower?"bg-slate-800 text-slate-500":"party-bg text-white border border-[#f3d06b]/50"}" ${done||!state.inPower?"disabled":""}>${done?"✓ Yasalaştı":!state.inPower?"🔒 İktidar Gerekli":`✒️ İmzala (${d.cost} M₺)`}</button>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>
+
+      <!-- SİYASİ PUSULA & 7 SEÇMEN GRUBU -->
+      <div class="war-panel rounded-2xl p-3.5 mb-4">
+        <h3 class="font-cinzel text-xs font-black text-[#f3d06b] mb-2">🧭 DİNAMİK SİYASİ PUSULA</h3>
+        ${renderPoliticalCompassSVG()}
+      </div>
+
+      <div class="war-panel rounded-2xl p-3.5">
+        <h3 class="font-cinzel text-xs font-black text-[#f3d06b] mb-2.5">👥 7 SEÇMEN GRUBU MEMNUNİYETİ</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${VOTER_SEGMENTS.map(seg => {
+            const val = Math.round(state.segments[seg.id]);
+            return `<div class="bg-[#060b15] p-2.5 rounded-xl border border-slate-800">
+              <div class="flex justify-between text-xs font-bold mb-1"><span>${seg.icon} ${seg.name}</span><span class="font-mono-code ${val>=60?"text-emerald-400":val>=45?"text-amber-400":"text-rose-400"}">%${val}</span></div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full party-bg" style="width:${val}%"></div></div>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>`;
+
+    document.getElementById("btn-play-anthem").onclick = () => SFX.playAnthem(state.anthem);
+    el.querySelectorAll(".cab-boost").forEach(b => b.onclick = () => {
+      SFX.click(); const m = state.cabinet[Number(b.dataset.i)];
+      m.loyalty = Math.min(100, m.loyalty + 14); toast(`🤝 ${m.name} ile güven tazelendi!`); updateUI();
+    });
+    el.querySelectorAll(".cab-fire").forEach(b => b.onclick = () => {
+      const m = state.cabinet[Number(b.dataset.i)];
+      if (m.pop > 70 && m.loyalty < 45 && !state.splinterSpawned) {
+        triggerSplinterParty(m);
+        m.name = "Yeni Bakan (Atandı)"; m.loyalty = 80; m.pop = 55;
+      } else {
+        SFX.stamp(); m.name = "Yeni Teknokrat Bakan"; m.loyalty = 80; m.pop = 58;
+        toast("👔 Bakan değiştirildi!"); updateUI();
+      }
+    });
+    el.querySelectorAll(".pass-dec").forEach(b => b.onclick = () => {
+      const d = DECREES.find(x => x.id === b.dataset.did);
+      if (state.treasury < d.cost) { toast("Yetersiz Hazine!"); return; }
+      SFX.stamp(); state.treasury -= d.cost; state.passedDecrees.push(d.id);
+      d.eff(state); state.recentHeadline = `TBMM: "${d.title}" yasalaştı!`;
+      toast(`📜 ${d.title} onaylandı!`); updateUI();
+    });
+  }
+
+  function renderEconomyTab(el) {
+    el.innerHTML = `
+      <h2 class="font-cinzel text-lg font-black text-[#f3d06b] mb-3">🏦 TCMB, Koridorlar & Mega Projeler</h2>
+
+      <div class="war-panel rounded-2xl p-3.5 mb-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-xs font-extrabold text-sky-300">🏦 TCMB Politika Faizi</span>
+          <span class="font-mono-code text-xs font-black text-[#f3d06b]">%${state.policyRate.toFixed(1)} • Enf %${state.inflation.toFixed(1)} • ${state.fx.toFixed(2)}₺</span>
+        </div>
+        <input id="rate-slider" type="range" min="10" max="50" step="1" value="${Math.round(state.policyRate)}" class="w-full accent-[#d4af37] mb-2" ${!state.inPower?"disabled":""}/>
+        <div class="flex justify-between text-[10px] text-slate-400"><span>Düşük Faiz (Büyüme / Enflasyon)</span><span>Yüksek Faiz (Kur & Enf Kontrolü)</span></div>
+      </div>
+
+      <h3 class="font-cinzel text-xs font-bold tracking-widest text-[#f3d06b] mb-2">🌟 4 Bölgesel Kalkınma Koridoru</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+        ${CORRIDORS.map(c => {
+          const curDev = c.plates.reduce((a, pl) => a + state.provinces.find(p => p.plate === pl).dev, 0);
+          const unlocked = state.corridorsUnlocked.includes(c.id);
+          return `<div class="war-panel rounded-2xl p-3 ${unlocked?"border-emerald-400":""}">
+            <div class="flex justify-between text-xs font-extrabold"><span>${c.name}</span><span class="font-mono-code text-[#f3d06b]">${curDev}/${c.targetDev}</span></div>
+            <div class="text-[10px] text-slate-300 mt-1">${c.bonus} • ${unlocked?"✓ AKTİF":"İlleri Geliştirin"}</div>
+          </div>`;
+        }).join("")}
+      </div>
+
+      <h3 class="font-cinzel text-xs font-bold tracking-widest text-[#f3d06b] mb-2">🚀 3 Fazlı Ulusal Mega Projeler</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        ${MEGA_PROJECTS.map(m => {
+          const st = state.megaStages[m.id] || 0;
+          const cost = Math.round(m.stageCost * (state.background === "engineer" ? 0.8 : 1));
+          return `<div class="war-panel rounded-2xl p-3 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between text-xs font-extrabold"><span>${m.icon} ${m.name}</span><span class="font-mono-code text-[#f3d06b]">Faz ${st}/3</span></div>
+              <div class="text-[10px] text-slate-300 my-1.5">${m.bonus}</div>
+            </div>
+            <button data-mid="${m.id}" data-cost="${cost}" class="mega-adv btn-tac w-full py-2 rounded-xl text-xs font-extrabold ${st>=3?"bg-emerald-950/60 text-emerald-400":"party-bg text-white border border-[#f3d06b]/50"}" ${st>=3?"disabled":""}>
+              ${st>=3 ? "✓ Hizmette" : `Faz ${st+1} İnşa Et (${cost} M₺)`}
+            </button>
+          </div>`;
+        }).join("")}
+      </div>`;
+
+    const slider = document.getElementById("rate-slider");
+    if (slider) {
+      slider.onchange = () => {
+        if (!state.inPower) return;
+        SFX.click();
+        const old = state.policyRate, nv = Number(slider.value), diff = nv - old;
+        state.policyRate = nv;
+        state.inflation = Math.max(4, +(state.inflation - diff * 0.45).toFixed(1));
+        state.fx = Math.max(20, +(state.fx - diff * 0.25).toFixed(2));
+        toast(`🏦 TCMB Faizi %${nv} olarak güncellendi.`);
+        updateUI();
+      };
+    }
+    el.querySelectorAll(".mega-adv").forEach(b => b.onclick = () => {
+      if (!state.inPower) { toast("Mega projeler için iktidarda olmalısınız!"); return; }
+      const m = MEGA_PROJECTS.find(x => x.id === b.dataset.mid), cost = Number(b.dataset.cost);
+      if (state.treasury < cost) { toast("Yetersiz Hazine!"); return; }
+      state.treasury -= cost; state.megaStages[m.id]++;
+      if (state.megaStages[m.id] >= 3) {
+        openModal(`
+          <div class="anim-enter w-full max-w-md war-panel rounded-3xl p-5 text-center border-2 border-[#f3d06b]">
+            <div class="text-4xl mb-2">✂️🎀</div>
+            <h3 class="font-cinzel text-base font-black text-[#f3d06b]">KURDELE KESME TÖRENİ</h3>
+            <p class="text-xs text-slate-200 my-2"><strong>${m.name}</strong> tamamlandı! Ulusal açılış kurdelesini kesin.</p>
+            <button id="cut-rib" class="btn-tac px-6 py-3 rounded-xl party-bg border border-[#f3d06b] text-white font-cinzel font-black text-xs">✂️ KURDELEYİ KES!</button>
+          </div>
+        `);
+        document.getElementById("cut-rib").onclick = () => {
+          SFX.ribbon();
+          if (m.eff.rev) state.bonusMonthly += m.eff.rev;
+          if (m.eff.sup) shiftSegments(state, { gencler:4, beyaz:4, sanayi:4 });
+          if (m.eff.infl) state.inflation = Math.max(4, state.inflation + m.eff.infl);
+          state.recentHeadline = `DEV AÇILIŞ: ${m.name} törenle hizmete girdi!`;
+          closeModal(); updateUI();
+        };
+      } else { SFX.stamp(); toast(`🏗️ ${m.name} Faz ${state.megaStages[m.id]} tamamlandı!`); updateUI(); }
+    });
+  }
+
+  function renderDiploTab(el) {
+    el.innerHTML = `
+      <h2 class="font-cinzel text-lg font-black text-[#f3d06b] mb-3">📜 Zirve Odası & Uluslararası Antlaşmalar</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        ${DIPLO_ACTORS.map(a => {
+          const ds = state.diplomacy.find(x => x.id === a.id);
+          return `<button data-aid="${a.id}" class="open-sum btn-tac text-left p-3 rounded-2xl war-panel hover:border-[#f3d06b]">
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="flex items-center gap-2"><span class="text-xl">${a.flag}</span><div><div class="text-xs font-extrabold">${a.name}</div><div class="text-[10px] text-[#f3d06b]">${a.envoy}</div></div></div>
+              <div class="text-right"><div class="font-mono-code text-xs font-black text-emerald-400">${ds.score}/100</div><div class="text-[9px] text-slate-400">${ds.signed?"✓ İMZALI":"ZİRVE →"}</div></div>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${ds.score}%"></div></div>
+          </button>`;
+        }).join("")}
+      </div>`;
+    el.querySelectorAll(".open-sum").forEach(b => b.onclick = () => openTreatyModal(b.dataset.aid));
+  }
+
+  function openTreatyModal(actorId) {
+    SFX.paper();
+    const a = DIPLO_ACTORS.find(x => x.id === actorId);
+    const ds = state.diplomacy.find(x => x.id === actorId);
+    const clauses = a.treaty.clauses.map(c => ({ ...c }));
+    const bgBonus = state.background === "diplomat" ? 18 : 0;
+
+    function render() {
+      let prob = Math.round(ds.score * 0.9) + bgBonus;
+      clauses.forEach(c => { if (c.active) prob += c.mod; });
+      prob = Math.max(10, Math.min(98, prob));
+      openModal(`
+        <div class="anim-enter relative w-full max-w-lg parchment rounded-2xl p-4 sm:p-5 my-auto max-h-[90dvh] scroll-touch custom-scroll">
+          <button id="tr-x" class="btn-tac absolute top-3 right-3 w-8 h-8 rounded-lg bg-black/10 text-black font-bold">✕</button>
+          <div class="text-center border-b-2 border-[#bfa87e] pb-2 mb-3">
+            <div class="font-cinzel text-[10px] font-extrabold text-[#b91c1c]">${a.flag} ${a.name.toUpperCase()} ZİRVE PROTOKOLÜ</div>
+            <h2 class="font-cinzel text-sm font-black text-[#1c1917]">${a.treaty.title}</h2>
+          </div>
+          <p class="font-serif-state italic text-xs bg-[#e5d5b5] p-2.5 rounded-xl border border-[#bfa87e] mb-3">"${a.greeting}" — <strong>${a.envoy}</strong></p>
+          <div class="flex justify-between text-xs font-bold mb-1"><span>Kabul Olasılığı</span><span class="font-mono-code text-emerald-700">%${prob}</span></div>
+          <div class="w-full h-2 bg-[#d6c7a3] rounded-full overflow-hidden mb-3"><div class="h-full bg-emerald-600" style="width:${prob}%"></div></div>
+          <div class="space-y-1.5 mb-4">
+            ${clauses.map((c, i) => `
+              <button data-i="${i}" class="tr-c btn-tac w-full text-left p-2.5 rounded-xl border ${c.active?"bg-[#fbf6e8] border-[#b91c1c]":"bg-[#e5d5b5]/60 border-[#bfa87e] opacity-70"}">
+                <div class="flex justify-between"><span class="font-serif-state font-bold text-xs">${c.title}</span><span class="text-[10px] font-extrabold">${c.active?"DAHİL ✓":"HARİÇ"}</span></div>
+                <div class="text-[10px] text-emerald-700 font-mono-code font-bold">${c.gain}</div>
+              </button>`).join("")}
+          </div>
+          <button id="tr-go" class="btn-tac w-full py-3 rounded-xl party-bg text-white font-cinzel font-extrabold text-xs border border-[#f3d06b]">✒️ İMZALA VE MÜHÜRLE</button>
+        </div>
+      `);
+      document.getElementById("tr-x").onclick = closeModal;
+      document.querySelectorAll(".tr-c").forEach(b => b.onclick = () => { SFX.click(); clauses[Number(b.dataset.i)].active = !clauses[Number(b.dataset.i)].active; render(); });
+      document.getElementById("tr-go").onclick = () => {
+        if (ds.signed) { toast("Zaten imzalandı!"); return; }
+        SFX.stamp();
+        if (Math.random() * 100 <= prob) {
+          clauses.filter(c => c.active).forEach(c => {
+            const e = c.eff || {};
+            if (e.cash) state.treasury += e.cash;
+            if (e.rev) state.bonusMonthly += e.rev;
+            if (e.sup) shiftSegments(state, { beyaz:3, gencler:3, esnaf:2 });
+            if (e.infl) state.inflation = Math.max(4, state.inflation + e.infl);
+            if (e.fx) state.fx = Math.max(20, state.fx + e.fx);
+            if (e.rival) adjDiplo(e.rival, -10);
+          });
+          ds.signed = true; ds.score = Math.min(100, ds.score + 12);
+          state.recentHeadline = `DİPLOMASİ: ${a.name} ile tarihi protokol mühürlendi!`;
+          toast(`✓ ${a.name} antlaşması onaylandı!`);
+          closeModal(); updateUI();
+        } else { toast("Karşı taraf taslağı reddetti!"); closeModal(); }
+      };
+    }
+    render();
+  }
+
+  function renderMediaTab(el) {
+    const seats = state.parties.map(pt => ({ color: pt.color, seats: Math.round((pt.share / 100) * 600) }));
+    const tvReady = (state.totalMonths - state.lastTvMonth) >= 6;
+    el.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-cinzel text-lg font-black text-[#f3d06b]">📰 Kriz Masası, TV & TBMM</h2>
+        <button id="btn-tv" class="btn-tac px-3 py-2 rounded-xl text-xs font-extrabold ${tvReady?"bg-red-600 text-white":"bg-slate-800 text-slate-500"}" ${!tvReady?"disabled":""}>📺 Canlı TV</button>
+      </div>
+
+      <div class="war-panel rounded-2xl p-3.5 mb-4 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+        <div class="space-y-1.5">
+          ${state.parties.map(pt => `
+            <div class="flex items-center justify-between text-xs bg-[#060b15] px-2.5 py-1.5 rounded-xl border border-slate-800">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-6 h-4 rounded overflow-hidden shrink-0">${renderPartyFlagSVG(pt.flag)}</div>
+                <span class="truncate font-bold">${pt.name}</span>
+              </div>
+              <span class="font-mono-code font-bold text-[#f3d06b]">%${pt.share}</span>
+            </div>`).join("")}
+        </div>
+        <div>${renderTBMMHemicycle(seats)}</div>
+      </div>
+
+      <h3 class="font-cinzel text-xs font-bold tracking-widest text-[#f3d06b] mb-2">📰 Cumhuriyet Postası Arşivi</h3>
+      <div class="space-y-2">
+        ${state.newspapers.map((n, i) => `
+          <button data-i="${i}" class="open-np btn-tac w-full text-left newsprint rounded-xl p-3 flex justify-between items-center">
+            <div class="min-w-0 pr-2"><div class="text-[9px] font-bold text-zinc-600">SAYI ${n.no} • ${n.date}</div><div class="font-serif-state text-xs font-black text-zinc-900 truncate">${n.headline}</div></div>
+            <span class="text-xs font-bold text-red-700 shrink-0">Oku →</span>
+          </button>`).join("")}
+      </div>`;
+
+    if (tvReady) document.getElementById("btn-tv").onclick = openLiveTVDebate;
+    el.querySelectorAll(".open-np").forEach(b => b.onclick = () => openNewspaperModal(state.newspapers[Number(b.dataset.i)]));
+  }
+
+  function openLiveTVDebate() {
+    SFX.click(); state.lastTvMonth = state.totalMonths;
+    const q = TV_QUESTIONS[Math.floor(Math.random() * TV_QUESTIONS.length)];
+    let sec = 15;
+    openModal(`
+      <div class="anim-enter w-full max-w-lg war-panel rounded-3xl p-4 border border-red-500/60">
+        <div class="flex justify-between items-center mb-2">
+          <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">● CANLI YAYIN</span>
+          <span id="tv-timer" class="font-mono-code text-xs text-[#f3d06b] font-bold">⏱️ 15 sn</span>
+        </div>
+        <p class="font-serif-state text-sm text-[#f4ead5] bg-[#060b15] p-3 rounded-2xl border border-slate-800 mb-3">"${q.q}"</p>
+        <div class="space-y-2">
+          ${q.opts.map((o, i) => `<button data-i="${i}" class="tv-o btn-tac w-full text-left p-3 rounded-xl bg-[#060b15] border border-[#d4af37]/30"><div class="text-[10px] font-extrabold text-[#f3d06b]">${o.style} Yanıt</div><div class="text-xs text-slate-200 mt-0.5">${o.text}</div></button>`).join("")}
+        </div>
+      </div>
+    `);
+    const tvIv = setInterval(() => {
+      sec--;
+      const tEl = document.getElementById("tv-timer");
+      if (!tEl) { clearInterval(tvIv); return; }
+      tEl.textContent = `⏱️ ${sec} sn`;
+      if (sec <= 0) { clearInterval(tvIv); closeModal(); toast("📺 Süre doldu, canlı yayın sona erdi."); }
+    }, 1000);
+    document.querySelectorAll(".tv-o").forEach(b => b.onclick = () => {
+      clearInterval(tvIv); SFX.stamp(); const o = q.opts[Number(b.dataset.i)];
+      if (o.seg) shiftSegments(state, o.seg);
+      if (o.compass) shiftCompass(state, o.compass[0], o.compass[1]);
+      if (o.fx) state.fx = Math.max(20, state.fx + o.fx);
+      if (o.cash) state.treasury += o.cash;
+      state.recentHeadline = `Canlı TV yayınında ${state.parties[0].leader} büyük alkış topladı!`;
+      toast("📺 Canlı TV yayını oylarınızı artırdı!");
+      closeModal(); updateUI();
+    });
+  }
+
+  /* =========================================================================
+     11. TUR İLERLETME, ARAMA & BAŞLATMA
+     ========================================================================= */
+  function advanceMonth() {
+    SFX.click();
+    state.month++; state.totalMonths++;
+    if (state.month >= 12) { state.month = 0; state.year++; }
+    state.monthsToLocal--; state.monthsToPres--;
+
+    state.parties.slice(1).forEach(r => { r.busPlate = RAW_81[Math.floor(Math.random() * 81)][0]; });
+
+    const net = (state.inPower ? 16 : 6) + state.bonusMonthly - (state.inPower ? 10 : 2);
+    state.treasury = Math.max(-100, +(state.treasury + net).toFixed(1));
+    state.inflation = Math.max(4, Math.min(60, +(state.inflation + (state.policyRate < state.inflation ? 0.45 : -0.3)).toFixed(1)));
+    state.fx = Math.max(20, +(state.fx + (state.inflation - state.policyRate) * 0.035).toFixed(2));
+    recomputeSupportFromSegments(state);
+
+    if (state.totalMonths % 3 === 0) publishNewspaper(state, false);
+    if (state.totalMonths % 5 === 0 && !state.unreadMit && state.inPower) {
+      state.unreadMit = MIT_SCENARIOS[Math.floor(Math.random() * MIT_SCENARIOS.length)];
+      toast("📁 Masanıza GİZLİ MİT Dosyası ulaştı!");
+    }
+    if (state.totalMonths % 7 === 0 && !state.activeDisaster && state.inPower) {
+      const risky = state.provinces.filter(p => p.riskScore >= 82);
+      const target = risky[Math.floor(Math.random() * risky.length)];
+      state.activeDisaster = { plate: target.plate, title: `${target.name} Acil Afet Uyarısı`, desc: `${target.name} bölgesinde acil müdahale gerektiren doğal afet yaşandı.` };
+      toast(`🚨 AFAD Kriz Masası: ${target.name}!`);
+    }
+
+    if (state.monthsToLocal <= 0) startElection("local");
+    else if (state.monthsToPres <= 0) startElection("pres", false);
+
+    saveGame(); updateUI();
+  }
+
+  function updateBadges() {
+    document.getElementById("badge-mit").classList.toggle("hidden", !state.unreadMit);
+    document.getElementById("badge-news").classList.toggle("hidden", !state.unreadNews);
+    document.getElementById("badge-crisis").classList.toggle("hidden", !state.activeDisaster);
+  }
+
+  function updateUI() {
+    if (!state) return;
+    const p = state.parties[0];
+    const season = getSeasonInfo(state.month);
+    applyPartyTheme(p.color, p.accent);
+    document.getElementById("hud-flag").innerHTML = renderPartyFlagSVG(p.flag);
+    document.getElementById("hud-date").textContent = `${season.icon} ${MONTHS[state.month]} ${state.year}`;
+    document.getElementById("hud-role-badge").textContent = state.inPower ? "İKTİDAR" : "MUHALEFET";
+    document.getElementById("hud-election").textContent = `Yerel: ${state.monthsToLocal} Ay • CB: ${state.monthsToPres} Ay`;
+    document.getElementById("hud-treasury-lbl").textContent = state.inPower ? "Hazine" : "Parti Kasası";
+    document.getElementById("hud-treasury").textContent = `${Math.round(state.treasury)} M₺`;
+    document.getElementById("hud-support").textContent = `%${p.share.toFixed(1)}`;
+    document.getElementById("hud-macro").textContent = `%${state.inflation.toFixed(0)} | ${state.fx.toFixed(0)}₺`;
+    document.getElementById("hud-munis").textContent = `${state.provinces.filter(x => x.mayorParty === "player").length}/81 İl`;
+    updateBadges();
+    updateMapVisuals();
+    if (activeTab !== "map") renderTab();
+  }
+
+  function openCitySearch() {
+    const modal = document.getElementById("search-modal");
+    modal.classList.remove("hidden");
+    const inp = document.getElementById("inp-city-search"); inp.value = "";
+    function draw() {
+      const q = normTr(inp.value);
+      const list = state.provinces.filter(p => !q || normTr(p.name).includes(q) || String(p.plate).padStart(2,"0").includes(q));
+      document.getElementById("city-search-list").innerHTML = list.map(p => {
+        const pt = getParty(p.mayorParty);
+        return `<button data-pl="${p.plate}" class="pick-c btn-tac text-left p-2 rounded-xl bg-[#060b15] border border-slate-800 flex justify-between items-center">
+          <span class="text-xs font-bold truncate"><span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${pt.color}"></span>${p.name}${p.isMetro?" ★":""}</span>
+          <span class="font-mono-code text-[10px] text-[#f3d06b]">%${p.support.toFixed(0)}</span>
+        </button>`;
+      }).join("");
+      document.querySelectorAll(".pick-c").forEach(b => b.onclick = () => { modal.classList.add("hidden"); openDossier(Number(b.dataset.pl)); });
+    }
+    inp.oninput = draw; draw();
+  }
+
+  function launchGame(st) {
+    state = st;
+    document.getElementById("setup-screen").classList.add("hidden");
+    document.getElementById("game-shell").classList.remove("hidden");
+    initMap();
+    updateUI();
+  }
+
+  window.addEventListener("DOMContentLoaded", () => {
+    initPWA();
+
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.parties && parsed.provinces && parsed.provinces.length === 81) {
+          const btnCont = document.getElementById("btn-continue");
+          btnCont.classList.remove("hidden");
+          btnCont.onclick = () => { SFX.click(); launchGame(parsed); };
+        }
+      }
+    } catch (e) {}
+
+    document.querySelectorAll(".wiz-tab").forEach(b => b.onclick = () => { SFX.click(); wiz.step = Number(b.dataset.step); renderWizard(); });
+    document.getElementById("wiz-prev").onclick = () => { SFX.click(); wiz.step = Math.max(0, wiz.step - 1); renderWizard(); };
+    document.getElementById("wiz-next").onclick = () => { SFX.click(); wiz.step = Math.min(2, wiz.step + 1); renderWizard(); };
+    document.getElementById("wiz-launch").onclick = () => { SFX.playAnthem(wiz.anthem); launchGame(createGameStateFromWizard()); };
+    renderWizard();
+
+    document.getElementById("btn-pwa-wiz").onclick = openPWAInstallModal;
+    document.getElementById("btn-pwa-hud").onclick = openPWAInstallModal;
+    document.getElementById("btn-weather-toggle").onclick = () => {
+      SFX.click(); weatherEnabled = !weatherEnabled;
+      document.getElementById("btn-weather-toggle").style.opacity = weatherEnabled ? "1" : "0.45";
+      toast(weatherEnabled ? "☁️ Mevsim & Hava Efektleri Açık" : "☁️ Mevsim & Hava Efektleri Kapalı");
+      updateMapVisuals();
+    };
+
+    document.getElementById("btn-advance").onclick = advanceMonth;
+    document.getElementById("btn-mute").onclick = () => { SFX.muted = !SFX.muted; document.getElementById("btn-mute").textContent = SFX.muted ? "🔇" : "🔊"; };
+    document.getElementById("btn-settings").onclick = () => {
+      openModal(`
+        <div class="w-full max-w-sm war-panel rounded-3xl p-5">
+          <div class="flex justify-between items-center mb-4"><h3 class="font-cinzel text-base font-bold text-[#f3d06b]">Ayarlar & Seçim</h3><button id="st-x" class="btn-tac w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-bold">✕</button></div>
+          <div class="space-y-2">
+            <button id="st-pwa" class="btn-tac w-full py-2.5 rounded-xl party-bg border border-[#f3d06b]/60 text-white text-xs font-extrabold">📲 Telefona Uygulama Olarak Yükle</button>
+            <button id="st-loc" class="btn-tac w-full py-2.5 rounded-xl bg-sky-900/60 border border-sky-400/50 text-sky-200 text-xs font-bold">🏛️ Erken Yerel Seçim</button>
+            <button id="st-pre" class="btn-tac w-full py-2.5 rounded-xl bg-amber-900/60 border border-[#d4af37]/50 text-[#f3d06b] text-xs font-bold">🗳️ Erken CB & TBMM Seçimi</button>
+            <button id="st-rst" class="btn-tac w-full py-2.5 rounded-xl bg-slate-800 text-rose-300 text-xs font-bold">🔄 Yeni Oyun / Kaydı Sıfırla</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("st-x").onclick = closeModal;
+      document.getElementById("st-pwa").onclick = () => { closeModal(); openPWAInstallModal(); };
+      document.getElementById("st-loc").onclick = () => { closeModal(); startElection("local"); };
+      document.getElementById("st-pre").onclick = () => { closeModal(); startElection("pres", false); };
+      document.getElementById("st-rst").onclick = () => { try { localStorage.removeItem(SAVE_KEY); } catch(e){} location.reload(); };
+    };
+
+    document.getElementById("badge-mit").onclick = () => {
+      if (!state.unreadMit) return;
+      const doc = state.unreadMit;
+      SFX.paper();
+      openModal(`
+        <div class="anim-enter w-full max-w-md mit-folder rounded-2xl p-4">
+          <div class="flex justify-between items-center border-b border-[#a89670] pb-2 mb-2"><span class="font-mono-code text-xs font-black text-red-800">${doc.code} • GİZLİ</span><button id="mx" class="font-bold">✕</button></div>
+          <h3 class="font-cinzel text-sm font-black mb-1">${doc.title}</h3>
+          <p class="font-mono-code text-xs mb-3">${doc.summary}</p>
+          <div class="space-y-2">${doc.choices.map((c,i) => `<button data-i="${i}" class="mc btn-tac w-full text-left p-2.5 rounded-xl bg-[#f4ead5] border border-[#a89670] text-xs font-bold">${c.label}</button>`).join("")}</div>
+        </div>
+      `);
+      document.getElementById("mx").onclick = closeModal;
+      document.querySelectorAll(".mc").forEach(b => b.onclick = () => {
+        SFX.stamp(); doc.choices[Number(b.dataset.i)].eff(state); state.unreadMit = null; closeModal(); updateUI();
+      });
+    };
+    document.getElementById("badge-news").onclick = () => { if (state.newspapers[0]) openNewspaperModal(state.newspapers[0]); };
+    document.getElementById("badge-crisis").onclick = openDisasterModal;
+
+    document.querySelectorAll(".lens-btn").forEach(b => b.onclick = () => {
+      SFX.click(); mapLens = b.dataset.lens;
+      document.querySelectorAll(".lens-btn").forEach(x => x.className = "lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold war-panel text-slate-200");
+      b.className = "lens-btn btn-tac whitespace-nowrap px-2.5 py-1.5 rounded-xl text-[10px] font-bold party-bg text-white border border-[#f3d06b]/70 shadow";
+      updateMapVisuals();
+    });
+
+    document.getElementById("btn-toggle-bus").onclick = () => {
+      SFX.click(); busPlanning = !busPlanning; busRoutePlates = [];
+      document.getElementById("bus-planner-bar").classList.toggle("hidden", !busPlanning);
+      updateMapVisuals();
+    };
+    document.getElementById("btn-bus-cancel").onclick = () => {
+      busPlanning = false; busRoutePlates = [];
+      document.getElementById("bus-planner-bar").classList.add("hidden"); updateMapVisuals();
+    };
+    document.getElementById("btn-bus-go").onclick = launchCampaignBus;
+
+    document.getElementById("btn-open-search").onclick = openCitySearch;
+    document.getElementById("btn-close-search").onclick = () => document.getElementById("search-modal").classList.add("hidden");
+    document.getElementById("btn-close-dossier").onclick = () => document.getElementById("dossier-backdrop").classList.add("hidden");
+    document.getElementById("dossier-backdrop").onclick = e => { if (e.target.id === "dossier-backdrop") document.getElementById("dossier-backdrop").classList.add("hidden"); };
+    document.querySelectorAll(".nav-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  });
+})();
+</script>
+</body>
+</html>
