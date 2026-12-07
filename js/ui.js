@@ -91,7 +91,7 @@ function selectProvince(id, zoom) {
   tutEvent("select");
 }
 
-function renderAll() { renderHUD(); renderMap(); renderPanel(); renderTurnbar(); }
+function renderAll() { renderHUD(); renderMap(); renderPanel(); renderTurnbar(); applyAmbient(); }
 
 /* ---------- HUD ---------- */
 function renderHUD() {
@@ -105,7 +105,7 @@ function renderHUD() {
   $("#hud-party").innerHTML = `<div class="ava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color })}</div><div><b>${esc(P.short)}</b><small>${esc(P.leader.name)}${S.president === "p" ? " · Cumhurbaşkanı" : ""}</small></div>`;
   const fin = S.fin;
   $("#hud-stats").innerHTML = `
-    <div class="stat" title="Tarih">${icon("calendar", 18)}<div><div class="v">${fmtDate(S.date.y, S.date.m)}</div><div class="l">Tur ${S.turn + 1}</div></div></div>
+    <div class="stat" title="Tarih">${icon("calendar", 18)}<div><div class="v">${fmtDate(S.date.y, S.date.m)}</div><div class="l">${fxEnabled() ? `${weatherNow().name} · ` : ""}Tur ${S.turn + 1}</div></div></div>
     <div class="stat" title="Parti hazinesi">${icon("coin", 18)}<div><div class="v">${fmtMoney(S.money)}</div><div class="l">${fin ? `<span class="${fin.net >= 0 ? "up" : "down"} d">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)}</span> aylık` : "Hazine"}</div></div></div>
     <div class="stat" title="Eylem puanı">${icon("bolt", 18)}<div><div class="ap-dots">${Array.from({ length: S.apMax }, (_, i) => `<i class="${i < S.ap ? "on" : ""}"></i>`).join("")}</div><div class="l">${S.ap}/${S.apMax} eylem</div></div></div>
     <div class="stat" title="Ulusal anket">${icon("chart", 18)}<div><div class="v">${fmtPct(last)}</div><div class="l"><span class="d ${dp >= 0 ? "up" : "down"}">${dp >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(dp))}</span> anket</div></div></div>
@@ -141,6 +141,7 @@ function renderMap() {
   const mk = [];
   const P = PL();
   mk.push({ id: P.hq, kind: "hq", color: P.color });
+  if (!UI.busMoving) mk.push({ id: busAt(), kind: "bus", color: P.color });
   for (const id of PLATES) {
     const ps = S.prov[id];
     if (ps.mayor === "p") mk.push({ id, kind: "mayor", color: P.color });
@@ -249,7 +250,7 @@ function dossierHTML(id) {
   const off = ps.off >= 5 ? null : costOffice(id, ps.off + 1);
   const recent = ps.ral.filter((t) => S.turn - t < 3).length;
   h += `<div class="card"><h3>${icon("megaphone")} Kampanya</h3><div class="acts">
-    ${actTile("rally", "megaphone", "Miting", `${fmtMoney(costRally(id))} · 1 eylem${recent ? " · yorgunluk" : ""}`, canPay(costRally(id), 1))}
+    ${actTile("rally", "megaphone", "Miting", `${fmtMoney(costRally(id))} · 1 eylem${busNote(id) ? " · " + busNote(id) : ""}${recent ? " · yorgunluk" : ""}`, canPay(costRally(id), 1))}
     ${actTile("door", "door", "Kapı kapı", `${fmtMoney(costDoor(id))} · 1 eylem`, canPay(costDoor(id), 1))}
     ${actTile("ad", "billboard", "Yerel reklam", ps.ad === S.turn ? "Bu ay yapıldı" : `${fmtMoney(costAd(id))}`, ps.ad !== S.turn && canPay(costAd(id)))}
     ${actTile("office", "office", ps.off ? "Teşkilatı büyüt" : "Teşkilat aç", ps.offP ? "Açılıyor…" : off === null ? "En üst seviye" : `${fmtMoney(off)} · seviye ${ps.off + 1}`, !ps.offP && off !== null && canPay(off))}
@@ -311,6 +312,7 @@ function partyHTML() {
   h += `<div class="card"><h3>${icon("users")} Örgüt</h3><div class="kv"><div><div class="k">Üye</div><div class="v">${fmtInt(S.members)}</div></div><div><div class="k">Teşkilat</div><div class="v">${officeCount()}/81</div></div><div><div class="k">Belediye</div><div class="v">${mayorCount()}</div></div><div><div class="k">Milletvekili</div><div class="v">${S.parliament.p || 0}</div></div><div><div class="k">Marka</div><div class="v">${Math.round(P.brand * 100)}</div></div><div><div class="k">İmza</div><div class="v">${fmtInt(S.sigs)}</div></div></div>
   <h4>Program başlıkları</h4><div class="issues">${P.issues.map((k) => `<span class="match">${ISSUES[k]}</span>`).join("")}</div></div>`;
   h += partyMgmtHTML();
+  h += songCardHTML();
   h += myMunsHTML();
   if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div><div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
   h += `<div class="card"><h3>${icon("trophy")} Hedefler</h3><div class="ach">${ACHIEVEMENTS.map((a) => `<div class="${S.ach[a.id] !== undefined ? "got" : ""}"><b>${a.name}</b>${a.desc}</div>`).join("")}</div></div>`;
@@ -391,6 +393,7 @@ function onPanelClick(e) {
   if (meclisClick(a, b)) return;
   if (govClick(a, b)) return;
   if (partyClick(a, b)) return;
+  const busFrom = busAt();
   if (a === "rally") r = actRally(id);
   else if (a === "door") r = actDoor(id);
   else if (a === "ad") r = actAd(id);
@@ -405,7 +408,7 @@ function onPanelClick(e) {
   if (r.ok) {
     tutEvent(a);
     toast(r.msg, "ok");
-    if (a === "rally") { UI.map.pulse(id, PL().color); SFX.good(); }
+    if (a === "rally") { rallyTrip(busFrom, id); SFX.good(); playJingle(); }
     else if (a === "proj") SFX.coin();
     else SFX.click();
   } else { toast(r.msg, "bad"); SFX.bad(); }
@@ -519,6 +522,7 @@ function openMenu() {
   <div class="modal-body"><div class="choices">
     <button class="choice" data-m="save"><b>Oyunu kaydet</b><small>Her ay sonunda otomatik kaydedilir.</small></button>
     <button class="choice" data-m="sound"><b>Ses: ${SFX.on ? "Açık" : "Kapalı"}</b><small>Efekt seslerini aç ya da kapat.</small></button>
+    <button class="choice" data-m="fx"><b>Hava ve gece efektleri: ${fxEnabled() ? "Açık" : "Kapalı"}</b><small>Kar, yağmur, bulutlar ve gece şehir ışıkları.</small></button>
     <button class="choice" data-m="help"><b>Nasıl oynanır?</b><small>Kurallar ve ipuçları</small></button>
     <button class="choice" data-m="title"><b>Ana menüye dön</b><small>Oyun kayıtlı kalır.</small></button>
   </div></div><div class="modal-foot"><button class="btn" data-close>Kapat</button></div>`, (root) => {
@@ -527,6 +531,7 @@ function openMenu() {
       const m = b.dataset.m;
       if (m === "save") { toast(saveGame() ? "Oyun kaydedildi." : "Bu tarayıcı kayıt yapmaya izin vermiyor.", "ok"); closeModal(); }
       if (m === "sound") { SFX.on = !SFX.on; closeModal(); openMenu(); }
+      if (m === "fx") { setFxEnabled(!fxEnabled()); renderHUD(); closeModal(); openMenu(); }
       if (m === "help") { closeModal(); openHelp(); }
       if (m === "title") { saveGame(); closeModal(); showTitle(); }
     }));

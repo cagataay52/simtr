@@ -304,7 +304,7 @@ function kurultayResult(root, d, ch, win, share) {
   res.classList.remove("hidden");
   setTimeout(() => res.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
   if (win) {
-    SFX.fanfare(); confetti([P.color, P.c2, "#ffffff"]);
+    celebrate(); confetti([P.color, P.c2, "#ffffff"]);
     S.dissent = Math.max(5, S.dissent - 40); gainBrand(0.02);
     let fate;
     if (ch.amb >= 7) {
@@ -438,6 +438,8 @@ function partyClick(a, b) {
   if (a === "cdRew") { rewardCadre(b.dataset.r); return true; }
   if (a === "cdChg") { if (S.ap < 1) { toast("Eylem puanın kalmadı.", "bad"); SFX.bad(); return true; } openCadreModal(b.dataset.r); return true; }
   if (a === "handover") { openSuccession("istek"); return true; }
+  if (a === "songStudio") { openSongStudio(); return true; }
+  if (a === "songPlay") { if (MUSIC.playing) stopSong(); else if (!SFX.on) toast("Ses kapalı. Menüden açabilirsin.", "bad"); else playSong(PL().song, { vol: 0.45 }); return true; }
   return false;
 }
 

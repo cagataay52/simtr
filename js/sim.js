@@ -188,7 +188,7 @@ function monthsTo(d) { return monthsBetween(S.date, d); }
 
 /* ---------- Maliyetler ---------- */
 const bgIs = (id) => PL().leader.bg === id;
-function costRally(id) { return 0.8 + (PROVS[id].pop / 1000) * 0.35; }
+function costRally(id) { return (0.8 + (PROVS[id].pop / 1000) * 0.35) * busDiscount(id); }
 function costDoor(id) { return 0.3 + (PROVS[id].pop / 1000) * 0.12; }
 function costAd(id) { return (0.5 + (PROVS[id].pop / 1000) * 0.25) * (bgIs("gazeteci") ? 0.75 : 1); }
 function costOffice(id, lvl) { return (0.5 + (PROVS[id].pop / 1000) * 0.3) * lvl * (2 - cadreMult("sekreter", 0.03)); }
@@ -201,12 +201,12 @@ function canPay(cost, ap = 0) { return S.money >= cost - 1e-9 && S.ap >= ap; }
 function actRally(id) {
   const c = costRally(id);
   if (!canPay(c, 1)) return { ok: false, msg: S.ap < 1 ? "Eylem puanın kalmadı." : "Hazinede yeterli para yok." };
-  S.money -= c; S.ap -= 1;
+  S.money -= c; S.ap -= 1; S.bus = id;
   const ps = S.prov[id], st = PROVS[id];
   const recent = ps.ral.filter((t) => S.turn - t < 3).length;
   const fatigue = Math.pow(0.6, recent);
   const kar = PL().leader.stats.kar;
-  const eff = 0.24 * (0.7 + kar * 0.06) * fatigue * (isCampaign() ? 1.3 : 1) * cadreMult("secim", 0.03);
+  const eff = 0.24 * (0.7 + kar * 0.06) * fatigue * (isCampaign() ? 1.3 : 1) * cadreMult("secim", 0.03) * (PL().song ? 1.04 : 1);
   ps.gw.p += eff;
   for (const n of st.nb) S.prov[n].gw.p += eff * 0.25;
   ps.ral.push(S.turn);

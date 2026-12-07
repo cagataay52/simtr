@@ -16,7 +16,8 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   her ilin yordamsal şehir manzarası yatırımlarla değişir.
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
-  (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla.
+  (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla: sunucu yorumları,
+  alt bant ve kayan sonuç yazısıyla TV stüdyosu havası.
 - **Meclis:** 16 kanun teklifi; partileri tek tek ikna etme, tasarıyı yumuşatma, canlı oylama.
   Hükümet tasarılarında oyunu sen belirlersin; yasalar ekonomiyi her ay etkiler.
 - **İttifak ve koalisyon:** ortak cumhurbaşkanı adayı, barajı birlikte aşma, seçim sonrası koalisyon
@@ -29,6 +30,12 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   koordinatörü, gençlik kolları); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
   olağanüstü kurultay ister. Delege oylamalı kurultay ekranı; kaybedersen yeni liderle devam, partiden ayrılıp
   yeni parti kurma ya da siyaseti bırakma. Liderler yaşlanır; sağlık sorunlarında halef seçilir.
+- **Kampanya otobüsü:** her mitingde otobüs o ile gider; otobüsün bulunduğu ilde miting %40, komşu illerde
+  %30 daha ucuz. Mitingler haritada kalabalık, bayrak ve konfeti animasyonuyla görünür.
+- **Seçim şarkısı stüdyosu:** marş, halay, pop ya da türkü; tempo, ton, ezgi ve nakarat seçilir, Web Audio ile
+  çalınır. Şarkı mitinglerde ve seçim zaferlerinde çalar.
+- **Gece-gündüz ve hava:** harita yavaşça akşama döner, geceleri şehir ışıkları yanar; aya göre kar,
+  yağmur, bulut ya da yaz sıcağı (menüden kapatılabilir).
 - **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
 - **68 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
@@ -52,6 +59,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/politics.js`, `js/meclis.js` | Meclis, yasalar, ittifak ve koalisyon (motor ve arayüz) |
 | `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
 | `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
+| `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller |
 | `js/creator.js` | Karakter ve parti oluşturma |
