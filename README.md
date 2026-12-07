@@ -48,6 +48,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
   dışa aktarma ve başka cihazda içe alma.
+- **Telefon için ayrı düzen:** sade üst çubuk (hazine, eylem, anket), haritanın altında sürüklenerek
+  açılıp kapanan panel, en altta sekmeler; harita modları açılır menüde, pencereler alttan açılır.
+  Çift dokunmayla ya da iki parmakla sayfa büyümez (haritanın kendi yakınlaştırması çalışır).
+  Yatay telefonda harita ve panel yan yana durur.
 - 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
 
 Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.

@@ -36,7 +36,10 @@ function renderTut() {
     ${st.done ? `<button class="btn primary" data-tut="done">Oyuna başla</button>` : ""}`;
   if (st.hl) {
     const sel = st.hl();
-    const el = sel && document.querySelector(sel);
+    let el = sel && document.querySelector(sel);
+    // telefonda: kapalı harita modu menüsü ya da kapalı alt sayfa
+    if (el && el.closest("#mapmodes") && !document.getElementById("mapmodes").classList.contains("open") && getComputedStyle(el.parentNode).display === "none") el = document.querySelector("#mapmodes .mm-cur");
+    if (el && el.closest("#panel") && typeof openSheet === "function") openSheet();
     if (el) {
       el.classList.add("tut-hl");
       if (!S.tut.scrolled && el.closest("#panel")) { S.tut.scrolled = true; setTimeout(() => el.isConnected && el.scrollIntoView({ block: "center", behavior: "smooth" }), 80); }

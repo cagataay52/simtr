@@ -1,7 +1,19 @@
 /* SANDIK — oyun ekranı arayüzü */
 
-const UI = { tab: "il", sel: null, mode: "siyasi", map: null, bound: false, hoverId: null };
+const UI = { tab: "il", sel: null, mode: "siyasi", map: null, bound: false, hoverId: null, sheet: "half" };
 const $ = (sel, root = document) => root.querySelector(sel);
+/* Telefon dikey düzeni: harita üstte, panel alttan açılan sayfa */
+const SHEET_MQ = "(max-width: 860px) and (min-height: 521px)";
+const sheetMode = () => !!(window.matchMedia && matchMedia(SHEET_MQ).matches);
+function setSheet(s) {
+  UI.sheet = s;
+  const side = document.querySelector("#scr-game .side");
+  if (side) side.dataset.sheet = s;
+  const gs = document.getElementById("scr-game"); if (gs) gs.dataset.sheet = s;
+  const g = document.getElementById("grab");
+  if (g) g.setAttribute("aria-label", s === "full" ? "Paneli küçült" : "Paneli büyüt");
+}
+const openSheet = () => { if (sheetMode() && UI.sheet === "min") setSheet("half"); };
 
 const MAP_MODES = [
   ["siyasi", "Siyasi"], ["destek", "Desteğim"], ["belediye", "Belediyeler"], ["teskilat", "Teşkilat"], ["kalkinma", "Kalkınma"],
@@ -21,11 +33,11 @@ function startGameUI() {
   showScreen("scr-game");
   if (!UI.map) {
     UI.map = createMap($("#map"));
-    UI.map.on("select", (id) => { if (id) selectProvince(id, false); });
+    UI.map.on("select", (id) => { if (id) selectProvince(id, false); else if (sheetMode() && UI.sheet === "full") setSheet("half"); });
     UI.map.on("hover", onHover);
   }
   if (!UI.bound) bindGameUI();
-  UI.tab = "il"; UI.sel = null;
+  UI.tab = "il"; UI.sel = null; setSheet("half");
   UI.map.select(null);
   UI.map.reset();
   ensureParty();
@@ -37,22 +49,28 @@ function startGameUI() {
 
 function bindGameUI() {
   UI.bound = true;
-  $("#mapmodes").innerHTML = MAP_MODES.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("");
-  $("#mapmodes").addEventListener("click", (e) => {
+  const mm = $("#mapmodes");
+  mm.innerHTML = `<button class="mm-cur" aria-haspopup="true" aria-expanded="false"><span></span><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="mm-list">${MAP_MODES.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("")}</div>`;
+  const mmOpen = (o) => { mm.classList.toggle("open", o); mm.querySelector(".mm-cur").setAttribute("aria-expanded", o ? "true" : "false"); renderTut(); };
+  mm.addEventListener("click", (e) => {
+    if (e.target.closest(".mm-cur")) { SFX.click(); const o = !mm.classList.contains("open"); if (o && sheetMode() && UI.sheet !== "min") setSheet("min"); mmOpen(o); return; }
     const b = e.target.closest("[data-mode]"); if (!b) return;
-    UI.mode = b.dataset.mode; SFX.click(); renderMap(); tutEvent("mode:" + UI.mode);
+    UI.mode = b.dataset.mode; SFX.click(); mm.classList.remove("open"); renderMap(); tutEvent("mode:" + UI.mode);
   });
+  document.addEventListener("pointerdown", (e) => { if (mm.classList.contains("open") && !e.target.closest("#mapmodes")) mmOpen(false); });
   $("#tabs").innerHTML = TABS.map(([k, n, ic]) => `<button data-tab="${k}">${icon(ic, 20)}<span>${n}</span></button>`).join("");
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]"); if (!b) return;
-    UI.tab = b.dataset.tab; SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
+    if (sheetMode() && b.dataset.tab === UI.tab && UI.sheet !== "min") { SFX.click(); setSheet("min"); return; }
+    UI.tab = b.dataset.tab; openSheet(); SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
   });
+  bindSheet();
   $("#zoomIn").addEventListener("click", () => UI.map.zoom(1.5));
   $("#zoomOut").addEventListener("click", () => UI.map.zoom(1 / 1.5));
   $("#zoomReset").addEventListener("click", () => UI.map.reset());
   $("#endTurn").addEventListener("click", onEndTurn);
   $("#panel").addEventListener("click", onPanelClick);
-  $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; renderPanel(); });
+  $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; openSheet(); renderPanel(); });
   $("#menuBtn").addEventListener("click", openMenu);
   bindTut();
   // arama
@@ -81,8 +99,37 @@ function bindGameUI() {
   });
 }
 
+function bindSheet() {
+  const side = $("#scr-game .side"), grab = $("#grab"), panel = $("#panel");
+  if (!grab) return;
+  let st = null;
+  const maxH = () => Math.max(0, window.innerHeight - 290);
+  grab.addEventListener("pointerdown", (e) => {
+    if (!sheetMode()) return;
+    st = { y: e.clientY, h: panel.getBoundingClientRect().height, moved: false };
+    try { grab.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  grab.addEventListener("pointermove", (e) => {
+    if (!st) return;
+    const dy = e.clientY - st.y;
+    if (!st.moved && Math.abs(dy) > 6) { st.moved = true; side.classList.add("dragging"); }
+    if (st.moved) panel.style.height = clamp(st.h - dy, 0, maxH()) + "px";
+  });
+  const end = () => {
+    if (!st) return;
+    const h = panel.getBoundingClientRect().height, moved = st.moved;
+    st = null; side.classList.remove("dragging"); panel.style.height = "";
+    if (!moved) { SFX.click(); setSheet(UI.sheet === "full" ? "half" : UI.sheet === "half" ? "full" : "half"); return; }
+    const half = window.innerHeight * 0.42, full = maxH();
+    setSheet(h < half * 0.5 ? "min" : h < (half + full) / 2 ? "half" : "full");
+  };
+  grab.addEventListener("pointerup", end);
+  grab.addEventListener("pointercancel", end);
+  grab.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSheet(UI.sheet === "full" ? "half" : "full"); } });
+}
+
 function selectProvince(id, zoom) {
-  UI.sel = id; UI.tab = "il";
+  UI.sel = id; UI.tab = "il"; openSheet();
   UI.map.select(id);
   if (zoom) UI.map.focus(id);
   SFX.click();
@@ -105,14 +152,14 @@ function renderHUD() {
   $("#hud-party").innerHTML = `<div class="ava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color })}</div><div><b>${esc(P.short)}</b><small>${esc(P.leader.name)}${S.president === "p" ? " · Cumhurbaşkanı" : ""}</small></div>`;
   const fin = S.fin;
   $("#hud-stats").innerHTML = `
-    <div class="stat" title="Tarih">${icon("calendar", 18)}<div><div class="v">${fmtDate(S.date.y, S.date.m)}</div><div class="l">${fxEnabled() ? `${weatherNow().name} · ` : ""}Tur ${S.turn + 1}</div></div></div>
-    <div class="stat" title="Parti hazinesi">${icon("coin", 18)}<div><div class="v">${fmtMoney(S.money)}</div><div class="l">${fin ? `<span class="${fin.net >= 0 ? "up" : "down"} d">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)}</span> aylık` : "Hazine"}</div></div></div>
-    <div class="stat" title="Eylem puanı">${icon("bolt", 18)}<div><div class="ap-dots">${Array.from({ length: S.apMax }, (_, i) => `<i class="${i < S.ap ? "on" : ""}"></i>`).join("")}</div><div class="l">${S.ap}/${S.apMax} eylem</div></div></div>
-    <div class="stat" title="Ulusal anket">${icon("chart", 18)}<div><div class="v">${fmtPct(last)}</div><div class="l"><span class="d ${dp >= 0 ? "up" : "down"}">${dp >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(dp))}</span> anket</div></div></div>
-    <div class="stat" title="Üye sayısı">${icon("users", 18)}<div><div class="v">${fmtInt(S.members)}</div><div class="l">üye</div></div></div>
-    <div class="stat" title="Sonraki seçim">${icon("ballot", 18)}<div><div class="v">${mt <= 0 ? "Bu ay" : mt + " ay"}</div><div class="l">${nextEl.n}</div></div></div>
-    ${inCoalition("p") ? `<div class="stat" title="Bakanlık bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.minBud)}</div><div class="l">bakanlık</div></div></div>` : ""}
-    ${S.president === "p" ? `<div class="stat" title="Devlet bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.stateBud)}</div><div class="l">devlet bütçesi</div></div></div>` : ""}`;
+    <div class="stat s-date" title="Tarih">${icon("calendar", 18)}<div><div class="v">${fmtDate(S.date.y, S.date.m)}</div><div class="l">${fxEnabled() ? `${weatherNow().name} · ` : ""}Tur ${S.turn + 1}</div></div></div>
+    <div class="stat s-money" title="Parti hazinesi">${icon("coin", 18)}<div><div class="v">${fmtMoney(S.money)}</div><div class="l">${fin ? `<span class="${fin.net >= 0 ? "up" : "down"} d">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)}</span> aylık` : "Hazine"}</div></div></div>
+    <div class="stat s-ap" title="Eylem puanı">${icon("bolt", 18)}<div><div class="ap-dots">${Array.from({ length: S.apMax }, (_, i) => `<i class="${i < S.ap ? "on" : ""}"></i>`).join("")}</div><div class="l">${S.ap}/${S.apMax} eylem</div></div></div>
+    <div class="stat s-poll" title="Ulusal anket">${icon("chart", 18)}<div><div class="v">${fmtPct(last)}</div><div class="l"><span class="d ${dp >= 0 ? "up" : "down"}">${dp >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(dp))}</span> anket</div></div></div>
+    <div class="stat s-mem" title="Üye sayısı">${icon("users", 18)}<div><div class="v">${fmtInt(S.members)}</div><div class="l">üye</div></div></div>
+    <div class="stat s-next" title="Sonraki seçim">${icon("ballot", 18)}<div><div class="v">${mt <= 0 ? "Bu ay" : mt + " ay"}</div><div class="l">${nextEl.n}</div></div></div>
+    ${inCoalition("p") ? `<div class="stat s-bud" title="Bakanlık bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.minBud)}</div><div class="l">bakanlık</div></div></div>` : ""}
+    ${S.president === "p" ? `<div class="stat s-bud" title="Devlet bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.stateBud)}</div><div class="l">devlet bütçesi</div></div></div>` : ""}`;
 }
 
 /* ---------- Harita ---------- */
@@ -137,6 +184,7 @@ function renderMap() {
   for (const id of PLATES) fills[id] = provFill(id);
   UI.map.setFills(fills);
   document.querySelectorAll("#mapmodes [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === UI.mode));
+  const cur = document.querySelector("#mapmodes .mm-cur span"); if (cur) cur.textContent = MAP_MODES.find((m) => m[0] === UI.mode)[1];
   // işaretler
   const mk = [];
   const P = PL();
@@ -199,7 +247,9 @@ function renderPanel() {
 }
 function renderTurnbar() {
   const fin = S.fin;
-  $("#tbInfo").innerHTML = `<b>${fmtDate(S.date.y, S.date.m)}</b><br>${S.ap > 0 ? `${S.ap} eylem puanın kaldı` : "Eylem puanın bitti"}`;
+  const nextEl = monthsTo(S.nextPres) <= monthsTo(S.nextLocal) ? { n: "Genel seçim", d: S.nextPres } : { n: "Yerel seçim", d: S.nextLocal };
+  const mt = monthsTo(nextEl.d);
+  $("#tbInfo").innerHTML = `<b>${fmtDate(S.date.y, S.date.m)}</b><br><span class="tb-ap">${S.ap > 0 ? `${S.ap} eylem puanın kaldı` : "Eylem puanın bitti"}</span><span class="tb-next">${mt <= 0 ? `${nextEl.n} bu ay` : `${nextEl.n}: ${mt} ay`}</span>`;
 }
 
 function supportBars(sh, highlight = "p") {
