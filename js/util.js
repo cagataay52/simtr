@@ -1,0 +1,166 @@
+/* SANDIK — yardımcılar: rastgelelik, biçimlendirme, renk, ikonlar */
+
+/* Kayıt edilebilir tohumlu rastgele sayı üreteci (mulberry32). Durum S.rng içinde tutulur. */
+function rngNext(S) {
+  let t = (S.rng = (S.rng + 0x6d2b79f5) >>> 0);
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function rnd(S, a = 0, b = 1) { return a + (b - a) * rngNext(S); }
+function rndInt(S, a, b) { return Math.floor(rnd(S, a, b + 1)); }
+function pick(S, arr) { return arr[Math.floor(rngNext(S) * arr.length)]; }
+function gauss(S) { let u = 0, v = 0; while (u === 0) u = rngNext(S); v = rngNext(S); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function weightedPick(S, items, wfn) {
+  let tot = 0; const ws = items.map((it) => { const w = Math.max(0, wfn(it)); tot += w; return w; });
+  let r = rngNext(S) * tot;
+  for (let i = 0; i < items.length; i++) { r -= ws[i]; if (r <= 0) return items[i]; }
+  return items[items.length - 1];
+}
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* Biçimlendirme (Türkçe) */
+const nfTR1 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nfTR0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
+function fmtPct(x, d = 1) { return "%" + (d === 1 ? nfTR1.format(x * 100) : nfTR0.format(x * 100)); }
+function fmtMoney(mn) {
+  if (Math.abs(mn) >= 1000) return "₺" + nfTR1.format(mn / 1000) + " Mr";
+  return "₺" + nfTR1.format(mn) + " Mn";
+}
+function fmtInt(n) { return nfTR0.format(Math.round(n)); }
+function fmtPop(k) { return k >= 1000 ? nfTR1.format(k / 1000) + " milyon" : nfTR0.format(k) + " bin"; }
+function fmtDate(y, m) { return MONTHS[m] + " " + y; }
+function monthsBetween(a, b) { return (b.y - a.y) * 12 + (b.m - a.m); }
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+// Türkçe ad ekleri: "İstanbul'da", "Van'da", "Ankara'ya"
+function locSuffix(name) {
+  const v = name.match(/[aeıioöuüAEIİOÖUÜ](?=[^aeıioöuüAEIİOÖUÜ]*$)/);
+  const back = v && "aıouAIOU".includes(v[0]);
+  const hard = /[fsthçşkp]$/i.test(name);
+  return name + "'" + (hard ? "t" : "d") + (back ? "a" : "e");
+}
+
+/* Renk yardımcıları */
+function hexToRgb(h) {
+  h = h.replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const n = parseInt(h, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgbToHex(r, g, b) { return "#" + [r, g, b].map((v) => clamp(Math.round(v), 0, 255).toString(16).padStart(2, "0")).join(""); }
+function mix(a, b, t) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  return rgbToHex(lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t));
+}
+function shade(hex, amt) { return amt >= 0 ? mix(hex, "#ffffff", amt) : mix(hex, "#000000", -amt); }
+function luminance(hex) {
+  const [r, g, b] = hexToRgb(hex).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+function readableOn(hex) { return luminance(hex) > 0.42 ? "#111418" : "#ffffff"; }
+function colorDist(a, b) {
+  const A = hexToRgb(a), B = hexToRgb(b);
+  const rm = (A[0] + B[0]) / 2;
+  const dr = A[0] - B[0], dg = A[1] - B[1], db = A[2] - B[2];
+  return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db);
+}
+
+let _uid = 0;
+function uid(p = "u") { return p + (++_uid).toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+
+/* İkon seti — 24'lük ızgara, çizgi tabanlı */
+const ICONS = {
+  megaphone: "M3 10v4h3l7 4V6L6 10H3zM16 9.5a3.5 3.5 0 0 1 0 5M18.5 7a7 7 0 0 1 0 10",
+  office: "M4 21V5l8-3 8 3v16M9 21v-5h6v5M8 8h2M14 8h2M8 12h2M14 12h2M2 21h20",
+  door: "M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12h.01",
+  billboard: "M3 4h18v10H3zM8 14v7M16 14v7M6 8h7M6 11h10",
+  cap: "M2 9l10-5 10 5-10 5L2 9zM6 11v5c3 2 9 2 12 0v-5M22 9v6",
+  bowl: "M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5",
+  cross: "M9 3h6v6h6v6h-6v6H9v-6H3V9h6z",
+  music: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
+  shop: "M3 9l2-5h14l2 5M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8M10 21v-5h4v5",
+  spark: "M12 2l2.2 6.3L21 9l-5.3 4.1L17.5 20 12 16.3 6.5 20l1.8-6.9L3 9l6.8-.7z",
+  wheat: "M12 22V8M12 8c-2-1-3-3-3-5 2 0 3 2 3 5zM12 8c2-1 3-3 3-5-2 0-3 2-3 5zM12 13c-2.5-.5-4-2.5-4-4.5 2.5.3 4 2 4 4.5zM12 13c2.5-.5 4-2.5 4-4.5-2.5.3-4 2-4 4.5zM12 18c-2.5-.5-4-2.5-4-4.5 2.5.3 4 2 4 4.5zM12 18c2.5-.5 4-2.5 4-4.5-2.5.3-4 2-4 4.5z",
+  tree: "M12 22v-6M7 16h10a4 4 0 0 0 1-7.9A6 6 0 0 0 6.5 7 4.5 4.5 0 0 0 7 16z",
+  baby: "M9 12h.01M15 12h.01M10 16c1 .7 3 .7 4 0M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 4c-1 1.5-1 3 1 4",
+  drop: "M12 2.7l5.7 7.1a7 7 0 1 1-11.4 0z",
+  home: "M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6",
+  train: "M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM4 11h16M8 15h.01M16 15h.01M8 18l-2 3M16 18l2 3",
+  theater: "M3 4h10v6a5 5 0 0 1-10 0zM6 7h.01M10 7h.01M6 11c1 1 3 1 4 0M13 9h8v5a5 5 0 0 1-9.6 1.8M15 12h.01M19 12h.01M15.5 16c1-.8 2.5-.8 3 0",
+  ball: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7l4 3-1.5 4.5h-5L8 10zM12 3v4M16 10l4.5-1.5M14.5 14.5l2.5 4M9.5 14.5L7 18.5M8 10L3.5 8.5",
+  chip: "M7 7h10v10H7zM10 10h4v4h-4zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
+  factory: "M2 21V11l6 4v-4l6 4V5h3l1 6h4v10zM6 21v-3M11 21v-3M16 21v-3",
+  road: "M8 3L4 21M16 3l4 18M12 4v3M12 10v3M12 16v4",
+  dam: "M3 4c2 0 2 2 4 2s2-2 4-2M3 8c2 0 2 2 4 2s2-2 4-2M13 3h4l4 18H9zM2 21h20",
+  sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
+  plane: "M10 18l-2 4h3l3-4M21 3c-1-1-3 0-4 1l-3 3-8-2-2 2 6 4-3 3-3-.5-1.5 1.5 4 2 2 4 1.5-1.5L8 18l3-3 4 6 2-2-2-8 3-3c1-1 2-3 1-4z",
+  tv: "M3 6h18v12H3zM8 21h8M12 18v3M8 2l4 4 4-4",
+  phone: "M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2",
+  flag: "M5 22V3M5 4h12l-2 4 2 4H5",
+  coin: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.8 0-3 .8-3 2s1.2 1.6 3 2 3 .8 3 2-1.2 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v2M12 16v2",
+  pen: "M16 3l5 5L8 21H3v-5zM13 6l5 5",
+  bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
+  users: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7.5M18 14.5a6 6 0 0 1 4 5.5v1",
+  calendar: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",
+  chart: "M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3",
+  news: "M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-4 0M7 8h7M7 12h7M7 16h4",
+  map: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14",
+  star: "M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.7 5.8 21.1l1.4-7L2 9.3l7-.8z",
+  crown: "M3 18h18M4 16L2 7l5.5 4L12 4l4.5 7L22 7l-2 9z",
+  close: "M6 6l12 12M18 6L6 18",
+  plus: "M12 5v14M5 12h14",
+  minus: "M5 12h14",
+  reset: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5",
+  search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5",
+  sound: "M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11",
+  mute: "M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6",
+  play: "M7 4l13 8-13 8z",
+  check: "M4 12l5 5L20 6",
+  lock: "M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4",
+  info: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5h.01",
+  gear: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",
+  ballot: "M4 10h16v11H4zM8 10l2-7h7l-2 7M9 15h6",
+  crane: "M5 21V5h2v16M3 21h8M7 5h13M7 5l4-3M18 5v5M17 10h2v3h-2zM7 9l4-4",
+  up: "M12 19V5M5 12l7-7 7 7",
+  down: "M12 5v14M19 12l-7 7-7-7",
+  arrowR: "M5 12h14M13 6l6 6-6 6",
+  arrowL: "M19 12H5M11 6l-6 6 6 6",
+  dice: "M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",
+  hand: "M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V12M16 12V8.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L3 15.5a1.5 1.5 0 0 1 2.5-1.6L7 16",
+  trophy: "M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6",
+  scale: "M12 3v18M5 21h14M4 7h16M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z",
+  menu: "M4 6h16M4 12h16M4 18h16",
+};
+function icon(name, size = 20, sw = 1.8) {
+  const d = ICONS[name] || ICONS.info;
+  return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
+/* Basit ses efektleri (WebAudio). Sadece tıklamayla başlatılır. */
+const SFX = {
+  ctx: null, on: true,
+  init() {
+    if (this.ctx) return;
+    try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } catch (e) { this.ctx = null; }
+  },
+  tone(freq, dur = 0.08, type = "sine", vol = 0.06, when = 0) {
+    if (!this.on) return; this.init(); const c = this.ctx; if (!c) return;
+    try {
+      const t = c.currentTime + when, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  },
+  click() { this.tone(660, 0.05, "triangle", 0.04); },
+  coin() { this.tone(988, 0.07, "square", 0.03); this.tone(1319, 0.12, "square", 0.03, 0.07); },
+  good() { [523, 659, 784].forEach((f, i) => this.tone(f, 0.14, "triangle", 0.05, i * 0.08)); },
+  bad() { [330, 262].forEach((f, i) => this.tone(f, 0.18, "sawtooth", 0.03, i * 0.12)); },
+  tick() { this.tone(1200, 0.02, "square", 0.015); },
+  fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.22, "triangle", 0.06, i * 0.13)); },
+};

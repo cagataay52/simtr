@@ -1,0 +1,39 @@
+# Sandık — Türkiye Siyaset Simülasyonu
+
+Tarayıcıda çalışan, 81 ilin gerçek haritası üzerinde geçen bir siyaset strateji oyunu.
+Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub Pages ile de yayınlanabilir).
+
+## Neler var?
+
+- **Karakter oluşturma:** cinsiyet, ten, yüz şekli, göz, kaş, burun, ağız, saç stili ve rengi (başörtüsü dahil),
+  sakal/bıyık, gözlük, kıyafet, takım ve kravat rengi, yaş; 8 meslek geçmişi ve 4 yetenek.
+- **Parti kurma:** ad, kısaltma, slogan, renkler (hazır paletler ya da serbest renk seçici).
+- **Bayrak ve logo tasarımı:** 12 desen, 18 amblem, amblem konumu ve boyutu.
+- **İdeoloji pusulası:** ekonomi, sosyal ve yönetim eksenleri; her ilin seçmen profili farklı.
+- **81 il:** gerçek il sınırları, kaydırma/yakınlaştırma, 5 harita modu (siyasi, destek, belediyeler,
+  teşkilat, kalkınma), il arama.
+- **Yatırımlar:** parti, belediye ve devlet katmanında 22 proje (aşevi, metro, hastane, üniversite...);
+  her ilin yordamsal şehir manzarası yatırımlarla değişir.
+- **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
+- **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
+  (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla.
+- **Olaylar ve münazara:** 13 rastgele olay, televizyon münazarası, başarımlar, anket grafiği, gazete.
+- Otomatik kayıt (tarayıcı belleği), 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
+
+Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
+
+## Dosyalar
+
+| Dosya | İçerik |
+| --- | --- |
+| `index.html` | Ekranlar ve betik sırası |
+| `css/style.css` | Tüm stiller |
+| `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
+| `js/data.js` | İl verileri, partiler, projeler, görünüm seçenekleri |
+| `js/sim.js` | Oyun motoru: destek modeli, tur, ekonomi, seçimler, olaylar, kayıt |
+| `js/ui.js` | Oyun arayüzü ve paneller |
+| `js/creator.js` | Karakter ve parti oluşturma |
+| `js/election.js` | Seçim gecesi ekranları |
+| `js/avatar.js`, `js/flag.js`, `js/scene.js`, `js/map.js` | Çizim katmanları |
+
+Önceki sürüm `legacy/cumhuriyet-v6.1.html` içinde duruyor.
