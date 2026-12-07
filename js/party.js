@@ -225,16 +225,7 @@ function careerStats() {
     ach: Object.keys(S.ach).length, leaders: S.leaders.length, splits: S.splits || 0,
   };
 }
-function endCareer(reason) {
-  const P = PL(), c = careerStats();
-  const row = (k, v) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
-  openModal(`<div class="modal-hero"><div class="mi">${icon("flag", 34)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · Kariyerin sonu</small><h2>${esc(P.leader.name)} siyaseti bıraktı</h2></div></div>
-  <div class="modal-body"><div class="career-top"><span class="mava big">${renderAvatar(P.leader.look, { crop: "head", w: 84, h: 84, bg: P.color })}</span><p>${esc(reason)} ${c.years} yıl ${c.months} ay süren siyasi yolculuğun burada bitiyor.</p></div>
-  <div class="kv career-kv">${row("Zirve anket", fmtPct(c.peakPoll))}${row("En çok vekil", c.peakSeats)}${row("En çok belediye", c.peakMayors)}${row("Cumhurbaşkanlığı", c.wins ? c.wins + " dönem" : "—")}${row("Yasalaşan teklif", c.laws)}${row("Başlatılan proje", c.projects)}${row("Miting", c.rallies)}${row("Başarım", c.ach + "/" + ACHIEVEMENTS.length)}${row("Zirve üye", fmtInt(c.peakMembers))}</div></div>
-  <div class="modal-foot"><button class="btn primary" data-end>Ana menüye dön</button></div>`, (root) => {
-    root.querySelector("[data-end]").addEventListener("click", () => { deleteSave(); S = null; showTitle(); });
-  }, false);
-}
+function endCareer(reason) { openCareer(true, reason); }
 
 /* ---------- Kurultay ekranı ---------- */
 function kurultayBase(ch, regular) {

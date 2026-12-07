@@ -322,6 +322,7 @@ function partyHTML() {
 function pollsHTML() {
   const ns = S.polls[S.polls.length - 1].s;
   let h = `<div class="card"><h3>${icon("chart")} Ulusal anket</h3>${supportBars(ns)}<div class="fig" id="pollFig" style="margin-top:14px"><svg id="pollSvg"></svg></div></div>`;
+  h += rivalsHTML();
   if (S.history.length) {
     h += `<div class="card"><h3>${icon("ballot")} Geçmiş seçimler</h3>${S.history.slice().reverse().map((x) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${fmtDate(x.y, x.m)} · ${x.type === "genel" ? "Genel seçim" : "Yerel seçim"}</b><div class="muted" style="font-size:14px">${x.type === "genel" ? `Cumhurbaşkanı: ${esc(party(x.win).leader.name)} (${esc(party(x.win).short)}) · ${esc(PL().short)} ${fmtPct(x.nat.p || 0)}, ${x.seats.p || 0} MV` : Object.keys(x.count).sort((a, b) => x.count[b] - x.count[a]).map((k) => `${esc(party(k).short)} ${x.count[k]}`).join(" · ")}</div></div>`).join("")}</div>`;
   }
@@ -520,7 +521,9 @@ function openDebate() {
 function openMenu() {
   openModal(`<div class="modal-hero"><div class="mi">${icon("gear", 34)}</div><div><small>${esc(PL().name)}</small><h2>Menü</h2></div></div>
   <div class="modal-body"><div class="choices">
-    <button class="choice" data-m="save"><b>Oyunu kaydet</b><small>Her ay sonunda otomatik kaydedilir.</small></button>
+    <button class="choice" data-m="save"><b>Oyunu kaydet</b><small>Her ay sonunda ${SAVE.slot + 1}. yuvaya otomatik kaydedilir.</small></button>
+    <button class="choice" data-m="saves"><b>Kayıtlar</b><small>Başka yuvaya kaydet ya da dosyaya aktar.</small></button>
+    <button class="choice" data-m="career"><b>Kariyer özeti</b><small>Anket grafiğin, önemli anlar ve istatistikler.</small></button>
     <button class="choice" data-m="sound"><b>Ses: ${SFX.on ? "Açık" : "Kapalı"}</b><small>Efekt seslerini aç ya da kapat.</small></button>
     <button class="choice" data-m="fx"><b>Hava ve gece efektleri: ${fxEnabled() ? "Açık" : "Kapalı"}</b><small>Kar, yağmur, bulutlar ve gece şehir ışıkları.</small></button>
     <button class="choice" data-m="help"><b>Nasıl oynanır?</b><small>Kurallar ve ipuçları</small></button>
@@ -533,6 +536,8 @@ function openMenu() {
       if (m === "sound") { SFX.on = !SFX.on; closeModal(); openMenu(); }
       if (m === "fx") { setFxEnabled(!fxEnabled()); renderHUD(); closeModal(); openMenu(); }
       if (m === "help") { closeModal(); openHelp(); }
+      if (m === "saves") { closeModal(); openSaves("game"); }
+      if (m === "career") { closeModal(); openCareer(); }
       if (m === "title") { saveGame(); closeModal(); showTitle(); }
     }));
   });

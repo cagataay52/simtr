@@ -22,6 +22,8 @@ function showTitle() {
   const save = loadGame();
   cont.classList.toggle("hidden", !save);
   if (save) cont.querySelector("small").textContent = `${save.parties[0].short} · ${fmtDate(save.date.y, save.date.m)}`;
+  const n = SLOT_KEYS.filter((_, i) => readSlot(i)).length;
+  $("#btnSaves").textContent = n ? `Kayıtlar (${n}/3)` : "Kayıtlar";
   if (!TITLE.map) TITLE.map = createMap($("#title-map"), { interactive: false, labels: "none" });
   const cols = AI_PARTIES.map((p) => p.color).concat(["#C8102E", "#0B4F9C"]);
   const fills = {};
@@ -71,12 +73,13 @@ function setupPWA() {
 
 function boot(hotData) {
   const ld = document.getElementById("boot"); if (ld) ld.remove();
-  $("#btnNew").addEventListener("click", () => { SFX.init(); SFX.click(); openCreator(); });
+  $("#btnNew").addEventListener("click", () => { SFX.init(); SFX.click(); newGameFlow(); });
+  $("#btnSaves").addEventListener("click", () => { SFX.init(); SFX.click(); openSaves("load"); });
   $("#btnContinue").addEventListener("click", () => { SFX.init(); SFX.click(); continueGame(); });
   $("#btnHelp").addEventListener("click", () => { SFX.init(); openHelp(); });
   setupPWA();
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => (S ? { S } : {})); } catch (e) {}
-  if (hotData && hotData.S && hotData.S.v === 1) { S = hotData.S; startGameUI(); return; }
+  if (hotData && hotData.S && hotData.S.v === 1) { S = hotData.S; if (S.slot >= 0 && S.slot < SLOT_KEYS.length) SAVE.slot = S.slot; startGameUI(); return; }
   showTitle();
 }
 

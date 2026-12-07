@@ -36,12 +36,19 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   çalınır. Şarkı mitinglerde ve seçim zaferlerinde çalar.
 - **Gece-gündüz ve hava:** harita yavaşça akşama döner, geceleri şehir ışıkları yanar; aya göre kar,
   yağmur, bulut ya da yaz sıcağı (menüden kapatılabilir).
+- **Rakip lider kişilikleri:** agresif liderler senin güçlü olduğun illere yüklenip ağır iddialar ortaya atar,
+  temkinliler kalelerini ve teşkilatlarını korur, popülistler yoksul illerde bol vaatle kampanya yapar.
+  Kişilikler Anket sekmesindeki "Rakip liderler" kartında ve Meclis listesinde görünür.
+- **Kariyer özeti:** anketteki yolculuğunun grafiği, önemli anlar zaman çizelgesi (seçimler, kurultaylar,
+  başarımlar) ve istatistikler; özet panoya kopyalanabilir. Kariyer bittiğinde de bu ekran açılır.
 - **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
-- **68 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
+- **72 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
   aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar).
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
-- Otomatik kayıt (tarayıcı belleği), 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
+- **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
+  dışa aktarma ve başka cihazda içe alma.
+- 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
 
 Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 
@@ -60,6 +67,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
 | `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
+| `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller |
 | `js/creator.js` | Karakter ve parti oluşturma |

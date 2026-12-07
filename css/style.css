@@ -678,3 +678,38 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .lyric span { transition: color 0.2s; }
 .lyric span.hl { color: #fff; text-shadow: 0 0 12px var(--party); }
 @media (max-width: 600px) { .song-ctl { grid-template-columns: 1fr; } .song-styles .choice small { display: none; } }
+
+/* ---------- Rakip kişilikleri, kariyer özeti, kayıt yuvaları ---------- */
+.pers { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 7px; border-radius: 99px; font-family: var(--text); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; border: 1px solid currentColor; }
+.pers.p-agresif { color: var(--down); }
+.pers.p-temkinli { color: #7cc4ff; }
+.pers.p-populist { color: var(--warn); }
+.rivals { display: grid; gap: 4px; }
+.rival { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.rival:last-child { border-bottom: 0; }
+.rival .mp-n small { display: block; }
+.rival .mp-n small.muted { color: var(--dim); font-size: 12.5px; line-height: 1.3; margin-top: 1px; }
+.career-chart { display: block; width: 100%; height: 150px; margin: 4px 0 6px; }
+.career-chart text { fill: var(--dim); font-size: 11px; font-family: var(--text); }
+.modal-body h4 { margin: 16px 0 6px; font-family: var(--disp); font-size: 19px; letter-spacing: 0.02em; }
+.timeline { display: grid; gap: 2px; max-height: 260px; overflow: auto; padding-right: 4px; }
+.tl { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 4px; border-left: 2px solid var(--line2); margin-left: 12px; padding-left: 0; font-size: 14.5px; line-height: 1.3; }
+.tl .ti { width: 26px; height: 26px; margin-left: -14px; border-radius: 50%; display: grid; place-items: center; background: var(--panel3); color: var(--muted); }
+.tl small { display: block; color: var(--dim); font-size: 12px; }
+.tl.hi .ti { background: var(--warn); color: #241a00; }
+.tl.hi { font-weight: 700; }
+.career-txt { white-space: pre-wrap; font-size: 13px; background: var(--panel3); padding: 10px; border-radius: 10px; user-select: all; }
+.slots { display: grid; gap: 8px; }
+.slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); }
+.slot.cur { border-color: var(--line2); background: var(--panel3); }
+.sl-flag { width: 54px; height: 36px; border-radius: 6px; overflow: hidden; display: grid; place-items: center; flex: none; box-shadow: 0 0 0 1px var(--line2); }
+.sl-flag svg { display: block; width: 100%; height: 100%; }
+.sl-flag.empty { box-shadow: none; border: 1.5px dashed var(--line2); color: var(--dim); font-family: var(--disp); font-size: 20px; }
+.sl-act { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.tag-cur { align-self: center; font-size: 12px; font-weight: 700; color: var(--up); padding: 0 4px; }
+.btn.danger { background: #7a1d26; border-color: var(--down); color: #fff; }
+@media (max-width: 600px) {
+  .slot { grid-template-columns: auto minmax(0, 1fr); }
+  .sl-act { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 480px) { .career-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

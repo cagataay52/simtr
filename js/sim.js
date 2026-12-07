@@ -419,6 +419,7 @@ function endTurn() {
 
   updateSupport();
   recordPoll();
+  trackCareer();
   genNews();
 
   // seçim
@@ -449,15 +450,18 @@ function aiTurn() {
   const camp = isCampaign();
   for (const P of S.parties) {
     if (!P.ai) continue;
-    P.brand = clamp(P.brand + (P.base - P.brand) * 0.03 + gauss(S) * 0.012 * S.diffAI, 0.15, 1.8);
-    const n = Math.round((3 + (P.base > 0.9 ? 2 : 0)) * (camp ? 2 : 1) * S.diffAI);
+    const pz = persOf(P);
+    P.brand = clamp(P.brand + (P.base - P.brand) * 0.03 + gauss(S) * 0.012 * S.diffAI * pz.noise + (P.leader.pers === "populist" && camp ? 0.003 : 0), 0.15, 1.8);
+    const n = Math.round((3 + (P.base > 0.9 ? 2 : 0)) * (camp ? 2 : 1) * S.diffAI * pz.rally);
     for (let i = 0; i < n; i++) {
-      const id = weightedPick(S, PLATES, (pid) => Math.pow(PROVS[pid].pop, 0.7) * (0.2 + affinity(P, PROVS[pid])) * (S.prov[pid].sh[P.id] > 0.12 ? 1.5 : 0.6));
+      const id = weightedPick(S, PLATES, (pid) => Math.pow(PROVS[pid].pop, 0.7) * (0.2 + affinity(P, PROVS[pid])) * (S.prov[pid].sh[P.id] > 0.12 ? 1.5 : 0.6) * persWeight(P, pid));
       const e = rnd(S, 0.08, 0.16) * S.diffAI;
       S.prov[id].gw[P.id] += e;
+      if (P.leader.pers === "agresif" && S.prov[id].sh.p > 0.08) S.prov[id].gw.p -= e * 0.25; // karşı kampanya
       for (const nb of PROVS[id].nb) S.prov[nb].gw[P.id] += e * 0.2;
       if (i === 0 && rngNext(S) < 0.35) addNews(`${P.short} lideri ${P.leader.name} ${locSuffix(PROVS[id].name)} miting yaptı.`, "rakip", id);
     }
+    if (P.leader.pers === "temkinli") for (const id of PLATES) { const ps = S.prov[id]; if (ps.sh[P.id] > 0.2) ps.org[P.id] = Math.min(0.95, ps.org[P.id] + 0.0015); }
     // belediye hizmetleri
     for (const id of PLATES) {
       const ps = S.prov[id];
@@ -876,10 +880,20 @@ function eventApply(pe, i) {
 
 /* ---------- Kayıt ---------- */
 const SAVE_KEY = "sandik_save_v1";
-function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
-function loadGame() {
-  try { const t = localStorage.getItem(SAVE_KEY); if (!t) return null; const d = JSON.parse(t); if (d && d.v === 1) return migrateSave(d); } catch (e) {}
+const SLOT_KEYS = [SAVE_KEY, SAVE_KEY + "_2", SAVE_KEY + "_3"];
+const SAVE = { slot: 0 };
+function saveGame() { try { S.savedAt = Date.now(); S.slot = SAVE.slot; localStorage.setItem(SLOT_KEYS[SAVE.slot], JSON.stringify(S)); return true; } catch (e) { return false; } }
+function readSlot(i) {
+  try { const t = localStorage.getItem(SLOT_KEYS[i]); if (!t) return null; const d = JSON.parse(t); if (d && d.v === 1 && Array.isArray(d.parties)) return d; } catch (e) {}
   return null;
+}
+function latestSlot() { let best = -1, t = -1; for (let i = 0; i < SLOT_KEYS.length; i++) { const d = readSlot(i); if (d && (d.savedAt || 1) > t) { t = d.savedAt || 1; best = i; } } return best; }
+function freeSlot() { for (let i = 0; i < SLOT_KEYS.length; i++) if (!readSlot(i)) return i; return -1; }
+function loadGame(i = latestSlot()) {
+  if (i < 0) return null;
+  const d = readSlot(i); if (!d) return null;
+  SAVE.slot = i;
+  return migrateSave(d);
 }
 /* Eski kayıtlara yeni alanları ekle */
 function migrateSave(d) {
@@ -889,7 +903,8 @@ function migrateSave(d) {
   initPolitics(d);
   if (!d.budget) d.budget = { yatirim: 40, sosyal: 25, hizmet: 25, borc: 10 };
   if (d.cabinet === undefined) d.cabinet = null;
+  for (const P of d.parties) if (P.ai && !P.leader.pers) { const a = AI_PARTIES.find((x) => x.id === P.id); P.leader.pers = a ? a.leader.pers : "temkinli"; }
   return d;
 }
-function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
-function deleteSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+function hasSave() { return latestSlot() >= 0; }
+function deleteSave(i = SAVE.slot) { try { localStorage.removeItem(SLOT_KEYS[i]); } catch (e) {} }
