@@ -1,9 +1,9 @@
 /* SANDIK — lider ve parti oluşturma sihirbazı */
 
 const CR_STEPS = [["kimlik", "Kimlik"], ["gorunum", "Görünüm"], ["parti", "Parti"], ["bayrak", "Bayrak"], ["ideoloji", "İdeoloji"], ["basla", "Başla"]];
-const NAMES_M = ["Murat", "Emre", "Kerem", "Can", "Barış", "Tolga", "Serkan", "Hakan", "Levent", "Mert", "Onur", "Cem"];
-const NAMES_F = ["Elif", "Zeynep", "Selin", "Defne", "Aylin", "Ece", "Pelin", "Ayşe", "Gizem", "Melis", "Nazlı", "Derya"];
-const SURNAMES = ["Aksoy", "Kaya", "Şahin", "Çelik", "Öztürk", "Arslan", "Doğan", "Aydın", "Korkmaz", "Erdem", "Tekin", "Güneş", "Polat", "Karaca", "Uysal", "Tuna", "Yalın", "Akın", "Ergin", "Sarıkaya"];
+const NAMES_M = ["Murat", "Emre", "Kerem", "Can", "Barış", "Tolga", "Serkan", "Hakan", "Levent", "Mert", "Onur", "Cem", "Burak", "Volkan", "Oktay", "Ercan", "Tuncay", "Kaan", "Selçuk", "Umut", "Erdal", "Sinan", "Koray", "İlker", "Doğukan", "Halil", "Orhan", "Recep", "Taner", "Yiğit"];
+const NAMES_F = ["Elif", "Zeynep", "Selin", "Defne", "Aylin", "Ece", "Pelin", "Ayşe", "Gizem", "Melis", "Nazlı", "Derya", "Esra", "Burcu", "Sevgi", "Tülay", "Gülşen", "Canan", "Hande", "Merve", "Özlem", "Sibel", "Filiz", "Damla", "İpek", "Nurcan", "Seda", "Yasemin", "Banu", "Leyla"];
+const SURNAMES = ["Aksoy", "Kaya", "Şahin", "Çelik", "Öztürk", "Arslan", "Doğan", "Aydın", "Korkmaz", "Erdem", "Tekin", "Güneş", "Polat", "Karaca", "Uysal", "Tuna", "Yalın", "Akın", "Ergin", "Sarıkaya", "Bozkurt", "Yazıcı", "Kılıç", "Demirtaş", "Ateş", "Coşkun", "Özkan", "Kurt", "Başaran", "Tosun", "Uçar", "Aslan", "Turan", "Keskin", "Durmaz", "Akbaş", "Sezer", "Gündoğdu", "Altun", "Bilgin"];
 const PARTY_IDEAS = ["Ortak Akıl Partisi", "Yarın Partisi", "Anadolu Atılım Partisi", "Çınar Partisi", "Umut Hareketi", "Emek ve Toprak Partisi", "Yeni Nesil Partisi", "Halk Meclisi Partisi"];
 const STAT_BASE = 3, STAT_POINTS = 8;
 
@@ -30,7 +30,7 @@ function newCreator() {
     step: 0,
     leader: { name: `${rpick(g === "e" ? NAMES_M : NAMES_F)} ${rpick(SURNAMES)}`, gender: g, age: 46, birth: rpick([6, 34, 35, 16, 42, 61, 21, 27, 7, 38, 55, 44]), bg: rpick(BACKGROUNDS).id, alloc: { kar: 2, hit: 2, eko: 2, org: 2 }, look },
     party: { name: pname, short: initials(pname), slogan: "", hq: 6, color: pal[0], c2: pal[1], c3: pal[2], flag: { pattern: rpick(["duz", "yatay2", "kanton", "dalga", "capraz", "ucgen"]), emblem: rpick(["yildiz", "gunes", "lale", "zeytin", "kus", "agac", "mesale"]), emPos: "merkez", emSize: 1 }, ideo: [0, 0, 0], issues: ["ekonomi", "egitim", "adalet"] },
-    difficulty: "normal",
+    difficulty: "normal", tutorial: "on",
   };
 }
 function crStats() {
@@ -75,6 +75,7 @@ function bindCreator() {
       case "emPos": P.flag.emPos = v; break;
       case "issue": { const i = P.issues.indexOf(v); if (i >= 0) { if (P.issues.length > 1) P.issues.splice(i, 1); } else { P.issues.push(v); if (P.issues.length > 3) P.issues.shift(); } break; }
       case "diff": CR.difficulty = v; break;
+      case "tut": CR.tutorial = v; break;
       case "pname": P.name = rpick(PARTY_IDEAS); P.short = initials(P.name); break;
       case "lname": L.name = `${rpick(L.gender === "e" ? NAMES_M : NAMES_F)} ${rpick(SURNAMES)}`; break;
       default:
@@ -240,6 +241,7 @@ function crBasla() {
     <div class="line"><span>Program</span><b>${P.issues.map((k) => ISSUES[k]).join(", ")}</b></div>
   </div>
   <div class="field" style="margin-top:18px"><span class="lab">Zorluk</span>${chipRow("diff", Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name]), CR.difficulty)}</div>
+  <div class="field"><span class="lab">Öğretici</span>${chipRow("tut", [["on", "İlk aylarda yol göster"], ["off", "Kapalı"]], CR.tutorial || "on")}</div>
   <p class="muted" style="font-size:15px">Oyun Ocak 2027'de başlar. İlk genel seçim Haziran 2028, ilk yerel seçim Mart 2029.</p>
   ${errs.length ? `<div class="lockline" style="color:var(--warn)">${icon("info", 16)}${errs.join(" ")}</div>` : ""}`;
 }
@@ -251,7 +253,7 @@ function startNewGame() {
   // harcanmamış puanları otomatik dağıt
   while (crPointsLeft() > 0) { const s = STATS.map((x) => x.id).find((id) => crStats()[id] < 10); if (!s) break; L.alloc[s]++; }
   newGame({
-    difficulty: CR.difficulty,
+    difficulty: CR.difficulty, tutorial: CR.tutorial !== "off",
     leader: { name: L.name.trim(), gender: L.gender, age: L.age, birth: L.birth, bg: L.bg, stats: crStats(), look: { ...L.look, gender: L.gender, age: L.age } },
     party: { name: P.name.trim(), short: P.short.trim(), slogan: P.slogan.trim(), color: P.color, c2: P.c2, c3: P.c3, flag: { ...P.flag }, ideo: P.ideo.slice(), issues: P.issues.slice(), hq: P.hq },
   });

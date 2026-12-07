@@ -13,6 +13,7 @@ function createMap(host, opts = {}) {
       <linearGradient id="${id}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb3"/><stop offset="1" stop-color="#23688a"/></linearGradient>
       <linearGradient id="${id}shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
       <clipPath id="${id}land"><path d="${G.outline}"/></clipPath>
+      <radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient>
     </defs>
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}sea)"/>
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}wv)"/>
@@ -24,6 +25,9 @@ function createMap(host, opts = {}) {
       <g class="pvs">${G.provinces.map((p) => `<path class="pv" data-id="${p.id}" d="${p.d}"/>`).join("")}</g>
       <rect class="shine" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}shine)" clip-path="url(#${id}land)" pointer-events="none"/>
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
+      <g class="snow" pointer-events="none"></g>
+      <rect class="night" x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" pointer-events="none"/>
+      <g class="lights" pointer-events="none"></g>
       <path class="sel" d="" pointer-events="none"/>
       <g class="mk" pointer-events="none"></g>
       <g class="lbl" pointer-events="none"></g>
@@ -32,6 +36,7 @@ function createMap(host, opts = {}) {
   </svg>`;
   const svg = host.querySelector("svg"), vp = svg.querySelector(".vp"), selEl = svg.querySelector(".sel");
   const lblG = svg.querySelector(".lbl"), mkG = svg.querySelector(".mk"), fxG = svg.querySelector(".fx");
+  const snowG = svg.querySelector(".snow"), lightG = svg.querySelector(".lights");
   const pathById = {};
   svg.querySelectorAll(".pv").forEach((el) => (pathById[el.dataset.id] = el));
   const geoById = {};
@@ -140,6 +145,7 @@ function createMap(host, opts = {}) {
     if (m.kind === "build") return `<circle r="4.6" fill="#f5c400" stroke="#1b1b1b" stroke-width=".9"/><path d="M-2.4,2.4 L-2.4,-2.6 L2.6,-2.6 M-2.4,-1 L1,-2.6 M1.6,-2.6 L1.6,0" stroke="#1b1b1b" stroke-width=".9" fill="none"/>`;
     if (m.kind === "office") return `<path d="M0,4 L0,-4.5" stroke="#fff" stroke-width="1"/><path d="M0,-4.5 L5.5,-2.8 L0,-1 Z" fill="${m.color}" stroke="#fff" stroke-width=".5"/>`;
     if (m.kind === "hq") return `<circle r="5" fill="#fff"/><circle r="3.6" fill="${m.color}"/>`;
+    if (m.kind === "bus") return busShape(m.color);
     return "";
   }
   function pulse(pid, color = "#fff") {
@@ -151,6 +157,39 @@ function createMap(host, opts = {}) {
     setTimeout(() => g.remove(), 1700);
   }
   function setLabelMode(m) { labelMode = m; drawLabels(); }
+  const fxScale = () => (1 / Math.pow(view.k, 0.55)).toFixed(3);
+  /* İl merkezinde geçici efekt (miting kalabalığı vb.) */
+  function fx(pid, inner, ms = 2000, mult = 1) {
+    const p = geoById[pid]; if (!p) return null;
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("transform", `translate(${p.x} ${p.y}) scale(${(fxScale() * mult).toFixed(3)})`);
+    g.innerHTML = inner;
+    fxG.appendChild(g);
+    setTimeout(() => g.remove(), ms);
+    return g;
+  }
+  /* Bir ilden diğerine giden nesne (kampanya otobüsü) */
+  function travel(from, to, inner, ms, done) {
+    const a = geoById[from], b = geoById[to];
+    if (!a || !b) { done && done(); return; }
+    const g = document.createElementNS(NS, "g");
+    g.innerHTML = inner;
+    fxG.appendChild(g);
+    const t0 = performance.now(), flip = b.x < a.x ? -1 : 1;
+    const frame = (t) => {
+      const f = Math.min(1, (t - t0) / ms), e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+      const x = a.x + (b.x - a.x) * e, y = a.y + (b.y - a.y) * e - Math.sin(f * Math.PI) * 6 - 9.5;
+      g.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(fxScale() * 1.5).toFixed(3)}) scale(${flip} 1)`);
+      if (f < 1) requestAnimationFrame(frame); else { g.remove(); done && done(); }
+    };
+    requestAnimationFrame(frame);
+  }
+  /* Gece şehir ışıkları ve kışın karlı iller */
+  function setLights(list) { lightG.innerHTML = list.map((l) => { const p = geoById[l.id]; return p ? `<circle cx="${p.x}" cy="${p.y}" r="${l.r}" fill="url(#${id}glow)"/>` : ""; }).join(""); }
+  function setSnow(ids) {
+    snowG.innerHTML = "";
+    for (const pid of ids) { const el = pathById[pid]; if (!el) continue; const c = document.createElementNS(NS, "path"); c.setAttribute("d", el.getAttribute("d")); snowG.appendChild(c); }
+  }
 
   // etkileşim
   if (interactive) {
@@ -215,10 +254,17 @@ function createMap(host, opts = {}) {
 
   apply();
   return {
-    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode,
+    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow,
     zoom(f) { zoomAt(W / 2, H / 2, f); },
     on(ev, f) { listeners[ev].push(f); },
     get view() { return view; },
     path(pid) { return pathById[pid]; },
   };
+}
+
+/* Kampanya otobüsü (yaklaşık 13 birim genişliğinde, merkez 0,0) */
+function busShape(color) {
+  return `<g class="bus"><rect x="-6.5" y="-3.8" width="13" height="6.6" rx="1.8" fill="${color}" stroke="#fff" stroke-width=".8"/>
+  <rect x="-5.3" y="-2.8" width="2.7" height="2.1" rx=".4" fill="#dff3ff"/><rect x="-2" y="-2.8" width="2.7" height="2.1" rx=".4" fill="#dff3ff"/><rect x="1.3" y="-2.8" width="3.9" height="2.1" rx=".5" fill="#dff3ff"/>
+  <circle cx="-3.6" cy="2.9" r="1.3" fill="#1b1b1b" stroke="#fff" stroke-width=".45"/><circle cx="3.6" cy="2.9" r="1.3" fill="#1b1b1b" stroke="#fff" stroke-width=".45"/></g>`;
 }

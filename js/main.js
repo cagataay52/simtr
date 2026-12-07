@@ -22,6 +22,8 @@ function showTitle() {
   const save = loadGame();
   cont.classList.toggle("hidden", !save);
   if (save) cont.querySelector("small").textContent = `${save.parties[0].short} · ${fmtDate(save.date.y, save.date.m)}`;
+  const n = SLOT_KEYS.filter((_, i) => readSlot(i)).length;
+  $("#btnSaves").textContent = n ? `Kayıtlar (${n}/3)` : "Kayıtlar";
   if (!TITLE.map) TITLE.map = createMap($("#title-map"), { interactive: false, labels: "none" });
   const cols = AI_PARTIES.map((p) => p.color).concat(["#C8102E", "#0B4F9C"]);
   const fills = {};
@@ -46,13 +48,38 @@ function continueGame() {
   startGameUI();
 }
 
+/* PWA: çevrimdışı önbellek ve ana ekrana ekleme (yalnızca kendi sayfasında açıldığında) */
+const PWA = { prompt: null };
+function setupPWA() {
+  const btn = $("#btnInstall");
+  let top = false;
+  try { top = window.top === window; } catch (e) {}
+  if (!top || !/^https?:$/.test(location.protocol)) return;
+  if ("serviceWorker" in navigator) { try { navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {} }
+  const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+  if (standalone) return;
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); PWA.prompt = e; btn.classList.remove("hidden"); });
+  window.addEventListener("appinstalled", () => { btn.classList.add("hidden"); toast("Sandık cihazına yüklendi.", "ok"); });
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if (ios) btn.classList.remove("hidden");
+  btn.addEventListener("click", async () => {
+    SFX.init(); SFX.click();
+    if (PWA.prompt) { PWA.prompt.prompt(); try { await PWA.prompt.userChoice; } catch (e) {} PWA.prompt = null; btn.classList.add("hidden"); return; }
+    openModal(`<div class="modal-hero"><div class="mi">${ballotMark(40)}</div><div><small>Sandık</small><h2>Ana ekrana ekle</h2></div></div>
+    <div class="modal-body"><p>Safari'de alttaki <b>Paylaş</b> düğmesine dokun, ardından <b>Ana Ekrana Ekle</b>'yi seç.</p><p class="muted">Sandık bir uygulama gibi tam ekran açılır ve internet olmadan da çalışır.</p></div>
+    <div class="modal-foot"><button class="btn primary" data-close>Tamam</button></div>`, (root) => root.querySelector("[data-close]").addEventListener("click", closeModal));
+  });
+}
+
 function boot(hotData) {
   const ld = document.getElementById("boot"); if (ld) ld.remove();
-  $("#btnNew").addEventListener("click", () => { SFX.init(); SFX.click(); openCreator(); });
+  $("#btnNew").addEventListener("click", () => { SFX.init(); SFX.click(); newGameFlow(); });
+  $("#btnSaves").addEventListener("click", () => { SFX.init(); SFX.click(); openSaves("load"); });
   $("#btnContinue").addEventListener("click", () => { SFX.init(); SFX.click(); continueGame(); });
   $("#btnHelp").addEventListener("click", () => { SFX.init(); openHelp(); });
+  setupPWA();
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => (S ? { S } : {})); } catch (e) {}
-  if (hotData && hotData.S && hotData.S.v === 1) { S = hotData.S; startGameUI(); return; }
+  if (hotData && hotData.S && hotData.S.v === 1) { S = hotData.S; if (S.slot >= 0 && S.slot < SLOT_KEYS.length) SAVE.slot = S.slot; startGameUI(); return; }
   showTitle();
 }
 

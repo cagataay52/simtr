@@ -1,0 +1,19 @@
+{
+  "name": "Sandık — Türkiye Siyaset Simülasyonu",
+  "short_name": "Sandık",
+  "description": "Partini kur, 81 ili gez, belediyeleri kazan, Cumhurbaşkanlığına yürü.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08202f",
+  "theme_color": "#08202f",
+  "categories": ["games", "strategy", "simulation"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

@@ -45,6 +45,18 @@ function locSuffix(name) {
   return name + "'" + (hard ? "t" : "d") + (back ? "a" : "e");
 }
 
+// Kişi adı ve kısaltmalara ek: ek("YP","a") → "YP'ye", ek("Selim Kaya","i") → "Selim Kaya'yı"
+function ek(w, k) {
+  const caps = /^[A-ZÇĞİÖŞÜ]{2,6}$/.test(w);
+  let v, endV, hard;
+  if (caps) { const L = w[w.length - 1]; v = "AIOUEİÖÜ".includes(L) ? L.toLocaleLowerCase("tr") : "e"; endV = true; hard = false; }
+  else { const m = w.match(/[aeıioöuüAEIİOÖUÜ](?=[^aeıioöuüAEIİOÖUÜ]*$)/); v = m ? m[0].toLocaleLowerCase("tr") : "e"; endV = /[aeıioöuü]$/i.test(w); hard = /[fsthçşkp]$/i.test(w); }
+  const back = "aıou".includes(v), round = "oöuü".includes(v);
+  const a2 = back ? "a" : "e", i4 = back ? (round ? "u" : "ı") : (round ? "ü" : "i");
+  const s = { a: (endV ? "y" : "") + a2, i: (endV ? "y" : "") + i4, in: (endV ? "n" : "") + i4 + "n", da: (hard ? "t" : "d") + a2, dan: (hard ? "t" : "d") + a2 + "n" }[k];
+  return w + "'" + s;
+}
+
 /* Renk yardımcıları */
 function hexToRgb(h) {
   h = h.replace("#", "");
@@ -97,6 +109,9 @@ const ICONS = {
   factory: "M2 21V11l6 4v-4l6 4V5h3l1 6h4v10zM6 21v-3M11 21v-3M16 21v-3",
   road: "M8 3L4 21M16 3l4 18M12 4v3M12 10v3M12 16v4",
   dam: "M3 4c2 0 2 2 4 2s2-2 4-2M3 8c2 0 2 2 4 2s2-2 4-2M13 3h4l4 18H9zM2 21h20",
+  cloud: "M7 19h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 10 4.5 4.5 0 0 0 7 19z",
+  rain: "M7 15h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 6 4.5 4.5 0 0 0 7 15zM8 18l-1 3M12 18l-1 3M16 18l-1 3",
+  snow: "M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5",
   sun: "M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v3M12 20v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M1 12h3M20 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
   plane: "M10 18l-2 4h3l3-4M21 3c-1-1-3 0-4 1l-3 3-8-2-2 2 6 4-3 3-3-.5-1.5 1.5 4 2 2 4 1.5-1.5L8 18l3-3 4 6 2-2-2-8 3-3c1-1 2-3 1-4z",
   tv: "M3 6h18v12H3zM8 21h8M12 18v3M8 2l4 4 4-4",

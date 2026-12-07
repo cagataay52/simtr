@@ -16,9 +16,39 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   her ilin yordamsal şehir manzarası yatırımlarla değişir.
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
-  (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla.
-- **Olaylar ve münazara:** 13 rastgele olay, televizyon münazarası, başarımlar, anket grafiği, gazete.
-- Otomatik kayıt (tarayıcı belleği), 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
+  (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla: sunucu yorumları,
+  alt bant ve kayan sonuç yazısıyla TV stüdyosu havası.
+- **Meclis:** 16 kanun teklifi; partileri tek tek ikna etme, tasarıyı yumuşatma, canlı oylama.
+  Hükümet tasarılarında oyunu sen belirlersin; yasalar ekonomiyi her ay etkiler.
+- **İttifak ve koalisyon:** ortak cumhurbaşkanı adayı, barajı birlikte aşma, seçim sonrası koalisyon
+  pazarlığı; küçük ortak olunca bakanlık bütçesiyle devlet yatırımı. Partilerle ilişkiler oylarla değişir.
+- **Cumhurbaşkanı olarak yönetim:** 7 bakanlıklı kabine (teknokrat, sadık kadro ya da ortak parti
+  kontenjanı; yetkinlik ve sadakat), aylık bütçe dağılımı (yatırım, sosyal destek, kamu hizmeti, borç ödeme).
+- **Belediye yönetimi:** kazandığın her ilde başkan atanır; hizmet politikası (dengeli, sosyal belediyecilik,
+  altyapı, tasarruf) gelir ve memnuniyeti belirler.
+- **Parti içi siyaset:** 5 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
+  koordinatörü, gençlik kolları); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
+  olağanüstü kurultay ister. Delege oylamalı kurultay ekranı; kaybedersen yeni liderle devam, partiden ayrılıp
+  yeni parti kurma ya da siyaseti bırakma. Liderler yaşlanır; sağlık sorunlarında halef seçilir.
+- **Kampanya otobüsü:** her mitingde otobüs o ile gider; otobüsün bulunduğu ilde miting %40, komşu illerde
+  %30 daha ucuz. Mitingler haritada kalabalık, bayrak ve konfeti animasyonuyla görünür.
+- **Seçim şarkısı stüdyosu:** marş, halay, pop ya da türkü; tempo, ton, ezgi ve nakarat seçilir, Web Audio ile
+  çalınır. Şarkı mitinglerde ve seçim zaferlerinde çalar.
+- **Gece-gündüz ve hava:** harita yavaşça akşama döner, geceleri şehir ışıkları yanar; aya göre kar,
+  yağmur, bulut ya da yaz sıcağı (menüden kapatılabilir).
+- **Rakip lider kişilikleri:** agresif liderler senin güçlü olduğun illere yüklenip ağır iddialar ortaya atar,
+  temkinliler kalelerini ve teşkilatlarını korur, popülistler yoksul illerde bol vaatle kampanya yapar.
+  Kişilikler Anket sekmesindeki "Rakip liderler" kartında ve Meclis listesinde görünür.
+- **Kariyer özeti:** anketteki yolculuğunun grafiği, önemli anlar zaman çizelgesi (seçimler, kurultaylar,
+  başarımlar) ve istatistikler; özet panoya kopyalanabilir. Kariyer bittiğinde de bu ekran açılır.
+- **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
+- **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
+- **72 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
+  aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar).
+- **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
+- **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
+  dışa aktarma ve başka cihazda içe alma.
+- 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
 
 Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 
@@ -31,6 +61,14 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
 | `js/data.js` | İl verileri, partiler, projeler, görünüm seçenekleri |
 | `js/sim.js` | Oyun motoru: destek modeli, tur, ekonomi, seçimler, olaylar, kayıt |
+| `js/events.js` | Ek gündem olayları ve zincirleme olaylar |
+| `js/tutorial.js` | İlk aylar için öğretici |
+| `js/politics.js`, `js/meclis.js` | Meclis, yasalar, ittifak ve koalisyon (motor ve arayüz) |
+| `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
+| `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
+| `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
+| `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller |
 | `js/creator.js` | Karakter ve parti oluşturma |
 | `js/election.js` | Seçim gecesi ekranları |
