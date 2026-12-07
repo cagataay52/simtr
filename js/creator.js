@@ -1,9 +1,9 @@
 /* SANDIK — lider ve parti oluşturma sihirbazı */
 
 const CR_STEPS = [["kimlik", "Kimlik"], ["gorunum", "Görünüm"], ["parti", "Parti"], ["bayrak", "Bayrak"], ["ideoloji", "İdeoloji"], ["basla", "Başla"]];
-const NAMES_M = ["Murat", "Emre", "Kerem", "Can", "Barış", "Tolga", "Serkan", "Hakan", "Levent", "Mert", "Onur", "Cem"];
-const NAMES_F = ["Elif", "Zeynep", "Selin", "Defne", "Aylin", "Ece", "Pelin", "Ayşe", "Gizem", "Melis", "Nazlı", "Derya"];
-const SURNAMES = ["Aksoy", "Kaya", "Şahin", "Çelik", "Öztürk", "Arslan", "Doğan", "Aydın", "Korkmaz", "Erdem", "Tekin", "Güneş", "Polat", "Karaca", "Uysal", "Tuna", "Yalın", "Akın", "Ergin", "Sarıkaya"];
+const NAMES_M = ["Murat", "Emre", "Kerem", "Can", "Barış", "Tolga", "Serkan", "Hakan", "Levent", "Mert", "Onur", "Cem", "Burak", "Volkan", "Oktay", "Ercan", "Tuncay", "Kaan", "Selçuk", "Umut", "Erdal", "Sinan", "Koray", "İlker", "Doğukan", "Halil", "Orhan", "Recep", "Taner", "Yiğit"];
+const NAMES_F = ["Elif", "Zeynep", "Selin", "Defne", "Aylin", "Ece", "Pelin", "Ayşe", "Gizem", "Melis", "Nazlı", "Derya", "Esra", "Burcu", "Sevgi", "Tülay", "Gülşen", "Canan", "Hande", "Merve", "Özlem", "Sibel", "Filiz", "Damla", "İpek", "Nurcan", "Seda", "Yasemin", "Banu", "Leyla"];
+const SURNAMES = ["Aksoy", "Kaya", "Şahin", "Çelik", "Öztürk", "Arslan", "Doğan", "Aydın", "Korkmaz", "Erdem", "Tekin", "Güneş", "Polat", "Karaca", "Uysal", "Tuna", "Yalın", "Akın", "Ergin", "Sarıkaya", "Bozkurt", "Yazıcı", "Kılıç", "Demirtaş", "Ateş", "Coşkun", "Özkan", "Kurt", "Başaran", "Tosun", "Uçar", "Aslan", "Turan", "Keskin", "Durmaz", "Akbaş", "Sezer", "Gündoğdu", "Altun", "Bilgin"];
 const PARTY_IDEAS = ["Ortak Akıl Partisi", "Yarın Partisi", "Anadolu Atılım Partisi", "Çınar Partisi", "Umut Hareketi", "Emek ve Toprak Partisi", "Yeni Nesil Partisi", "Halk Meclisi Partisi"];
 const STAT_BASE = 3, STAT_POINTS = 8;
 

@@ -45,6 +45,18 @@ function locSuffix(name) {
   return name + "'" + (hard ? "t" : "d") + (back ? "a" : "e");
 }
 
+// Kişi adı ve kısaltmalara ek: ek("YP","a") → "YP'ye", ek("Selim Kaya","i") → "Selim Kaya'yı"
+function ek(w, k) {
+  const caps = /^[A-ZÇĞİÖŞÜ]{2,6}$/.test(w);
+  let v, endV, hard;
+  if (caps) { const L = w[w.length - 1]; v = "AIOUEİÖÜ".includes(L) ? L.toLocaleLowerCase("tr") : "e"; endV = true; hard = false; }
+  else { const m = w.match(/[aeıioöuüAEIİOÖUÜ](?=[^aeıioöuüAEIİOÖUÜ]*$)/); v = m ? m[0].toLocaleLowerCase("tr") : "e"; endV = /[aeıioöuü]$/i.test(w); hard = /[fsthçşkp]$/i.test(w); }
+  const back = "aıou".includes(v), round = "oöuü".includes(v);
+  const a2 = back ? "a" : "e", i4 = back ? (round ? "u" : "ı") : (round ? "ü" : "i");
+  const s = { a: (endV ? "y" : "") + a2, i: (endV ? "y" : "") + i4, in: (endV ? "n" : "") + i4 + "n", da: (hard ? "t" : "d") + a2, dan: (hard ? "t" : "d") + a2 + "n" }[k];
+  return w + "'" + s;
+}
+
 /* Renk yardımcıları */
 function hexToRgb(h) {
   h = h.replace("#", "");

@@ -28,8 +28,11 @@ function startGameUI() {
   UI.tab = "il"; UI.sel = null;
   UI.map.select(null);
   UI.map.reset();
+  ensureParty();
   renderAll();
-  if (S.pendingEvent) setTimeout(showEvent, 400);
+  if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 400);
+  else if (S.successionNow === "saglik") setTimeout(() => openSuccession("saglik", true), 400);
+  else if (S.pendingEvent) setTimeout(showEvent, 400);
 }
 
 function bindGameUI() {
@@ -307,6 +310,7 @@ function partyHTML() {
   h += `<div class="card"><div class="leader-card"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem }, w: 120, h: 138 })}</div><div><h3>${esc(P.leader.name)}</h3><div class="muted">${P.leader.age} yaşında · ${bg.name} · ${PROVS[P.leader.birth].name} doğumlu</div><div class="muted" style="margin:4px 0 8px;font-size:14px">${bg.perk}</div>${STATS.map((s) => `<div class="statrow" style="padding:4px 0;border:0"><span>${s.name}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st[s.id] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div></div></div>`;
   h += `<div class="card"><h3>${icon("users")} Örgüt</h3><div class="kv"><div><div class="k">Üye</div><div class="v">${fmtInt(S.members)}</div></div><div><div class="k">Teşkilat</div><div class="v">${officeCount()}/81</div></div><div><div class="k">Belediye</div><div class="v">${mayorCount()}</div></div><div><div class="k">Milletvekili</div><div class="v">${S.parliament.p || 0}</div></div><div><div class="k">Marka</div><div class="v">${Math.round(P.brand * 100)}</div></div><div><div class="k">İmza</div><div class="v">${fmtInt(S.sigs)}</div></div></div>
   <h4>Program başlıkları</h4><div class="issues">${P.issues.map((k) => `<span class="match">${ISSUES[k]}</span>`).join("")}</div></div>`;
+  h += partyMgmtHTML();
   h += myMunsHTML();
   if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div><div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
   h += `<div class="card"><h3>${icon("trophy")} Hedefler</h3><div class="ach">${ACHIEVEMENTS.map((a) => `<div class="${S.ach[a.id] !== undefined ? "got" : ""}"><b>${a.name}</b>${a.desc}</div>`).join("")}</div></div>`;
@@ -386,6 +390,7 @@ function onPanelClick(e) {
   if (a === "sel") { selectProvince(+b.dataset.id, true); return; }
   if (meclisClick(a, b)) return;
   if (govClick(a, b)) return;
+  if (partyClick(a, b)) return;
   if (a === "rally") r = actRally(id);
   else if (a === "door") r = actDoor(id);
   else if (a === "ad") r = actAd(id);
@@ -449,6 +454,8 @@ function showEvent() {
       closeModal();
       toast(msg, "ok"); SFX.click();
       renderAll(); saveGame();
+      if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 250);
+      else if (S.successionNow) { const w = S.successionNow; if (w !== "saglik") S.successionNow = null; setTimeout(() => openSuccession(w, w === "saglik"), 250); }
     }));
   }, false);
 }
@@ -535,6 +542,8 @@ function helpHTML() {
   <p><b>Yatırımlar</b> kalıcı itibar kazandırır. Halkın önceliklerine uyan projeler daha etkilidir. Belediyeyi kazandığında o ilin bütçesiyle belediye projeleri, Cumhurbaşkanı olduğunda devlet bütçesiyle büyük yatırımlar yaparsın.</p>
   <p><b>İdeoloji</b> her ilde farklı karşılık bulur: haritadaki Desteğim modu nerede güçlü olduğunu gösterir.</p>
   <p><b>Seçimler:</b> Genel seçim Haziran 2028, yerel seçim Mart 2029, sonra beş yılda bir. Cumhurbaşkanlığında ilk turda %50'yi geçen kazanır; geçemezse en yüksek iki aday ikinci tura kalır. Meclis'e girmek için %7 barajı vardır.</p>
+  <p><b>Meclis:</b> 20 vekille kanun teklifi verebilir, partileri ikna edip oylamaya sunabilirsin. İttifak ve koalisyonlar da Meclis sekmesinde.</p>
+  <p><b>Parti yönetimi:</b> Parti sekmesindeki kadroların eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar parti içi huzuru bozar; huzur çok düşerse olağanüstü kurultay toplanır. Liderin yaşlandıkça sağlığı zayıflar; genel başkanlığı bir kadrona devredip onunla devam edebilirsin.</p>
   <p class="muted">Oyundaki tüm partiler, kişiler ve olaylar kurgusaldır.</p>
   </div><div class="modal-foot"><button class="btn primary" data-close>Anladım</button></div>`;
 }

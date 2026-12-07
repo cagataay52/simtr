@@ -25,9 +25,13 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   kontenjanı; yetkinlik ve sadakat), aylık bütçe dağılımı (yatırım, sosyal destek, kamu hizmeti, borç ödeme).
 - **Belediye yönetimi:** kazandığın her ilde başkan atanır; hizmet politikası (dengeli, sosyal belediyecilik,
   altyapı, tasarruf) gelir ve memnuniyeti belirler.
+- **Parti içi siyaset:** 5 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
+  koordinatörü, gençlik kolları); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
+  olağanüstü kurultay ister. Delege oylamalı kurultay ekranı; kaybedersen yeni liderle devam, partiden ayrılıp
+  yeni parti kurma ya da siyaseti bırakma. Liderler yaşlanır; sağlık sorunlarında halef seçilir.
 - **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
-- **61 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
+- **68 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
   aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar).
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - Otomatik kayıt (tarayıcı belleği), 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
@@ -47,6 +51,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/tutorial.js` | İlk aylar için öğretici |
 | `js/politics.js`, `js/meclis.js` | Meclis, yasalar, ittifak ve koalisyon (motor ve arayüz) |
 | `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
+| `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller |
 | `js/creator.js` | Karakter ve parti oluşturma |

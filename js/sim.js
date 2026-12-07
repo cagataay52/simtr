@@ -98,6 +98,7 @@ function newGame(setup) {
   recordPoll();
   initPolitics(S);
   formCoalitionAI(true);
+  ensureParty();
   S.news = [];
   addNews(`${pp.name} kuruldu. Genel merkez ${PROVS[pp.hq].name}, genel başkan ${setup.leader.name}.`, "parti");
   addNews(`Anketlere göre iktidardaki ${party("yp").short} önde, ${party("ocp").short} ikinci sırada.`, "anket");
@@ -106,7 +107,8 @@ function newGame(setup) {
 
 function apMaxFor() {
   const st = PL().leader.stats;
-  return 4 + (st.org >= 6 ? 1 : 0) + (st.org >= 9 ? 1 : 0) + (S.president === "p" ? 1 : 0);
+  const sick = PL().leader.hp !== undefined && PL().leader.hp < 40 ? 1 : 0;
+  return 4 + (st.org >= 6 ? 1 : 0) + (st.org >= 9 ? 1 : 0) + (S.president === "p" ? 1 : 0) - sick;
 }
 
 /* ---------- Destek modeli ---------- */
@@ -135,6 +137,7 @@ function appeal(P, id, opt = {}) {
   if (ps.mayor === P.id) a *= 0.8 + (ps.hap / 100) * 0.45;
   if (S.president === P.id) a *= 0.72 + S.eco.appr * 0.56;
   if (P.id === "p" && inCoalition("p")) a *= 0.86 + S.eco.appr * 0.28;
+  if (P.leader.age > 72) a *= 1 - Math.min(0.12, (P.leader.age - 72) * 0.01);
   const lf = leaderFactor(P);
   a *= opt.pres ? lf * lf * lf : lf;
   return a;
@@ -188,7 +191,7 @@ const bgIs = (id) => PL().leader.bg === id;
 function costRally(id) { return 0.8 + (PROVS[id].pop / 1000) * 0.35; }
 function costDoor(id) { return 0.3 + (PROVS[id].pop / 1000) * 0.12; }
 function costAd(id) { return (0.5 + (PROVS[id].pop / 1000) * 0.25) * (bgIs("gazeteci") ? 0.75 : 1); }
-function costOffice(id, lvl) { return (0.5 + (PROVS[id].pop / 1000) * 0.3) * lvl; }
+function costOffice(id, lvl) { return (0.5 + (PROVS[id].pop / 1000) * 0.3) * lvl * (2 - cadreMult("sekreter", 0.03)); }
 function costProject(pr, id) { return pr.base + pr.per * (PROVS[id].pop / 1000); }
 function costNational(a) { return a.id === "reklam" || a.id === "sosyal" ? a.cost * (bgIs("gazeteci") ? 0.75 : 1) : a.cost; }
 
@@ -203,7 +206,7 @@ function actRally(id) {
   const recent = ps.ral.filter((t) => S.turn - t < 3).length;
   const fatigue = Math.pow(0.6, recent);
   const kar = PL().leader.stats.kar;
-  const eff = 0.24 * (0.7 + kar * 0.06) * fatigue * (isCampaign() ? 1.3 : 1);
+  const eff = 0.24 * (0.7 + kar * 0.06) * fatigue * (isCampaign() ? 1.3 : 1) * cadreMult("secim", 0.03);
   ps.gw.p += eff;
   for (const n of st.nb) S.prov[n].gw.p += eff * 0.25;
   ps.ral.push(S.turn);
@@ -218,7 +221,7 @@ function actDoor(id) {
   if (!canPay(c, 1)) return { ok: false, msg: S.ap < 1 ? "Eylem puanın kalmadı." : "Hazinede yeterli para yok." };
   S.money -= c; S.ap -= 1;
   const ps = S.prov[id];
-  const m = (bgIs("muhtar") ? 2 : 1) * (ps.off > 0 ? 1.4 : 1);
+  const m = (bgIs("muhtar") ? 2 : 1) * (ps.off > 0 ? 1.4 : 1) * cadreMult("secim", 0.03);
   ps.gw.p += 0.1 * m;
   ps.orgB = Math.min(0.2, ps.orgB + 0.025 * m);
   syncPlayerOrg(id);
@@ -314,7 +317,7 @@ function actNational(aid, extra) {
     // sonuç münazara ekranından gelir (extra.score -1..+1)
     S.ap -= a.ap;
     const sc = extra ? extra.score : 0;
-    gainBrand(sc > 0 ? 0.03 + sc * 0.06 : sc * 0.05);
+    gainBrand(sc > 0 ? (0.03 + sc * 0.06) * cadreMult("sozcu") : sc * 0.05);
     updateSupport();
     addNews(sc > 0.2 ? `${P.leader.name} canlı yayında rakiplerini köşeye sıkıştırdı.` : sc < -0.2 ? `${P.leader.name} canlı yayında zor anlar yaşadı.` : `${P.leader.name} canlı yayında partisinin programını anlattı.`, "medya");
     return { ok: true, msg: sc > 0.2 ? "Münazara zaferi! Marka değerin yükseldi." : sc < -0.2 ? "Kötü bir gece. Seyirci ikna olmadı." : "Dengeli bir performans." };
@@ -323,12 +326,12 @@ function actNational(aid, extra) {
   if (a.cooldown) S.cd[aid] = S.turn + a.cooldown;
   let msg = "";
   if (aid === "reklam") {
-    gainBrand(0.045);
+    gainBrand(0.045 * cadreMult("sozcu"));
     for (const id of PLATES) S.prov[id].gw.p += 0.035;
     msg = "Reklam filmin tüm kanallarda yayında.";
   } else if (aid === "sosyal") {
-    gainBrand(0.022);
-    for (const id of PLATES) if (PROVS[id].metro || PROVS[id].tags.includes("E")) S.prov[id].gw.p += 0.06;
+    gainBrand(0.022 * cadreMult("sozcu"));
+    for (const id of PLATES) if (PROVS[id].metro || PROVS[id].tags.includes("E")) S.prov[id].gw.p += 0.06 * cadreMult("genclik");
     msg = "Etiketin gündemin ilk sırasına yerleşti.";
   } else if (aid === "kongre") {
     gainBrand(0.07);
@@ -338,11 +341,11 @@ function actNational(aid, extra) {
   } else if (aid === "bagis") {
     const since = S.turn - S.lastBagis;
     const dim = since < 3 ? 0.6 : 1;
-    const g = (3 + P.leader.stats.eko * 0.55 + nationalShares().p * 45) * dim * (bgIs("ekonomist") ? 1.2 : 1);
+    const g = (3 + P.leader.stats.eko * 0.55 + nationalShares().p * 45) * dim * (bgIs("ekonomist") ? 1.2 : 1) * cadreMult("ekonomi");
     S.money += g; S.lastBagis = S.turn;
     msg = `Bağış gecesinden ${fmtMoney(g)} toplandı.`;
   } else if (aid === "imza") {
-    const g = 55000 + rndInt(S, 0, 50000) + officeCount() * 900;
+    const g = Math.round((55000 + rndInt(S, 0, 50000) + officeCount() * 900) * cadreMult("genclik"));
     S.sigs += g;
     msg = `${fmtInt(g)} imza toplandı. Toplam ${fmtInt(S.sigs)}.`;
   }
@@ -378,7 +381,7 @@ function endTurn() {
   const offLv = PLATES.reduce((t, id) => t + S.prov[id].off, 0);
   const fin = {
     aidat: S.members * 0.000025,
-    bagis: (1.2 + ns.p * 100 * 0.55) * (bgIs("ekonomist") ? 1.2 : 1) * (1 + P.leader.stats.eko * 0.03),
+    bagis: (1.2 + ns.p * 100 * 0.55) * (bgIs("ekonomist") ? 1.2 : 1) * (1 + P.leader.stats.eko * 0.03) * cadreMult("ekonomi", 0.03),
     hazine: (S.lastGeneral.p || 0) >= 0.03 ? S.lastGeneral.p * 100 * 0.9 : 0,
     gider: 0.3 + offLv * 0.025 + S.members * 0.000004,
   };
@@ -402,13 +405,15 @@ function endTurn() {
   if (pol.bill) report.bill = pol.bill;
   updateEco();
   // üyeler
-  const tgt = PLATES.reduce((t, id) => t + PROVS[id].pop * 1000 * S.prov[id].sh.p * 0.035 * (0.35 + S.prov[id].org.p), 0) * (bgIs("sendikaci") ? 1.3 : 1);
+  const tgt = PLATES.reduce((t, id) => t + PROVS[id].pop * 1000 * S.prov[id].sh.p * 0.035 * (0.35 + S.prov[id].org.p), 0) * (bgIs("sendikaci") ? 1.3 : 1) * cadreMult("sekreter", 0.03);
   S.members = Math.max(500, S.members + (tgt - S.members) * 0.12);
 
   // takvim
   S.turn++;
   S.date.m++;
-  if (S.date.m > 11) { S.date.m = 0; S.date.y++; P.leader.age++; S.parties.forEach((x) => x.ai && x.leader.age++); }
+  const newYear = S.date.m > 11;
+  if (newYear) { S.date.m = 0; S.date.y++; P.leader.age++; S.parties.forEach((x) => x.ai && x.leader.age++); }
+  partyTurn(newYear);
   S.apMax = apMaxFor();
   S.ap = S.apMax;
 
@@ -598,6 +603,7 @@ function simulateLocal(ids, quiet) {
 
 /* Seçimi oyun durumuna uygula */
 function applyGeneral(gen, pres1, pres2) {
+  const prevShare = S.lastGeneral.p || 0, prevSeats = S.parliament.p || 0;
   S.parliament = gen.seats;
   S.lastGeneral = gen.nat;
   const final = pres2 || pres1;
@@ -624,8 +630,10 @@ function applyGeneral(gen, pres1, pres2) {
   addNews(`${S.date.y} seçimlerinin galibi ${party(win).leader.name} (${party(win).short}). Mecliste ${party(win).short} ${gen.seats[win] || 0} sandalye.`, "secim");
   // iki dönem sınırı
   if (S.president === "p" && S.presTerms >= 2) addNews(`Anayasa gereği ${PL().leader.name} bir sonraki seçimde aday olamayacak.`, "uyari");
+  partyAfterGeneral(prevShare, prevSeats, gen, win);
 }
 function applyLocal(loc) {
+  const prevMay = mayorCount();
   for (const id of PLATES) {
     const ps = S.prov[id], w = loc.winners[id];
     if (ps.mayor !== w) { ps.mayor = w; ps.hap = clamp(ps.hap * 0.6 + 50 * 0.4, 0, 100); if (w === "p") { ps.bud = 0.5 + PROVS[id].pop / 1000; ps.mName = personName(rngNext(S) < 0.35 ? "k" : "e"); ps.pol = "dengeli"; } }
@@ -637,6 +645,7 @@ function applyLocal(loc) {
   for (const id of PLATES) for (const k in loc.prov[id]) ns[k] += loc.prov[id][k] * PROVS[id].pop / TOTAL_POP;
   S.history.push({ type: "yerel", y: S.date.y, m: S.date.m, count: loc.count, nat: ns, metros: [...METROS].reduce((o, id) => ((o[id] = loc.winners[id]), o), {}) });
   if ((loc.count.p || 0) > 0) gainBrand(0.03 + (loc.count.p || 0) * 0.002);
+  partyAfterLocal(prevMay, mayorCount());
   addNews(`Yerel seçim sonuçları: ${Object.keys(loc.count).sort((a, b) => loc.count[b] - loc.count[a]).map((k) => `${party(k).short} ${loc.count[k]} il`).join(", ")}.`, "secim");
 }
 
