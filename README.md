@@ -17,6 +17,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
   (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla.
+- **Meclis:** 16 kanun teklifi; partileri tek tek ikna etme, tasarıyı yumuşatma, canlı oylama.
+  Hükümet tasarılarında oyunu sen belirlersin; yasalar ekonomiyi her ay etkiler.
+- **İttifak ve koalisyon:** ortak cumhurbaşkanı adayı, barajı birlikte aşma, seçim sonrası koalisyon
+  pazarlığı; küçük ortak olunca bakanlık bütçesiyle devlet yatırımı. Partilerle ilişkiler oylarla değişir.
 - **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
 - **53 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
@@ -37,6 +41,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/sim.js` | Oyun motoru: destek modeli, tur, ekonomi, seçimler, olaylar, kayıt |
 | `js/events.js` | Ek gündem olayları ve zincirleme olaylar |
 | `js/tutorial.js` | İlk aylar için öğretici |
+| `js/politics.js`, `js/meclis.js` | Meclis, yasalar, ittifak ve koalisyon (motor ve arayüz) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller |
 | `js/creator.js` | Karakter ve parti oluşturma |

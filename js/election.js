@@ -115,7 +115,7 @@ function runGeneralNight() {
     const fills = {};
     for (const id of PLATES) { const w = winnerOf(gen.prov[id]); fills[id] = mix("#ffffff", party(w).color, clamp(0.5 + (gen.prov[id][w] - 0.3) * 1.6, 0.55, 1)); }
     EL.map.setFills(fills);
-    const pass = Object.keys(gen.nat).filter((k) => gen.nat[k] >= 0.07);
+    const pass = gen.pass;
     $("#el-res").innerHTML = `<div class="card"><h3>${icon("scale")} Yeni Meclis</h3>${hemicycleSVG(gen.seats)}<div class="bars" style="margin-top:10px">${Object.keys(gen.nat).sort((a, b) => gen.nat[b] - gen.nat[a]).map((k) => `<div class="bar ${k === "p" ? "me" : ""}"><span class="n">${esc(party(k).short)}</span><span class="t"><i style="width:${(gen.nat[k] * 100 * 1.8).toFixed(1)}%;background:${party(k).color};${pass.includes(k) ? "" : "opacity:.4"}"></i></span><span class="p">${fmtPct(gen.nat[k])}</span></div>`).join("")}</div></div>
     <div class="card"><h3>Sandalye dağılımı</h3><div class="bars">${Object.keys(gen.seats).filter((k) => gen.seats[k] > 0).sort((a, b) => gen.seats[b] - gen.seats[a]).map((k) => `<div class="bar ${k === "p" ? "me" : ""}"><span class="n">${esc(party(k).short)}</span><span class="t"><i style="width:${(gen.seats[k] / 6 * 1.6).toFixed(1)}%;background:${party(k).color}"></i></span><span class="p">${gen.seats[k]}</span></div>`).join("")}</div></div>`;
     const ps = gen.seats.p || 0;
@@ -177,4 +177,5 @@ function finishElection() {
   applyPartyTheme();
   renderAll();
   UI.tab = "haber"; renderPanel();
+  if (S.pendingEvent) setTimeout(showEvent, 600);
 }

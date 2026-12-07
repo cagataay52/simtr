@@ -354,7 +354,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .choice:hover { background: #24506a; }
 .choice b { display: block; font-size: 16px; }
 .choice small { color: var(--muted); font-size: 14px; }
-.modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 0 22px 20px; flex-wrap: wrap; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 22px 20px; flex-wrap: wrap; position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(15, 31, 43, 0.85), var(--panel) 30%); }
 .x { position: absolute; top: 12px; right: 12px; }
 
 /* Münazara */
@@ -485,3 +485,44 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .tut b { font-size: 19px; }
   .tut p { font-size: 13.5px; margin: 2px 0 8px; }
 }
+
+/* ---------- Meclis ---------- */
+.tabs button.dot { position: relative; }
+.tabs button.dot::after { content: ""; position: absolute; top: 9px; right: calc(50% - 18px); width: 9px; height: 9px; border-radius: 50%; background: var(--warn); box-shadow: 0 0 0 2px var(--panel); }
+.btn.small { min-height: 36px; padding: 6px 12px; font-size: 14px; border-radius: 10px; }
+.relbar { position: relative; display: inline-block; width: 64px; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 107, 107, 0.45), rgba(255, 200, 87, 0.35), rgba(61, 220, 151, 0.45)); flex: none; }
+.relbar i { position: absolute; top: -3px; width: 8px; height: 12px; border-radius: 3px; border: 1.5px solid #0b1a24; }
+.mp-list { display: grid; gap: 2px; margin-top: 10px; }
+.mp-row, .ally-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+.mp-row.me { background: rgba(255, 255, 255, 0.04); border-radius: 10px; }
+.ally-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+.mp-logo { width: 30px; height: 30px; display: grid; place-items: center; flex: none; }
+.mp-logo svg { display: block; }
+.mp-n b { display: block; font-size: 15px; line-height: 1.15; }
+.mp-n small { color: var(--muted); font-size: 12.5px; }
+.mp-s { font-size: 20px; min-width: 36px; text-align: right; }
+.mp-list.bill .mp-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.vchip { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; color: var(--vc); border: 1px solid var(--vc); white-space: nowrap; }
+.tally { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); }
+.tally i { display: block; height: 100%; transition: width 0.12s linear; }
+.tally-l { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-top: 4px; color: var(--muted); }
+.vote-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.vbtn { min-height: 42px; border-radius: 10px; font-weight: 700; border: 1px solid var(--line2); background: var(--panel3); }
+.vbtn.on { background: var(--vc); color: #0b1a24; border-color: var(--vc); }
+.laws { display: grid; gap: 6px; }
+.law { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); }
+.law:hover { border-color: var(--line2); }
+.law.off { opacity: 0.5; }
+.law b { display: block; font-size: 15px; }
+.law small { color: var(--muted); font-size: 13px; }
+.law-done { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.law-done b { display: block; font-size: 15px; }
+.law-done small { color: var(--muted); font-size: 13px; }
+.soft-t { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--panel2); cursor: pointer; }
+.soft-t input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--party); flex: none; }
+.soft-t b { display: block; }
+.soft-t small { color: var(--muted); font-size: 13.5px; }
+.bill-msg { margin: 10px 0 0; padding: 8px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.06); font-size: 14.5px; }
+.bill-res { font-family: var(--disp); font-size: 34px; margin: 14px 0 2px; }
+.bill-card { border-color: rgba(255, 200, 87, 0.35); }
+@media (max-width: 860px) { .tabs button { font-size: 11.5px; } .mp-list.bill .mp-row { grid-template-columns: auto minmax(0, 1fr) auto; } .mp-list.bill .mp-row .btn { grid-column: 2 / -1; justify-self: start; } }

@@ -95,6 +95,9 @@ function newGame(setup) {
   updateEco(true);
   updateSupport();
   recordPoll();
+  initPolitics(S);
+  formCoalitionAI(true);
+  S.news = [];
   addNews(`${pp.name} kuruldu. Genel merkez ${PROVS[pp.hq].name}, genel başkan ${setup.leader.name}.`, "parti");
   addNews(`Anketlere göre iktidardaki ${party("yp").short} önde, ${party("ocp").short} ikinci sırada.`, "anket");
   return S;
@@ -130,19 +133,24 @@ function appeal(P, id, opt = {}) {
   if (P.hq === id) a *= 1.1;
   if (ps.mayor === P.id) a *= 0.8 + (ps.hap / 100) * 0.45;
   if (S.president === P.id) a *= 0.72 + S.eco.appr * 0.56;
-  if (S.alliance && S.alliance.with === P.id && opt.pres) a *= 0.2;
+  if (P.id === "p" && inCoalition("p")) a *= 0.86 + S.eco.appr * 0.28;
   const lf = leaderFactor(P);
   a *= opt.pres ? lf * lf * lf : lf;
   return a;
 }
 function sharesIn(id, ids, opt = {}) {
-  const vals = ids.map((pid) => Math.pow(Math.max(1e-6, appeal(party(pid), id, opt)), 1.3));
-  // ittifak: ortağın oylarının bir kısmı oyuncuya
+  // cumhurbaşkanlığında ittifakın destekçi partisi aday çıkarmaz; seçmeninin çoğu ortak adaya gider
+  const sup = opt.pres ? allianceSupporter() : null, cand = opt.pres ? allianceLead() : null;
+  const list = sup && ids.includes(cand) && !ids.includes(sup) ? ids.concat([sup]) : ids;
+  const vals = list.map((pid) => Math.pow(Math.max(1e-6, appeal(party(pid), id, opt)), 1.3));
   const tot = vals.reduce((a, b) => a + b, 0);
   const out = {};
-  ids.forEach((pid, i) => (out[pid] = vals[i] / tot));
-  if (S.alliance && opt.pres && out.p !== undefined && ids.includes(S.alliance.with)) {
-    const t = out[S.alliance.with] * 0.7; out[S.alliance.with] -= t; out.p += t;
+  list.forEach((pid, i) => (out[pid] = vals[i] / tot));
+  if (list !== ids) {
+    const t = out[sup]; delete out[sup];
+    out[cand] += t * 0.75;
+    const rest = ids.filter((k) => k !== cand), rs = rest.reduce((a, k) => a + out[k], 0) || 1;
+    for (const k of rest) out[k] += (t * 0.25 * out[k]) / rs;
   }
   return out;
 }
@@ -238,7 +246,7 @@ function actOffice(id) {
 function projectAvailable(pr, id) {
   const ps = S.prov[id];
   if (pr.tier === "bel" && ps.mayor !== "p") return { ok: false, why: "Belediye sizde değil" };
-  if (pr.tier === "dev" && S.president !== "p") return { ok: false, why: "Cumhurbaşkanlığı gerekir" };
+  if (pr.tier === "dev" && S.president !== "p" && !inCoalition("p")) return { ok: false, why: "Cumhurbaşkanlığı gerekir" };
   if (ps.builds.some((b) => b.k === pr.id)) return { ok: false, why: "Yapım sürüyor" };
   const done = ps.done[pr.id] || 0;
   if (!pr.repeat && done >= (pr.once ? 1 : 3)) return { ok: false, why: "Tamamlandı" };
@@ -250,6 +258,7 @@ function projectCost(pr, id) {
 }
 function wallet(pr, id) {
   if (pr.tier === "bel") return { get: () => S.prov[id].bud, take: (v) => (S.prov[id].bud -= v), name: "belediye bütçesi" };
+  if (pr.tier === "dev" && S.president !== "p") return { get: () => S.minBud, take: (v) => (S.minBud -= v), name: "bakanlık bütçesi" };
   if (pr.tier === "dev") return { get: () => S.stateBud, take: (v) => (S.stateBud -= v), name: "devlet bütçesi" };
   return { get: () => S.money, take: (v) => (S.money -= v), name: "parti hazinesi" };
 }
@@ -393,6 +402,8 @@ function endTurn() {
   P.base = clamp(P.base + (P.brand - P.base) * 0.012, 0.2, 1.2);
 
   aiTurn();
+  const pol = politicsTurn();
+  if (pol.bill) report.bill = pol.bill;
   updateEco();
   // üyeler
   const tgt = PLATES.reduce((t, id) => t + PROVS[id].pop * 1000 * S.prov[id].sh.p * 0.035 * (0.35 + S.prov[id].org.p), 0) * (bgIs("sendikaci") ? 1.3 : 1);
@@ -404,7 +415,6 @@ function endTurn() {
   if (S.date.m > 11) { S.date.m = 0; S.date.y++; P.leader.age++; S.parties.forEach((x) => x.ai && x.leader.age++); }
   S.apMax = apMaxFor();
   S.ap = S.apMax;
-  if (S.alliance && S.turn > S.alliance.until) { addNews(`${party(S.alliance.with).short} ile ittifak sona erdi.`, "parti"); S.alliance = null; }
 
   updateSupport();
   recordPoll();
@@ -468,9 +478,10 @@ function updateEco(init) {
   if (!init) {
     let pol = ECO_POLICIES.find((p) => p.id === (S.president === "p" ? e.policy : "denge"));
     const ekoSkill = party(S.president).leader.stats.eko;
-    e.g = clamp(e.g + (3 - e.g) * 0.08 + gauss(S) * 0.35 + pol.dg + (ekoSkill - 5) * 0.01, -6, 9);
-    e.inf = clamp(e.inf + (24 - e.inf) * 0.03 + gauss(S) * 1.1 + pol.di - (ekoSkill - 5) * 0.04, 3, 120);
-    e.un = clamp(e.un + (9 - e.un) * 0.05 + gauss(S) * 0.12 + pol.du - e.g * 0.006, 4, 22);
+    const lw = S.laws ? lawEcoSum() : { dg: 0, di: 0, du: 0 };
+    e.g = clamp(e.g + (3 - e.g) * 0.08 + gauss(S) * 0.35 + pol.dg + lw.dg + (ekoSkill - 5) * 0.01, -6, 9);
+    e.inf = clamp(e.inf + (24 - e.inf) * 0.03 + gauss(S) * 1.1 + pol.di + lw.di * 4 - (ekoSkill - 5) * 0.04, 3, 120);
+    e.un = clamp(e.un + (9 - e.un) * 0.05 + gauss(S) * 0.12 + pol.du + lw.du - e.g * 0.006, 4, 22);
     e.boost *= 0.94;
   }
   e.appr = clamp(0.5 + (e.g - 3) * 0.035 - (e.inf - 25) * 0.0055 - (e.un - 9) * 0.03 + e.boost, 0.12, 0.88);
@@ -524,7 +535,9 @@ function simulateGeneral(ids, quiet) {
   }
   const nat = {};
   for (const k in votes) nat[k] = votes[k] / total;
-  const pass = ids.filter((k) => nat[k] >= 0.07);
+  // ittifak ortakları barajı birlikte aşar
+  const A = S.alliance, aTot = A && ids.includes("p") && ids.includes(A.with) ? nat.p + nat[A.with] : 0;
+  const pass = ids.filter((k) => nat[k] >= 0.07 || (aTot >= 0.07 && (k === "p" || k === A.with)));
   const seats = {};
   ids.forEach((k) => (seats[k] = 0));
   const seatsBy = {};
@@ -537,15 +550,17 @@ function simulateGeneral(ids, quiet) {
     }
     for (const x of q) { seats[x.k] += x.s; if (x.s) seatsBy[id][x.k] = x.s; }
   }
-  return { prov, nat, seats, seatsBy, total };
+  return { prov, nat, seats, seatsBy, total, pass };
 }
 
 function presCandidates() {
   const ns = nationalShares();
-  const ai = S.parties.filter((p) => p.ai && !(S.alliance && S.alliance.with === p.id)).sort((a, b) => ns[b.id] - ns[a.id]);
+  const sup = allianceSupporter(), lead = allianceLead();
+  const ai = S.parties.filter((p) => p.ai && p.id !== sup).sort((a, b) => ns[b.id] - ns[a.id]);
   const list = ai.filter((p) => ns[p.id] >= 0.05).slice(0, 4).map((p) => p.id);
+  if (lead && lead !== "p" && !list.includes(lead)) list.push(lead);
   if (list.length < 2) list.push(...ai.slice(0, 2).map((p) => p.id).filter((x) => !list.includes(x)));
-  if (presEligible()) list.unshift("p");
+  if (presEligible() && sup !== "p") list.unshift("p");
   return list;
 }
 
@@ -599,6 +614,11 @@ function applyGeneral(gen, pres1, pres2) {
     gainBrand(-(0.05));
   }
   S.nextPres = { y: S.date.y + 5, m: S.date.m };
+  S.govBill = null; S.nextGovBill = S.turn + 3;
+  const wasPartner = inCoalition("p");
+  if (win === "p") { S.coalition = { gov: "p", partners: [] }; if (seatsOf("p") < 301) S.pendingEvent = { id: "koalisyon_kur", d: {} }; }
+  else formCoalitionAI(false);
+  if (wasPartner && !inCoalition("p") && !(S.pendingEvent && S.pendingEvent.id === "koalisyon_teklif")) S.minBud = 0;
   S.history.push({ type: "genel", y: S.date.y, m: S.date.m, nat: gen.nat, seats: gen.seats, pres1: pres1.nat, pres2: pres2 ? pres2.nat : null, win });
   for (const P of S.parties) if (P.ai) P.base = clamp(P.base * 0.85 + P.brand * 0.15, 0.3, 1.4);
   addNews(`${S.date.y} seçimlerinin galibi ${party(win).leader.name} (${party(win).short}). Mecliste ${party(win).short} ${gen.seats[win] || 0} sandalye.`, "secim");
@@ -637,6 +657,9 @@ const ACHIEVEMENTS = [
   { id: "grup", name: "Meclis grubu", desc: "Mecliste 20 sandalyeye ulaş.", test: () => (S.parliament.p || 0) >= 20 },
   { id: "cogunluk", name: "Meclis çoğunluğu", desc: "Mecliste 301 sandalye kazan.", test: () => (S.parliament.p || 0) >= 301 },
   { id: "cb", name: "Cumhurbaşkanı", desc: "Cumhurbaşkanlığı seçimini kazan.", test: () => S.president === "p" },
+  { id: "yasa", name: "Yasa koyucu", desc: "Kendi kanun teklifini Meclis'ten geçir.", test: () => (S.laws || []).some((x) => x.by === "p") },
+  { id: "ittifak", name: "İttifak", desc: "Bir partiyle seçim ittifakı kur.", test: () => !!S.alliance },
+  { id: "koalisyon", name: "Hükümet ortağı", desc: "Koalisyon hükümetinde yer al.", test: () => S.president === "p" ? !!(S.coalition && S.coalition.partners.length) : inCoalition("p") },
   { id: "yatirimci", name: "Yatırımcı", desc: "10 proje tamamla.", test: () => PLATES.reduce((t, id) => t + Object.values(S.prov[id].done).reduce((a, b) => a + b, 0), 0) >= 10 },
 ];
 function checkAchievements() {
@@ -786,10 +809,11 @@ const EVENTS = [
       return { r: R.id };
     },
     view: (d) => ({ icon: "hand", title: "İttifak teklifi", text: `${party(d.r).name} cumhurbaşkanlığı seçiminde aday çıkarmayıp seni desteklemeyi teklif ediyor. Karşılığında programına ${ISSUES[party(d.r).issues[0]].toLowerCase()} başlığını eklemeni istiyor.`,
-      choices: [{ t: "İttifakı kabul et", sub: "Seçimde ortak oylarının çoğu sana" }, { t: "Tek başına yürü", sub: "Bağımsızlık" }] }),
+      choices: [{ t: "İttifakı kabul et", sub: "Ortağın seçmeninin çoğu sana; Meclis barajı birlikte aşılır" }, { t: "Tek başına yürü", sub: "Bağımsızlık" }] }),
     apply: (d, i) => {
       if (i === 0) {
-        S.alliance = { with: d.r, until: S.turn + monthsTo(S.nextPres) + 1 };
+        S.alliance = { with: d.r, lead: "p", since: S.turn };
+        relAdd(d.r, 0.2);
         const is = party(d.r).issues[0];
         if (!PL().issues.includes(is)) { PL().issues.push(is); if (PL().issues.length > 4) PL().issues.shift(); }
         addNews(`${PL().short} ile ${party(d.r).short} seçim ittifakı kurdu.`, "parti");
@@ -853,6 +877,7 @@ function migrateSave(d) {
   if (!Array.isArray(d.chain)) d.chain = [];
   if (!d.evLog) d.evLog = {};
   if (d.tut === undefined) d.tut = null;
+  initPolitics(d);
   return d;
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
