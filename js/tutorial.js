@@ -1,0 +1,54 @@
+/* SANDIK — ilk aylar için öğretici (S.tut = { s: adım }) */
+
+const TUT_STEPS = [
+  { t: "Bir il seç", x: () => `Haritada bir ile dokun. Genel merkezin ${PROVS[PL().hq].name} iyi bir başlangıç; il arama kutusunu da kullanabilirsin.`, hl: () => "#map", on: "select" },
+  { t: "Miting yap", x: () => "Miting o ilde ve komşu illerde desteğini hızla artırır. Her eylem 1 eylem puanı harcar; ayda " + S.apMax + " puanın var.", hl: () => (UI.sel ? '[data-a="rally"]' : "#map"), on: "rally" },
+  { t: "Teşkilatını büyüt", x: () => "Teşkilat oyları kalıcı biçimde artırır. Genel seçime girmek için 41 ilde teşkilat gerekir. Bir il seç ve teşkilat aç ya da büyüt.", hl: () => (UI.sel ? '[data-a="office"]' : "#map"), on: "office" },
+  { t: "Haritayı oku", x: () => "Harita modları farklı bilgiler gösterir. Desteğim modunda partinin nerede güçlü olduğunu görürsün.", hl: () => '[data-mode="destek"]', on: "mode:destek" },
+  { t: "Ülke geneli", x: () => "Ülke sekmesinde TV münazarası, reklam filmi ve bağış gecesi gibi ulusal eylemler var.", hl: () => '[data-tab="ulke"]', on: "tab:ulke" },
+  { t: "Ayı bitir", x: () => "Hamlelerin bitince ayı bitir. Rakipler de kampanya yapar, ekonomi değişir, gündem olayları çıkar.", hl: () => "#endTurn", on: "end" },
+  { t: "Yatırım yap", x: () => "Parti projeleri kalıcı itibar kazandırır. Bir il seç ve Yatırımlar bölümünden bir parti projesi başlat. Halkın önceliklerine uyan projeler daha etkilidir.", hl: () => (UI.sel && UI.tab === "il" ? '.tier-parti:not(.off)' : UI.tab === "il" ? "#map" : '[data-tab="il"]'), on: "proj" },
+  { t: "Anketleri izle", x: () => "Anket sekmesinde ulusal oy oranlarını ve Meclis dağılımını takip edersin.", hl: () => '[data-tab="anket"]', on: "tab:anket" },
+  { t: "Bir ay daha", x: () => "Gelirin her ay üye aidatı ve bağışlardan gelir. Parti sekmesinde hesabın ayrıntısı var. Şimdi ayı bitir.", hl: () => "#endTurn", on: "end" },
+  { t: "Artık hazırsın", x: () => "İl sekmesindeki seçim takviminden adaylık şartlarını izle. İlk genel seçim Haziran 2028'de. Bol şans, Genel Başkan!", done: true },
+];
+
+function tutActive() { return S && S.tut && S.tut.s < TUT_STEPS.length; }
+
+function tutEvent(key) {
+  if (!tutActive()) return;
+  const st = TUT_STEPS[S.tut.s];
+  if (st.on && st.on === key) { S.tut.s++; S.tut.scrolled = false; renderTut(); }
+}
+
+function tutSkip() { S.tut = null; renderTut(); saveGame(); }
+
+function renderTut() {
+  const box = document.getElementById("tut");
+  document.querySelectorAll(".tut-hl").forEach((el) => el.classList.remove("tut-hl"));
+  if (!box) return;
+  if (!tutActive()) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  const i = S.tut.s, st = TUT_STEPS[i];
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="tut-top"><span class="tut-n">${i + 1}/${TUT_STEPS.length}</span><button class="tut-skip" data-tut="skip">Öğreticiyi kapat</button></div>
+    <b>${st.t}</b><p>${st.x()}</p>
+    <div class="tut-bar"><i style="width:${((i / (TUT_STEPS.length - 1)) * 100).toFixed(0)}%"></i></div>
+    ${st.done ? `<button class="btn primary" data-tut="done">Oyuna başla</button>` : ""}`;
+  if (st.hl) {
+    const sel = st.hl();
+    const el = sel && document.querySelector(sel);
+    if (el) {
+      el.classList.add("tut-hl");
+      if (!S.tut.scrolled && el.closest("#panel")) { S.tut.scrolled = true; setTimeout(() => el.isConnected && el.scrollIntoView({ block: "center", behavior: "smooth" }), 80); }
+    }
+  }
+}
+
+function bindTut() {
+  const box = document.getElementById("tut");
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tut]"); if (!b) return;
+    if (b.dataset.tut === "skip") { tutSkip(); toast("Öğretici kapatıldı. Menüden Nasıl oynanır? ekranına ulaşabilirsin.", "ok"); }
+    if (b.dataset.tut === "done") { S.tut = null; renderTut(); saveGame(); SFX.good(); }
+  });
+}

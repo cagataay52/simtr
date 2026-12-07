@@ -37,12 +37,12 @@ function bindGameUI() {
   $("#mapmodes").innerHTML = MAP_MODES.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("");
   $("#mapmodes").addEventListener("click", (e) => {
     const b = e.target.closest("[data-mode]"); if (!b) return;
-    UI.mode = b.dataset.mode; SFX.click(); renderMap();
+    UI.mode = b.dataset.mode; SFX.click(); renderMap(); tutEvent("mode:" + UI.mode);
   });
   $("#tabs").innerHTML = TABS.map(([k, n, ic]) => `<button data-tab="${k}">${icon(ic, 20)}<span>${n}</span></button>`).join("");
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]"); if (!b) return;
-    UI.tab = b.dataset.tab; SFX.click(); renderPanel(); $("#panel").scrollTop = 0;
+    UI.tab = b.dataset.tab; SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
   });
   $("#zoomIn").addEventListener("click", () => UI.map.zoom(1.5));
   $("#zoomOut").addEventListener("click", () => UI.map.zoom(1 / 1.5));
@@ -51,6 +51,7 @@ function bindGameUI() {
   $("#panel").addEventListener("click", onPanelClick);
   $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; renderPanel(); });
   $("#menuBtn").addEventListener("click", openMenu);
+  bindTut();
   // arama
   const si = $("#searchInput"), sr = $("#searchRes"), box = $("#search");
   const norm = (t) => t.toLocaleLowerCase("tr").replace(/[çğıöşüâî]/g, (c) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i" }[c]));
@@ -84,6 +85,7 @@ function selectProvince(id, zoom) {
   SFX.click();
   renderPanel();
   $("#panel").scrollTop = 0;
+  tutEvent("select");
 }
 
 function renderAll() { renderHUD(); renderMap(); renderPanel(); renderTurnbar(); }
@@ -185,6 +187,7 @@ function renderPanel() {
   else if (UI.tab === "parti") el.innerHTML = partyHTML();
   else if (UI.tab === "anket") { el.innerHTML = pollsHTML(); drawPollChart(); }
   else el.innerHTML = newsHTML();
+  renderTut();
 }
 function renderTurnbar() {
   const fin = S.fin;
@@ -388,6 +391,7 @@ function onPanelClick(e) {
   }
   if (!r) return;
   if (r.ok) {
+    tutEvent(a);
     toast(r.msg, "ok");
     if (a === "rally") { UI.map.pulse(id, PL().color); SFX.good(); }
     else if (a === "proj") SFX.coin();
@@ -413,6 +417,7 @@ function onEndTurn() {
   SFX.click();
   const before = S.polls[S.polls.length - 1].s.p;
   const res = endTurn();
+  tutEvent("end");
   const after = S.polls[S.polls.length - 1].s.p;
   for (const b of res.report.built) { const pr = PROJECTS.find((x) => x.id === b.k); toast(`${PROVS[b.id].name}: ${pr.name} tamamlandı.`, "ok"); UI.map.pulse(b.id, "#f5c400"); }
   toast(`${fmtDate(S.date.y, S.date.m)} · Anket ${fmtPct(after)} (${after >= before ? "+" : ""}${nfTR1.format((after - before) * 100)})`, after >= before ? "ok" : "bad");
@@ -428,7 +433,7 @@ function onEndTurn() {
 function showEvent() {
   const pe = S.pendingEvent; if (!pe) return;
   const v = eventView(pe);
-  openModal(`<div class="modal-hero"><div class="mi">${icon(v.icon, 34)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · Gündem</small><h2>${esc(v.title)}</h2></div></div>
+  openModal(`<div class="modal-hero"><div class="mi">${icon(v.icon, 34)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · ${v.follow ? "Gelişme" : "Gündem"}</small><h2>${esc(v.title)}</h2></div></div>
   <div class="modal-body"><p>${esc(v.text)}</p><div class="choices">${v.choices.map((c, i) => `<button class="choice" data-c="${i}"><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></button>`).join("")}</div></div>`, (root) => {
     root.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
       const msg = eventApply(pe, +b.dataset.c);

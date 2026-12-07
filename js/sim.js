@@ -39,6 +39,7 @@ function newGame(setup) {
     nextPres: { y: 2028, m: 5 }, nextLocal: { y: 2029, m: 2 },
     polls: [], news: [], history: [], ach: {}, cd: {}, fin: null, pendingEvent: null,
     stats: { rallies: 0, projects: 0 }, lastBagis: -9, scandalRisk: 0, alliance: null,
+    tut: setup.tutorial ? { s: 0 } : null, chain: [], evLog: {},
   };
   // oyuncu partisi
   const pp = setup.party;
@@ -418,10 +419,11 @@ function endTurn() {
     if (mp === 3 || ml === 3) addNews(`Seçime 3 ay kaldı. Kampanya dönemi başladı: mitingler %30 daha etkili.`, "secim");
     if (mp === 6 && !generalEligible()) addNews(`Uyarı: genel seçime girmek için en az 41 ilde teşkilat gerekiyor (şu an ${officeCount()}).`, "uyari");
   }
-  // olay
-  if (!election && S.turn > 1 && rngNext(S) < 0.42) {
-    const ev = pickEvent();
-    if (ev) S.pendingEvent = ev;
+  // olay: önce vakti gelen zincirleme olay, yoksa rastgele gündem
+  if (!election && S.turn > 1) {
+    const ci = S.chain.findIndex((c) => c.at <= S.turn);
+    if (ci >= 0) { const c = S.chain.splice(ci, 1)[0]; S.pendingEvent = { id: c.id, d: c.d }; }
+    else if (rngNext(S) < 0.45) { const ev = pickEvent(); if (ev) S.pendingEvent = ev; }
   }
   checkAchievements();
   return { report, election, fin };
@@ -651,7 +653,7 @@ const EVENTS = [
     view: (d) => ({ icon: "coin", title: "Cömert bir bağışçı", text: `Tanınmış bir iş insanı partine ${fmtMoney(d.amt)} bağış yapmak istiyor. Karşılığında bazı ihalelerde "anlayış" beklediğini ima ediyor.`,
       choices: [{ t: "Kabul et", sub: `+${fmtMoney(d.amt)}, ileride skandal riski` }, { t: "Şeffaf şartlarla kabul et", sub: `+${fmtMoney(d.amt / 2)}, marka +` }, { t: "Reddet", sub: "Marka ++" }] }),
     apply: (d, i) => {
-      if (i === 0) { S.money += d.amt; S.scandalRisk += 1; return "Bağış hesaba geçti. Umarım kimse duymaz."; }
+      if (i === 0) { S.money += d.amt; S.scandalRisk += 1; if (rngNext(S) < 0.55) schedule("bagisci_ifsa", { amt: d.amt }, 5, 10); return "Bağış hesaba geçti. Umarım kimse duymaz."; }
       if (i === 1) { S.money += d.amt / 2; gainBrand(0.012); return "Bağışçının adı açıklandı, şartlar reddedildi."; }
       gainBrand(0.022); return "Basın, reddedilen bağışı manşet yaptı.";
     },
@@ -821,11 +823,13 @@ const EVENTS = [
 ];
 
 function pickEvent() {
-  const pool = EVENTS.filter((e) => e.cond());
+  const pool = EVENTS.filter((e) => !e.chain && e.cond());
   if (!pool.length) return null;
-  const ev = weightedPick(S, pool, (e) => e.w);
+  // yakın zamanda yaşanan olaylar seyrek tekrarlansın
+  const ev = weightedPick(S, pool, (e) => e.w * (S.evLog[e.id] !== undefined && S.turn - S.evLog[e.id] < 14 ? 0.06 : 1));
   const data = ev.make();
   if (data === null) return null;
+  S.evLog[ev.id] = S.turn;
   return { id: ev.id, d: data };
 }
 function eventView(pe) { const ev = EVENTS.find((e) => e.id === pe.id); return ev.view(pe.d); }
@@ -841,8 +845,15 @@ function eventApply(pe, i) {
 const SAVE_KEY = "sandik_save_v1";
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); return true; } catch (e) { return false; } }
 function loadGame() {
-  try { const t = localStorage.getItem(SAVE_KEY); if (!t) return null; const d = JSON.parse(t); if (d && d.v === 1) return d; } catch (e) {}
+  try { const t = localStorage.getItem(SAVE_KEY); if (!t) return null; const d = JSON.parse(t); if (d && d.v === 1) return migrateSave(d); } catch (e) {}
   return null;
+}
+/* Eski kayıtlara yeni alanları ekle */
+function migrateSave(d) {
+  if (!Array.isArray(d.chain)) d.chain = [];
+  if (!d.evLog) d.evLog = {};
+  if (d.tut === undefined) d.tut = null;
+  return d;
 }
 function hasSave() { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } }
 function deleteSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }

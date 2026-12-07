@@ -464,3 +464,24 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   .turnbar .tb-info { font-size: 13px; }
   .btn.big { font-size: 19px; padding: 10px 18px; }
 }
+
+/* ---------- Öğretici ---------- */
+.tut { position: absolute; left: 12px; top: 70px; z-index: 6; width: min(340px, calc(100% - 24px)); padding: 12px 14px 14px; border-radius: 14px; background: rgba(8, 24, 34, 0.95); border: 1px solid var(--line2); border-left: 4px solid var(--party); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); backdrop-filter: blur(8px); animation: tutIn 0.3s ease; }
+.tut b { font-family: var(--disp); font-size: 22px; line-height: 1.1; display: block; }
+.tut p { margin: 4px 0 10px; font-size: 14.5px; color: var(--muted); }
+.tut .btn { width: 100%; }
+.tut-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.tut-n { font-size: 12.5px; font-weight: 700; color: var(--party); background: #fff; border-radius: 99px; padding: 1px 8px; }
+.tut-skip { font-size: 13px; color: var(--dim); text-decoration: underline; padding: 4px 0; }
+.tut-bar { height: 4px; border-radius: 4px; background: var(--line2); overflow: hidden; }
+.tut-bar i { display: block; height: 100%; background: var(--party); transition: width 0.4s ease; }
+.tut-hl { position: relative; z-index: 2; box-shadow: 0 0 0 3px #ffd23f, 0 0 0 8px rgba(255, 210, 63, 0.28) !important; animation: tutPulse 1.4s ease-in-out infinite; border-radius: 12px; }
+#map.tut-hl { box-shadow: none !important; outline: 4px solid #ffd23f; outline-offset: -4px; border-radius: 0; animation: none; }
+@keyframes tutPulse { 50% { box-shadow: 0 0 0 3px #ffd23f, 0 0 0 13px rgba(255, 210, 63, 0.08); } }
+@keyframes tutIn { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .tut, .tut-hl { animation: none; } }
+@media (max-width: 860px) {
+  .tut { top: auto; bottom: 8px; left: 8px; width: calc(100% - 64px); padding: 10px 12px 12px; }
+  .tut b { font-size: 19px; }
+  .tut p { font-size: 13.5px; margin: 2px 0 8px; }
+}

@@ -17,7 +17,11 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
   (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla.
-- **Olaylar ve münazara:** 13 rastgele olay, televizyon münazarası, başarımlar, anket grafiği, gazete.
+- **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
+- **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
+- **53 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
+  aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar).
+- **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - Otomatik kayıt (tarayıcı belleği), 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
 
 Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
@@ -31,6 +35,9 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
 | `js/data.js` | İl verileri, partiler, projeler, görünüm seçenekleri |
 | `js/sim.js` | Oyun motoru: destek modeli, tur, ekonomi, seçimler, olaylar, kayıt |
+| `js/events.js` | Ek gündem olayları ve zincirleme olaylar |
+| `js/tutorial.js` | İlk aylar için öğretici |
+| `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller |
 | `js/creator.js` | Karakter ve parti oluşturma |
 | `js/election.js` | Seçim gecesi ekranları |
