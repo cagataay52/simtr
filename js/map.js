@@ -25,6 +25,7 @@ function createMap(host, opts = {}) {
       <g class="pvs">${G.provinces.map((p) => `<path class="pv" data-id="${p.id}" d="${p.d}"/>`).join("")}</g>
       <rect class="shine" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}shine)" clip-path="url(#${id}land)" pointer-events="none"/>
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
+      <g class="rails" pointer-events="none"></g>
       <g class="snow" pointer-events="none"></g>
       <rect class="night" x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" pointer-events="none"/>
       <g class="lights" pointer-events="none"></g>
@@ -36,7 +37,7 @@ function createMap(host, opts = {}) {
   </svg>`;
   const svg = host.querySelector("svg"), vp = svg.querySelector(".vp"), selEl = svg.querySelector(".sel");
   const lblG = svg.querySelector(".lbl"), mkG = svg.querySelector(".mk"), fxG = svg.querySelector(".fx");
-  const snowG = svg.querySelector(".snow"), lightG = svg.querySelector(".lights");
+  const snowG = svg.querySelector(".snow"), lightG = svg.querySelector(".lights"), railG = svg.querySelector(".rails");
   const pathById = {};
   svg.querySelectorAll(".pv").forEach((el) => (pathById[el.dataset.id] = el));
   const geoById = {};
@@ -144,6 +145,7 @@ function createMap(host, opts = {}) {
     if (m.kind === "mayor") return `<circle r="4.6" fill="${m.color}" stroke="#fff" stroke-width="1.1"/><path d="${starPath(0, 0.3, 3, 1.3)}" fill="#fff"/>`;
     if (m.kind === "build") return `<circle r="4.6" fill="#f5c400" stroke="#1b1b1b" stroke-width=".9"/><path d="M-2.4,2.4 L-2.4,-2.6 L2.6,-2.6 M-2.4,-1 L1,-2.6 M1.6,-2.6 L1.6,0" stroke="#1b1b1b" stroke-width=".9" fill="none"/>`;
     if (m.kind === "office") return `<path d="M0,4 L0,-4.5" stroke="#fff" stroke-width="1"/><path d="M0,-4.5 L5.5,-2.8 L0,-1 Z" fill="${m.color}" stroke="#fff" stroke-width=".5"/>`;
+    if (m.kind === "ad") return `<path d="M0,4.2 L0,0.5" stroke="#1b1b1b" stroke-width=".9"/><rect x="-5" y="-4.6" width="10" height="5.6" rx=".9" fill="${m.color}" stroke="#fff" stroke-width=".8"/><path d="M-3,-2.6 H2.4 M-3,-0.9 H1" stroke="#fff" stroke-width=".7"/>`;
     if (m.kind === "alert") return `<circle r="4.6" fill="${m.color}" stroke="#fff" stroke-width="1.1"/><rect x="-0.65" y="-2.9" width="1.3" height="3.6" rx=".6" fill="#fff"/><circle cy="2.05" r=".8" fill="#fff"/>`;
     if (m.kind === "hq") return `<circle r="5" fill="#fff"/><circle r="3.6" fill="${m.color}"/>`;
     if (m.kind === "bus") return busShape(m.color);
@@ -184,6 +186,23 @@ function createMap(host, opts = {}) {
       if (f < 1) requestAnimationFrame(frame); else { g.remove(); done && done(); }
     };
     requestAnimationFrame(frame);
+  }
+  /* Hızlı tren hatları: [[a,b],...]; anim açıkken hat boyunca giden trenler */
+  let railKey = "";
+  function setRails(edges, anim) {
+    const key = edges.map((e) => e.join("-")).join(",") + (anim ? "+" : "");
+    if (key === railKey) return;
+    railKey = key;
+    let s = "";
+    const seg = (A, B) => `M${A.x},${A.y} L${B.x},${B.y}`;
+    for (const [a, b] of edges) { const A = geoById[a], B = geoById[b]; if (A && B) s += `<path class="rl-bed" d="${seg(A, B)}"/><path class="rl-tie" d="${seg(A, B)}"/>`; }
+    for (const pid of new Set(edges.flat())) { const P = geoById[pid]; if (P) s += `<circle class="rl-st" cx="${P.x}" cy="${P.y}" r="1.7"/>`; }
+    if (anim) edges.forEach(([a, b], i) => {
+      const A = geoById[a], B = geoById[b]; if (!A || !B) return;
+      const len = Math.hypot(B.x - A.x, B.y - A.y), dur = (3 + len / 14).toFixed(1);
+      s += `<g class="rl-train"><rect x="-3.2" y="-.9" width="6.4" height="1.8" rx=".9"/><animateMotion dur="${dur}s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" begin="-${((i * 1.7) % dur).toFixed(1)}s" path="${seg(A, B)}"/></g>`;
+    });
+    railG.innerHTML = s;
   }
   /* Gece şehir ışıkları ve kışın karlı iller */
   function setLights(list) { lightG.innerHTML = list.map((l) => { const p = geoById[l.id]; return p ? `<circle cx="${p.x}" cy="${p.y}" r="${l.r}" fill="url(#${id}glow)"/>` : ""; }).join(""); }
@@ -255,7 +274,7 @@ function createMap(host, opts = {}) {
 
   apply();
   return {
-    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow,
+    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails,
     zoom(f) { zoomAt(W / 2, H / 2, f); },
     on(ev, f) { listeners[ev].push(f); },
     get view() { return view; },

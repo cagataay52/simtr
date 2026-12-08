@@ -75,7 +75,7 @@ function govTurn() {
   if (S.president === "p") {
     const inc = stateIncome(), b = S.budget, e = S.eco;
     const part = (k) => (inc * b[k]) / 100;
-    S.stateBud += part("yatirim");
+    S.stateBud = Math.max(0, S.stateBud + part("yatirim") - stateUpkeep());
     e.boost += part("sosyal") * 0.0004; e.inf += part("sosyal") * 0.01;
     for (const id of PLATES) S.prov[id].lg.p += part("hizmet") * 0.00012;
     e.inf -= part("borc") * 0.02; e.g += part("borc") * 0.002;
@@ -97,6 +97,7 @@ function govTurn() {
     if (ps.mayor !== "p") continue;
     const mm = mayorMonth(id), pol = munPol(ps);
     ps.bud += munIncome(id) * pol.bud * mm.eff;
+    munUpkeepPay(id);
     ps.hap = clamp(ps.hap - 0.45 + pol.hap + mm.hap + rnd(S, -0.6, 0.6), 5, 100);
     ps.dev = clamp(ps.dev + pol.dev, 0, 100);
     if (pol.lg) ps.lg.p += pol.lg * (pol.id === "kultur" && !(PROVS[id].metro || PROVS[id].tags.includes("E") || PROVS[id].tags.includes("U")) ? 0.4 : 1);
@@ -192,7 +193,7 @@ function cabinetCardHTML() {
 function budgetCardHTML() {
   if (S.president !== "p") return "";
   const inc = stateIncome();
-  return `<div class="card"><h3>${icon("coin")} Bütçe dağılımı</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Aylık devlet geliri <b class="num">${fmtMoney(inc)}</b>. Dağılım her ay uygulanır.</p>
+  return `<div class="card"><h3>${icon("coin")} Bütçe dağılımı</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Aylık devlet geliri <b class="num">${fmtMoney(inc)}</b>. Dağılım her ay uygulanır. Tamamlanan devlet yatırımlarının bakımı yatırım payından düşer: aylık <b class="num">${fmtMoney(stateUpkeep())}</b>.</p>
   <div class="budget">${BUDGET_CATS.map((c) => `<div class="bud-row"><span class="ai">${icon(c.icon, 18)}</span><div class="mp-n"><b>${c.name} · %${S.budget[c.id]}</b><small>${c.desc} · ${fmtMoney((inc * S.budget[c.id]) / 100)}</small></div><div class="bud-ctl"><button class="iconbtn sm" data-a="bud" data-c="${c.id}" data-d="-1" aria-label="Azalt">${icon("minus", 16)}</button><button class="iconbtn sm" data-a="bud" data-c="${c.id}" data-d="1" aria-label="Artır">${icon("plus", 16)}</button></div><span class="bud-bar"><i style="width:${S.budget[c.id]}%"></i></span></div>`).join("")}</div></div>`;
 }
 function munCardHTML(id) {
@@ -200,7 +201,7 @@ function munCardHTML(id) {
   if (ps.mayor !== "p") return "";
   const pol = munPol(ps), inc = munMonthly(id);
   return `<div class="card"><h3>${icon("office")} Belediye yönetimi</h3>${munAlertsHTML(id)}${mayorSectionHTML(id)}
-  <div class="kv" style="margin:12px 0 10px"><div><div class="k">Kasa</div><div class="v">${fmtMoney(ps.bud)}</div></div><div><div class="k">Memnuniyet</div><div class="v" style="color:${ps.hap >= 55 ? "var(--up)" : ps.hap < 40 ? "var(--down)" : "var(--warn)"}">%${Math.round(ps.hap)}</div></div><div><div class="k">Aylık gelir</div><div class="v">${fmtMoney(inc)}</div></div></div>
+  <div class="kv" style="margin:12px 0 10px"><div><div class="k">Kasa</div><div class="v">${fmtMoney(ps.bud)}</div></div><div><div class="k">Memnuniyet</div><div class="v" style="color:${ps.hap >= 55 ? "var(--up)" : ps.hap < 40 ? "var(--down)" : "var(--warn)"}">%${Math.round(ps.hap)}</div></div><div><div class="k">Aylık gelir</div><div class="v">${fmtMoney(inc)}</div>${munUpkeep(id) >= 0.01 ? `<div class="k">Bakım −${nfTR1.format(munUpkeep(id))}</div>` : ""}</div></div>
   <h4>Hizmet politikası${ps.may && !ps.may.manual ? ` <small class="muted" style="font-weight:600">(seçtiğin politika ${DIR_MONTHS} aylık talimat olur)</small>` : ""}</h4><div class="policy">${MUN_POLICIES.map((x) => `<button class="${pol.id === x.id ? "on" : ""}" data-a="munPol" data-p="${x.id}"><b>${x.name}</b><small>${x.desc}</small></button>`).join("")}</div></div>`;
 }
 function myMunsHTML() { return munOverviewHTML(); }

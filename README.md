@@ -12,8 +12,19 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **İdeoloji pusulası:** ekonomi, sosyal ve yönetim eksenleri; her ilin seçmen profili farklı.
 - **81 il:** gerçek il sınırları, kaydırma/yakınlaştırma, 6 harita modu (siyasi, destek, belediyeler,
   memnuniyet, teşkilat, kalkınma), il arama.
-- **Yatırımlar:** parti, belediye ve devlet katmanında 22 proje (aşevi, metro, hastane, üniversite...);
-  her ilin yordamsal şehir manzarası yatırımlarla değişir.
+- **Yatırımlar:** parti, belediye ve devlet katmanında 39 proje (gıda bankası, metro, hastane, teleferik,
+  hızlı tren, liman, teknopark...). İllerin özellikleri (kıyı, turizm, tarım, sanayi, üniversite, sınır, dağ)
+  hangi yatırımın yapılabileceğini belirler. Yatırımlar üç seviyeye büyür (kreş → kreş ağı → eğitim kampüsü),
+  tamamlananlar her ay bakım gideri ister. Uyumlu iki yatırım aynı ilde buluşunca sinerji doğar (üniversite +
+  teknopark = bilim vadisi, otoyol + organize sanayi = sanayi koridoru...). Biten yatırımın açılış törenine
+  gidersen (1 eylem) kurdele kesme töreni ekranı açılır; ilde ve komşularında görünürlüğün artar.
+- **Hareketli şehirler:** her ilin yordamsal şehir manzarası yatırımlarla değişir ve canlanır: tramvay ve
+  elektrikli otobüs yürür, uçak kalkar, rüzgâr türbinleri döner, fabrika tüter, stadyum ışıkları yanar,
+  gemi limana yanaşır, teleferik ve hızlı tren gider, ağaçlar sallanır. İnşaatlarda vinç çalışır, bina
+  ilerledikçe yükselir. Haritada hızlı tren hatları istasyonları birbirine bağlar ve trenler hat boyunca gider;
+  ay sonunda reklam panoları ve sosyal medya dalgaları belirir. Yeni reklam filmi dalgalanan bayrak, yazılan
+  slogan ve seçim şarkısıyla izlenir. Efektler menüden kapatılabilir, sistemde "hareketi azalt" seçiliyse
+  her şey durağan görünür.
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
   (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla: sunucu yorumları,
@@ -41,10 +52,16 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   milletvekili adayı gösterilebilir; başarısızlar istifaya zorlanabilir (hırslı ve sadakatsiz olan belediyeyle
   birlikte partiden kopabilir). Başkan ayrılınca belediye meclisi başkanvekili seçer. Başkan olayları: ihale
   skandalı, parti değiştirme tehdidi, genel başkanlığa göz diken başkanla kurultay, yükselen yıldız.
-- **Parti içi siyaset:** 5 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
-  koordinatörü, gençlik kolları); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
+- **Parti içi siyaset:** 6 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
+  koordinatörü, gençlik kolları, medya koordinatörü); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
   olağanüstü kurultay ister. Delege oylamalı kurultay ekranı; kaybedersen yeni liderle devam, partiden ayrılıp
   yeni parti kurma ya da siyaseti bırakma. Liderler yaşlanır; sağlık sorunlarında halef seçilir.
+- **Tanıtım ekibi:** gelirin %10–40'ı otomatik reklam bütçesine ayrılır, eylem puanı harcanmaz. Seçim modu
+  seçime 4 ay kala bütçeyi ikiye katlar. Para televizyon, sosyal medya, açık hava ve yerel radyo/gazete
+  arasında hedefe göre (dengeli, kalelerimizi koru, kıl payı iller, yeni bölgeler) paylaştırılır; panolar
+  haritada görünür. Kampanya filminin teması (umut, değişim, istikrar, ekonomi, gençlik) gündeme uydukça
+  güçlenir, aylar geçtikçe seyirci sıkılır. Her ay reklam raporu ve ekibin önerileri; viral video, yayın
+  cezası, karşı kampanya gibi reklam olayları.
 - **Kampanya otobüsü:** her mitingde otobüs o ile gider; otobüsün bulunduğu ilde miting %40, komşu illerde
   %30 daha ucuz. Mitingler haritada kalabalık, bayrak ve konfeti animasyonuyla görünür.
 - **Seçim şarkısı stüdyosu:** marş, halay, pop ya da türkü; tempo, ton, ezgi ve nakarat seçilir, Web Audio ile
@@ -58,7 +75,7 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   başarımlar) ve istatistikler; özet panoya kopyalanabilir. Kariyer bittiğinde de bu ekran açılır.
 - **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
-- **77 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
+- **82 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
   aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar).
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
@@ -86,6 +103,9 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
 | `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
+| `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
+| `js/invest.js` | Yeni yatırımlar, il özellikleri, seviyeler, sinerjiler, bakım gideri ve açılış töreni |
+| `js/anim.js` | Hızlı tren ağı, harita reklam efektleri, açılış töreni ekranı ve reklam filmi |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |

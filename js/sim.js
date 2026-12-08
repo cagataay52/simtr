@@ -253,6 +253,7 @@ function projectAvailable(pr, id) {
   const ps = S.prov[id];
   if (pr.tier === "bel" && ps.mayor !== "p") return { ok: false, why: "Belediye sizde değil" };
   if (pr.tier === "dev" && S.president !== "p" && !inCoalition("p")) return { ok: false, why: "Cumhurbaşkanlığı gerekir" };
+  if (!projNeedOk(pr, id)) return { ok: false, why: NEEDS[pr.need].why };
   if (ps.builds.some((b) => b.k === pr.id)) return { ok: false, why: "Yapım sürüyor" };
   const done = ps.done[pr.id] || 0;
   if (!pr.repeat && done >= (pr.once ? 1 : 3)) return { ok: false, why: "Tamamlandı" };
@@ -275,10 +276,11 @@ function actProject(id, pid) {
   const c = projectCost(pr, id), w = wallet(pr, id);
   if (w.get() < c) return { ok: false, msg: `Yetersiz ${w.name}.` };
   w.take(c);
+  const lvl = S.prov[id].done[pr.id] || 0;
   S.prov[id].builds.push({ k: pr.id, left: pr.months, by: "p", tot: pr.months });
   S.stats.projects++;
   if (pr.months <= 0) tickBuilds(id);
-  return { ok: true, msg: `${pr.name} başladı: ${pr.months} ay sonra hizmette.` };
+  return { ok: true, msg: `${projName(pr, lvl)} başladı: ${pr.months} ay sonra hizmette.` };
 }
 function projectMult(pr) {
   let m = 1;
@@ -289,7 +291,8 @@ function projectMult(pr) {
 }
 function completeProject(id, b) {
   const pr = PROJECTS.find((p) => p.id === b.k), ps = S.prov[id], st = PROVS[id];
-  const m = b.by === "p" ? projectMult(pr) : 1;
+  const lvl = ps.done[pr.id] || 0;
+  const m = (b.by === "p" ? projectMult(pr) : 1) * (pr.repeat ? 1 : lvMult(lvl));
   const issueHit = st.issues.includes(pr.issue) ? 1.35 : 1;
   ps.lg[b.by] = (ps.lg[b.by] || 0) + pr.lg * m * issueHit;
   if (pr.gw) ps.gw[b.by] += pr.gw * m;
@@ -297,8 +300,9 @@ function completeProject(id, b) {
   ps.dev = clamp(ps.dev + (pr.dev || 0), 0, 100);
   ps.done[pr.id] = (ps.done[pr.id] || 0) + 1;
   if (pr.tier === "dev") { S.eco.boost += 0.025; for (const n of st.nb) S.prov[n].lg[b.by] = (S.prov[n].lg[b.by] || 0) + pr.lg * 0.25; }
-  if (b.by === "p") addNews(`${st.name}: ${pr.name} hizmete açıldı.`, "yatirim", id);
+  if (b.by === "p") addNews(`${st.name}: ${projName(pr, lvl)} hizmete açıldı.`, "yatirim", id);
   if (b.by === "p" && pr.tier === "bel" && ps.mayor === "p") { munLog(id, "done", pr.id); if (ps.may) ps.may.done = (ps.may.done || 0) + 1; }
+  investDone(id, b, pr, lvl);
 }
 function tickBuilds(id) {
   const ps = S.prov[id];
@@ -387,10 +391,12 @@ function endTurn() {
     bagis: (1.2 + ns.p * 100 * 0.55) * (bgIs("ekonomist") ? 1.2 : 1) * (1 + P.leader.stats.eko * 0.03) * cadreMult("ekonomi", 0.03),
     hazine: (S.lastGeneral.p || 0) >= 0.03 ? S.lastGeneral.p * 100 * 0.9 : 0,
     gider: 0.3 + offLv * 0.025 + S.members * 0.000004,
+    bakim: partyUpkeep(),
   };
-  fin.net = fin.aidat + fin.bagis + fin.hazine - fin.gider;
+  fin.net = fin.aidat + fin.bagis + fin.hazine - fin.gider - fin.bakim;
   S.money += fin.net; S.fin = fin;
   govTurn();
+  adTurn();
 
   // sönümleme ve memnuniyet
   for (const id of PLATES) {
@@ -479,9 +485,11 @@ function aiTurn() {
     const P = party(S.president);
     if (P && rngNext(S) < 0.55) {
       const id = weightedPick(S, PLATES, (pid) => Math.pow(PROVS[pid].pop, 0.5) * (S.prov[pid].sh[P.id] > 0.3 ? 1.6 : 1));
-      const pr = pick(S, PROJECTS.filter((x) => x.tier === "dev" && !x.once));
-      S.prov[id].builds.push({ k: pr.id, left: rndInt(S, 4, 9), by: P.id, tot: 9 });
-      if (rngNext(S) < 0.5) addNews(`Hükümet ${PROVS[id].name} için ${pr.name.toLowerCase()} yatırımını açıkladı.`, "iktidar", id);
+      const pr = pick(S, PROJECTS.filter((x) => x.tier === "dev" && !x.once && projNeedOk(x, id) && !S.prov[id].builds.some((b) => b.k === x.id)));
+      if (pr) {
+        S.prov[id].builds.push({ k: pr.id, left: rndInt(S, 4, 9), by: P.id, tot: 9 });
+        if (rngNext(S) < 0.5) addNews(`Hükümet ${PROVS[id].name} için ${projName(pr, S.prov[id].done[pr.id] || 0).toLocaleLowerCase("tr")} yatırımını açıkladı.`, "iktidar", id);
+      }
     }
   }
 }
