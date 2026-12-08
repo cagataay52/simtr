@@ -26,12 +26,14 @@ function lawEffects(law) {
 function meclisHTML() {
   const P = PL();
   let h = "";
-  // hükümet tasarısı
+  // hükümet tasarısı: kanun kartı görünümü ve canlı oy dağılımı
   if (S.govBill) {
-    const law = lawById(S.govBill.id), G = party(S.govBill.by);
-    const t = tallyLaw(law, S.govBill.by, false, {}, false, seatsOf("p") ? S.govBill.pv || "cekimser" : null);
-    h += `<div class="card bill-card"><h3>${icon("scale")} Meclis gündemi</h3><div class="muted" style="font-size:14px">Hükümet tasarısı · ${esc(G.short)} · oylama ay sonunda</div><h4 style="margin-top:6px">${esc(law.name)}</h4><p style="margin:2px 0 8px">${esc(law.desc)}</p><div class="muted" style="font-size:13.5px;margin-bottom:8px">${lawEffects(law)}</div>${tallyBar(t)}
-    ${seatsOf("p") ? `<div class="vote-btns">${["evet", "cekimser", "hayir"].map((v) => `<button class="vbtn ${(S.govBill.pv || "cekimser") === v ? "on" : ""}" data-a="gbv" data-v="${v}" style="--vc:${VOTE_COL[v]}">${VOTE_TXT[v]}</button>`).join("")}</div><p class="muted" style="font-size:13.5px;margin:8px 0 0">${seatsOf("p")} milletvekilin bu tutumla oy kullanacak. Çizgine uygun oy marka kazandırır; tutarsızlık kaybettirir.</p>` : `<p class="muted" style="font-size:14px;margin:8px 0 0">Meclis'te milletvekilin olmadığı için oy kullanamıyorsun.</p>`}</div>`;
+    const law = lawById(S.govBill.id), G = party(S.govBill.by), pv = seatsOf("p") ? S.govBill.pv || "cekimser" : null;
+    const t = tallyLaw(law, S.govBill.by, false, {}, false, pv);
+    h += `<div class="card bill-card gb" style="--ic:${ISSUE_COL[law.issue]}"><div class="gb-top"><div class="gb-art">${lawArtSVG(law)}</div><div><small class="muted">Meclis gündemi · hükümet tasarısı · ${esc(G.short)}</small><h4>${esc(law.name)}</h4><p>${esc(law.desc)}</p></div></div>
+    <div class="fx-row">${impactBadges(law, null)}</div>
+    <div class="gb-vote"><div class="gb-hemi">${hemiVoteSVG(t, { label: t.pass ? "evet · geçer" : "evet · yetmez" })}</div><div class="gb-side">${tallyBar(t)}<p class="muted" style="font-size:13px;margin:6px 0 0">Oylama ay sonunda.</p></div></div>
+    ${pv ? `<div class="vote-btns">${["evet", "cekimser", "hayir"].map((v) => `<button class="vbtn ${pv === v ? "on" : ""}" data-a="gbv" data-v="${v}" style="--vc:${VOTE_COL[v]}">${VOTE_TXT[v]}</button>`).join("")}</div><p class="muted" style="font-size:13.5px;margin:8px 0 0">${seatsOf("p")} milletvekilin bu tutumla oy kullanacak. Çizgine uygun oy marka kazandırır; tutarsızlık kaybettirir.</p>` : `<p class="muted" style="font-size:14px;margin:8px 0 0">Meclis'te milletvekilin olmadığı için oy kullanamıyorsun.</p>`}</div>`;
   }
   // meclis dağılımı
   const ids = allIds().filter((k) => seatsOf(k) > 0).sort((a, b) => seatsOf(b) - seatsOf(a));
@@ -40,10 +42,10 @@ function meclisHTML() {
   <p class="muted" style="margin:8px 0 0;font-size:14px">Hükümetin ${govSeats()} sandalyesi var; çoğunluk 301. Çubuklar partilerin sana bakışını gösterir.</p></div>`;
   // kanun teklifleri
   const cp = canPropose();
-  h += `<div class="card"><h3>${icon("pen")} Kanun teklifleri</h3>${cp.ok ? `<p class="muted" style="font-size:14px;margin:0 0 10px">Teklif 2 eylem puanı ister. Oylamadan önce partileri ikna etmeye çalışabilirsin.</p>` : `<div class="lockline">${icon("lock", 16)}${cp.why}</div>`}
-  <div class="laws">${LAWS.map((l) => { const av = lawAvailable(l); const pr = cp.ok && av.ok ? tallyLaw(l, "p", false) : null; return `<button class="law ${cp.ok && av.ok ? "" : "off"}" data-a="law" data-l="${l.id}"><div><b>${esc(l.name)}</b><small>${esc(ISSUES[l.issue])}${pr ? ` · tahmin: ${pr.pass ? "geçer" : "zor"}` : av.ok ? "" : " · " + av.why}</small></div>${icon("arrowR", 16)}</button>`; }).join("")}</div></div>`;
-  // yürürlükteki yasalar
-  if (S.laws.length) h += `<div class="card"><h3>${icon("check")} Yürürlükteki yasalar</h3>${S.laws.slice().reverse().map((x) => { const L = lawById(x.id); return `<div class="law-done"><b>${esc(L.name)}</b><small>${fmtDate(x.y, x.m)} · ${esc(party(x.by).short)}${x.soft ? " · yumuşatılmış" : ""}</small></div>`; }).join("")}</div>`;
+  h += `<div class="card"><h3>${icon("pen")} Kanun teklifleri</h3>${cp.ok ? `<p class="muted" style="font-size:14px;margin:0 0 10px">Bir yasa seç: maddelerini yaz, partilerle pazarlık et, kürsüye çık. Teklif 2 eylem puanı ister.</p>` : `<div class="lockline">${icon("lock", 16)}${cp.why}</div>`}
+  <div class="lcards">${LAWS.map((l) => lawCardHTML(l, cp)).join("")}</div></div>`;
+  // yürürlükteki yasalar: Resmî Gazete sayfalarından bir kitaplık
+  h += libraryHTML();
   h += allianceCardHTML() + coalitionCardHTML();
   return h;
 }
@@ -81,61 +83,9 @@ function coalitionCardHTML() {
 }
 
 /* Kanun teklifi penceresi: ikna turu, yumuşatma ve oylama */
-function openBillModal(lawId) {
-  const law = lawById(lawId);
-  const st = { soft: false, bonus: {}, tried: {} };
-  const render = (msg) => {
-    const t = tallyLaw(law, "p", st.soft, st.bonus);
-    const rows = allIds().filter((k) => k !== "p" && seatsOf(k) > 0).sort((a, b) => seatsOf(b) - seatsOf(a)).map((k) => {
-      const v = t.by[k].v, X = party(k);
-      const can = v !== "evet" && !st.tried[k];
-      return `<div class="mp-row"><span class="mp-logo">${renderLogo(X, 28)}</span><div class="mp-n"><b>${esc(X.short)} · ${seatsOf(k)}</b><small>${roleOf(k)}${st.tried[k] ? (st.bonus[k] ? " · ikna edildi" : " · ikna edilemedi") : ""}</small></div><span class="vchip" style="--vc:${VOTE_COL[v]}">${VOTE_TXT[v]}</span>${can ? `<button class="btn small ${S.ap >= 1 ? "" : "off"}" data-pers="${k}">İkna et · %${Math.round(persuadeChance(k) * 100)}</button>` : `<span></span>`}</div>`;
-    }).join("");
-    return `<div class="modal-hero"><div class="mi">${icon("pen", 34)}</div><div><small>Kanun teklifi · ${esc(PL().short)}</small><h2>${esc(law.name)}</h2></div></div>
-    <div class="modal-body"><p>${esc(law.desc)}</p><div class="muted" style="font-size:13.5px;margin-bottom:10px">${lawEffects(law)}</div>
-    <h4>Tahmini oylama</h4>${tallyBar(t)}<p class="muted" style="font-size:13.5px;margin:4px 0 10px">Geçmesi için evetler hayırlardan fazla ve en az ${PASS_MIN} olmalı. Sonuç oylamada biraz sapabilir.</p>
-    <div class="mp-list bill">${rows}</div>
-    <label class="soft-t"><input type="checkbox" data-soft ${st.soft ? "checked" : ""}> <span><b>Tasarıyı yumuşat</b><small>Daha çok parti destekler ama etkisi %40 azalır.</small></span></label>
-    ${msg ? `<p class="bill-msg">${msg}</p>` : ""}</div>
-    <div class="modal-foot"><button class="btn" data-close>Vazgeç</button><button class="btn primary ${S.ap >= 2 ? "" : "off"}" data-vote>Oylamaya sun · 2 eylem</button></div>`;
-  };
-  const bind = (root) => {
-    root.querySelector("[data-close]").addEventListener("click", () => { closeModal(); renderAll(); saveGame(); });
-    root.querySelector("[data-soft]").addEventListener("change", (e) => { st.soft = e.target.checked; root.innerHTML = render(); bind(root); });
-    root.querySelectorAll("[data-pers]").forEach((b) => b.addEventListener("click", () => {
-      const k = b.dataset.pers;
-      if (S.ap < 1) { toast("Eylem puanın kalmadı.", "bad"); SFX.bad(); return; }
-      S.ap -= 1; st.tried[k] = true;
-      let msg;
-      if (rngNext(S) < persuadeChance(k)) { st.bonus[k] = 0.3; relAdd(k, 0.03); msg = `${party(k).short} grubu teklife destek vermeye yaklaştı.`; SFX.good(); }
-      else { relAdd(k, -0.04); msg = `${party(k).short} ikna olmadı.`; SFX.bad(); }
-      renderHUD(); root.innerHTML = render(msg); bind(root);
-    }));
-    root.querySelector("[data-vote]").addEventListener("click", () => {
-      if (S.ap < 2) { toast("Teklif için 2 eylem puanı gerekir.", "bad"); SFX.bad(); return; }
-      S.ap -= 2;
-      const t = proposeLaw(law.id, st.soft, st.bonus);
-      root.innerHTML = `<div class="modal-hero"><div class="mi">${icon("scale", 34)}</div><div><small>Genel Kurul oylaması</small><h2>${esc(law.name)}</h2></div></div>
-      <div class="modal-body"><div id="liveTally">${tallyBar({ evet: 0, hayir: 0, cekimser: 0 })}</div><h2 class="bill-res hidden" style="color:${t.pass ? "var(--up)" : "var(--down)"}">${t.pass ? "Kabul edildi" : "Reddedildi"}</h2><p class="bill-sub hidden muted">${t.pass ? "Teklifin yasalaştı. Etkileri her ay ekonomiye ve ilgili illere yansıyacak." : "Teklif 6 ay sonra yeniden sunulabilir."}</p></div>
-      <div class="modal-foot"><button class="btn primary" data-close>Tamam</button></div>`;
-      root.querySelector("[data-close]").addEventListener("click", () => { closeModal(); checkAchievements().forEach((x) => toast(`Başarım: ${x.name}`, "ok")); renderAll(); saveGame(); });
-      let f = 0;
-      const step = () => {
-        f = Math.min(1, f + 0.08);
-        const live = { evet: Math.round(t.evet * f), hayir: Math.round(t.hayir * f), cekimser: Math.round(t.cekimser * f) };
-        const el = root.querySelector("#liveTally"); if (!el) return;
-        el.innerHTML = tallyBar(live);
-        if (f < 1) setTimeout(step, 60);
-        else { root.querySelector(".bill-res").classList.remove("hidden"); root.querySelector(".bill-sub").classList.remove("hidden"); t.pass ? (SFX.fanfare(), confetti([PL().color, "#ffffff"])) : SFX.bad(); }
-      };
-      step();
-    });
-  };
-  openModal(render(), bind, false);
-}
-
 /* Panel tıklamaları: işlendiyse true */
 function meclisClick(a, b) {
+  if (a === "gazete") { const x = S.laws[+b.dataset.i]; if (x) { SFX.click(); openGazette(x); } return true; }
   if (a === "gbv") { if (S.govBill) S.govBill.pv = b.dataset.v; SFX.click(); renderPanel(); saveGame(); return true; }
   if (a === "law") {
     const cp = canPropose(), law = lawById(b.dataset.l), av = lawAvailable(law);
