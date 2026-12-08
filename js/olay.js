@@ -19,11 +19,15 @@ const _E = {
   /* kalabalık: arka sıralar küçük ve koyu */
   crowd: (seed, x0, x1, y, rows = 3, cols = ["#2f6fb0", "#e07a2f", "#3ba776", "#c2457a", "#6b5b95", "#d6a400", "#4a5560", "#b23a48"]) => {
     const r = mulberry(seed); let s = "";
-    for (let j = rows - 1; j >= 0; j--) {
+    /* durağan küçük sahnelerde (kartlar, haber fotoğrafı) iki sıra ve saçsız: öğe sayısı üçte bire iner */
+    const lite = _E.lite, from = lite ? Math.min(rows, 2) - 1 : rows - 1;
+    for (let j = from; j >= 0; j--) {
       const sc = 1 - j * 0.16, yy = y - j * 7, dark = j * 0.18;
-      for (let x = x0 + r() * 6; x < x1; x += 9 * sc + r() * 4) {
+      for (let x = x0 + r() * 6; x < x1; x += (9 * sc + r() * 4) * (lite ? 1.3 : 1)) {
         const c = shade(cols[Math.floor(r() * cols.length)], -dark), sk = shade(["#f0c6a0", "#e2b48c", "#c99572", "#f3d2b3"][Math.floor(r() * 4)], -dark);
-        s += `<g transform="translate(${x.toFixed(1)} ${(yy + r() * 2).toFixed(1)}) scale(${sc.toFixed(2)})"><path d="M-6 14 v-7 a6 6 0 0 1 12 0 v7z" fill="${c}"/><circle cy="-3" r="4" fill="${sk}"/><path d="M-4 -4 a4 4 0 0 1 8 0 q-4 -2 -8 0z" fill="${shade("#3b2a20", -dark)}"/></g>`;
+        const tx = x.toFixed(1), ty = (yy + r() * 2).toFixed(1);
+        s += lite ? `<path d="M${tx} ${ty}m-6 14v-7a6 6 0 0 1 12 0v7z" fill="${c}"/><circle cx="${tx}" cy="${(+ty - 3).toFixed(1)}" r="4" fill="${sk}"/>`
+          : `<g transform="translate(${tx} ${ty}) scale(${sc.toFixed(2)})"><path d="M-6 14 v-7 a6 6 0 0 1 12 0 v7z" fill="${c}"/><circle cy="-3" r="4" fill="${sk}"/><path d="M-4 -4 a4 4 0 0 1 8 0 q-4 -2 -8 0z" fill="${shade("#3b2a20", -dark)}"/></g>`;
       }
     }
     return s;
@@ -184,6 +188,17 @@ const EV_ART = {
   enerji: (g) => `${_E.bg(g, "#1d2a3a", "#4a6380")}${_E.snow(9, 18)}<path d="M0 84 H140 V70 H320" stroke="#f2a900" stroke-width="7" fill="none"/><rect x="132" y="62" width="16" height="28" rx="2" fill="#d9a400"/><g transform="translate(100 60)">${_E.flame(0, 18, 0.9)}</g>
     <g transform="translate(200 46)"><rect x="-28" y="-26" width="56" height="46" rx="4" fill="#e9eef2"/><rect x="-22" y="-18" width="44" height="14" rx="2" fill="#111"/><text x="0" y="-7" text-anchor="middle" font-size="10" fill="#2ee67a" font-family="Courier New, monospace" class="e-blink">8.412,6</text><text x="0" y="12" text-anchor="middle" font-size="7" font-weight="800" fill="#555" font-family="Barlow Condensed">m³ DOĞALGAZ</text></g>
     <g transform="translate(262 86) rotate(8)"><rect x="-18" y="-24" width="36" height="34" fill="#fffdf6"/><text x="0" y="-10" text-anchor="middle" font-size="6.5" font-weight="800" fill="#555" font-family="Barlow Condensed">FATURA</text><text x="0" y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#d93c44" font-family="Barlow Condensed">₺ 4.870</text></g>`,
+  imza: (g, o) => `${_E.bg(g, "#3d5a73", "#a9c1d4")}${_E.skyline(71, 92, "#58718a", 0.15, 30)}
+    <rect x="66" y="8" width="188" height="24" rx="5" fill="#0f1c27" opacity=".86"/><rect x="72" y="14" width="176" height="12" rx="6" fill="rgba(255,255,255,.14)"/><rect x="72" y="14" width="${Math.max(6, 176 * clamp(o.n || 0, 0, 1)).toFixed(0)}" height="12" rx="6" fill="${o.pc}"/><text x="160" y="24" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" font-family="Barlow Condensed" letter-spacing=".8">${esc(o.txt || "")}</text>
+    ${[[62, "#2f6fb0"], [80, "#c2457a"], [98, "#3ba776"], [116, "#e07a2f"], [134, "#6b5b95"]].map(([x, c], i) => _fig(x, 102, 1.25 - (i % 2) * 0.08, c, ["#f0c6a0", "#c99572", "#e2b48c"][i % 3])).join("")}
+    ${_fig(222, 86, 1.35, o.pc)}<path d="M156 86 H268 L264 92 H160z" fill="#eef1f4"/><rect x="162" y="92" width="3" height="12" fill="#8a96a0"/><rect x="258" y="92" width="3" height="12" fill="#8a96a0"/><rect x="156" y="86" width="112" height="2" fill="${o.pc}"/>
+    <g transform="translate(182 84) rotate(-8)"><rect x="-10" y="-8" width="20" height="9" fill="#fffdf6" stroke="#c9bfa8" stroke-width=".6"/><path d="M-7 -5 h11 M-7 -2.5 h8" stroke="#8a8a8a" stroke-width=".7"/><path d="M-6 -1 q3 -3 5 0 t5 -1" stroke="#1d4e9e" stroke-width=".9" fill="none"/></g><path d="M196 82 l10 -6" stroke="#1d2b36" stroke-width="1.6" stroke-linecap="round"/>
+    ${_E.pflag(280, 56, o.pc, "#fff", 1.1)}${_E.ground(102, "#4b5966")}`,
+  secim: (g, o) => `${_E.bg(g, "#1c2b40", "#5a7898")}${_E.skyline(83, 90, "#33475f", 0.25, 34)}${_E.trflag(26, 16, 1.2)}
+    <g transform="translate(160 100)"><rect x="-36" y="-44" width="72" height="46" rx="3" fill="#eef2f5" opacity=".95"/><rect x="-36" y="-44" width="72" height="46" rx="3" fill="none" stroke="#b9c4cd" stroke-width="1.6"/><rect x="-40" y="-48" width="80" height="6" rx="2" fill="#d6dde3"/><rect x="-14" y="-47" width="28" height="3.4" rx="1.6" fill="#1d2b36"/><text x="0" y="-14" text-anchor="middle" font-size="12" font-weight="800" fill="#1d2b36" font-family="Barlow Condensed" letter-spacing="2" opacity=".8">SANDIK</text>
+    <g class="e-bob"><g transform="translate(0 -60) rotate(-6)"><rect x="-10" y="-7" width="20" height="13" fill="#e9d9b5"/><path d="M-10 -7 l10 7 l10 -7" stroke="#b8a37a" stroke-width="1" fill="none"/></g></g></g>
+    <g transform="translate(232 30)"><rect x="0" y="0" width="64" height="44" rx="3" fill="#0f1c27" opacity=".85"/>${[[o.pc, 30], [o.rc || "#9aa6b0", 22], ["#9aa6b0", 12]].map(([c, w], i) => `<rect x="6" y="${8 + i * 12}" width="${w + 20}" height="7" rx="2" fill="${c}"/>`).join("")}</g>
+    ${_E.crowd(87, 0, 110, 116, 2)}${_E.crowd(88, 214, 320, 116, 2)}${_E.ground(110, "#15212f")}`,
   futbol: null,
 };
 EV_ART.futbol = EV_ART.stadyum;
@@ -239,4 +254,38 @@ function eventResultHTML(choice, before, msg) {
   if (dAp) chips.push(`<span class="dn">${dAp > 0 ? "+" : "−"}${Math.abs(dAp)} eylem</span>`);
   const mood = dSup > 0.05 ? "mutlu" : dSup < -0.05 ? "uzgun" : "dusunceli";
   return { mood, html: `<div class="tv-res"><small>Kararın</small><b>${esc(choice.t)}</b>${chips.length ? `<div class="tv-chips">${chips.join("")}</div>` : ""}<p>${esc(msg)}</p><em>Devam etmek için dokun</em></div>` };
+}
+
+/* ---------- Durağan sahneler: Ülke kartları ve haber akışı ---------- */
+/* sahneyi animasyonsuz çizer (kartlarda boyama maliyeti olmasın) */
+function sceneArt(th, extra = {}, cls = "") {
+  const P = PL();
+  const o = { pc: P.color, rc: P.color, short: P.short, who: P.leader.name, ...extra };
+  const g = "evs" + ++EVN;
+  _E.lite = true;
+  try { return `<svg class="ev-scene still${cls ? " " + cls : ""}" viewBox="0 0 320 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(EV_ART[th] || EV_ART.sehir)(g, o)}</svg>`; }
+  finally { _E.lite = false; }
+}
+function natArt(id) {
+  const P = PL();
+  const slogan = P.slogan ? P.slogan.toLocaleUpperCase("tr-TR").slice(0, 22) : P.short;
+  const m = {
+    tv: ["studyo", { txt: "MÜNAZARA", rc: "#2f6fb0" }],
+    reklam: ["reklam", { rc: P.color, txt: slogan }],
+    sosyal: ["sosyal"],
+    kongre: ["miting", { rc: P.color, txt: "BÜYÜK KONGRE" }],
+    bagis: ["bagis"],
+    imza: ["imza", { n: S.sigs / 100000, txt: `${fmtInt(Math.min(S.sigs, 100000))} / 100.000 İMZA` }],
+  }[id] || ["sehir"];
+  return sceneArt(m[0], m[1]);
+}
+/* haber türü → sahne */
+const NEWS_ART = { meclis: "meclis", miting: "miting", rakip: "basin", parti: "parti", anket: "anket", ekonomi: "ekonomi", secim: "secim", uyari: "sehir", yatirim: "insaat", iktidar: "diplomasi", medya: "studyo", basarim: "podyum" };
+const NEWS_KIND = { meclis: "Meclis", miting: "Miting", rakip: "Rakipler", parti: "Parti", anket: "Anket", ekonomi: "Ekonomi", secim: "Seçim", uyari: "Uyarı", yatirim: "Yatırım", iktidar: "İktidar", medya: "Medya", basarim: "Başarı" };
+function newsArt(n) {
+  const th = NEWS_ART[n.kind] || "sehir";
+  const ex = { txt: th === "miting" ? PL().short : th === "studyo" ? "GÜNDEM" : undefined };
+  if (th === "meclis" || th === "diplomasi") ex.rc = "#2f6fb0";
+  if (th === "basin") ex.pc = "#4a5560";
+  return sceneArt(th, ex);
 }

@@ -472,15 +472,15 @@ function projGroup(id, tier, title, budget) {
 
 function countryHTML() {
   const e = S.eco, pres = party(S.president);
-  let h = `<div class="card"><h3>${icon("flag")} Ulusal eylemler</h3><div class="acts">${NATIONAL_ACTIONS.map((a) => {
+  let h = `<div class="card"><h3>${icon("flag")} Ulusal eylemler</h3><div class="nat-cards">${NATIONAL_ACTIONS.map((a) => {
     const c = costNational(a);
     const cd = a.cooldown && S.cd[a.id] && S.turn < S.cd[a.id];
     const ok = !cd && canPay(c, a.ap);
-    const sub = cd ? `${S.cd[a.id] - S.turn} ay bekle` : `${c ? fmtMoney(c) + " · " : ""}${a.ap} eylem`;
-    return `<button class="act ${ok ? "" : "off"}" data-a="nat" data-n="${a.id}" title="${esc(a.desc)}"><span class="ai">${icon(a.icon, 20)}</span><b>${a.name}</b><small>${sub}</small></button>`;
+    const cost = `${c ? `<i>${icon("coin", 13)}${fmtMoney(c)}</i>` : ""}<i>${icon("bolt", 13)}${a.ap} eylem</i>`;
+    return `<button class="nat-card ${ok ? "" : "off"}" data-a="nat" data-n="${a.id}"><span class="nc-art">${natArt(a.id)}${cd ? `<em class="nc-cd">${S.cd[a.id] - S.turn} ay bekle</em>` : ""}<span class="nc-cost">${cost}</span></span><span class="nc-txt"><b>${a.name}</b><small>${a.desc}</small></span></button>`;
   }).join("")}</div></div>`;
   h += mediaCardHTML();
-  h += `<div class="card"><h3>${icon("crown")} Cumhurbaşkanlığı</h3><div class="mayor-line"><div class="ava" style="background:${pres.color}">${renderAvatar(pres.leader.look, { crop: "head", w: 40, h: 40, bg: pres.color })}</div><div><b>${esc(S.presName)}</b><small>${esc(pres.name)} · ${fmtDate(S.presSince.y, S.presSince.m)}'den beri</small></div></div>
+  h += `<div class="card"><h3>${icon("crown")} Cumhurbaşkanlığı</h3><div class="mayor-line"><div class="ava" style="background:${pres.color}">${renderAvatar(pres.leader.look, { crop: "head", w: 40, h: 40, bg: pres.color, img: true })}</div><div><b>${esc(S.presName)}</b><small>${esc(pres.name)} · ${fmtDate(S.presSince.y, S.presSince.m)}'den beri</small></div></div>
   <div class="kv"><div><div class="k">Hükümete onay</div><div class="v">%${Math.round(e.appr * 100)}</div></div><div><div class="k">Büyüme</div><div class="v">${nfTR1.format(e.g)}</div></div><div><div class="k">Enflasyon</div><div class="v">${nfTR1.format(e.inf)}</div></div><div><div class="k">İşsizlik</div><div class="v">${nfTR1.format(e.un)}</div></div></div>`;
   if (S.president === "p") {
     h += `<h4>Ekonomi politikası</h4><div class="policy">${ECO_POLICIES.map((p) => `<button class="${e.policy === p.id ? "on" : ""}" data-a="policy" data-p="${p.id}"><b>${p.name}</b><small>${p.desc}</small></button>`).join("")}</div>
@@ -561,15 +561,33 @@ function hemicycleSVG(seats) {
   const colors = [];
   for (const P of order) for (let i = 0; i < (seats[P.id] || 0); i++) colors.push(P.color);
   const empty = "rgba(255,255,255,.12)";
-  return `<svg class="hemi" viewBox="-104 -104 208 110" role="img" aria-label="Meclis dağılımı">${pts.map((p, i) => `<circle cx="${(Math.cos(p.t) * p.r * 100).toFixed(1)}" cy="${(-Math.sin(p.t) * p.r * 100).toFixed(1)}" r="2.15" fill="${colors[i] || empty}"/>`).join("")}<line x1="0" y1="-104" x2="0" y2="-36" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/><text x="0" y="2" text-anchor="middle" font-size="12" fill="#fff" font-family="Barlow Condensed" font-weight="700">${seats.p || 0} / 600</text></svg>`;
+  /* 600 ayrı daire yerine renk başına tek yol: aynı görüntü, ~8 öğe */
+  const by = new Map();
+  pts.forEach((p, i) => { const c = colors[i] || empty, x = Math.cos(p.t) * p.r * 100 - 2.15, y = -Math.sin(p.t) * p.r * 100; by.set(c, (by.get(c) || "") + `M${x.toFixed(1)} ${y.toFixed(1)}a2.15 2.15 0 1 0 4.3 0a2.15 2.15 0 1 0 -4.3 0`); });
+  return `<svg class="hemi" viewBox="-104 -104 208 110" role="img" aria-label="Meclis dağılımı">${[...by].map(([c, d]) => `<path d="${d}" fill="${c}"/>`).join("")}<line x1="0" y1="-104" x2="0" y2="-36" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/><text x="0" y="2" text-anchor="middle" font-size="12" fill="#fff" font-family="Barlow Condensed" font-weight="700">${seats.p || 0} / 600</text></svg>`;
 }
 
 const NEWS_ICONS = { meclis: "scale", miting: "megaphone", rakip: "megaphone", parti: "flag", anket: "chart", ekonomi: "coin", secim: "ballot", uyari: "info", yatirim: "crane", iktidar: "crown", medya: "tv", basarim: "trophy" };
+const NEWS_FILTERS = { all: ["Tümü", null], meclis: ["Meclis", ["meclis"]], parti: ["Parti", ["parti", "basarim"]], secim: ["Seçim ve anket", ["secim", "anket"]], ekonomi: ["Ekonomi", ["ekonomi", "yatirim", "iktidar"]], rakip: ["Rakipler ve medya", ["rakip", "miting", "medya"]] };
 function newsHTML() {
   const top = S.news.find((n) => ["secim", "basarim", "parti", "medya"].includes(n.kind)) || S.news[0];
+  const kname = (n) => NEWS_KIND[n.kind] || "Gündem";
   let h = "";
-  if (top) h += `<div class="paper"><div class="mast"><b>SANDIK GAZETESİ</b><span>${fmtDate(top.y, top.m)}</span></div><h3>${esc(top.txt)}</h3><p>Siyasi kulislerde bu ay en çok konuşulan gelişme.</p></div>`;
-  h += `<div class="card"><h3>${icon("news")} Gündem</h3><div class="news">${S.news.slice(0, 40).map((n) => `<div class="news-item k-${n.kind}"><span class="ni">${icon(NEWS_ICONS[n.kind] || "news", 17)}</span><div>${esc(n.txt)}<small>${fmtDate(n.y, n.m)}${n.id ? ` · <a href="#" data-a="sel" data-id="${n.id}" style="color:inherit">${esc(PROVS[n.id].name)}</a>` : ""}</small></div></div>`).join("") || `<div class="empty">Henüz haber yok.</div>`}</div></div>`;
+  if (top) {
+    const side = S.news.filter((n) => n !== top && NEWS_ART[n.kind] && n.kind !== "uyari").slice(0, 2);
+    h += `<div class="paper"><div class="mast"><b>SANDIK GAZETESİ</b><span>${fmtDate(top.y, top.m)}</span></div>
+    <div class="pp-lead"><span class="pp-ph">${newsArt(top)}</span><div class="pp-txt"><span class="pp-k">${kname(top)}</span><h3>${esc(top.txt)}</h3><p>Siyasi kulislerde bu ay en çok konuşulan gelişme.</p></div></div>
+    ${side.length ? `<div class="pp-cols">${side.map((n) => `<div class="pp-col"><span class="pp-ph">${newsArt(n)}</span><span class="pp-k">${kname(n)}</span><b>${esc(n.txt)}</b></div>`).join("")}</div>` : ""}</div>`;
+  }
+  const F = NEWS_FILTERS[UI.newsF] ? UI.newsF : "all";
+  const list = S.news.slice(0, 40).filter((n) => !NEWS_FILTERS[F][1] || NEWS_FILTERS[F][1].includes(n.kind));
+  let last = -1;
+  const rows = list.map((n) => {
+    const k = n.y * 12 + n.m, head = k !== last ? `<div class="nf-month">${fmtDate(n.y, n.m)}</div>` : "";
+    last = k;
+    return `${head}<div class="news-item k-${n.kind}"><span class="ni">${icon(NEWS_ICONS[n.kind] || "news", 17)}</span><div><span class="nk">${kname(n)}</span>${esc(n.txt)}${n.id ? `<small><a href="#" data-a="sel" data-id="${n.id}" style="color:inherit">${esc(PROVS[n.id].name)}</a></small>` : ""}</div></div>`;
+  }).join("");
+  h += `<div class="card"><h3>${icon("news")} Gündem</h3><div class="nf-chips">${Object.entries(NEWS_FILTERS).map(([k, [t]]) => `<button class="${k === F ? "on" : ""}" data-a="newsF" data-f="${k}">${t}</button>`).join("")}</div><div class="news">${rows || `<div class="empty">${S.news.length ? "Bu başlıkta haber yok." : "Henüz haber yok."}</div>`}</div></div>`;
   return h;
 }
 
@@ -581,6 +599,7 @@ function onPanelClick(e) {
   let r = null;
   if (a === "sel") { if (b.dataset.dt) UI.dtab = b.dataset.dt; selectProvince(+b.dataset.id, true); return; }
   if (a === "dtab") { setDtab(b.dataset.k); return; }
+  if (a === "newsF") { UI.newsF = b.dataset.f; renderPanel(); return; }
   const pre = feelBefore(b);
   if (meclisClick(a, b) || govClick(a, b) || mediaClick(a, b) || investClick(a, b) || partyClick(a, b)) { feelAfter(pre, true, true); return; }
   const busFrom = busAt();
@@ -726,32 +745,71 @@ const DEBATE_QS = [
   { q: "Hükümetin son ekonomi paketini nasıl değerlendiriyorsunuz?", best: "atak", alt: "detay" },
   { q: "Eğitim sisteminde ilk neyi değiştirirdiniz?", best: "detay", alt: "duygu" },
 ];
-const DEBATE_STYLES = [["detay", "Rakamlarla somut plan anlat"], ["atak", "Rakibe sert yüklen"], ["duygu", "Halkın hikâyesini anlat"]];
+const DEBATE_STYLES = [["detay", "Rakamlarla somut plan anlat", "chart", "Ölçülü, güven verir"], ["atak", "Rakibe sert yüklen", "megaphone", "Riskli ama etkili olabilir"], ["duygu", "Halkın hikâyesini anlat", "users", "Seyirciyle bağ kurar"]];
+/* münazara stüdyosu: iki kürsü, sunucu ve seyirci; seyircinin renkleri tartıya göre değişir */
+function debateStudioSVG(P, R, st) {
+  const g = "dbs" + ++EVN, m = st.meter / 100;
+  const cols = Array.from({ length: 10 }, (_, i) => shade(i < Math.round(m * 10) ? P.color : R.color, -0.3));
+  const pod = (x, Q, mood, lit) => `<path d="M${x} -10 L${x - 34} 116 H${x + 34}z" fill="#fff" opacity="${(0.03 + lit * 0.09).toFixed(3)}"/>
+    <g transform="translate(${x - 32} 18)">${renderAvatar(Q.leader.look, { w: 64, h: 74, mood })}</g>
+    <path d="M${x + 13} 76 l-7 -11" stroke="#1a1a1a" stroke-width="1.4"/><rect x="${x + 3}" y="60" width="5" height="7" rx="2.4" fill="#2b2b2b" transform="rotate(-32 ${x + 5} 64)"/>
+    <path d="M${x - 24} 76 H${x + 24} L${x + 20} 112 H${x - 20}z" fill="${shade(Q.color, -0.3)}"/><rect x="${x - 26}" y="73" width="52" height="5" rx="1.5" fill="${shade(Q.color, 0.12)}"/>
+    <g transform="translate(${x - 9} 81)">${renderLogo(Q, 18)}</g>`;
+  const pop = (x, y, txt, col) => `<g transform="translate(${x} ${y})"><g class="db-pop"><rect x="${-txt.length * 2.6 - 8}" y="-11" width="${txt.length * 5.2 + 16}" height="16" rx="8" fill="#fff"/><path d="M-4 4.5 l4 6 l4 -6z" fill="#fff"/><text y="1" text-anchor="middle" font-size="9" font-weight="800" fill="${col}" font-family="Barlow Condensed" letter-spacing=".6">${txt}</text></g></g>`;
+  let fx = "";
+  const d = st.react;
+  if (st.fin !== undefined) fx = st.fin > 0.2 ? pop(78, 16, "KAZANDI", "#1f9d63") : st.fin < -0.2 ? pop(242, 16, "KAZANDI", "#c8102e") : pop(160, 74, "BERABERE", "#555");
+  else if (d !== undefined && d !== null) {
+    if (d > 0.35) fx = pop(78, 22, "ALKIŞ!", "#1f9d63") + [40, 110, 200, 280].map((x, i) => _E.flash(x, 104, i, 0.5)).join("");
+    else if (d > 0) fx = pop(78, 22, "BRAVO", "#1f9d63");
+    else if (d > -0.25) fx = pop(160, 80, "SÖZÜNÜ KESTİ", "#c8102e");
+    else fx = pop(242, 22, "FIRSAT!", "#c8102e");
+  }
+  const tm = st.fin !== undefined ? (st.fin > 0.2 ? "mutlu" : st.fin < -0.2 ? "uzgun" : "dusunceli") : d === undefined || d === null ? undefined : d > 0 ? "mutlu" : d > -0.25 ? "saskin" : "uzgun";
+  const rm = st.fin !== undefined ? (st.fin > 0.2 ? "uzgun" : st.fin < -0.2 ? "mutlu" : "dusunceli") : d === undefined || d === null ? "dusunceli" : d > 0.35 ? "kizgin" : d < -0.25 ? "mutlu" : "dusunceli";
+  return `<svg class="ev-scene${sceneAnimOn() ? " anim" : ""}" viewBox="0 0 320 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d1c"/><stop offset="1" stop-color="#1b2a4a"/></linearGradient>
+    <linearGradient id="${g}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22355a"/><stop offset="1" stop-color="#0b1426"/></linearGradient>
+    <linearGradient id="${g}s" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <rect width="320" height="130" fill="url(#${g})"/>
+    ${[18, 50, 270, 302].map((x, i) => `<rect x="${x - 3}" y="6" width="6" height="88" rx="3" fill="${i < 2 ? P.color : R.color}" opacity=".55"/><rect x="${x - 1}" y="6" width="2" height="88" fill="#fff" opacity=".35"/>`).join("")}
+    <g class="e-sweep" style="transform-origin:110px -10px"><path d="M110 -10 L76 120 H144z" fill="#9fc3ff" opacity=".07"/></g><g class="e-sweep" style="transform-origin:210px -10px;animation-delay:-1.8s"><path d="M210 -10 L176 120 H244z" fill="#9fc3ff" opacity=".07"/></g>
+    <rect x="108" y="12" width="104" height="44" rx="3" fill="#0d2a55" stroke="#2c5a9a" stroke-width="1.2"/><rect x="108" y="12" width="104" height="44" rx="3" fill="url(#${g}s)"/>
+    <text x="160" y="31" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" font-family="Barlow Condensed" letter-spacing="1.6">CANLI MÜNAZARA</text>
+    <text x="160" y="46" text-anchor="middle" font-size="8.5" font-weight="700" fill="#9fc3ff" font-family="Barlow Condensed" letter-spacing="1">${esc(st.label)}</text>
+    <path d="M0 94 H320 V130 H0z" fill="url(#${g}f)"/><path d="M0 94 H320" stroke="#4d8bff" stroke-width="1.2" opacity=".6"/>
+    ${pod(78, P, tm, m)}${pod(242, R, rm, 1 - m)}
+    ${_fig(160, 104, 1.25, "#2a3b5c", "#e2b48c", "#5a5a5a")}<path d="M138 100 H182 L178 116 H142z" fill="#16233c"/><path d="M138 100 H182" stroke="#7fb3ff" stroke-width="1.2"/>
+    ${_E.crowd(61, -6, 326, 121, 2, cols)}${fx}</svg>`;
+}
 function openDebate() {
   const P = PL();
   const rival = S.parties.filter((p) => p.ai).sort((a, b) => nationalShares()[b.id] - nationalShares()[a.id])[Math.floor(Math.random() * 3)];
   const qs = DEBATE_QS.slice().sort(() => Math.random() - 0.5).slice(0, 3);
-  let round = 0, score = 0;
+  let round = 0, score = 0, prev = 50, react = null;
   const hit = P.leader.stats.hit;
+  const meterHTML = (from, to) => `<div class="db-meter" data-to="${to}"><span class="a" style="width:${from}%;--c:${P.color}"></span><span class="b" style="--c:${rival.color}"></span><span class="l"><b>${esc(P.short)}</b> %${Math.round(to)}</span><span class="r">%${100 - Math.round(to)} <b>${esc(rival.short)}</b></span></div>`;
   const render = (feedback) => {
     const meter = clamp(50 + score * 40, 3, 97);
-    if (round >= 3) {
-      const fin = clamp(score / 3 * 1.6, -1, 1);
-      return `<div class="modal-hero"><div class="mi">${icon("tv", 34)}</div><div><small>Canlı yayın sona erdi</small><h2>${fin > 0.2 ? "Münazarayı kazandın" : fin < -0.2 ? "Zor bir geceydi" : "Berabere bir gece"}</h2></div></div>
-      <div class="modal-body"><div class="debate-meter"><i style="left:calc(${meter}% - 3px)"></i></div><p>${feedback || ""}</p></div><div class="modal-foot"><button class="btn primary" data-fin="${fin}">Sonucu gör</button></div>`;
-    }
-    return `<div class="modal-hero"><div class="mi">${icon("tv", 34)}</div><div><small>Canlı yayın · Soru ${round + 1}/3</small><h2>Ana haber münazarası</h2></div></div>
-    <div class="modal-body"><div class="debate-stage"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 140, h: 160 })}</div><div class="vs">VS</div><div class="ava">${renderAvatar(rival.leader.look, { bg: rival.color, w: 140, h: 160 })}</div></div>
-    <div class="debate-meter" title="Seyirci"><i style="left:calc(${meter}% - 3px)"></i></div>
-    ${feedback ? `<p class="muted">${feedback}</p>` : `<p class="muted">Karşında ${esc(rival.leader.name)} (${esc(rival.short)}) var. Seyirci tepkisini çubuktan izle.</p>`}
-    <p class="debate-q">“${qs[round].q}”</p><div class="choices">${DEBATE_STYLES.map(([k, t]) => `<button class="choice" data-s="${k}"><b>${t}</b></button>`).join("")}</div></div>`;
+    const done = round >= 3, fin = clamp((score / 3) * 1.6, -1, 1);
+    const st = { meter, react, label: done ? "YAYIN SONA ERDİ" : `SORU ${round + 1} / 3`, fin: done ? fin : undefined };
+    const head = `<div class="ev-tv db-tv"><div class="tv-screen">${debateStudioSVG(P, rival, st)}<span class="tv-logo">SND<i>HABER</i></span><span class="tv-live"><i></i>CANLI</span></div>
+      <div class="tv-lower"><small>${icon("tv", 13, 2.2)} Ana haber münazarası · ${esc(P.short)} – ${esc(rival.short)}</small><h2>${done ? (fin > 0.2 ? "Münazarayı kazandın" : fin < -0.2 ? "Zor bir geceydi" : "Berabere bir gece") : `“${qs[round].q}”`}</h2></div></div>`;
+    const mh = `<div class="db-mh"><span>Stüdyo seyircisi</span><span class="db-pips">${[0, 1, 2].map((i) => `<i class="${i < round ? "on" : i === round && !done ? "now" : ""}"></i>`).join("")}</span></div>`;
+    if (done) return `${head}<div class="modal-body">${mh}${meterHTML(prev, meter)}<p>${feedback || ""} ${fin > 0.2 ? "Sosyal medyada kesitlerin dolaşıyor." : fin < -0.2 ? "Rakibin kesitleri gündemde." : "İki taraf da sözünü söyledi."}</p></div><div class="modal-foot"><button class="btn primary" data-fin="${fin}">Sonucu gör</button></div>`;
+    return `${head}<div class="modal-body">${mh}${meterHTML(prev, meter)}
+      <p class="muted">${feedback || `Karşında ${esc(rival.leader.name)} (${esc(rival.short)}) var. Cevabının tonunu seç; seyirci tepkisini çubuktan izle.`}</p>
+      <div class="choices ev-choices">${DEBATE_STYLES.map(([k, t, ic, sub], i) => `<button class="choice" data-s="${k}"><i class="ch-n">${icon(ic, 15)}</i><span><b>${t}</b><small>${sub}</small></span></button>`).join("")}</div></div>`;
   };
   const bind = (root) => {
+    const mt = root.querySelector(".db-meter");
+    if (mt) { const a = mt.querySelector(".a"); a.offsetWidth; a.style.width = mt.dataset.to + "%"; }
     root.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => {
       const q = qs[round], st = b.dataset.s;
       const base = st === q.best ? 0.55 : st === q.alt ? 0.12 : -0.3;
       const d = base + (hit - 5) * 0.06 + (Math.random() - 0.5) * 0.35;
-      score += d; round++;
+      prev = clamp(50 + score * 40, 3, 97);
+      score += d; round++; react = d;
       const fb = d > 0.35 ? "Stüdyoda alkış koptu." : d > 0 ? "Seyirci başını sallıyor." : d > -0.25 ? "Sunucu sözünü kesti." : "Rakibin bu cevabı fırsata çevirdi.";
       d > 0 ? SFX.good() : SFX.bad();
       $(".modal").innerHTML = render(fb); bind($(".modal"));

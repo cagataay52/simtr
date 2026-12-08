@@ -425,7 +425,7 @@ function openSuccession(why, forced = false) {
   const title = why === "saglik" ? "Halefini belirle" : "Genel başkanlığı devret";
   const lead = why === "saglik" ? "Doktorların uyarısı açık: görevi bırakma zamanı. Partiyi kime emanet edeceksin? Oyuna seçtiğin kişiyle devam edeceksin." : "Genel başkanlığı bir kadrona devredip oyuna onunla devam edebilirsin. Değişim kısa süre markayı yıpratır, yeni bir yüz ise tazelik getirir.";
   openModal(`<div class="modal-hero"><div class="mi">${icon("crown", 34)}</div><div><small>${esc(P.leader.name)} · ${P.leader.age} yaşında</small><h2>${title}</h2></div></div>
-  <div class="modal-body"><p>${lead}</p><div class="choices">${list.map((c) => { const k = cadreRole(c.role).stat, sn = STATS.find((s) => s.id === k).name; return `<button class="choice cand-min" data-r="${c.role}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 48, h: 48, bg: P.color })}</span><span><b>${esc(c.name)}, ${c.age}</b><small>${cadreRole(c.role).name} · ${sn} ${c.skill} · ${BACKGROUNDS.find((b) => b.id === c.bg).name}</small></span></button>`; }).join("")}</div></div>
+  <div class="modal-body"><p>${lead}</p><div class="choices">${list.map((c) => { const k = cadreRole(c.role).stat, sn = STATS.find((s) => s.id === k).name; return `<button class="choice cand-min" data-r="${c.role}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 48, h: 48, bg: P.color, img: true })}</span><span><b>${esc(c.name)}, ${c.age}</b><small>${cadreRole(c.role).name} · ${sn} ${c.skill} · ${BACKGROUNDS.find((b) => b.id === c.bg).name}</small></span></button>`; }).join("")}</div></div>
   ${forced ? "" : `<div class="modal-foot"><button class="btn" data-close>Vazgeç</button></div>`}`, (root) => {
     const cl = root.querySelector("[data-close]"); if (cl) cl.addEventListener("click", closeModal);
     root.querySelectorAll("[data-r]").forEach((b) => b.addEventListener("click", () => {
@@ -444,7 +444,7 @@ function openCadreModal(role) {
   const kind = (c, i) => (i === 0 ? "Yetenekli ama hırslı" : i === 1 ? "Sadık isim" : "Deneyimli kadro");
   openModal(`<div class="modal-hero"><div class="mi">${icon(R.icon, 34)}</div><div><small>Kadro değişikliği · 1 eylem</small><h2>${R.name}</h2></div></div>
   <div class="modal-body"><p class="muted" style="font-size:15px">Şu an: <b>${esc(cur.name)}</b> (yetenek ${cur.skill}, sadakat ${Math.round(cur.loy)}). ${cur.amb >= 7 ? "Hırslı biri; görevden alınırsa küsebilir." : ""}</p>
-  <div class="choices">${cands.map((c, i) => `<button class="choice cand-min" data-i="${i}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 48, h: 48, bg: PL().color })}</span><span><b>${esc(c.name)}, ${c.age}</b><small>${kind(c, i)} · Yetenek ${c.skill} · Sadakat ${c.loy} · Hırs ${c.amb}</small></span></button>`).join("")}</div></div>
+  <div class="choices">${cands.map((c, i) => `<button class="choice cand-min" data-i="${i}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 48, h: 48, bg: PL().color, img: true })}</span><span><b>${esc(c.name)}, ${c.age}</b><small>${kind(c, i)} · Yetenek ${c.skill} · Sadakat ${c.loy} · Hırs ${c.amb}</small></span></button>`).join("")}</div></div>
   <div class="modal-foot"><button class="btn" data-close>Vazgeç</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
     root.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => {
@@ -505,7 +505,7 @@ function hqSVG() {
     if (f === floors - 1) {
       // genel başkanın odası
       const lw = 58, lx = 180 - lw / 2;
-      s += `<g class="hq-w hq-lead" data-a="hqLead"><title>${esc(L.name)} · Genel Başkan</title><rect x="${lx}" y="${y - 2}" width="${lw}" height="${wh + 4}" rx="1.5" fill="#ffe7a8"/><g transform="translate(${180 - 10.5} ${y - 1})">${renderAvatar(L.look, { crop: "head", w: 21, h: 21, bg: "#ffe7a8", mood: huzur >= 50 ? undefined : "dusunceli" })}</g><rect x="${lx + 4}" y="${y + wh - 1}" width="${lw - 8}" height="3" fill="#7a5233"/><rect x="${lx + 6}" y="${y + 1}" width="1.2" height="10" fill="#ddd"/><path d="M${lx + 7.2} ${y + 1.5} h8 v5 h-8z" fill="${P.color}"/></g>`;
+      s += `<g class="hq-w hq-lead" data-a="hqLead"><title>${esc(L.name)} · Genel Başkan</title><rect x="${lx}" y="${y - 2}" width="${lw}" height="${wh + 4}" rx="1.5" fill="#ffe7a8"/><g transform="translate(${180 - 10.5} ${y - 1})">${renderAvatar(L.look, { crop: "head", w: 21, h: 21, bg: "#ffe7a8", mood: huzur >= 50 ? undefined : "dusunceli", svgImg: true })}</g><rect x="${lx + 4}" y="${y + wh - 1}" width="${lw - 8}" height="3" fill="#7a5233"/><rect x="${lx + 6}" y="${y + 1}" width="1.2" height="10" fill="#ddd"/><path d="M${lx + 7.2} ${y + 1.5} h8 v5 h-8z" fill="${P.color}"/></g>`;
       for (let c = 0; c < cols; c++) { const x = wx(c); if (x + ww < 180 - lw / 2 - 2 || x > 180 + lw / 2 + 2) s += `<rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${r() < 0.5 ? "#ffd98a" : "#5f7387"}"/>`; }
       continue;
     }
@@ -513,7 +513,7 @@ function hqSVG() {
       const x = wx(c), R = slot[f + ":" + c];
       if (!R) { s += `<rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${r() < 0.42 ? "#ffd98a" : "#5f7387"}"/>`; continue; }
       const cd = S.cadres[R.id], loy = cd.loy, light = loy >= 6 ? "#ffe7a8" : loy >= 4 ? "#ffc46b" : "#ff8f7a";
-      s += `<g class="hq-w" data-a="hqCadre" data-r="${R.id}"><title>${esc(R.name)}: ${esc(cd.name)}</title><rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${light}"/><g transform="translate(${x + ww / 2 - 8.5} ${y + 0.5})">${renderAvatar(cd.look, { crop: "head", w: 17, h: 17, bg: light, mood: loy < 4 ? "kizgin" : undefined })}</g>${cd.amb >= 7 ? `<g transform="translate(${x + ww - 1} ${y})"><circle r="4.2" fill="#e5484d" stroke="#fff" stroke-width="1"/><rect x="-.7" y="-2.6" width="1.4" height="3.2" fill="#fff"/><circle cy="1.8" r=".75" fill="#fff"/></g>` : ""}</g>`;
+      s += `<g class="hq-w" data-a="hqCadre" data-r="${R.id}"><title>${esc(R.name)}: ${esc(cd.name)}</title><rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${light}"/><g transform="translate(${x + ww / 2 - 8.5} ${y + 0.5})">${renderAvatar(cd.look, { crop: "head", w: 17, h: 17, bg: light, mood: loy < 4 ? "kizgin" : undefined, svgImg: true })}</g>${cd.amb >= 7 ? `<g transform="translate(${x + ww - 1} ${y})"><circle r="4.2" fill="#e5484d" stroke="#fff" stroke-width="1"/><rect x="-.7" y="-2.6" width="1.4" height="3.2" fill="#fff"/><circle cy="1.8" r=".75" fill="#fff"/></g>` : ""}</g>`;
     }
   }
   // giriş katı, tabela ve çatı
@@ -547,7 +547,7 @@ function partyMgmtHTML() {
   ${hqHTML()}
   <p class="muted" style="font-size:14px;margin:8px 0 6px">Yetenekli kadrolar eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar huzuru bozar; huzur çok düşerse olağanüstü kurultay kapıya dayanır.</p>
   <div class="cadres">${CADRE_ROLES.map((R) => { const c = S.cadres[R.id], loy = Math.round(c.loy); const cool = S.turn - c.rew < 6;
-    return `<div class="cadre" id="cd-${R.id}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 44, h: 44, bg: P.color })}</span><div class="mp-n"><small>${R.name}</small><b>${esc(c.name)}${c.amb >= 7 ? ` <span class="tag-amb">Hırslı</span>` : ""}</b><small>Yetenek ${pips(c.skill)} Sadakat <span class="loyb"><i style="width:${loy * 10}%;background:${loy >= 6 ? "var(--up)" : loy >= 4 ? "var(--warn)" : "var(--down)"}"></i></span></small></div>
+    return `<div class="cadre" id="cd-${R.id}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><small>${R.name}</small><b>${esc(c.name)}${c.amb >= 7 ? ` <span class="tag-amb">Hırslı</span>` : ""}</b><small>Yetenek ${pips(c.skill)} Sadakat <span class="loyb"><i style="width:${loy * 10}%;background:${loy >= 6 ? "var(--up)" : loy >= 4 ? "var(--warn)" : "var(--down)"}"></i></span></small></div>
     <div class="cd-act"><button class="btn small ${cool || S.money < 1.5 ? "off" : ""}" data-a="cdRew" data-r="${R.id}" title="${fmtMoney(1.5)}, sadakat +2">Ödüllendir</button><button class="btn small ghost ${S.ap >= 1 ? "" : "off"}" data-a="cdChg" data-r="${R.id}">Değiştir</button></div></div>`; }).join("")}</div>
   <button class="btn ghost wide" data-a="handover" style="margin-top:10px">${icon("crown", 16)} Genel başkanlığı devret</button></div>`;
   return h;
