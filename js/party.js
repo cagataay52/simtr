@@ -239,6 +239,35 @@ function kurultayBase(ch, regular) {
 function kurCandHTML(name, sub, look, color, cls) {
   return `<div class="kur-cand ${cls}"><span class="kur-ava">${renderAvatar(look, { bg: color, w: 110, h: 126 })}</span><b>${esc(name)}</b><small>${esc(sub)}</small><span class="kur-n num">0</span></div>`;
 }
+/* ---------- Kurultay salonu ----------
+   Sahnede iki aday kürsüde, salonda 240 koltuk (her biri 5 delege). Oylamada koltuklar
+   adayların rengine boyanır; taktikler salonun bir bölümünü kısa süre senden yana ışıtır. */
+const KUR_DOTS = 240;
+function kurRivalColor(c) {
+  const pal = ["#e0a100", "#2f6fb0", "#c2457a", "#3ba776", "#e07a2f", "#8a6fd6"];
+  return pal.slice().sort((x, y) => colorDist(y, c) - colorDist(x, c))[0];
+}
+function kurDots() {
+  if (kurDots.c) return kurDots.c;
+  const pts = [];
+  for (let j = 0; j < 6; j++) for (let i = 0; i < 40; i++) {
+    const x = 22 + i * 8.2 + (j % 2) * 4.1, y = 12 + j * 12.5 + Math.pow((x - 180) / 160, 2) * 12;
+    pts.push([x, y, 3.3 + j * 0.12]);
+  }
+  return (kurDots.c = pts);
+}
+function kurHallSVG(P, regular) {
+  const no = (S.kurLog || []).filter((k) => k.regular).length + 1;
+  return `<svg class="kur-bg" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="kurW" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="${shade(P.color, -0.05)}"/><stop offset="1" stop-color="${shade(P.color, -0.62)}"/></radialGradient></defs>
+    <rect width="360" height="150" fill="url(#kurW)"/>${[60, 120, 180, 240, 300].map((x, i) => `<path d="M${x} 0 L${x - 30} 150 H${x + 30}z" fill="#fff" opacity="${i % 2 ? 0.04 : 0.06}"/>`).join("")}
+    <rect x="70" y="10" width="220" height="22" rx="2" fill="rgba(0,0,0,.35)"/><text x="180" y="26" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff" font-family="Barlow Condensed" letter-spacing="1.4">${esc(P.short)} ${regular ? `${no}. OLAĞAN` : "OLAĞANÜSTÜ"} KURULTAYI</text>
+    <g transform="translate(166 36)">${renderLogo(P, 28)}</g>
+    <rect y="118" width="360" height="32" fill="#2b2118"/><rect y="116" width="360" height="4" fill="${P.color}"/>
+</svg>`;
+}
+function kurDeleSVG() {
+  return `<svg class="kur-dele" viewBox="0 0 360 92" aria-label="Delegeler">${kurDots().map(([x, y, r], i) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" data-i="${i}"/>`).join("")}</svg>`;
+}
 function openKurultay(d) {
   S.kurNow = d;
   const P = PL(), L = P.leader, ch = d.prov ? mayorRival(d) : S.cadres[d.role];
@@ -252,22 +281,29 @@ function openKurultay(d) {
     { id: "soz", t: "İl başkanlarına kaynak sözü", sub: `${fmtMoney(5)} · orta etki`, ok: () => S.money >= 5, run: () => { S.money -= 5; st.bonus += 0.05; return "İl başkanlıklarına seçim sonrası destek sözü verdin."; } },
     { id: "nutuk", t: "Kürsüye çık", sub: "Hitabetine bağlı, riskli", ok: () => true, run: () => { const b = (L.stats.hit - 5) * 0.012 + rnd(S, -0.02, 0.05); st.bonus += b; return b > 0.03 ? "Salon ayağa kalktı, konuşman alkışlarla kesildi." : b > 0 ? "Konuşman beğenildi." : "Konuşman salonu ısıtmadı."; } },
   ];
-  openModal(`<div class="modal-hero"><div class="mi">${icon("users", 34)}</div><div><small>${d.regular ? "Olağan" : "Olağanüstü"} kurultay · ${fmtDate(S.date.y, S.date.m)}</small><h2>Genel başkanlık seçimi</h2></div></div>
+  const cb = kurRivalColor(P.color);
+  openModal(`<div class="kur-hall" style="--ka:${P.color};--kb:${cb}">${kurHallSVG(P, d.regular)}
+    <div class="kur-top"><small>${d.regular ? "Olağan" : "Olağanüstü"} kurultay · ${fmtDate(S.date.y, S.date.m)}</small><h2>Genel başkanlık seçimi</h2></div>
+    <div class="kur-vs">${kurCandHTML(L.name, "Genel Başkan", L.look, P.color, "a")}<span class="kur-x">vs</span>${kurCandHTML(ch.name, ch.title || cadreRole(ch.role).name, ch.look, cb, "b")}</div></div>
   <div class="modal-body">
-    <div class="kur-vs">${kurCandHTML(L.name, "Genel Başkan", L.look, P.color, "a")}<span class="kur-x">vs</span>${kurCandHTML(ch.name, ch.title || cadreRole(ch.role).name, ch.look, shade(P.color, -0.35), "b")}</div>
+    ${kurDeleSVG()}
     <div class="kur-bar"><i class="a" style="width:0%"></i><i class="b" style="width:0%"></i><span class="kur-mid"></span></div>
     <p class="kur-est muted">${KUR_DELEGATES.toLocaleString("tr-TR")} delege oy kullanacak; kazanmak için ${KUR_DELEGATES / 2 + 1} oy gerekir. <b>${estTxt()}</b>.</p>
     <div class="kur-tac choices">${tactics.map((x) => `<button class="choice" data-t="${x.id}"><b>${x.t}</b><small>${x.sub}</small></button>`).join("")}</div>
     <div class="kur-res hidden"></div>
   </div>
   <div class="modal-foot"><button class="btn primary" data-vote>Oylamayı başlat</button></div>`, (root) => {
+    root.style.setProperty("--ka", P.color); root.style.setProperty("--kb", cb);
     const estEl = root.querySelector(".kur-est b");
     root.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
       const x = tactics.find((t) => t.id === b.dataset.t);
       if (st.used[x.id] || st.done) return;
       if (!x.ok()) { toast(x.id === "ara" ? "Eylem puanın yetmiyor." : "Hazinede yeterli para yok.", "bad"); SFX.bad(); return; }
-      st.used[x.id] = 1; const m = x.run(); b.classList.add("off"); b.disabled = true;
+      st.used[x.id] = 1; const b0 = st.bonus, m = x.run(); b.classList.add("off"); b.disabled = true;
       toast(m, "ok"); SFX.click(); estEl.textContent = estTxt(); renderHUD();
+      // salonun bir kısmı kısa süre senden yana ışır
+      const n = clamp(Math.round((st.bonus - b0) * KUR_DOTS * 2.2), 0, 60), dots = root.querySelectorAll(".kur-dele circle");
+      for (let k = 0; k < n; k++) { const c = dots[Math.floor(Math.random() * dots.length)]; c.classList.remove("lean"); void c.getBBox; c.classList.add("lean"); setTimeout(() => c.classList.remove("lean"), 1500); }
     }));
     root.querySelector("[data-vote]").addEventListener("click", (e) => {
       if (st.done) return; st.done = true; e.currentTarget.classList.add("hidden");
@@ -277,6 +313,16 @@ function openKurultay(d) {
       const win = va > KUR_DELEGATES / 2;
       const na = root.querySelector(".kur-cand.a .kur-n"), nb = root.querySelector(".kur-cand.b .kur-n");
       const ba = root.querySelector(".kur-bar .a"), bb = root.querySelector(".kur-bar .b");
+      // koltuklar karışık sırayla boyanır: ilk NA koltuk sana, kalanı rakibe
+      const dots = [...root.querySelectorAll(".kur-dele circle")], rr = mulberry(S.turn * 13 + 7), perm = dots.map((_, i) => i);
+      for (let i = perm.length - 1; i > 0; i--) { const j = Math.floor(rr() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+      const NA = Math.round((va / KUR_DELEGATES) * KUR_DOTS);
+      let pa = 0, pb = 0;
+      const paint = (a, bv) => {
+        const ta = Math.min(NA, Math.round(a / 5)), tb = Math.min(KUR_DOTS - NA, Math.round(bv / 5));
+        for (; pa < ta; pa++) dots[perm[pa]].setAttribute("class", "a");
+        for (; pb < tb; pb++) dots[perm[NA + pb]].setAttribute("class", "b");
+      };
       let k = 0; const steps = 40;
       const tm = setInterval(() => {
         k++; const f = k / steps, ease = 1 - Math.pow(1 - f, 2);
@@ -284,6 +330,7 @@ function openKurultay(d) {
         const a = Math.round(va * ease * (1 + wob)), bv = Math.round(vb * ease * (1 - wob));
         na.textContent = a.toLocaleString("tr-TR"); nb.textContent = bv.toLocaleString("tr-TR");
         ba.style.width = (a / KUR_DELEGATES) * 100 + "%"; bb.style.width = (bv / KUR_DELEGATES) * 100 + "%";
+        paint(k >= steps ? va : Math.min(a, va), k >= steps ? vb : Math.min(bv, vb));
         if (k % 3 === 0) SFX.tick();
         if (k >= steps) { clearInterval(tm); kurultayResult(root, d, ch, win, share); }
       }, 70);
@@ -295,6 +342,10 @@ function kurultayResult(root, d, ch, win, share) {
   S.kurNow = null;
   S.kurLog.push({ y: S.date.y, m: S.date.m, regular: !!d.regular, share, win, rival: ch.name });
   root.querySelector(win ? ".kur-cand.a" : ".kur-cand.b").classList.add("won");
+  root.querySelector(win ? ".kur-cand.b" : ".kur-cand.a").classList.add("lost");
+  const avA = root.querySelector(".kur-cand.a .kur-ava"), avB = root.querySelector(".kur-cand.b .kur-ava");
+  if (avA) avA.innerHTML = renderAvatar(P.leader.look, { bg: P.color, w: 110, h: 126, mood: win ? "mutlu" : "uzgun" });
+  if (avB) avB.innerHTML = renderAvatar(ch.look, { bg: kurRivalColor(P.color), w: 110, h: 126, mood: win ? "uzgun" : "mutlu" });
   res.classList.remove("hidden");
   setTimeout(() => res.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
   if (win) {
@@ -417,6 +468,75 @@ function rewardCadre(role) {
 }
 
 /* ---------- Arayüz ---------- */
+/* ---------- Genel merkez binası ----------
+   Parti büyüdükçe bina büyür (3 → 5 kat, sonunda cam kule). Kadrolar pencerelerde oturur:
+   pencere ışığı sadakati, ünlem hırsı gösterir; en üst katta genel başkanın odası.
+   Önde destekçiler; parti içi huzur bozulursa kapıda istifa pankartları. */
+function hqTier() {
+  if (isGov("p") || S.members >= 400000) return 3;
+  if (S.members >= 60000 || officeCount() >= 30 || (S.parliament.p || 0) >= 30) return 2;
+  return 1;
+}
+const HQ_TIER_NAME = ["Mütevazı bir bina", "Büyük genel merkez", "Genel merkez kulesi"];
+function hqSVG() {
+  ensureParty();
+  const P = PL(), L = P.leader, tier = hqTier(), floors = [3, 4, 5][tier - 1], huzur = 100 - S.dissent;
+  const W = [164, 184, 196][tier - 1], x0 = 180 - W / 2, fh = 25, lobby = 28, gy = 196, VH = 214, topY = gy - lobby - floors * fh;
+  const facade = ["#e6dccb", "#ece6da", "#cfe3ee"][tier - 1], trim = ["#cbbfa9", "#d6cdbd", "#9fc1d6"][tier - 1];
+  const r = mulberry(7 + tier * 31 + Math.round(S.members / 5000));
+  const ww = 26, wh = 17, cols = Math.floor((W - 12) / 34), gap = (W - cols * ww) / (cols + 1);
+  const wx = (c) => x0 + gap + c * (ww + gap);
+  // kadroların pencereleri: lider en üst katta, kadrolar altındaki katlara dağılır
+  const cadreFloors = floors === 3 ? [0, 1] : floors === 4 ? [0, 1, 2] : [1, 2, 3];
+  const per = Math.ceil(CADRE_ROLES.length / cadreFloors.length);
+  const slotCols = per === 3 ? [0, Math.floor((cols - 1) / 2), cols - 1] : [0, cols - 1];
+  const slot = {};
+  CADRE_ROLES.forEach((R, i) => { slot[cadreFloors[Math.floor(i / per)] + ":" + slotCols[i % per]] = R; });
+  let s = `<defs><linearGradient id="hqSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#27466a"/><stop offset="1" stop-color="#e9a86b"/></linearGradient>
+    <linearGradient id="hqGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <rect width="360" height="${VH}" fill="url(#hqSky)"/>${_E.skyline(P.hq * 7 + 3, gy - 4, "#3b4f66", 0.18, 80)}<rect y="${gy}" width="360" height="${VH - gy}" fill="#55606a"/><rect y="${gy}" width="360" height="3" fill="#7d8790"/>`;
+  // bina gövdesi
+  s += `<rect x="${x0 - 4}" y="${topY - 6}" width="${W + 8}" height="7" fill="${trim}"/><rect x="${x0}" y="${topY}" width="${W}" height="${gy - topY}" fill="${facade}"/>`;
+  if (tier === 3) s += `<rect x="${x0}" y="${topY}" width="${W}" height="${gy - topY - lobby}" fill="url(#hqGlass)"/>`;
+  s += `<rect x="${x0}" y="${topY}" width="5" height="${gy - topY}" fill="${P.color}"/><rect x="${x0 + W - 5}" y="${topY}" width="5" height="${gy - topY}" fill="${P.color}"/>`;
+  for (let f = 0; f < floors; f++) {
+    const y = gy - lobby - (f + 1) * fh + 4;
+    s += `<rect x="${x0}" y="${y + wh + 2}" width="${W}" height="1.6" fill="${trim}"/>`;
+    if (f === floors - 1) {
+      // genel başkanın odası
+      const lw = 58, lx = 180 - lw / 2;
+      s += `<g class="hq-w hq-lead" data-a="hqLead"><title>${esc(L.name)} · Genel Başkan</title><rect x="${lx}" y="${y - 2}" width="${lw}" height="${wh + 4}" rx="1.5" fill="#ffe7a8"/><g transform="translate(${180 - 10.5} ${y - 1})">${renderAvatar(L.look, { crop: "head", w: 21, h: 21, bg: "#ffe7a8", mood: huzur >= 50 ? undefined : "dusunceli" })}</g><rect x="${lx + 4}" y="${y + wh - 1}" width="${lw - 8}" height="3" fill="#7a5233"/><rect x="${lx + 6}" y="${y + 1}" width="1.2" height="10" fill="#ddd"/><path d="M${lx + 7.2} ${y + 1.5} h8 v5 h-8z" fill="${P.color}"/></g>`;
+      for (let c = 0; c < cols; c++) { const x = wx(c); if (x + ww < 180 - lw / 2 - 2 || x > 180 + lw / 2 + 2) s += `<rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${r() < 0.5 ? "#ffd98a" : "#5f7387"}"/>`; }
+      continue;
+    }
+    for (let c = 0; c < cols; c++) {
+      const x = wx(c), R = slot[f + ":" + c];
+      if (!R) { s += `<rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${r() < 0.42 ? "#ffd98a" : "#5f7387"}"/>`; continue; }
+      const cd = S.cadres[R.id], loy = cd.loy, light = loy >= 6 ? "#ffe7a8" : loy >= 4 ? "#ffc46b" : "#ff8f7a";
+      s += `<g class="hq-w" data-a="hqCadre" data-r="${R.id}"><title>${esc(R.name)}: ${esc(cd.name)}</title><rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${light}"/><g transform="translate(${x + ww / 2 - 8.5} ${y + 0.5})">${renderAvatar(cd.look, { crop: "head", w: 17, h: 17, bg: light, mood: loy < 4 ? "kizgin" : undefined })}</g>${cd.amb >= 7 ? `<g transform="translate(${x + ww - 1} ${y})"><circle r="4.2" fill="#e5484d" stroke="#fff" stroke-width="1"/><rect x="-.7" y="-2.6" width="1.4" height="3.2" fill="#fff"/><circle cy="1.8" r=".75" fill="#fff"/></g>` : ""}</g>`;
+    }
+  }
+  // giriş katı, tabela ve çatı
+  const ly = gy - lobby;
+  s += `<rect x="${x0}" y="${ly}" width="${W}" height="${lobby}" fill="${shade(facade, -0.08)}"/><rect x="${180 - 18}" y="${ly + 8}" width="36" height="${lobby - 8}" fill="#2b3a48"/><rect x="${180 - 0.6}" y="${ly + 8}" width="1.2" height="${lobby - 8}" fill="#8aa0b4"/>
+    <path d="M${180 - 30} ${ly + 8} h60 l-5 -6 h-50z" fill="${P.color}"/><rect x="${180 - 40}" y="${ly - 1}" width="80" height="9" rx="1" fill="#1d2b36"/><text x="180" y="${ly + 6}" text-anchor="middle" font-size="6.4" font-weight="800" fill="#fff" font-family="Barlow Condensed" letter-spacing="1.2">${esc(P.short)} GENEL MERKEZİ</text>
+    <rect x="${180 - 30}" y="${gy}" width="60" height="3" fill="#9aa3ab"/><rect x="${180 - 36}" y="${gy + 3}" width="72" height="3" fill="#8a939b"/>`;
+  s += `<g transform="translate(${180 - 15} ${topY - 34})">${renderLogo(P, 30)}</g><rect x="${180 - 1}" y="${topY - 6}" width="2" height="2" fill="#555"/>`;
+  s += _E.pflag(x0 + 8, topY - 36, P.color, P.c2 || "#fff", 0.95) + _E.trflag(x0 + W - 42, topY - 36, 0.95);
+  if (tier >= 2) s += `<g transform="translate(${x0 + W + 4} ${topY + 10})"><rect width="22" height="${Math.min(70, gy - topY - lobby - 16)}" fill="${P.color}"/><g transform="translate(2 4)">${renderLogo(P, 18)}</g></g>`;
+  // önde destekçiler; huzur bozuksa pankartlar
+  const crowdN = clamp(Math.round(Math.log10(Math.max(10, S.members)) * 3 - 6), 2, 14);
+  const fr = mulberry(19 + crowdN);
+  for (let i = 0; i < crowdN; i++) { const left = i % 2 === 0, x = left ? x0 - 12 - (i >> 1) * 10 - fr() * 4 : x0 + W + 12 + (i >> 1) * 10 + fr() * 4; if (x < 8 || x > 352) continue; s += _fig(x, gy + 15 - fr() * 3, 1, i % 3 === 0 ? P.color : ["#4a5560", "#6b5b95", "#2f6fb0", "#c2457a"][i % 4]); }
+  if (huzur < 40) s += _E.sign(x0 - 22, gy - 4, "İSTİFA", "#fff", "#b2222b", -6, 0, 0) + _E.sign(x0 + W + 24, gy - 2, "KURULTAY!", "#fff", "#b2222b", 5, 0, 1);
+  else s += _E.pflag(x0 - 34, gy - 26, P.color, P.c2 || "#fff", 0.7) + _E.pflag(x0 + W + 20, gy - 26, P.color, P.c2 || "#fff", 0.7);
+  return `<svg class="hq-svg${sceneAnimOn() ? " anim" : ""}" viewBox="0 0 360 ${VH}" role="img" aria-label="${esc(P.short)} genel merkez binası">${s}</svg>`;
+}
+function hqHTML() {
+  const P = PL(), tier = hqTier();
+  return `<div class="hq"><div class="hq-pic">${hqSVG()}<span class="hq-tag">${HQ_TIER_NAME[tier - 1]} · ${esc(PROVS[P.hq].name)}</span></div>
+  <div class="hq-legend"><span><i style="background:#ffe7a8"></i>Sadık</span><span><i style="background:#ffc46b"></i>Kararsız</span><span><i style="background:#ff8f7a"></i>Küskün</span><span><i class="amb">!</i>Hırslı</span><span class="muted">Pencereye dokun</span></div></div>`;
+}
 function partyMgmtHTML() {
   ensureParty();
   const P = PL(), L = P.leader, dv = Math.round(S.dissent);
@@ -424,9 +544,10 @@ function partyMgmtHTML() {
   let h = `<div class="card"><h3>${icon("users")} Parti yönetimi</h3>
   <div class="kv"><div><div class="k">Parti içi huzur</div><div class="v" style="color:${col}">%${huzur}</div><div class="k">${dissentLabel()}</div></div><div><div class="k">Olağan kurultay</div><div class="v sm">${fmtDate(S.nextKurultay.y, S.nextKurultay.m)}</div></div><div><div class="k">Lider sağlığı</div><div class="v sm" style="color:${L.hp >= 60 ? "var(--up)" : L.hp >= 35 ? "var(--warn)" : "var(--down)"}">${hpLabel(L.hp)}</div></div></div>
   <div class="huzur"><i style="width:${huzur}%;background:${col}"></i></div>
+  ${hqHTML()}
   <p class="muted" style="font-size:14px;margin:8px 0 6px">Yetenekli kadrolar eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar huzuru bozar; huzur çok düşerse olağanüstü kurultay kapıya dayanır.</p>
   <div class="cadres">${CADRE_ROLES.map((R) => { const c = S.cadres[R.id], loy = Math.round(c.loy); const cool = S.turn - c.rew < 6;
-    return `<div class="cadre"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 44, h: 44, bg: P.color })}</span><div class="mp-n"><small>${R.name}</small><b>${esc(c.name)}${c.amb >= 7 ? ` <span class="tag-amb">Hırslı</span>` : ""}</b><small>Yetenek ${pips(c.skill)} Sadakat <span class="loyb"><i style="width:${loy * 10}%;background:${loy >= 6 ? "var(--up)" : loy >= 4 ? "var(--warn)" : "var(--down)"}"></i></span></small></div>
+    return `<div class="cadre" id="cd-${R.id}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 44, h: 44, bg: P.color })}</span><div class="mp-n"><small>${R.name}</small><b>${esc(c.name)}${c.amb >= 7 ? ` <span class="tag-amb">Hırslı</span>` : ""}</b><small>Yetenek ${pips(c.skill)} Sadakat <span class="loyb"><i style="width:${loy * 10}%;background:${loy >= 6 ? "var(--up)" : loy >= 4 ? "var(--warn)" : "var(--down)"}"></i></span></small></div>
     <div class="cd-act"><button class="btn small ${cool || S.money < 1.5 ? "off" : ""}" data-a="cdRew" data-r="${R.id}" title="${fmtMoney(1.5)}, sadakat +2">Ödüllendir</button><button class="btn small ghost ${S.ap >= 1 ? "" : "off"}" data-a="cdChg" data-r="${R.id}">Değiştir</button></div></div>`; }).join("")}</div>
   <button class="btn ghost wide" data-a="handover" style="margin-top:10px">${icon("crown", 16)} Genel başkanlığı devret</button></div>`;
   return h;
@@ -435,6 +556,8 @@ function partyClick(a, b) {
   if (a === "cdRew") { rewardCadre(b.dataset.r); return true; }
   if (a === "cdChg") { if (S.ap < 1) { toast("Eylem puanın kalmadı.", "bad"); SFX.bad(); return true; } openCadreModal(b.dataset.r); return true; }
   if (a === "handover") { openSuccession("istek"); return true; }
+  if (a === "hqCadre") { const el = document.getElementById("cd-" + b.dataset.r); if (el) { SFX.click(); el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } return true; }
+  if (a === "hqLead") { SFX.click(); const el = document.querySelector(".leader-card"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); return true; }
   if (a === "songStudio") { openSongStudio(); return true; }
   if (a === "songPlay") { if (MUSIC.playing) stopSong(); else if (!SFX.on) toast("Ses kapalı. Menüden açabilirsin.", "bad"); else playSong(PL().song, { vol: 0.45 }); return true; }
   return false;

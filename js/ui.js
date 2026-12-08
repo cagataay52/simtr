@@ -698,9 +698,16 @@ function showEvent() {
       scr.insertAdjacentHTML("beforeend", r.html); scr.classList.add("decided");
       root.querySelector(".tv-cam").innerHTML = cam(r.mood);
       if (r.mood === "mutlu") SFX.good(); else if (r.mood === "uzgun") SFX.bad(); else SFX.click();
+      // ardından başka bir pencere açılacaksa (aday listesi, kurultay…) kısa bekle
+      const next = !!(S.kurNow || S.successionNow || UI.after);
       let tm = 0;
-      const finish = () => { if (root.dataset.fin) return; root.dataset.fin = "1"; clearTimeout(tm); closeModal(); after(); };
-      tm = setTimeout(finish, 3400);
+      const finish = () => {
+        if (root.dataset.fin) return;
+        root.dataset.fin = "1"; clearTimeout(tm);
+        if (!root.isConnected) return; // bu arada başka bir pencere açıldıysa ona dokunma
+        closeModal(); after();
+      };
+      tm = setTimeout(finish, next ? 1300 : 3400);
       setTimeout(() => root.parentElement.addEventListener("click", finish), 200);
     }));
   }, false);

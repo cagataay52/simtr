@@ -117,5 +117,5 @@ const VIEW_IO = typeof IntersectionObserver === "function" ? new IntersectionObs
 function watchOffscreen(root) {
   if (!VIEW_IO || !root) return;
   VIEW_IO.disconnect();
-  root.querySelectorAll(".scene.anim, .lcard").forEach((el) => VIEW_IO.observe(el));
+  root.querySelectorAll(".scene.anim, .lcard, .hq-svg").forEach((el) => VIEW_IO.observe(el));
 }
