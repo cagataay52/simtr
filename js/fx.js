@@ -119,3 +119,36 @@ function watchOffscreen(root) {
   VIEW_IO.disconnect();
   root.querySelectorAll(".scene.anim, .lcard, .hq-svg").forEach((el) => VIEW_IO.observe(el));
 }
+
+/* ---------- Ay geçişi: duvar takviminden eski ayın yaprağı koparılır ---------- */
+function calPage(y, m, cls) {
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  let g = "";
+  for (let i = 0; i < 42; i++) { const d = i - first + 1; g += d >= 1 && d <= days ? `<i class="d${i % 7 === 6 ? " su" : ""}"></i>` : "<i></i>"; }
+  return `<div class="mf-page ${cls}"><b>${MONTHS[m]}</b><span>${y}</span><div class="mf-grid">${g}</div></div>`;
+}
+function ripSound() {
+  if (!SFX.on) return; SFX.init(); const c = SFX.ctx; if (!c) return;
+  try {
+    const t = c.currentTime + 0.2, src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = noiseBuf(c); f.type = "bandpass"; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(2600, t); f.frequency.exponentialRampToValueAtTime(800, t + 0.22);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start(t); src.stop(t + 0.28);
+  } catch (e) {}
+}
+/* süre ~1,1 sn; sonraki pencere (ay sonu özeti, olay) MONTH_FLIP_MS sonra açılır */
+const MONTH_FLIP_MS = 900;
+function monthFlip(from, to) {
+  const st = document.querySelector("#scr-game .stage");
+  if (!st || fxReduced()) return false;
+  st.querySelector(".mflip")?.remove();
+  const d = document.createElement("div");
+  d.className = "mflip";
+  d.setAttribute("aria-hidden", "true");
+  d.innerHTML = `<div class="mf-cal"><div class="mf-top"><i></i><i></i></div><div class="mf-stack">${calPage(to.y, to.m, "next")}${calPage(from.y, from.m, "old")}</div></div>`;
+  st.appendChild(d);
+  ripSound();
+  setTimeout(() => d.remove(), 1250);
+  return true;
+}

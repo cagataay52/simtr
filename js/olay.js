@@ -136,7 +136,7 @@ const EV_ART = {
     ${_fig(160, 48, 1.5, shade(o.rc, -0.3))}<g transform="translate(169 22) rotate(-24)"><path d="M0 0 L16 -6 V10z" fill="#e9e9e9"/><rect x="-4" y="-1.5" width="5" height="5" fill="#bbb"/></g><g class="e-blink"><path d="M190 12 q6 4 0 10 M196 8 q10 8 0 18" stroke="#fff" stroke-width="1.6" fill="none"/></g>
     ${_E.crowd(23, 36, 292, 104, 4)}${_E.pflag(64, 58, o.rc)}${_E.pflag(240, 60, o.rc)}`,
   reklam: (g, o) => `${_E.bg(g, "#2c3e57", "#a0b6cc")}${_E.skyline(37, 96, "#566b82", 0.2, 40)}<rect x="120" y="60" width="5" height="44" fill="#555"/><rect x="196" y="60" width="5" height="44" fill="#555"/>
-    <rect x="78" y="12" width="166" height="54" fill="#fff"/><rect x="82" y="16" width="158" height="46" fill="${o.rc}"/><text x="${o.txt ? 161 : 140}" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Barlow Condensed" letter-spacing="1">${esc(o.txt || "?")}</text>
+    <rect x="78" y="12" width="166" height="54" fill="#fff"/><rect x="82" y="16" width="158" height="46" fill="${o.rc}"/><text x="${o.txt ? 161 : 140}" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="#fff" font-family="Barlow Condensed" letter-spacing="1"${o.txt && o.txt.length > 15 ? ` textLength="146" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(o.txt || "?")}</text>
     <path d="M78 66 l-8 8 M244 66 l8 8" stroke="#888" stroke-width="2"/><g class="e-blink"><circle cx="96" cy="70" r="2.6" fill="#ffd76a"/><circle cx="224" cy="70" r="2.6" fill="#ffd76a"/></g>${_E.ground(104, "#3a4552")}`,
   kultur: (g, o) => `${_E.bg(g, "#120c22", "#3c2468")}<g class="e-sweep" style="transform-origin:90px -6px"><path d="M90 -6 L64 96 H118z" fill="#ffd23f" opacity=".14"/></g><g class="e-sweep" style="transform-origin:230px -6px;animation-delay:-2s"><path d="M230 -6 L202 96 H258z" fill="#7fd1ff" opacity=".14"/></g>
     <rect x="60" y="6" width="200" height="6" fill="#444"/><rect x="60" y="6" width="5" height="70" fill="#444"/><rect x="255" y="6" width="5" height="70" fill="#444"/><rect x="70" y="70" width="180" height="10" fill="#2b2b2b"/>
@@ -199,6 +199,28 @@ const EV_ART = {
     <g class="e-bob"><g transform="translate(0 -60) rotate(-6)"><rect x="-10" y="-7" width="20" height="13" fill="#e9d9b5"/><path d="M-10 -7 l10 7 l10 -7" stroke="#b8a37a" stroke-width="1" fill="none"/></g></g></g>
     <g transform="translate(232 30)"><rect x="0" y="0" width="64" height="44" rx="3" fill="#0f1c27" opacity=".85"/>${[[o.pc, 30], [o.rc || "#9aa6b0", 22], ["#9aa6b0", 12]].map(([c, w], i) => `<rect x="6" y="${8 + i * 12}" width="${w + 20}" height="7" rx="2" fill="${c}"/>`).join("")}</g>
     ${_E.crowd(87, 0, 110, 116, 2)}${_E.crowd(88, 214, 320, 116, 2)}${_E.ground(110, "#15212f")}`,
+  /* kapı kapı: mahallede gönüllüler */
+  kapi: (g, o) => `${_E.bg(g, "#86b2d3", "#dce9f1")}${_E.sun(286, 20, 8, "#fff3c4")}
+    <rect x="14" y="24" width="96" height="80" fill="#e3d7c3"/><rect x="10" y="20" width="104" height="6" fill="#cbbda5"/>${_win(22, 32, 5, 4, 18, 15, 10, 9, 0.25, 77)}<rect x="52" y="86" width="18" height="18" fill="#6a4a32"/>
+    <path d="M126 54 L166 30 L206 54z" fill="#b5523b"/><rect x="132" y="54" width="68" height="50" fill="#f0e6d6"/><rect x="140" y="62" width="14" height="12" fill="#bfe3f5"/><rect x="178" y="62" width="14" height="12" fill="#bfe3f5"/><rect x="156" y="80" width="16" height="24" fill="#1d1712"/><rect x="171" y="80" width="5" height="24" fill="#2f6fb0" transform="skewY(8)" transform-origin="171 80"/>
+    <path d="M214 58 L250 36 L286 58z" fill="#9c4a36"/><rect x="220" y="58" width="60" height="46" fill="#e9dcc6"/><rect x="228" y="66" width="12" height="11" fill="#bfe3f5"/><rect x="260" y="66" width="12" height="11" fill="#bfe3f5"/><rect x="243" y="82" width="14" height="22" fill="#3ba776"/>
+    ${_fig(166, 102, 1.25, "#6b5b95", "#e2b48c", "#5a3a22")}${_fig(144, 106, 1.5, o.pc)}<rect x="150" y="84" width="9" height="11" rx="1" fill="#fff" transform="rotate(-12 154 90)"/><rect x="151" y="87" width="6" height="2" fill="${o.pc}" transform="rotate(-12 154 90)"/>
+    ${_fig(88, 106, 1.35, o.pc, "#c99572", "#2b1a10")}<rect x="93" y="88" width="8" height="10" rx="1" fill="#f4efe4"/>
+    <g transform="translate(176 66)"><rect x="-12" y="-9" width="24" height="13" rx="6.5" fill="#fff"/><path d="M-3 3 l-3 6 l7 -5z" fill="#fff"/>${[-5, 0, 5].map((x) => `<circle cx="${x}" cy="-2.5" r="1.6" fill="#555"/>`).join("")}</g>
+    <rect x="0" y="104" width="320" height="6" fill="#b9c0c6"/>${_E.ground(110, "#5b656e")}`,
+  /* il başkanlığı: kat sayısı teşkilat seviyesiyle büyür */
+  ilbina: (g, o) => {
+    const sign = `${o.short} ${o.txt || ""} İL BAŞKANLIĞI`, lv = o.lv || 0, fl = lv ? lv + 1 : 1, w = lv ? 100 + lv * 6 : 70, x0 = 160 - w / 2, top = 104 - fl * 13 - (lv ? 12 : 8);
+    let s = `${_E.bg(g, "#41678a", "#c0d3e2")}${_E.skyline(91, 96, "#5d7a95", 0.2, 40)}`;
+    if (!lv) return s + `<rect x="${x0}" y="${top}" width="${w}" height="${104 - top}" fill="#d8cdb9"/><rect x="${x0 + 8}" y="${top + 10}" width="${w - 16}" height="${104 - top - 10}" fill="#2b3640"/><rect x="${x0 + 12}" y="${top + 14}" width="${w - 24}" height="18" fill="#3f5060"/>
+      <g transform="rotate(-8 160 ${top + 30})"><rect x="132" y="${top + 22}" width="56" height="16" fill="#fff6d6" stroke="#c8102e" stroke-width="1.5"/><text x="160" y="${top + 34}" text-anchor="middle" font-size="10" font-weight="800" fill="#c8102e" font-family="Barlow Condensed" letter-spacing="1">KİRALIK</text></g>${_E.ground(104, "#4b5966")}`;
+    s += `<rect x="${x0}" y="${top}" width="${w}" height="${104 - top}" fill="#efe8dc"/><rect x="${x0 - 3}" y="${top - 3}" width="${w + 6}" height="4" fill="#cfc6b6"/>`;
+    for (let f = 0; f < fl; f++) s += _win(x0 + 8, top + 6 + f * 13, Math.floor((w - 10) / 14), 1, 14, 0, 8, 8, 0.45, 31 + f);
+    s += `<rect x="${x0 + 6}" y="${104 - 21}" width="${w - 12}" height="9" fill="${o.pc}"/><text x="160" y="${104 - 14.6}" text-anchor="middle" font-size="6.6" font-weight="800" fill="#fff" font-family="Barlow Condensed" letter-spacing=".6"${sign.length * 3.4 > w - 18 ? ` textLength="${w - 18}" lengthAdjust="spacingAndGlyphs"` : ""}>${esc(sign)}</text><rect x="152" y="${104 - 11}" width="16" height="11" fill="#2b2117"/>`;
+    s += `${_E.pflag(x0 + 10, top - 30, o.pc, "#fff", 0.9)}${_E.trflag(x0 + w - 36, top - 30, 0.9)}${_fig(132, 106, 1.2, "#4a5560")}${_fig(190, 106, 1.25, o.pc)}`;
+    if (o.build) s += `<g stroke="#e0a526" stroke-width="1.4" fill="none">${Array.from({ length: Math.ceil(w / 16) + 1 }, (_, i) => `<path d="M${x0 - 4 + i * 16} ${top - 16} V${top + 14}"/>`).join("")}<path d="M${x0 - 4} ${top - 8} H${x0 + w + 4} M${x0 - 4} ${top + 6} H${x0 + w + 4}"/></g><path d="M${x0 + w + 18} 104 V${top - 30} H${x0 + w - 40}" stroke="#e0a526" stroke-width="2.4" fill="none"/><path d="M${x0 + w - 30} ${top - 30} V${top - 18}" stroke="#555" stroke-width=".8"/><rect x="${x0 + w - 34}" y="${top - 18}" width="8" height="5" fill="#8a96a0"/>`;
+    return s + _E.ground(104, "#4b5966");
+  },
   futbol: null,
 };
 EV_ART.futbol = EV_ART.stadyum;
@@ -288,4 +310,12 @@ function newsArt(n) {
   if (th === "meclis" || th === "diplomasi") ex.rc = "#2f6fb0";
   if (th === "basin") ex.pc = "#4a5560";
   return sceneArt(th, ex);
+}
+/* il dosyası kampanya kartlarının çizimleri */
+function provActArt(a, id) {
+  const P = PL(), ps = S.prov[id], nm = PROVS[id].name.toLocaleUpperCase("tr-TR");
+  if (a === "rally") return sceneArt("miting", { rc: P.color, txt: P.short });
+  if (a === "door") return sceneArt("kapi");
+  if (a === "ad") return sceneArt("reklam", { rc: P.color, txt: `${P.short} · ${nm}` });
+  return sceneArt("ilbina", { lv: Math.min(5, ps.off + (ps.offP ? 1 : 0)), build: !!ps.offP, txt: nm });
 }

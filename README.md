@@ -121,6 +121,22 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   çizimli kartlar olarak durur; maliyet ve bekleme süresi kartın üstünde, imza kartında 100.000'e kalan yol.
 - **Haber:** Sandık Gazetesi manşeti fotoğraflı ana haber ve iki yan haberle çıkar; altta aylara göre
   gruplanan, renkli türleri olan gündem akışı ve başlık süzgeçleri (Meclis, Parti, Seçim, Ekonomi, Rakipler).
+- **Seçim gecesi finali:** sayım sırasında "sandıkların %63'ü açıldı" sayacı ve açılan il sayısı. Kazanınca
+  genel merkez balkonunda kollarını kaldırmış lider, bayraklı kalabalık, havai fişek ve konfeti; kaybedince
+  zafer gecesi için hazırlanmış ama boş kalan salon: devrik sandalyeler, sönmüş balonlar, camda yağmur ve
+  televizyonda kazanan. Yarışmadığın seçimde kazananın balkonu görünür.
+- **Parti rengi:** ana düğmeler, seçili sekme, üst çubuğun alt çizgisi ve kart başlıklarındaki simgeler parti
+  renginde (çok koyu ya da çok açık renkler temaya göre okunur hâle getirilir). Seçime üç ay ve daha az
+  kala haritanın üstünde parti rengi, beyaz ve al flamalar sallanır; üst çubukta geri sayım rozeti yanar.
+- **Ay geçişi:** ay bitince duvar takviminden eski ayın yaprağı koparılıp düşer, altından yeni ay çıkar.
+- **Başarımlar vitrini:** cam dolapta raflar; madalyalar, kupalar, şehir anahtarları, tokmak, ferman,
+  cumhurbaşkanlığı yıldızı. Kazanılanlar renkli ve parlar, diğerleri gölge olarak durur; dokununca altın
+  plakada açıklaması ve kazanıldığı tarih görünür.
+- **Haritada ilerleme:** kazanılan belediyelere parti bayrağı dikilir (yeni kazanılanlar dikilirken görünür),
+  teşkilatlı illerde teşkilat seviyesi kadar katlı il binası, genel merkezde bayraklı büyük bina durur.
+- **Liderin değişen görünüşü:** yaş ilerledikçe saç ve sakal ağarır; cumhurbaşkanı olunca koyu resmî takım ve
+  ay yıldızlı rozet; anket düşüşü, borç ya da parti içi huzursuzluk olan aylarda yüzünde yorgunluk okunur.
+  Parti sekmesindeki lider kartı bu değişimleri kısaca yazar.
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
 - **82 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
   aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar). Her olay haber kanalı ekranında kendi
@@ -165,12 +181,12 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/summary.js` | Ay sonu özeti ve ay bitir önizlemesi: ayın olaylarını toplar, manşet seçer, gelecek ayı tahmin eder |
 | `js/feel.js` | Mikro geri bildirim: sayan sayılar, uçan para, eylem puanı animasyonu, titreşim |
 | `js/prefs.js` | Görünüm ayarları: tema, yazı boyutu, renk körü desenleri |
-| `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
-| `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
+| `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava, ay geçişi takvimi; seçim şarkısı stüdyosu |
+| `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, başarımlar vitrini, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller, münazara stüdyosu, gazete ve gündem akışı |
 | `js/creator.js` | Karakter ve parti oluşturma |
-| `js/election.js` | Seçim gecesi ekranları |
+| `js/election.js` | Seçim gecesi ekranları, sandık sayacı, zafer balkonu ve boş salon sahneleri |
 | `js/avatar.js`, `js/flag.js`, `js/scene.js`, `js/map.js` | Çizim katmanları |
 
 Önceki sürüm `legacy/cumhuriyet-v6.1.html` içinde duruyor.

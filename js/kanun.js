@@ -225,7 +225,7 @@ function openBillStudio(lawId) {
       `<div class="deals">${DEALS.map((D) => { const used = k in st.tried && D.id in tried, ch = dealChance(k, D, law), money = D.id === "yatirim" && S.money < dealCost(k), off = used || S.ap < 1 || money;
         return `<button class="deal ${off ? "off" : ""} ${used ? (tried[D.id] ? "won" : "lost") : ""}" data-deal="${D.id}" ${off ? "disabled" : ""}><span class="di">${icon(D.ic, 18)}</span><span class="dt"><b>${D.name}</b><small>${used ? (tried[D.id] ? "Kabul edildi" : "Reddedildi") : money ? "Hazine yetmiyor" : D.sub(k)}</small></span><span class="dp">%${Math.round(ch * 100)}</span></button>`; }).join("")}</div>
       <p class="bp-ap">${icon("bolt", 14)} Her deneme 1 eylem · kalan ${S.ap}</p>`;
-    return `<div class="bp-card" style="--pc:${X.color}"><div class="bp-who"><span class="bp-ava">${renderAvatar(X.leader.look, { crop: "head", w: 64, h: 64, bg: X.color, mood })}</span>
+    return `<div class="bp-card" style="--pc:${X.color}"><div class="bp-who"><span class="bp-ava">${renderAvatar(leaderLook(X), { crop: "head", w: 64, h: 64, bg: X.color, mood })}</span>
       <div><b>${esc(X.leader.name)}</b><small>${esc(X.short)} · ${seatsOf(k)} sandalye · ${roleOf(k)} ${persTag(X)}</small><span class="vchip" style="--vc:${VOTE_COL[v]}">${VOTE_TXT[v]}</span></div></div>
       <div class="bp-say">${esc(said)}</div>${ideoBarsHTML(law, st, k)}${deals}</div>`;
   };
@@ -335,7 +335,7 @@ function kursuSVG(P) {
   return `<svg class="k-hall" viewBox="0 0 400 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="kwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a1e"/><stop offset="1" stop-color="#1c140e"/></linearGradient></defs>
     <rect width="400" height="250" fill="url(#kwall)"/><path d="M0 70 Q200 10 400 70" stroke="#7a5a3a" stroke-width="3" fill="none" opacity=".5"/>${dots.join("")}
     <rect x="120" y="190" width="160" height="60" fill="#5a3b24"/><rect x="120" y="190" width="160" height="6" fill="#7a5233"/></svg>
-    <div class="k-ava">${renderAvatar(P.leader.look, { w: 150, h: 172, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem } })}</div>
+    <div class="k-ava">${renderAvatar(leaderLook(P), { w: 150, h: 172, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem } })}</div>
     <svg class="k-pod" viewBox="0 0 160 90" aria-hidden="true"><path d="M78 6 L76 30 M82 6 L84 30" stroke="#222" stroke-width="2"/><circle cx="77" cy="6" r="3" fill="#333"/><circle cx="83" cy="6" r="3" fill="#333"/><path d="M14 26 H146 L136 90 H24z" fill="#6b4529"/><path d="M14 26 H146 V34 H14z" fill="#8a5d39"/><circle cx="80" cy="58" r="15" fill="#e30a17"/><circle cx="77" cy="58" r="8" fill="#fff"/><circle cx="79.5" cy="58" r="6.4" fill="#e30a17"/><path d="M86 54.5 l1.2 2.6 2.8 .2 -2.2 1.8 .8 2.7 -2.6 -1.6 -2.4 1.6 .7 -2.7 -2.1 -1.8 2.8 -.2z" fill="#fff"/></svg>`;
 }
 function openKursu(law, draft, bonus) {

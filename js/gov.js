@@ -209,7 +209,7 @@ function cabinetTableSVG() {
   return `<svg class="cab-svg" viewBox="0 0 360 214" role="img" aria-label="Kabine masası">
     <defs><clipPath id="cabclip"><circle cx="19" cy="19" r="18.5"/></clipPath><radialGradient id="cabw" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#9a6a42"/><stop offset="1" stop-color="#5c3b22"/></radialGradient><radialGradient id="cabf" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2a3b52"/><stop offset="1" stop-color="#0e1724"/></radialGradient></defs>
     <rect width="360" height="214" rx="12" fill="url(#cabf)"/><ellipse cx="${cx}" cy="${cy + 8}" rx="176" ry="94" fill="#8b1a2b" opacity=".35"/><ellipse cx="${cx}" cy="${cy + 8}" rx="170" ry="88" fill="none" stroke="#c9a14a" stroke-width="1" opacity=".35"/>
-    ${head(pres.x, pres.y, P.leader.look, P.color, "#f5c400", "mutlu")}
+    ${head(pres.x, pres.y, leaderLook(P), P.color, "#f5c400", "mutlu")}
     ${backs.map((o) => minister(o.m, o.i, "face")).join("")}
     <ellipse cx="${cx}" cy="${cy + 6}" rx="118" ry="48" fill="#3a2414"/><ellipse cx="${cx}" cy="${cy}" rx="118" ry="48" fill="url(#cabw)"/><ellipse cx="${cx}" cy="${cy}" rx="104" ry="40" fill="none" stroke="#c9a46a" stroke-width="1" opacity=".5"/>
     <g transform="translate(${cx} ${cy})"><circle r="17" fill="#e30a17"/><circle cx="-2" r="9" fill="#fff"/><circle cx="0.6" r="7.2" fill="#e30a17"/><path d="M8.6 0 l-5.2 1.8 3.2 -4.4 v5.4 l-3.2 -4.4z" fill="#fff"/></g>${props}

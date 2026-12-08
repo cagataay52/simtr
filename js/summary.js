@@ -86,7 +86,7 @@ function turnSummaryHTML(D) {
   const items = sumItems(D);
   const gapTxt = R.lead === "p" ? `Farkın ${nfTR1.format(R.gap * 100)} puan` : `${esc(party(R.lead).short)} ile fark ${nfTR1.format(R.gap * 100)}`;
   return `<div class="ts">
-  <div class="ts-paper"><div class="mast"><b>SANDIK GAZETESİ</b><span>${MONTHS[D.m]} ${D.y} · ay sonu</span></div><div class="ts-lead"><h2>${esc(sumHeadline(D))}</h2><figure>${renderAvatar(P.leader.look, { crop: "head", w: 74, h: 74, bg: P.color, mood: d >= 0.002 ? "mutlu" : d <= -0.002 ? "uzgun" : null })}<figcaption>${esc(P.leader.name)}</figcaption></figure></div></div>
+  <div class="ts-paper"><div class="mast"><b>SANDIK GAZETESİ</b><span>${MONTHS[D.m]} ${D.y} · ay sonu</span></div><div class="ts-lead"><h2>${esc(sumHeadline(D))}</h2><figure>${renderAvatar(leaderLook(P), { crop: "head", w: 74, h: 74, bg: P.color, mood: d >= 0.002 ? "mutlu" : d <= -0.002 ? "uzgun" : null })}<figcaption>${esc(P.leader.name)}</figcaption></figure></div></div>
   <div class="ts-stats">
     <div class="ts-stat"><small>Anket</small><div class="v num"><span class="n">${fmtPct(D.after)}</span> ${Math.abs(d) < 0.0005 ? `<em class="flat">= 0,0</em>` : `<em class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(d * 100))}</em>`}</div>${sumSpark()}</div>
     <div class="ts-stat"><small>Hazine</small><div class="v num"><span class="n">${fmtMoney(S.money)}</span></div><span class="ts-sub ${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(fin.net))} Mn bu ay</span></div>

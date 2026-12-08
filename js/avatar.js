@@ -92,9 +92,11 @@ function renderAvatar(look, opts = {}) {
   const g = FACE_GEOM[L.face] || FACE_GEOM.oval;
   const skin = SKIN_TONES[L.skin] || SKIN_TONES[1];
   const skinD = shade(skin, -0.16), skinDD = shade(skin, -0.3), skinL = shade(skin, 0.18);
-  const hairC = HAIR_COLORS[L.hairC] ?? HAIR_COLORS[1];
+  /* gray: yaşla ağaran saç (0–1) */
+  const hair0 = HAIR_COLORS[L.hairC] ?? HAIR_COLORS[1];
+  const hairC = L.gray ? mix(hair0, L.gray > 0.6 ? "#e2ded6" : "#a9a6a0", Math.min(1, L.gray * 1.1)) : hair0;
   const hairL = shade(hairC, 0.22), hairD = shade(hairC, -0.35);
-  const browC = L.hairC >= 6 ? shade(hairC, -0.25) : shade(hairC, -0.15);
+  const browC = L.hairC >= 6 || L.gray > 0.5 ? shade(hairC, -0.25) : shade(hairC, -0.15);
   const eyeC = EYE_COLORS[L.eyeC] ?? EYE_COLORS[0];
   const suit = SUIT_COLORS[L.suit] ?? SUIT_COLORS[0];
   const suitL = shade(suit, 0.14), suitD = shade(suit, -0.28);
@@ -173,6 +175,11 @@ function renderAvatar(look, opts = {}) {
     s += `<path d="M${ex - 9.6},${ey - 0.4} C${ex - 5},${top - 0.8} ${ex + 5},${top - 0.8} ${ex + 9.6},${ey - 0.4}" stroke="#2a1d17" stroke-width="1.7" fill="none" stroke-linecap="round"/>`;
     s += `<path d="M${ex - 7},${top - 3.2} C${ex - 3},${top - 5} ${ex + 3},${top - 5} ${ex + 7},${top - 3.2}" stroke="${skinDD}" stroke-width=".9" fill="none" opacity=".45"/>`;
   }
+  // yorgunluk: göz altı torbaları
+  if (L.tired) {
+    const op = (0.25 + L.tired * 0.35).toFixed(2);
+    for (const ex of [83, 117]) s += `<ellipse cx="${ex}" cy="116.5" rx="8" ry="3.2" fill="#6a4656" opacity="${(L.tired * 0.16).toFixed(2)}"/><path d="M${ex - 8},113.5 C${ex - 4},118.5 ${ex + 4},118.5 ${ex + 8},113.5" stroke="${skinDD}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="${op}"/>`;
+  }
   // kaşlar
   const bw = [2.1, 3, 4.3][L.brow ?? 1], mood = opts.mood;
   const BROWS = { mutlu: "M73,93 C77,88 85,87 92,90.5", uzgun: "M73,97.5 C78,96 86,92.5 92,89.5", kizgin: "M73,91.5 C79,92 86,94.5 92,98.5", saskin: "M73,91 C77,85.5 85,84.5 92,88", dusunceli: "M73,95 C77,93 85,93.5 92,96" };
@@ -239,6 +246,10 @@ function renderAvatar(look, opts = {}) {
   // gözlük
   s += glassesLayer(L.glasses);
 
+  // cumhurbaşkanlığı rozeti: altın çerçeveli al rozet, ay yıldız
+  if (L.badge === "cb" && L.outfit !== "gomlek") {
+    s += `<g transform="translate(64 204)"><circle r="7.2" fill="#d9a93a" stroke="#fff3c4" stroke-width=".8"/><circle r="5.6" fill="#c8102e"/><circle cx="-.6" r="3.4" fill="#fff"/><circle cx=".5" r="2.75" fill="#c8102e"/><path d="M3 -1.2 l.45 1 1.1 .1 -.85 .7 .3 1.05 -1-.55 -.95 .55 .25 -1.05 -.85 -.7 1.1 -.1z" fill="#fff"/></g>`;
+  }
   // rozet
   if (opts.pin && L.outfit !== "gomlek") {
     s += `<g transform="translate(136 204)"><circle r="6.2" fill="${opts.pin.c1}" stroke="#fff" stroke-width="1.3"/>${opts.pin.emblem && opts.pin.emblem !== "yok" ? `<g transform="translate(-4 -4) scale(.08)">${emblemSVG(opts.pin.emblem, opts.pin.c2 || "#fff")}</g>` : ""}</g>`;
@@ -312,4 +323,25 @@ function randomLook(gender, rand = Math.random) {
   L.shirt = r(3);
   L.age = 38 + r(28);
   return L;
+}
+
+/* liderin o anki görünüşü: yaş ilerledikçe saçlar ağarır; cumhurbaşkanıyken koyu resmî takım ve
+   ay yıldızlı rozet; oyuncunun lideri kriz aylarında (anket düşüşü, borç, parti içi huzursuzluk) yorgun görünür */
+function leaderLook(P) {
+  const L = P && P.leader, base = (L && L.look) || {};
+  if (!L || typeof S === "undefined" || !S || !S.parties) return base;
+  const age = L.age || base.age || 45, out = { ...base, age };
+  if ((base.hairC ?? 1) < 6 && age > 52) out.gray = Math.round(clamp((age - 52) / 24, 0, 0.9) * 20) / 20;
+  if (S.president === P.id) { out.badge = "cb"; if (out.outfit !== "gomlek") { out.suit = 1; out.shirt = 0; } }
+  if (P.id === "p") { const t = leaderStrain(); if (t) out.tired = t; }
+  return out;
+}
+function leaderStrain() {
+  const ps = S.polls || [], n = ps.length;
+  const dp = n > 1 ? (ps[n - 1].s.p - ps[n - 2].s.p) * 100 : 0;
+  let t = 0;
+  if (dp <= -0.4) t += Math.min(0.6, -dp * 0.4);
+  if (S.money < 0) t += 0.4;
+  if ((S.dissent || 0) > 55) t += (S.dissent - 55) / 60;
+  return t >= 0.3 ? Math.round(Math.min(1, t) * 10) / 10 : 0;
 }
