@@ -86,7 +86,7 @@ function turnSummaryHTML(D) {
   const items = sumItems(D);
   const gapTxt = R.lead === "p" ? `Farkın ${nfTR1.format(R.gap * 100)} puan` : `${esc(party(R.lead).short)} ile fark ${nfTR1.format(R.gap * 100)}`;
   return `<div class="ts">
-  <div class="ts-paper"><div class="mast"><b>SANDIK GAZETESİ</b><span>${MONTHS[D.m]} ${D.y} · ay sonu</span></div><h2>${esc(sumHeadline(D))}</h2></div>
+  <div class="ts-paper"><div class="mast"><b>SANDIK GAZETESİ</b><span>${MONTHS[D.m]} ${D.y} · ay sonu</span></div><div class="ts-lead"><h2>${esc(sumHeadline(D))}</h2><figure>${renderAvatar(P.leader.look, { crop: "head", w: 74, h: 74, bg: P.color, mood: d >= 0.002 ? "mutlu" : d <= -0.002 ? "uzgun" : null })}<figcaption>${esc(P.leader.name)}</figcaption></figure></div></div>
   <div class="ts-stats">
     <div class="ts-stat"><small>Anket</small><div class="v num"><span class="n">${fmtPct(D.after)}</span> ${Math.abs(d) < 0.0005 ? `<em class="flat">= 0,0</em>` : `<em class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(d * 100))}</em>`}</div>${sumSpark()}</div>
     <div class="ts-stat"><small>Hazine</small><div class="v num"><span class="n">${fmtMoney(S.money)}</span></div><span class="ts-sub ${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(fin.net))} Mn bu ay</span></div>
@@ -139,3 +139,60 @@ function turnToasts(D) {
   toast(`${fmtDate(S.date.y, S.date.m)} · Anket ${fmtPct(D.after)} (${D.after >= D.before ? "+" : ""}${nfTR1.format((D.after - D.before) * 100)})`, D.after >= D.before ? "ok" : "bad");
   D.ach.forEach((x) => toast(`Başarım: ${x}`, "ok"));
 }
+
+/* ---------- Ay bitir önizlemesi: eylem puanı kalmışken ayı bitirmeden önce ---------- */
+function forecastMonth() {
+  const fin = monthFin(true), inc = fin.aidat + fin.bagis + fin.hazine, out = fin.gider + fin.bakim;
+  let ad = typeof adBudget === "function" ? adBudget(inc, S.money + fin.net) : 0; // tanıtım ekibi bu ayın gelirinden pay alır
+  if (ad < 0.05) ad = 0;
+  const done = [];
+  for (const id of PLATES) {
+    const ps = S.prov[id];
+    for (const b of ps.builds) if (b.by === "p" && b.left <= 1) { const pr = projById(b.k); if (pr) done.push({ id, n: projName(pr, ps.done[pr.id] || 0), tier: pr.tier }); }
+    if (ps.offP && !ps.off) done.push({ id, n: "İl başkanlığı", tier: "parti" });
+  }
+  const alerts = typeof munAlerts === "function" ? myMuns().filter((id) => munAlerts(id).some((a) => a.lvl === "bad")).length : 0;
+  const el = monthsTo(S.nextPres) <= monthsTo(S.nextLocal) ? { n: "Genel seçim", d: S.nextPres } : { n: "Yerel seçim", d: S.nextLocal };
+  return { inc, out, ad, net: fin.net - ad, done, alerts, el: { n: el.n, m: monthsTo(el.d) - 1 } };
+}
+function eotPreviewHTML() {
+  const F = forecastMonth(), nx = S.date.m === 11 ? { y: S.date.y + 1, m: 0 } : { y: S.date.y, m: S.date.m + 1 };
+  const sg = (v) => (v >= 0 ? "+" : "−") + fmtMoney(Math.abs(v));
+  const items = [];
+  const shown = F.done.slice(0, 3);
+  for (const d of shown) items.push(`<li class="t-${d.tier}">${icon("crane", 16)}<span><b>${esc(PROVS[d.id].name)}</b> · ${esc(d.n)} açılacak</span></li>`);
+  if (F.done.length > 3) items.push(`<li>${icon("plus", 16)}<span>ve ${F.done.length - 3} yatırım daha</span></li>`);
+  if (F.alerts) items.push(`<li class="warn">${icon("office", 16)}<span>${F.alerts} belediye dikkat istiyor</span></li>`);
+  if (F.el.m >= 0 && F.el.m <= 2) items.push(`<li class="warn">${icon("ballot", 16)}<span>${F.el.m === 0 ? `${F.el.n} gelecek ay` : `${F.el.n}: ${F.el.m + 1} ay kaldı`}</span></li>`);
+  return `<header><div><small>Ay sonu önizlemesi</small><b>Sırada ${fmtDate(nx.y, nx.m)}</b></div><button class="x" data-eot="x" aria-label="Kapat">${icon("close", 18)}</button></header>
+  <div class="eot-ap"><span class="ap-dots">${Array.from({ length: S.apMax }, (_, i) => `<i class="${i < S.ap ? "on" : ""}"></i>`).join("")}</span><span>${S.ap ? `<b>${S.ap} eylem puanı</b> kullanılmadı; gelecek aya geçmez.` : "Bu ayın bütün eylemleri yapıldı."}</span></div>
+  <div class="eot-fin"><div><small>Gelir</small><b class="up">${sg(F.inc)}</b></div><div><small>Gider</small><b class="down">${sg(-F.out)}</b></div>${F.ad > 0 ? `<div><small>Reklam</small><b class="down">${sg(-F.ad)}</b></div>` : ""}</div>
+  <div class="eot-tot"><span>Ay sonunda hazine</span><b>≈ ${fmtMoney(S.money + F.net)}</b><em class="${F.net >= 0 ? "up" : "down"}">${sg(F.net)}</em></div>
+  ${items.length ? `<ul class="eot-list">${items.join("")}</ul>` : ""}
+  <footer><button class="btn ghost" data-eot="x">Geri dön</button><button class="btn primary" data-eot="go">${S.ap ? "Yine de bitir" : "Ayı bitir"} ${icon("chev", 16)}</button></footer>`;
+}
+function eotOpen() { return !!document.getElementById("eotPre"); }
+function showEotPreview() {
+  hideEotPreview(true);
+  const el = document.createElement("div");
+  el.id = "eotPre"; el.className = "eot-pre"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Ay sonu önizlemesi");
+  el.innerHTML = eotPreviewHTML();
+  document.querySelector("#scr-game .turnbar").appendChild(el);
+  $("#endTurn").classList.add("armed");
+  UI.warnedAP = true; clearTimeout(UI.warnT);
+  el.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-eot]"); if (!b) return;
+    if (b.dataset.eot === "go") { hideEotPreview(true); UI.warnedAP = true; onEndTurn(); }
+    else { SFX.click(); hideEotPreview(); }
+  });
+  buzz(18);
+}
+function hideEotPreview(keep) {
+  const el = document.getElementById("eotPre");
+  if (el) el.remove();
+  const b = document.getElementById("endTurn"); if (b) b.classList.remove("armed");
+  if (!keep) UI.warnedAP = false;
+}
+/* dışarı dokununca ya da Esc ile kapanır; "Ayı bitir" düğmesine ikinci basış ayı bitirir */
+document.addEventListener("pointerdown", (e) => { if (eotOpen() && !e.target.closest("#eotPre, #endTurn, #tbInfo")) hideEotPreview(); }, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && eotOpen()) hideEotPreview(); });

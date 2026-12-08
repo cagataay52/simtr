@@ -73,8 +73,10 @@ function bindGameUI() {
   $("#zoomOut").addEventListener("click", () => UI.map.zoom(1 / 1.5));
   $("#zoomReset").addEventListener("click", () => UI.map.reset());
   $("#endTurn").addEventListener("click", onEndTurn);
+  $("#tbInfo").addEventListener("click", () => { if (turnBusy) return; SFX.click(); if (eotOpen()) hideEotPreview(); else showEotPreview(); });
   $("#panel").addEventListener("click", onPanelClick);
   $("#panel").addEventListener("scroll", dtabStuck, { passive: true });
+  bindSwipe();
   $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; openSheet(); renderPanel(); });
   $("#menuBtn").addEventListener("click", openMenu);
   bindTut();
@@ -154,7 +156,8 @@ function renderHUD() {
   const dp = (last - prev) * 100;
   const nextEl = monthsTo(S.nextPres) <= monthsTo(S.nextLocal) ? { n: "Genel seçim", d: S.nextPres } : { n: "Yerel seçim", d: S.nextLocal };
   const mt = monthsTo(nextEl.d);
-  $("#hud-party").innerHTML = `<div class="ava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color })}</div><div><b>${esc(P.short)}</b><small>${esc(P.leader.name)}${S.president === "p" ? " · Cumhurbaşkanı" : ""}</small></div>`;
+  const mood = dp >= 0.25 ? "mutlu" : dp <= -0.25 ? "uzgun" : null;
+  $("#hud-party").innerHTML = `<div class="ava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color, mood })}</div><div><b>${esc(P.short)}</b><small>${esc(P.leader.name)}${S.president === "p" ? " · Cumhurbaşkanı" : ""}</small></div>`;
   const fin = S.fin;
   $("#hud-stats").innerHTML = `
     <div class="stat s-date" title="Tarih">${icon("calendar", 18)}<div><div class="v">${fmtDate(S.date.y, S.date.m)}</div><div class="l">${fxEnabled() ? `${weatherNow().name} · ` : ""}Tur ${S.turn + 1}</div></div></div>
@@ -227,6 +230,7 @@ function renderMap() {
   UI.map.setMarkers(mk);
   UI.map.setRails(railEdges(), sceneAnimOn());
   UI.map.setRelief(fxEnabled());
+  UI.map.setPatterns(mapPatterns());
   renderLegend();
 }
 function renderLegend() {
@@ -234,7 +238,7 @@ function renderLegend() {
   let h = "";
   if (UI.mode === "siyasi") {
     const ns = nationalShares();
-    h = `<div class="lg-t">İllerde önde olan parti</div><div class="lg-items">${S.parties.filter((p) => PLATES.some((id) => leaderOf(id).id === p.id)).map((p) => `<span><i style="background:${p.color}"></i>${esc(p.short)}</span>`).join("")}</div><div class="muted" style="margin-top:4px">Koyu renk: fark büyük</div>`;
+    h = `<div class="lg-t">İllerde önde olan parti</div><div class="lg-items">${S.parties.filter((p) => PLATES.some((id) => leaderOf(id).id === p.id)).map((p) => `<span>${patSwatch(p.id, p.color)}${esc(p.short)}</span>`).join("")}</div><div class="muted" style="margin-top:4px">Koyu renk: fark büyük</div>`;
   } else if (UI.mode === "destek") {
     h = `<div class="lg-t">${esc(PL().short)} oy oranı</div><div class="ramp" style="background:linear-gradient(90deg,${LAND},${PL().color})"></div><div class="ramp-l"><span>%0</span><span>%45+</span></div>`;
   } else if (UI.mode === "degisim") {
@@ -247,7 +251,7 @@ function renderLegend() {
   } else if (UI.mode === "belediye") {
     const cnt = {};
     for (const id of PLATES) cnt[S.prov[id].mayor] = (cnt[S.prov[id].mayor] || 0) + 1;
-    h = `<div class="lg-t">İl belediye başkanlıkları</div><div class="lg-items">${Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map((k) => `<span><i style="background:${party(k).color}"></i>${esc(party(k).short)} ${cnt[k]}</span>`).join("")}</div>${mayorCount() ? `<div class="muted" style="margin-top:5px"><span class="lg-al">!</span> Dikkat isteyen belediyelerimiz</div>` : ""}`;
+    h = `<div class="lg-t">İl belediye başkanlıkları</div><div class="lg-items">${Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map((k) => `<span>${patSwatch(k, party(k).color)}${esc(party(k).short)} ${cnt[k]}</span>`).join("")}</div>${mayorCount() ? `<div class="muted" style="margin-top:5px"><span class="lg-al">!</span> Dikkat isteyen belediyelerimiz</div>` : ""}`;
   } else if (UI.mode === "memnun") {
     h = `<div class="lg-t">Belediye memnuniyeti</div><div class="ramp" style="background:linear-gradient(90deg,${hapFill(25)},${hapFill(52)},${hapFill(80)})"></div><div class="ramp-l"><span>%25</span><span>%80+</span></div><div class="muted" style="margin-top:5px">Memnuniyeti düşük belediyeler seçimde el değiştirir.${mayorCount() ? ` <span class="lg-al">!</span> dikkat isteyen belediyelerimiz` : ""}</div>`;
   } else if (UI.mode === "teskilat") {
@@ -401,7 +405,7 @@ function dossierHTML(id) {
   const L = leaderOf(id);
   if (!DTABS.some(([k]) => k === UI.dtab)) UI.dtab = "kampanya";
   let h = `<div class="dossier-head">${renderCityScene(id)}<div class="dossier-title"><div><h2>${esc(st.name)}</h2><small>${REGIONS[st.reg]} Bölgesi · ${fmtPop(st.pop)}${st.metro ? " · Büyükşehir" : ""}</small></div><div class="plate"><i>TR</i><span>${String(id).padStart(2, "0")}</span></div></div></div>`;
-  h += `<div class="kv dkv"><div><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Belediye</div><div class="v" style="color:${mayor ? shade(mayor.color, 0.3) : "var(--muted)"}">${mayor ? esc(mayor.short) : "—"}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
+  h += `<div class="kv dkv"><div class="hl"><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Belediye</div><div class="v" style="color:${mayor ? shade(mayor.color, 0.3) : "var(--muted)"}">${mayor ? esc(mayor.short) : "—"}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
   h += dtabsHTML(id);
   if (UI.dtab === "yatirim") h += dosInvestHTML(id);
   else if (UI.dtab === "belediye") h += dosMunHTML(id);
@@ -429,15 +433,15 @@ function dosCampaignHTML(id) {
 }
 function dosInvestHTML(id) {
   const ps = S.prov[id];
-  let h = `<div class="card"><h3>${icon("crane")} Yatırımlar</h3>${provTagsHTML(id)}${ribbonCardHTML(id)}`;
+  let h = `<div class="card"><h3>${icon("crane")} Yatırımlar <span class="tier-key"><i class="t-parti"></i>Parti<i class="t-bel"></i>Belediye<i class="t-dev"></i>Devlet</span></h3>${provTagsHTML(id)}${ribbonCardHTML(id)}`;
   if (ps.builds.length) {
-    h += `<div class="builds">${ps.builds.map((b) => { const pr = PROJECTS.find((x) => x.id === b.k), by = party(b.by); return `<div class="build"><span class="bi">${icon(pr.icon, 18)}</span><div><b>${projName(pr, ps.done[pr.id] || 0)}</b> <span class="muted">· ${esc(by.short)}</span><div class="pb"><i style="width:${(((b.tot - b.left) / b.tot) * 100).toFixed(0)}%"></i></div></div><span class="muted nowrap">${b.left} ay</span></div>`; }).join("")}</div>`;
+    h += `<div class="builds">${ps.builds.map((b) => { const pr = PROJECTS.find((x) => x.id === b.k), by = party(b.by); return `<div class="build t-${pr.tier}"><span class="bi">${icon(pr.icon, 18)}</span><div><b>${projName(pr, ps.done[pr.id] || 0)}</b> <span class="muted">· ${esc(by.short)}</span><div class="pb"><i style="width:${(((b.tot - b.left) / b.tot) * 100).toFixed(0)}%"></i></div></div><span class="muted nowrap">${b.left} ay</span></div>`; }).join("")}</div>`;
   }
   const doneK = Object.keys(ps.done);
-  if (doneK.length) h += `<h4>Tamamlananlar</h4><div class="done-icons">${doneK.map((k) => { const pr = PROJECTS.find((x) => x.id === k); return `<span>${icon(pr.icon, 15)}${pr.repeat ? pr.name + (ps.done[k] > 1 ? " ×" + ps.done[k] : "") : projName(pr, ps.done[k] - 1) + (pr.lv && ps.done[k] > 1 ? ` <small>sv ${Math.min(ps.done[k], 3)}</small>` : "")}</span>`; }).join("")}</div>${synHTML(id)}`;
+  if (doneK.length) h += `<h4>Tamamlananlar</h4><div class="done-icons">${doneK.map((k) => { const pr = PROJECTS.find((x) => x.id === k); return `<span class="t-${pr.tier}">${icon(pr.icon, 15)}${pr.repeat ? pr.name + (ps.done[k] > 1 ? " ×" + ps.done[k] : "") : projName(pr, ps.done[k] - 1) + (pr.lv && ps.done[k] > 1 ? ` <small>sv ${Math.min(ps.done[k], 3)}</small>` : "")}</span>`; }).join("")}</div>${synHTML(id)}`;
   h += projGroup(id, "parti", "Parti projeleri", `Hazine ${fmtMoney(S.money)}`);
-  h += ps.mayor === "p" ? projGroup(id, "bel", "Belediye projeleri", `Bütçe ${fmtMoney(ps.bud)}`) : `<div class="proj-head"><b>Belediye projeleri</b></div><div class="lockline">${icon("lock", 16)}Bu ilin belediyesini kazanınca açılır.</div>`;
-  h += S.president === "p" ? projGroup(id, "dev", "Devlet yatırımları", `Bütçe ${fmtMoney(S.stateBud)}`) : inCoalition("p") ? projGroup(id, "dev", "Devlet yatırımları", `Bakanlık ${fmtMoney(S.minBud)}`) : `<div class="proj-head"><b>Devlet yatırımları</b></div><div class="lockline">${icon("lock", 16)}Cumhurbaşkanı ya da hükümet ortağı olunca açılır.</div>`;
+  h += ps.mayor === "p" ? projGroup(id, "bel", "Belediye projeleri", `Bütçe ${fmtMoney(ps.bud)}`) : `<div class="proj-head t-bel"><b>Belediye projeleri</b></div><div class="lockline">${icon("lock", 16)}Bu ilin belediyesini kazanınca açılır.</div>`;
+  h += S.president === "p" ? projGroup(id, "dev", "Devlet yatırımları", `Bütçe ${fmtMoney(S.stateBud)}`) : inCoalition("p") ? projGroup(id, "dev", "Devlet yatırımları", `Bakanlık ${fmtMoney(S.minBud)}`) : `<div class="proj-head t-dev"><b>Devlet yatırımları</b></div><div class="lockline">${icon("lock", 16)}Cumhurbaşkanı ya da hükümet ortağı olunca açılır.</div>`;
   return h + `</div>`;
 }
 function dosMunHTML(id) {
@@ -462,7 +466,7 @@ function actTile(a, ic, name, sub, ok) {
 }
 function projGroup(id, tier, title, budget) {
   const w = tier === "bel" ? S.prov[id].bud : tier === "dev" ? (S.president === "p" ? S.stateBud : S.minBud) : S.money;
-  return `<div class="proj-head"><b>${title}</b><span>${budget}</span></div>${projListHTML(id, tier, w)}`;
+  return `<div class="proj-head t-${tier}"><b>${title}</b><span>${budget}</span></div>${projListHTML(id, tier, w)}`;
 }
 
 function countryHTML() {
@@ -605,14 +609,39 @@ function onPanelClick(e) {
 
 /* ---------- Ay sonu ---------- */
 let turnBusy = false;
+/* dokunmatikte panelde sola/sağa kaydırınca ana sekme değişir */
+function swipeBlocked(el) {
+  for (let n = el; n && n.id !== "panel"; n = n.parentElement) {
+    if (n.matches("input, textarea, select, [data-noswipe]")) return true;
+    if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true;
+  }
+  return false;
+}
+function bindSwipe() {
+  const pn = $("#panel"); let t0 = null;
+  pn.addEventListener("touchstart", (e) => {
+    t0 = e.touches.length === 1 && !swipeBlocked(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now() } : null;
+  }, { passive: true });
+  pn.addEventListener("touchend", (e) => {
+    if (!t0 || turnBusy || document.querySelector(".modal-back")) return (t0 = null);
+    const c = e.changedTouches[0], dx = c.clientX - t0.x, dy = c.clientY - t0.y, dt = performance.now() - t0.t; t0 = null;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 650) return;
+    const i = TABS.findIndex(([k]) => k === UI.tab), j = i + (dx < 0 ? 1 : -1);
+    if (i < 0 || j < 0 || j >= TABS.length) { pn.animate([{ transform: `translateX(${dx < 0 ? -10 : 10}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" }); return; }
+    UI.tab = TABS[j][0]; SFX.click(); buzz(8); renderPanel(); pn.scrollTop = 0; tutEvent("tab:" + UI.tab);
+    if (sceneAnimOn()) pn.animate([{ transform: `translateX(${dx < 0 ? 36 : -36}px)`, opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }, { passive: true });
+  pn.addEventListener("touchcancel", () => (t0 = null), { passive: true });
+}
+
 function onEndTurn() {
   if (turnBusy) return;
   if (S.ap > 0 && !UI.warnedAP) {
-    UI.warnedAP = true;
-    toast(`Hâlâ ${S.ap} eylem puanın var. Yine de bitirmek için tekrar bas.`, "bad");
-    clearTimeout(UI.warnT); UI.warnT = setTimeout(() => (UI.warnedAP = false), 4000);
+    // kalan eylem puanı, tahmini gelir-gider, açılacak yatırımlar; ikinci basış ayı bitirir
+    SFX.click(); showEotPreview();
     return;
   }
+  hideEotPreview();
   UI.warnedAP = false; clearTimeout(UI.warnT);
   turnBusy = true;
   SFX.click();
@@ -641,7 +670,12 @@ function onEndTurn() {
 function showEvent() {
   const pe = S.pendingEvent; if (!pe) return;
   const v = eventView(pe);
-  openModal(`<div class="modal-hero"><div class="mi">${icon(v.icon, 34)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · ${v.follow ? "Gelişme" : "Gündem"}</small><h2>${esc(v.title)}</h2></div></div>
+  const P = PL(), tick = S.news.slice(0, 6).map((n) => esc(n.txt)).join(" <b>•</b> ");
+  openModal(`<div class="ev-tv"><div class="tv-screen"><div class="tv-ic">${icon(v.icon, 46)}</div>
+    <span class="tv-logo">SND<i>HABER</i></span><span class="tv-live"><i></i>${v.follow ? "GELİŞME" : "CANLI"}</span>
+    <span class="tv-cam">${renderAvatar(P.leader.look, { crop: "head", w: 62, h: 62, bg: P.color, mood: "dusunceli" })}</span>
+    <div class="tv-lower"><small>${fmtDate(S.date.y, S.date.m)} · ${v.follow ? "Gelişme" : "Son dakika"}</small><h2>${esc(v.title)}</h2></div></div>
+    ${tick ? `<div class="tv-ticker"><span>${tick} <b>•</b> ${tick}</span></div>` : ""}</div>
   <div class="modal-body"><p>${esc(v.text)}</p><div class="choices">${v.choices.map((c, i) => `<button class="choice" data-c="${i}"><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></button>`).join("")}</div></div>`, (root) => {
     root.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
       const msg = eventApply(pe, +b.dataset.c);
@@ -719,6 +753,9 @@ function openMenu() {
     <button class="choice" data-m="sound"><b>Ses: ${SFX.on ? "Açık" : "Kapalı"}</b><small>Efekt seslerini aç ya da kapat.</small></button>
     <button class="choice" data-m="fx"><b>Hava ve gece efektleri: ${fxEnabled() ? "Açık" : "Kapalı"}</b><small>Kar, yağmur, bulutlar ve gece şehir ışıkları.</small></button>
     <button class="choice" data-m="sum"><b>Ay sonu özeti: ${sumEnabled() ? "Açık" : "Kapalı"}</b><small>Her ayın sonunda gazete manşeti, anket, hazine ve ayın olayları tek ekranda.</small></button>
+    <button class="choice" data-m="theme"><b>Tema: ${themeName()}</b><small>Koyu, açık ya da cihazın ayarına uyan görünüm.</small></button>
+    <button class="choice" data-m="fs"><b>Yazı boyutu: ${fontName()}</b><small>Paneller, pencereler ve bildirimlerdeki yazıları büyütür.</small></button>
+    <button class="choice" data-m="pat"><b>Renk körü desenleri: ${patOn() ? "Açık" : "Kapalı"}</b><small>Haritada her partiye renkle birlikte ayrı bir desen verir.</small></button>
     ${canVibrate() ? `<button class="choice" data-m="vib"><b>Titreşim: ${vibOn() ? "Açık" : "Kapalı"}</b><small>Eylemlerde, hatalarda ve seçim sonuçlarında kısa titreşim.</small></button>` : ""}
     <button class="choice" data-m="help"><b>Nasıl oynanır?</b><small>Kurallar ve ipuçları</small></button>
     <button class="choice" data-m="title"><b>Ana menüye dön</b><small>Oyun kayıtlı kalır.</small></button>
@@ -730,6 +767,7 @@ function openMenu() {
       if (m === "sound") { SFX.on = !SFX.on; closeModal(); openMenu(); }
       if (m === "fx") { setFxEnabled(!fxEnabled()); renderHUD(); closeModal(); openMenu(); }
       if (m === "sum") { setSumEnabled(!sumEnabled()); closeModal(); openMenu(); }
+      if (m === "theme" || m === "fs" || m === "pat") { cyclePref(m); renderAll(); closeModal(); openMenu(); }
       if (m === "vib") { setVibOn(!vibOn()); buzz(20); closeModal(); openMenu(); }
       if (m === "help") { closeModal(); openHelp(); }
       if (m === "saves") { closeModal(); openSaves("game"); }

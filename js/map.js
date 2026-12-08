@@ -1,5 +1,17 @@
 /* SANDIK — SVG Türkiye haritası: katmanlar, kaydırma/yakınlaştırma, seçim, işaretler. */
 
+/* renk körü dostu desenler: parti sırasına göre (0 desensiz) */
+const PAT_INK = `stroke="#0b1a24" stroke-opacity=".34"`;
+const MAP_PATTERNS = [
+  { w: 6, d: "" },
+  { w: 6, r: 45, d: `<line x1="0" y1="0" x2="0" y2="6" ${PAT_INK} stroke-width="1.6"/>` },
+  { w: 6, d: `<circle cx="3" cy="3" r="1" fill="#0b1a24" fill-opacity=".36"/>` },
+  { w: 5, d: `<line x1="0" y1="2.5" x2="5" y2="2.5" ${PAT_INK} stroke-width="1.3"/>` },
+  { w: 7, r: 45, d: `<path d="M0,0 V7 M0,0 H7" ${PAT_INK} stroke-width="1.2" fill="none"/>` },
+  { w: 6, r: -45, d: `<line x1="0" y1="0" x2="0" y2="6" ${PAT_INK} stroke-width="1.6"/>` },
+  { w: 5, d: `<line x1="2.5" y1="0" x2="2.5" y2="5" ${PAT_INK} stroke-width="1.3"/>` },
+  { w: 7, d: `<rect x="1.5" y="1.5" width="4" height="4" fill="none" ${PAT_INK} stroke-width="1"/>` },
+];
 function createMap(host, opts = {}) {
   const G = TR_GEO, W = G.w, H = G.h, NS = "http://www.w3.org/2000/svg";
   const id = uid("map");
@@ -13,6 +25,7 @@ function createMap(host, opts = {}) {
       <linearGradient id="${id}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb3"/><stop offset="1" stop-color="#23688a"/></linearGradient>
       <linearGradient id="${id}shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
       <clipPath id="${id}land"><path d="${G.outline}"/></clipPath>
+      ${MAP_PATTERNS.map((pt, i) => `<pattern id="${id}pt${i}" width="${pt.w}" height="${pt.w}" patternUnits="userSpaceOnUse"${pt.r ? ` patternTransform="rotate(${pt.r})"` : ""}>${pt.d}</pattern>`).join("")}
       <radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient>
     </defs>
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}sea)"/>
@@ -24,6 +37,7 @@ function createMap(host, opts = {}) {
       <path class="coast" d="${G.outline}"/>
       <g class="pvs">${G.provinces.map((p) => `<path class="pv" data-id="${p.id}" d="${p.d}"/>`).join("")}</g>
       <image class="relief" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none" style="display:none"/>
+      <g class="pat" pointer-events="none"></g>
       <rect class="shine" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}shine)" clip-path="url(#${id}land)" pointer-events="none"/>
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
       <g class="rails" pointer-events="none"></g>
@@ -206,6 +220,15 @@ function createMap(host, opts = {}) {
     railG.innerHTML = s;
   }
   /* Gece şehir ışıkları ve kışın karlı iller */
+  const patG = svg.querySelector(".pat");
+  let patKey = "";
+  /* renk körü desenleri: { il: desen no } (0 = desensiz) */
+  function setPatterns(m) {
+    const key = m ? JSON.stringify(m) : "";
+    if (key === patKey) return;
+    patKey = key;
+    patG.innerHTML = m ? Object.keys(m).filter((pid) => m[pid] > 0 && pathById[pid]).map((pid) => `<path d="${pathById[pid].getAttribute("d")}" fill="url(#${id}pt${m[pid]})"/>`).join("") : "";
+  }
   const reliefEl = svg.querySelector(".relief");
   let reliefOn = false;
   function setRelief(on) {
@@ -303,7 +326,7 @@ function createMap(host, opts = {}) {
 
   apply();
   return {
-    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief,
+    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief, setPatterns,
     zoom(f) { zoomAt(W / 2, H / 2, f); },
     on(ev, f) { listeners[ev].push(f); },
     get view() { return view; },

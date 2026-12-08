@@ -39,10 +39,10 @@ const grossIncome = () => (S.fin ? S.fin.aidat + S.fin.bagis + S.fin.hazine : 8)
 const nextElectionIn = () => { const l = [S.nextLocal, S.nextPres].map(monthsTo).filter((m) => m >= 0); return l.length ? Math.min(...l) : 99; };
 const adElectionBoost = () => S.ad.secim && nextElectionIn() <= 4;
 /* bu ay harcanacak tutar (hazinede 2 milyon yedek kalır) */
-function adBudget() {
+function adBudget(gross = grossIncome(), money = S.money) {
   if (!S.ad || !S.ad.pct) return 0;
-  const want = (grossIncome() * S.ad.pct) / 100 * (adElectionBoost() ? 2 : 1);
-  return Math.max(0, Math.min(want, S.money - 2));
+  const want = (gross * S.ad.pct) / 100 * (adElectionBoost() ? 2 : 1);
+  return Math.max(0, Math.min(want, money - 2));
 }
 /* film eskidikçe etkisi azalır */
 function adFatigue() { const m = S.turn - S.ad.film.t0; return m <= 3 ? 1 : Math.max(0.55, 1 - (m - 3) * 0.05); }

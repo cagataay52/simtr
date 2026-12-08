@@ -103,7 +103,7 @@ function partialNat(provVotes, revealed) {
 function candCards(ids, nat, winner) {
   return ids.slice().sort((a, b) => (nat[b] || 0) - (nat[a] || 0)).map((k) => {
     const P = party(k);
-    return `<div class="cand ${k === winner ? "win" : ""}"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 64, h: 72 })}</div><div><div class="cn">${esc(P.leader.name)}</div><div class="cp">${esc(P.name)}</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cv">${fmtPct(nat[k] || 0)}</span></div><div class="cb"><i style="width:${((nat[k] || 0) * 100).toFixed(1)}%;background:${P.color}"></i></div></div></div>`;
+    return `<div class="cand ${k === winner ? "win" : ""}"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 64, h: 72, mood: winner ? (k === winner ? "mutlu" : k === "p" ? "uzgun" : null) : null })}</div><div><div class="cn">${esc(P.leader.name)}</div><div class="cp">${esc(P.name)}</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cv">${fmtPct(nat[k] || 0)}</span></div><div class="cb"><i style="width:${((nat[k] || 0) * 100).toFixed(1)}%;background:${P.color}"></i></div></div></div>`;
   }).join("");
 }
 
@@ -191,7 +191,7 @@ function banner(P, title, text) {
   $(".el-banner") && $(".el-banner").remove();
   const d = document.createElement("div");
   d.className = "el-banner";
-  d.innerHTML = `${P ? `<div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 120, h: 138 })}</div>` : ""}<h2>${esc(title)}</h2><p>${esc(text)}</p>`;
+  d.innerHTML = `${P ? `<div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 120, h: 138, mood: "mutlu" })}</div>` : ""}<h2>${esc(title)}</h2><p>${esc(text)}</p>`;
   $("#el-map").appendChild(d);
   d.addEventListener("click", () => d.remove());
 }

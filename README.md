@@ -21,7 +21,18 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   Telefonda eylemlerde ve seçim sonuçlarında kısa titreşim (menüden kapatılabilir).
 - **Ay sonu özeti:** her ayın sonunda gazete manşeti, anket (küçük grafikle), hazine, sıralama, biten
   yatırımlar (buradan açılış törenine gidilebilir), belediye raporu, reklam harcaması, Meclis oylaması,
-  başarımlar, gündem ve önümüzdeki ayın takvimi tek ekranda. Menüden kapatılabilir.
+  başarımlar, gündem ve önümüzdeki ayın takvimi tek ekranda. Menüden kapatılabilir. Eylem puanı kalmışken
+  "Ayı bitir"e basınca önce önizleme açılır: kullanılmayan eylemler, tahmini gelir-gider ve reklam, ay sonundaki
+  hazine, açılacak yatırımlar, dikkat isteyen belediyeler ve yaklaşan seçim. Alt çubuktaki tarihe dokunarak da
+  açılır; ikinci basış ayı bitirir.
+- **Görünüm:** yatırımlar katmanına göre renklenir (parti rengi, belediye yeşili, devlet kırmızısı). Liderler
+  duruma göre yüz ifadesi takınır (anket yükselince gülümser, seçim kaybında üzülür, gündemde düşünceli).
+  Gündem olayları haber kanalı çerçevesinde, canlı yayın etiketi ve kayan haber bandıyla gelir. Açılış ekranı
+  hareketlidir; kayıt yuvaları bayrak, lider, anket eğrisi ve makamla birer kart olarak görünür.
+- **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
+  boyutu ve koyu / açık / sistem teması seçilir.
+- **Telefon:** panelde sola-sağa kaydırınca sekme değişir; ile basılı tutunca il kartı açılır; ekranın çift
+  dokunmayla büyümesi engellenir.
 - **Yatırımlar:** parti, belediye ve devlet katmanında 39 proje (gıda bankası, metro, hastane, teleferik,
   hızlı tren, liman, teknopark...). İllerin özellikleri (kıyı, turizm, tarım, sanayi, üniversite, sınır, dağ)
   hangi yatırımın yapılabileceğini belirler. Yatırımlar üç seviyeye büyür (kreş → kreş ağı → eğitim kampüsü),
@@ -116,8 +127,9 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
 | `js/invest.js` | Yeni yatırımlar, il özellikleri, seviyeler, sinerjiler, bakım gideri ve açılış töreni |
 | `js/anim.js` | Hızlı tren ağı, harita reklam efektleri, açılış töreni ekranı ve reklam filmi |
-| `js/summary.js` | Ay sonu özeti ekranı: ayın olaylarını toplar, manşet seçer, sıradaki olaya geçer |
+| `js/summary.js` | Ay sonu özeti ve ay bitir önizlemesi: ayın olaylarını toplar, manşet seçer, gelecek ayı tahmin eder |
 | `js/feel.js` | Mikro geri bildirim: sayan sayılar, uçan para, eylem puanı animasyonu, titreşim |
+| `js/prefs.js` | Görünüm ayarları: tema, yazı boyutu, renk körü desenleri |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
