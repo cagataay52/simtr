@@ -284,7 +284,7 @@ function openKurultay(d) {
   const cb = kurRivalColor(P.color);
   openModal(`<div class="kur-hall" style="--ka:${P.color};--kb:${cb}">${kurHallSVG(P, d.regular)}
     <div class="kur-top"><small>${d.regular ? "Olağan" : "Olağanüstü"} kurultay · ${fmtDate(S.date.y, S.date.m)}</small><h2>Genel başkanlık seçimi</h2></div>
-    <div class="kur-vs">${kurCandHTML(L.name, "Genel Başkan", L.look, P.color, "a")}<span class="kur-x">vs</span>${kurCandHTML(ch.name, ch.title || cadreRole(ch.role).name, ch.look, cb, "b")}</div></div>
+    <div class="kur-vs">${kurCandHTML(L.name, "Genel Başkan", leaderLook(P), P.color, "a")}<span class="kur-x">vs</span>${kurCandHTML(ch.name, ch.title || cadreRole(ch.role).name, ch.look, cb, "b")}</div></div>
   <div class="modal-body">
     ${kurDeleSVG()}
     <div class="kur-bar"><i class="a" style="width:0%"></i><i class="b" style="width:0%"></i><span class="kur-mid"></span></div>
@@ -344,7 +344,7 @@ function kurultayResult(root, d, ch, win, share) {
   root.querySelector(win ? ".kur-cand.a" : ".kur-cand.b").classList.add("won");
   root.querySelector(win ? ".kur-cand.b" : ".kur-cand.a").classList.add("lost");
   const avA = root.querySelector(".kur-cand.a .kur-ava"), avB = root.querySelector(".kur-cand.b .kur-ava");
-  if (avA) avA.innerHTML = renderAvatar(P.leader.look, { bg: P.color, w: 110, h: 126, mood: win ? "mutlu" : "uzgun" });
+  if (avA) avA.innerHTML = renderAvatar(leaderLook(P), { bg: P.color, w: 110, h: 126, mood: win ? "mutlu" : "uzgun" });
   if (avB) avB.innerHTML = renderAvatar(ch.look, { bg: kurRivalColor(P.color), w: 110, h: 126, mood: win ? "uzgun" : "mutlu" });
   res.classList.remove("hidden");
   setTimeout(() => res.scrollIntoView({ block: "nearest", behavior: "smooth" }), 60);
@@ -505,7 +505,7 @@ function hqSVG() {
     if (f === floors - 1) {
       // genel başkanın odası
       const lw = 58, lx = 180 - lw / 2;
-      s += `<g class="hq-w hq-lead" data-a="hqLead"><title>${esc(L.name)} · Genel Başkan</title><rect x="${lx}" y="${y - 2}" width="${lw}" height="${wh + 4}" rx="1.5" fill="#ffe7a8"/><g transform="translate(${180 - 10.5} ${y - 1})">${renderAvatar(L.look, { crop: "head", w: 21, h: 21, bg: "#ffe7a8", mood: huzur >= 50 ? undefined : "dusunceli", svgImg: true })}</g><rect x="${lx + 4}" y="${y + wh - 1}" width="${lw - 8}" height="3" fill="#7a5233"/><rect x="${lx + 6}" y="${y + 1}" width="1.2" height="10" fill="#ddd"/><path d="M${lx + 7.2} ${y + 1.5} h8 v5 h-8z" fill="${P.color}"/></g>`;
+      s += `<g class="hq-w hq-lead" data-a="hqLead"><title>${esc(L.name)} · Genel Başkan</title><rect x="${lx}" y="${y - 2}" width="${lw}" height="${wh + 4}" rx="1.5" fill="#ffe7a8"/><g transform="translate(${180 - 10.5} ${y - 1})">${renderAvatar(leaderLook(P), { crop: "head", w: 21, h: 21, bg: "#ffe7a8", mood: huzur >= 50 ? undefined : "dusunceli", svgImg: true })}</g><rect x="${lx + 4}" y="${y + wh - 1}" width="${lw - 8}" height="3" fill="#7a5233"/><rect x="${lx + 6}" y="${y + 1}" width="1.2" height="10" fill="#ddd"/><path d="M${lx + 7.2} ${y + 1.5} h8 v5 h-8z" fill="${P.color}"/></g>`;
       for (let c = 0; c < cols; c++) { const x = wx(c); if (x + ww < 180 - lw / 2 - 2 || x > 180 + lw / 2 + 2) s += `<rect x="${x}" y="${y}" width="${ww}" height="${wh}" rx="1" fill="${r() < 0.5 ? "#ffd98a" : "#5f7387"}"/>`; }
       continue;
     }

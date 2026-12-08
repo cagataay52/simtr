@@ -21,10 +21,30 @@ const MAP_MODES = [
 const TABS = [["il", "İl", "map"], ["ulke", "Ülke", "flag"], ["meclis", "Meclis", "scale"], ["parti", "Parti", "users"], ["anket", "Anket", "chart"], ["haber", "Haber", "news"]];
 const LAND = "#efe8da";
 
+/* arayüz vurgusu parti rengidir; koyu temada fazla koyu, açık temada fazla açık renk okunur hâle getirilir */
+function accentFor(c, dark) {
+  let a = c;
+  for (let i = 0; i < 10; i++) {
+    const L = luminance(a);
+    if (dark ? L >= 0.11 : L <= 0.36) break;
+    a = mix(a, dark ? "#ffffff" : "#000000", 0.16);
+  }
+  return a;
+}
+/* seçim dönemi flamaları: parti rengi, beyaz ve al; tekrar eden küçük bir desen */
+function buntingURL(P) {
+  const tri = [P.color, "#ffffff", "#e30a17"].map((c, i) => { const x = 4 + i * 18, t = (x + 6) / 54, y = 2 + 14 * t * (1 - t); return `<path d='M${x} ${y.toFixed(1)}h12l-6 ${12 - Math.abs(i - 1)}z' fill='${c}' stroke='rgba(0,0,0,.25)' stroke-width='.6'/>`; }).join("");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='54' height='18' viewBox='0 0 54 18'><path d='M0 2Q27 9 54 2' stroke='#c9ced4' stroke-width='.9' fill='none'/>${tri}</svg>`;
+  return "data:image/svg+xml," + svg.replace(/#/g, "%23").replace(/</g, "%3C").replace(/>/g, "%3E");
+}
 function applyPartyTheme() {
-  const P = PL();
-  document.documentElement.style.setProperty("--party", P.color);
-  document.documentElement.style.setProperty("--party-ink", readableOn(P.color));
+  const P = PL(), st = document.documentElement.style;
+  st.setProperty("--party", P.color);
+  st.setProperty("--party-ink", readableOn(P.color));
+  const ad = accentFor(P.color, true), al = accentFor(P.color, false);
+  st.setProperty("--acc-d", ad); st.setProperty("--acc-d-ink", readableOn(ad));
+  st.setProperty("--acc-l", al); st.setProperty("--acc-l-ink", readableOn(al));
+  st.setProperty("--bunting", `url("${buntingURL(P)}")`);
 }
 
 /* ---------- Kurulum ---------- */
@@ -157,7 +177,10 @@ function renderHUD() {
   const nextEl = monthsTo(S.nextPres) <= monthsTo(S.nextLocal) ? { n: "Genel seçim", d: S.nextPres } : { n: "Yerel seçim", d: S.nextLocal };
   const mt = monthsTo(nextEl.d);
   const mood = dp >= 0.25 ? "mutlu" : dp <= -0.25 ? "uzgun" : null;
-  $("#hud-party").innerHTML = `<div class="ava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color, mood })}</div><div><b>${esc(P.short)}</b><small>${esc(P.leader.name)}${S.president === "p" ? " · Cumhurbaşkanı" : ""}</small></div>`;
+  /* seçime üç ay ve daha az kala: flamalar ve geri sayım rozeti */
+  const hot = mt >= 0 && mt <= 3;
+  document.documentElement.classList.toggle("el-season", hot);
+  $("#hud-party").innerHTML = `<div class="ava">${renderAvatar(leaderLook(P), { crop: "head", w: 44, h: 44, bg: P.color, mood })}</div><div><b>${esc(P.short)}</b><small>${esc(P.leader.name)}${S.president === "p" ? " · Cumhurbaşkanı" : ""}</small></div>`;
   const fin = S.fin;
   $("#hud-stats").innerHTML = `
     <div class="stat s-date" title="Tarih">${icon("calendar", 18)}<div><div class="v">${fmtDate(S.date.y, S.date.m)}</div><div class="l">${fxEnabled() ? `${weatherNow().name} · ` : ""}Tur ${S.turn + 1}</div></div></div>
@@ -165,7 +188,7 @@ function renderHUD() {
     <div class="stat s-ap" title="Eylem puanı">${icon("bolt", 18)}<div><div class="ap-dots">${Array.from({ length: S.apMax }, (_, i) => `<i class="${i < S.ap ? "on" : ""}"></i>`).join("")}</div><div class="l">${S.ap}/${S.apMax} eylem</div></div></div>
     <div class="stat s-poll" title="Ulusal anket">${icon("chart", 18)}<div><div class="v">${fmtPct(last)}</div><div class="l"><span class="d ${dp >= 0 ? "up" : "down"}">${dp >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(dp))}</span> anket</div></div></div>
     <div class="stat s-mem" title="Üye sayısı">${icon("users", 18)}<div><div class="v">${fmtInt(S.members)}</div><div class="l">üye</div></div></div>
-    <div class="stat s-next" title="Sonraki seçim">${icon("ballot", 18)}<div><div class="v">${mt <= 0 ? "Bu ay" : mt + " ay"}</div><div class="l">${nextEl.n}</div></div></div>
+    <div class="stat s-next ${hot ? "hot" : ""}" title="Sonraki seçim">${icon("ballot", 18)}<div><div class="v">${mt <= 0 ? "Bu ay" : mt + " ay"}</div><div class="l">${hot && mt > 0 ? `${nextEl.n}e kaldı` : nextEl.n}</div></div></div>
     ${inCoalition("p") ? `<div class="stat s-bud" title="Bakanlık bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.minBud)}</div><div class="l">bakanlık</div></div></div>` : ""}
     ${S.president === "p" ? `<div class="stat s-bud" title="Devlet bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.stateBud)}</div><div class="l">devlet bütçesi</div></div></div>` : ""}`;
   hudFeel();
@@ -219,11 +242,16 @@ function renderMap() {
   const P = PL();
   mk.push({ id: P.hq, kind: "hq", color: P.color });
   if (!UI.busMoving) mk.push({ id: busAt(), kind: "bus", color: P.color });
+  /* kazanılan belediyelere parti bayrağı dikilir (yeni kazanılanlar dikilirken görünür);
+     teşkilatlı illerde seviyesi kadar katlı il binası durur */
+  const prevMay = UI.mayPrev, binaOn = UI.mode === "siyasi" || UI.mode === "destek" || UI.mode === "teskilat";
+  UI.mayPrev = new Set();
+  let fresh = 0;
   for (const id of PLATES) {
     const ps = S.prov[id];
-    if (ps.mayor === "p") mk.push({ id, kind: "mayor", color: P.color });
+    if (ps.mayor === "p") { const nw = !!prevMay && !prevMay.has(id); mk.push({ id, kind: "flag", color: P.color, c2: P.c2, fresh: nw, d: nw ? fresh++ * 0.07 : 0 }); UI.mayPrev.add(id); }
     if (ps.builds.some((b) => b.by === "p")) mk.push({ id, kind: "build" });
-    if (UI.mode === "teskilat" && ps.off > 0 && id !== P.hq) mk.push({ id, kind: "office", color: P.color });
+    if (binaOn && ps.off > 0 && id !== P.hq && (UI.mode === "teskilat" || ps.mayor !== "p")) mk.push({ id, kind: "bina", lv: ps.off, color: P.color });
     if ((UI.mode === "siyasi" || UI.mode === "destek") && S.adRep && S.adRep.t === S.turn - 1 && S.adRep.targets.includes(id)) mk.push({ id, kind: "ad", color: P.color });
     if ((UI.mode === "belediye" || UI.mode === "memnun") && ps.mayor === "p") { const lv = lvlOf(munAlerts(id)); if (lv) mk.push({ id, kind: "alert", color: lv === "bad" ? "#e5484d" : "#f59e0b" }); }
   }
@@ -331,7 +359,7 @@ function renderTurnbar() {
   const fin = S.fin;
   const nextEl = monthsTo(S.nextPres) <= monthsTo(S.nextLocal) ? { n: "Genel seçim", d: S.nextPres } : { n: "Yerel seçim", d: S.nextLocal };
   const mt = monthsTo(nextEl.d);
-  $("#tbInfo").innerHTML = `<b>${fmtDate(S.date.y, S.date.m)}</b><br><span class="tb-ap">${S.ap > 0 ? `${S.ap} eylem puanın kaldı` : "Eylem puanın bitti"}</span><span class="tb-next">${mt <= 0 ? `${nextEl.n} bu ay` : `${nextEl.n}: ${mt} ay`}</span>`;
+  $("#tbInfo").innerHTML = `<b>${fmtDate(S.date.y, S.date.m)}</b><br><span class="tb-ap">${S.ap > 0 ? `${S.ap} eylem puanın kaldı` : "Eylem puanın bitti"}</span><span class="tb-next ${mt >= 0 && mt <= 3 ? "hot" : ""}">${mt <= 0 ? `${nextEl.n} bu ay` : mt <= 3 ? `${nextEl.n}e ${mt} ay` : `${nextEl.n}: ${mt} ay`}</span>`;
 }
 
 function supportBars(sh, highlight = "p") {
@@ -419,16 +447,17 @@ function dosCampaignHTML(id) {
   const off = ps.off >= 5 ? null : costOffice(id, ps.off + 1);
   const recent = ps.ral.filter((t) => S.turn - t < 3).length;
   const notes = [];
-  if (busNote(id)) notes.push(`${icon("bus", 14)} ${busNote(id).replace("otobüs", "Seçim otobüsü")}`);
   if (recent) notes.push(`${icon("megaphone", 14)} Son 3 ayda ${recent} miting${recent > 1 ? " · kalabalık yorgun" : ""}`);
-  if (ps.ad === S.turn) notes.push(`${icon("billboard", 14)} Bu ay yerel reklam yapıldı`);
   if (S.adRep && S.adRep.t === S.turn - 1 && S.adRep.targets && S.adRep.targets.includes(id)) notes.push(`${icon("billboard", 14)} Tanıtım ekibinin panoları burada`);
   if (!ps.off && !ps.offP) notes.push(`${icon("info", 14)} Teşkilat yok: seçimde aday çıkaramazsın`);
-  h += `<div class="card"><h3>${icon("megaphone")} Kampanya</h3><div class="acts">
-    ${actTile("rally", "megaphone", "Miting", `${fmtMoney(costRally(id))} · 1 eylem${busNote(id) ? " · " + busNote(id) : ""}${recent ? " · yorgunluk" : ""}`, canPay(costRally(id), 1))}
-    ${actTile("door", "door", "Kapı kapı", `${fmtMoney(costDoor(id))} · 1 eylem`, canPay(costDoor(id), 1))}
-    ${actTile("ad", "billboard", "Yerel reklam", ps.ad === S.turn ? "Bu ay yapıldı" : `${fmtMoney(costAd(id))}`, ps.ad !== S.turn && canPay(costAd(id)))}
-    ${actTile("office", "office", ps.off ? "Teşkilatı büyüt" : "Teşkilat aç", ps.offP ? "Açılıyor…" : off === null ? "En üst seviye" : `${fmtMoney(off)} · seviye ${ps.off + 1}`, !ps.offP && off !== null && canPay(off))}
+  const chip = (ic, t) => `<i>${icon(ic, 13)}${t}</i>`;
+  const card = (a, name, desc, chips, badge, ok) => `<button class="nat-card ${ok ? "" : "off"}" data-a="${a}"><span class="nc-art">${provActArt(a, id)}${badge ? `<em class="nc-cd">${badge}</em>` : ""}<span class="nc-cost">${chips}</span></span><span class="nc-txt"><b>${name}</b><small>${desc}</small></span></button>`;
+  const fat = Math.round(Math.pow(0.6, recent) * 100), bus = busNote(id);
+  h += `<div class="card"><h3>${icon("megaphone")} Kampanya</h3><div class="nat-cards prov-acts">
+    ${card("rally", "Miting", "İlde ve komşu illerde desteği hızla artırır.", chip("coin", fmtMoney(costRally(id))) + chip("bolt", "1 eylem"), [bus ? bus.replace("otobüs burada", "Otobüs").replace("otobüs yakın", "Otobüs yakın") : "", recent ? `Etki %${fat}` : ""].filter(Boolean).join(" · "), canPay(costRally(id), 1))}
+    ${card("door", "Kapı kapı", ps.off > 0 ? "Küçük ama kalıcı destek; teşkilat güçlenir." : "Kalıcı destek; teşkilat varsa daha etkili.", chip("coin", fmtMoney(costDoor(id))) + chip("bolt", "1 eylem"), "", canPay(costDoor(id), 1))}
+    ${card("ad", "Yerel reklam", "Pano ve yerel TV; ayda bir, eylem harcamaz.", ps.ad === S.turn ? "" : chip("coin", fmtMoney(costAd(id))), ps.ad === S.turn ? "Bu ay yapıldı" : "", ps.ad !== S.turn && canPay(costAd(id)))}
+    ${card("office", ps.off ? "Teşkilatı büyüt" : "Teşkilat aç", ps.off ? `Şu an ${ps.off}. seviye; her seviye destek getirir.` : "Seçimde aday için il başkanlığı gerekir.", off !== null && !ps.offP ? chip("coin", fmtMoney(off)) + `<i>Seviye ${ps.off + 1}</i>` : "", ps.offP ? "Açılıyor…" : off === null ? "En üst seviye" : "", !ps.offP && off !== null && canPay(off))}
   </div>${notes.length ? `<div class="dnotes">${notes.map((n) => `<span>${n}</span>`).join("")}</div>` : ""}</div>`;
   return h;
 }
@@ -462,9 +491,6 @@ function dosMunHTML(id) {
   }
   return h;
 }
-function actTile(a, ic, name, sub, ok) {
-  return `<button class="act ${ok ? "" : "off"}" data-a="${a}">${`<span class="ai">${icon(ic, 20)}</span>`}<b>${name}</b><small>${sub}</small></button>`;
-}
 function projGroup(id, tier, title, budget) {
   const w = tier === "bel" ? S.prov[id].bud : tier === "dev" ? (S.president === "p" ? S.stateBud : S.minBud) : S.money;
   return `<div class="proj-head t-${tier}"><b>${title}</b><span>${budget}</span></div>${projListHTML(id, tier, w)}`;
@@ -480,7 +506,7 @@ function countryHTML() {
     return `<button class="nat-card ${ok ? "" : "off"}" data-a="nat" data-n="${a.id}"><span class="nc-art">${natArt(a.id)}${cd ? `<em class="nc-cd">${S.cd[a.id] - S.turn} ay bekle</em>` : ""}<span class="nc-cost">${cost}</span></span><span class="nc-txt"><b>${a.name}</b><small>${a.desc}</small></span></button>`;
   }).join("")}</div></div>`;
   h += mediaCardHTML();
-  h += `<div class="card"><h3>${icon("crown")} Cumhurbaşkanlığı</h3><div class="mayor-line"><div class="ava" style="background:${pres.color}">${renderAvatar(pres.leader.look, { crop: "head", w: 40, h: 40, bg: pres.color, img: true })}</div><div><b>${esc(S.presName)}</b><small>${esc(pres.name)} · ${fmtDate(S.presSince.y, S.presSince.m)}'den beri</small></div></div>
+  h += `<div class="card"><h3>${icon("crown")} Cumhurbaşkanlığı</h3><div class="mayor-line"><div class="ava" style="background:${pres.color}">${renderAvatar(leaderLook(pres), { crop: "head", w: 40, h: 40, bg: pres.color, img: true })}</div><div><b>${esc(S.presName)}</b><small>${esc(pres.name)} · ${fmtDate(S.presSince.y, S.presSince.m)}'den beri</small></div></div>
   <div class="kv"><div><div class="k">Hükümete onay</div><div class="v">%${Math.round(e.appr * 100)}</div></div><div><div class="k">Büyüme</div><div class="v">${nfTR1.format(e.g)}</div></div><div><div class="k">Enflasyon</div><div class="v">${nfTR1.format(e.inf)}</div></div><div><div class="k">İşsizlik</div><div class="v">${nfTR1.format(e.un)}</div></div></div>`;
   if (S.president === "p") {
     h += `<h4>Ekonomi politikası</h4><div class="policy">${ECO_POLICIES.map((p) => `<button class="${e.policy === p.id ? "on" : ""}" data-a="policy" data-p="${p.id}"><b>${p.name}</b><small>${p.desc}</small></button>`).join("")}</div>
@@ -498,14 +524,23 @@ function partyHTML() {
   const fin = S.fin;
   let h = `<div class="party-banner">${renderFlag(P.flag, [P.color, P.c2, P.c3], { wave: true, round: 0 })}<div class="pb-txt"><b>${esc(P.name)}</b><small>${esc(P.short)}${P.slogan ? " · “" + esc(P.slogan) + "”" : ""} · Genel merkez ${PROVS[P.hq].name}</small></div></div>`;
   h += myMunsHTML(); // belediyeler: rapor ve dikkat isteyenler en üstte
-  h += `<div class="card"><div class="leader-card"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem }, w: 120, h: 138 })}</div><div><h3>${esc(P.leader.name)}</h3><div class="muted">${P.leader.age} yaşında · ${bg.name} · ${PROVS[P.leader.birth].name} doğumlu</div><div class="muted" style="margin:4px 0 8px;font-size:14px">${bg.perk}</div>${STATS.map((s) => `<div class="statrow" style="padding:4px 0;border:0"><span>${s.name}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st[s.id] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div></div></div>`;
+  h += `<div class="card"><div class="leader-card"><div class="ava">${renderAvatar(leaderLook(P), { bg: P.color, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem }, w: 120, h: 138 })}</div><div><h3>${esc(P.leader.name)}</h3><div class="muted">${P.leader.age} yaşında · ${bg.name} · ${PROVS[P.leader.birth].name} doğumlu</div><div class="muted" style="margin:4px 0 8px;font-size:14px">${bg.perk}</div>${lookTags(P)}${STATS.map((s) => `<div class="statrow" style="padding:4px 0;border:0"><span>${s.name}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st[s.id] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div></div></div>`;
   h += `<div class="card"><h3>${icon("users")} Örgüt</h3><div class="kv"><div><div class="k">Üye</div><div class="v">${fmtInt(S.members)}</div></div><div><div class="k">Teşkilat</div><div class="v">${officeCount()}/81</div></div><div><div class="k">Belediye</div><div class="v">${mayorCount()}</div></div><div><div class="k">Milletvekili</div><div class="v">${S.parliament.p || 0}</div></div><div><div class="k">Marka</div><div class="v">${Math.round(P.brand * 100)}</div></div><div><div class="k">İmza</div><div class="v">${fmtInt(S.sigs)}</div></div></div>
   <h4>Program başlıkları</h4><div class="issues">${P.issues.map((k) => `<span class="match">${ISSUES[k]}</span>`).join("")}</div></div>`;
   h += partyMgmtHTML();
   h += songCardHTML();
   if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div>${fin.bakim >= 0.01 ? `<div><span>Tesis bakımı</span><span class="down">−${nfTR1.format(fin.bakim)}</span></div>` : ""}${fin.reklam ? `<div><span>Tanıtım ekibi</span><span class="down">−${nfTR1.format(fin.reklam)}</span></div>` : ""}<div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
-  h += `<div class="card"><h3>${icon("trophy")} Hedefler</h3><div class="ach">${ACHIEVEMENTS.map((a) => `<div class="${S.ach[a.id] !== undefined ? "got" : ""}"><b>${a.name}</b>${a.desc}</div>`).join("")}</div></div>`;
+  h += achShowcaseHTML();
   return h;
+}
+
+/* liderin görünüşündeki değişimlerin kısa açıklaması */
+function lookTags(P) {
+  const L = leaderLook(P), t = [];
+  if (L.badge === "cb") t.push(["crown", "Cumhurbaşkanlığı rozeti"]);
+  if (L.gray >= 0.25) t.push(["calendar", L.gray >= 0.6 ? "Saçları ağardı" : "Saçlarına ak düştü"]);
+  if (L.tired) t.push(["info", "Kriz ayı: yorgun görünüyor"]);
+  return t.length ? `<div class="lk-tags">${t.map(([ic, x]) => `<span class="${ic === "info" ? "warn" : ""}">${icon(ic, 13)}${x}</span>`).join("")}</div>` : "";
 }
 
 function pollsHTML() {
@@ -600,6 +635,7 @@ function onPanelClick(e) {
   if (a === "sel") { if (b.dataset.dt) UI.dtab = b.dataset.dt; selectProvince(+b.dataset.id, true); return; }
   if (a === "dtab") { setDtab(b.dataset.k); return; }
   if (a === "newsF") { UI.newsF = b.dataset.f; renderPanel(); return; }
+  if (a === "achSel") { UI.achSel = b.dataset.id; const c = b.closest(".vt-card"); c.querySelectorAll(".vt-it").forEach((x) => x.classList.toggle("on", x === b)); c.querySelector(".vt-plate").innerHTML = achPlate(UI.achSel); SFX.click(); return; }
   const pre = feelBefore(b);
   if (meclisClick(a, b) || govClick(a, b) || mediaClick(a, b) || investClick(a, b) || partyClick(a, b)) { feelAfter(pre, true, true); return; }
   const busFrom = busAt();
@@ -682,8 +718,9 @@ function onEndTurn() {
   saveGame();
   turnBusy = false;
   if (res.election) { setTimeout(() => startElection(res.election), 500); return; }
-  if (summary) { setTimeout(() => openTurnSummary(D), 380); return; }
-  if (S.pendingEvent) setTimeout(showEvent, 450);
+  const flip = monthFlip(pre, S.date);
+  if (summary) { setTimeout(() => openTurnSummary(D), flip ? MONTH_FLIP_MS : 380); return; }
+  if (S.pendingEvent) setTimeout(showEvent, flip ? MONTH_FLIP_MS : 450);
 }
 
 /* ---------- Olay penceresi ---------- */
@@ -691,7 +728,7 @@ function showEvent() {
   const pe = S.pendingEvent; if (!pe) return;
   const v = eventView(pe);
   const P = PL(), tick = S.news.slice(0, 6).map((n) => esc(n.txt)).join(" <b>•</b> ");
-  const cam = (mood) => renderAvatar(P.leader.look, { crop: "head", w: 62, h: 62, bg: P.color, mood });
+  const cam = (mood) => renderAvatar(leaderLook(P), { crop: "head", w: 62, h: 62, bg: P.color, mood });
   openModal(`<div class="ev-tv"><div class="tv-screen">${eventSceneHTML(pe, v)}
     <span class="tv-logo">SND<i>HABER</i></span><span class="tv-live"><i></i>${v.follow ? "GELİŞME" : "CANLI"}</span>
     <span class="tv-cam">${cam("dusunceli")}</span></div>
@@ -751,7 +788,7 @@ function debateStudioSVG(P, R, st) {
   const g = "dbs" + ++EVN, m = st.meter / 100;
   const cols = Array.from({ length: 10 }, (_, i) => shade(i < Math.round(m * 10) ? P.color : R.color, -0.3));
   const pod = (x, Q, mood, lit) => `<path d="M${x} -10 L${x - 34} 116 H${x + 34}z" fill="#fff" opacity="${(0.03 + lit * 0.09).toFixed(3)}"/>
-    <g transform="translate(${x - 32} 18)">${renderAvatar(Q.leader.look, { w: 64, h: 74, mood })}</g>
+    <g transform="translate(${x - 32} 18)">${renderAvatar(leaderLook(Q), { w: 64, h: 74, mood })}</g>
     <path d="M${x + 13} 76 l-7 -11" stroke="#1a1a1a" stroke-width="1.4"/><rect x="${x + 3}" y="60" width="5" height="7" rx="2.4" fill="#2b2b2b" transform="rotate(-32 ${x + 5} 64)"/>
     <path d="M${x - 24} 76 H${x + 24} L${x + 20} 112 H${x - 20}z" fill="${shade(Q.color, -0.3)}"/><rect x="${x - 26}" y="73" width="52" height="5" rx="1.5" fill="${shade(Q.color, 0.12)}"/>
     <g transform="translate(${x - 9} 81)">${renderLogo(Q, 18)}</g>`;
@@ -898,4 +935,6 @@ function toast(msg, kind = "") {
 }
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("hidden", s.id !== id));
+  /* parti renkli vurgular yalnız oyun ekranında; açılış ve seçim gecesi kendi renginde kalır */
+  document.documentElement.classList.toggle("pt", id === "scr-game");
 }

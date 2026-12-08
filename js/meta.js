@@ -16,7 +16,7 @@ function persWeight(P, pid) {
 const persTag = (P) => P.ai ? `<span class="pers p-${P.leader.pers || "temkinli"}">${persOf(P).name}</span>` : "";
 function rivalsHTML() {
   const list = S.parties.filter((p) => p.ai).sort((a, b) => (S.polls[S.polls.length - 1].s[b.id] || 0) - (S.polls[S.polls.length - 1].s[a.id] || 0));
-  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival"><span class="mava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""}</small><small class="muted">${persOf(P).desc}</small></div></div>`).join("")}</div></div>`;
+  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival"><span class="mava">${renderAvatar(leaderLook(P), { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""}</small><small class="muted">${persOf(P).desc}</small></div></div>`).join("")}</div></div>`;
 }
 const pickPers = (k) => { const l = S.parties.filter((p) => p.ai && p.leader.pers === k); return l.length ? l.sort((a, b) => b.brand - a.brand)[0] : null; };
 
@@ -114,7 +114,7 @@ function careerHTML(final, reason = "") {
   const row = (k, v) => `<div><div class="k">${k}</div><div class="v">${v}</div></div>`;
   const tl = careerTimeline();
   return `<div class="modal-hero"><div class="mi">${icon(final ? "flag" : "trophy", 34)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · ${final ? "Kariyerin sonu" : "Kariyer özeti"}</small><h2>${final ? `${esc(P.leader.name)} siyaseti bıraktı` : esc(P.name)}</h2></div></div>
-  <div class="modal-body"><div class="career-top"><span class="mava big">${renderAvatar(P.leader.look, { crop: "head", w: 84, h: 84, bg: P.color })}</span><div><b>${esc(P.leader.name)}</b> · ${esc(P.short)}<p class="muted" style="margin:2px 0 0">${final ? esc(reason) + " " : ""}${final ? `${c.years || c.months ? durTxt(c) : "Bir aydan kısa"} süren siyasi yolculuğun burada bitiyor.` : (c.years || c.months ? `${durTxt(c, true)} siyasetin içindesin.` : "Siyasete bu ay adım attın.")}${c.leaders > 1 ? ` Parti ${c.leaders} genel başkan gördü.` : ""}</p></div></div>
+  <div class="modal-body"><div class="career-top"><span class="mava big">${renderAvatar(leaderLook(P), { crop: "head", w: 84, h: 84, bg: P.color })}</span><div><b>${esc(P.leader.name)}</b> · ${esc(P.short)}<p class="muted" style="margin:2px 0 0">${final ? esc(reason) + " " : ""}${final ? `${c.years || c.months ? durTxt(c) : "Bir aydan kısa"} süren siyasi yolculuğun burada bitiyor.` : (c.years || c.months ? `${durTxt(c, true)} siyasetin içindesin.` : "Siyasete bu ay adım attın.")}${c.leaders > 1 ? ` Parti ${c.leaders} genel başkan gördü.` : ""}</p></div></div>
   <div class="kv career-kv">${row("Zirve anket", fmtPct(c.peakPoll))}${row("En çok vekil", c.peakSeats)}${row("En çok belediye", c.peakMayors)}${row("Cumhurbaşkanlığı", c.wins ? c.wins + " dönem" : "—")}${row("Yasalaşan teklif", c.laws)}${row("Başlatılan proje", c.projects)}${row("Miting", c.rallies)}${row("Başarım", c.ach + "/" + ACHIEVEMENTS.length)}${row("Zirve üye", fmtInt(c.peakMembers))}</div>
   <h4>Anketteki yolculuğun</h4>${careerChart()}
   <h4>Önemli anlar</h4><div class="timeline">${tl.length ? tl.slice(-40).map((x) => `<div class="tl ${x.hi ? "hi" : ""}"><span class="ti">${icon(x.ic, 16)}</span><div><small>${fmtDate(x.y, x.m)}</small>${esc(x.t)}</div></div>`).join("") : `<div class="empty">Henüz kayda değer bir an yok.</div>`}</div></div>
@@ -199,7 +199,7 @@ function slotCardInfo(d) {
   const muns = d.prov ? Object.values(d.prov).filter((x) => x.mayor === "p").length : 0;
   const seats = (d.parliament && d.parliament.p) || 0;
   const role = d.president === "p" ? "Cumhurbaşkanı" : seats ? `${seats} vekil` : "Muhalefet";
-  return `<span class="sl-card" style="--pc:${P.color}"><span class="sl-flagbg">${renderFlag(P.flag, [P.color, P.c2, P.c3], { round: 0 })}</span><span class="sl-ava">${renderAvatar(P.leader.look, { crop: "head", w: 46, h: 46, bg: P.color })}</span></span>
+  return `<span class="sl-card" style="--pc:${P.color}"><span class="sl-flagbg">${renderFlag(P.flag, [P.color, P.c2, P.c3], { round: 0 })}</span><span class="sl-ava">${renderAvatar(leaderLook(P), { crop: "head", w: 46, h: 46, bg: P.color })}</span></span>
   <div class="mp-n"><b>${esc(P.short)} · ${esc(P.leader.name)}</b><small>${fmtDate(d.date.y, d.date.m)}${d.savedAt ? " · " + ago(d.savedAt) : ""}</small>
   <div class="sl-stats"><span>Anket <b>${fmtPct(pts[pts.length - 1] || 0)}</b></span>${spark}<span><b>${muns}</b> belediye</span><span>${role}</span></div></div>`;
 }
@@ -235,4 +235,50 @@ function newGameFlow() {
   const f = freeSlot();
   if (f >= 0) { SAVE.slot = f; openCreator(); return; }
   openSaves("new", openCreator);
+}
+
+/* ---------- Başarımlar vitrini: cam dolapta madalya, kupa, anahtar ----------
+   kazanılanlar renkli ve parlar; kazanılmayanlar rafta gölge olarak durur */
+const VT_KIND = {
+  ilk_il: ["medal", "b"], on_il: ["medal", "s"], kirkbir: ["medal", "g"], seksenbir: ["medal", "g", "81"], yuzbin: ["rosette", "g"],
+  bes: ["cup", "b", 0.8], baraj: ["cup", "s", 0.9], yirmi: ["cup", "g", 1], birinci: ["cup", "g", 1.12, "1"],
+  belediye: ["key", "s"], buyuksehir: ["key", "g"], uc_buyuk: ["keys", "g"],
+  grup: ["gavel", "s"], cogunluk: ["column", "g"], yasa: ["scroll", "g"], cb: ["star", "g"],
+  ittifak: ["rings", "s"], koalisyon: ["rings", "g"], yatirimci: ["helmet", "g"],
+};
+const VT_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[["g", "#fff1b8", "#f2c14e", "#a87412"], ["s", "#ffffff", "#c9d1d8", "#7d8891"], ["b", "#ffd3a8", "#d88a4e", "#7f4420"]].map(([k, a, b, c]) => `<linearGradient id="vt${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join("")}</defs></svg>`;
+function trophySVG(id, got) {
+  const [kind, met, a3, a4] = VT_KIND[id] || ["cup", "g", 1];
+  const P = PL(), F = got ? `url(#vt${met})` : "#16242c", D = got ? { g: "#9a6a10", s: "#6f7a83", b: "#7a3f1c" }[met] : "#16242c";
+  const rc = got ? P.color : "#16242c", rc2 = got ? shade(P.color, -0.25) : "#16242c", ink = got ? "#5b3d06" : "#16242c";
+  const plinth = `<rect x="10" y="39" width="20" height="5" rx="1" fill="${got ? "#3b2616" : "#16242c"}"/>`;
+  let s = "";
+  switch (kind) {
+    case "medal": s = `<path d="M12 1h7l4 18h-7z" fill="${rc}"/><path d="M28 1h-7l-4 18h7z" fill="${rc2}"/><circle cx="20" cy="28" r="${a3 ? 12 : 10.5}" fill="${F}"/><circle cx="20" cy="28" r="${a3 ? 8.6 : 7.4}" fill="none" stroke="${D}" stroke-width="1"/>${a3 ? `<text x="20" y="32" text-anchor="middle" font-size="11" font-weight="800" fill="${ink}" font-family="Barlow Condensed">${a3}</text>` : `<path d="M20 22.5l1.7 3.5 3.8.5-2.8 2.6.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.6 3.8-.5z" fill="${D}"/>`}`; break;
+    case "rosette": s = `<path d="M14 26l-4 16 6-4 2 6 3-16z" fill="${rc}"/><path d="M26 26l4 16-6-4-2 6-3-16z" fill="${rc2}"/>${Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * Math.PI * 2; return `<circle cx="${(20 + Math.cos(t) * 10).toFixed(1)}" cy="${(18 + Math.sin(t) * 10).toFixed(1)}" r="4" fill="${got ? (i % 2 ? P.color : "#fff") : "#16242c"}"/>`; }).join("")}<circle cx="20" cy="18" r="8" fill="${F}"/><text x="20" y="21" text-anchor="middle" font-size="7.5" font-weight="800" fill="${ink}" font-family="Barlow Condensed">100B</text>`; break;
+    case "cup": { const k = a3; s = `<g transform="translate(20 39) scale(${k}) translate(-20 -39)"><path d="M11 6h18v7a9 9 0 0 1-18 0z" fill="${F}"/><path d="M11 8H7a4 4 0 0 0 4 8M29 8h4a4 4 0 0 1-4 8" fill="none" stroke="${F}" stroke-width="2.2"/><rect x="18.4" y="21" width="3.2" height="9" fill="${F}"/><path d="M13.5 30h13l1.5 5h-16z" fill="${F}"/>${a4 ? `<text x="20" y="17" text-anchor="middle" font-size="9" font-weight="800" fill="${ink}" font-family="Barlow Condensed">${a4}</text>` : got ? `<path d="M14 9v5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>` : ""}</g>${plinth}`; break; }
+    case "key": s = `<g transform="rotate(-35 20 22)"><circle cx="20" cy="10" r="6.5" fill="none" stroke="${F}" stroke-width="3.2"/><rect x="18.4" y="15" width="3.2" height="20" fill="${F}"/><path d="M21.6 28h4v2.6h-4zM21.6 32h5.5v2.6h-5.5z" fill="${F}"/></g>${plinth}`; break;
+    case "keys": s = [-28, 0, 28].map((r, i) => `<g transform="rotate(${r} 20 36)"><circle cx="20" cy="9" r="5" fill="none" stroke="${F}" stroke-width="2.6"/><rect x="18.7" y="13" width="2.6" height="22" fill="${F}"/><path d="M21.3 27h3.2v2.2h-3.2zM21.3 30.6h4.2v2.2h-4.2z" fill="${F}"/></g>`).join("") + plinth; break;
+    case "gavel": s = `<g transform="rotate(-28 20 24)"><rect x="9" y="10" width="20" height="9" rx="2.5" fill="${got ? "#7a4a26" : "#16242c"}"/><rect x="12" y="10" width="2.6" height="9" fill="${F}"/><rect x="23.4" y="10" width="2.6" height="9" fill="${F}"/><rect x="18" y="18" width="2.6" height="17" rx="1" fill="${got ? "#8a5a32" : "#16242c"}"/></g><rect x="8" y="36" width="24" height="4" rx="1.5" fill="${got ? "#5b3a20" : "#16242c"}"/>${plinth}`; break;
+    case "column": s = `<path d="M9 9l11-6 11 6z" fill="${F}"/><rect x="10" y="9" width="20" height="3" fill="${F}"/>${[12.5, 17.5, 22.5, 27.5].map((x) => `<rect x="${x - 1.5}" y="13" width="3" height="20" fill="${F}"/>`).join("")}<rect x="9" y="33" width="22" height="3" fill="${F}"/>${plinth}`; break;
+    case "scroll": s = `<rect x="9" y="8" width="22" height="26" rx="1" fill="${got ? "#f4e7c6" : "#16242c"}"/><rect x="7" y="5" width="26" height="5" rx="2.5" fill="${got ? "#d8c08a" : "#16242c"}"/><rect x="7" y="32" width="26" height="5" rx="2.5" fill="${got ? "#d8c08a" : "#16242c"}"/>${got ? [14, 18, 22].map((y) => `<rect x="12" y="${y}" width="16" height="1.4" fill="#b9a476"/>`).join("") + `<circle cx="25" cy="28" r="3.6" fill="#c8102e"/>` : ""}${plinth}`; break;
+    case "star": s = `<path d="M20 2l3.6 7.4 8.1 1.2-5.9 5.7 1.4 8.1L20 20.6l-7.2 3.8 1.4-8.1-5.9-5.7 8.1-1.2z" fill="${F}"/><rect x="18.3" y="24" width="3.4" height="9" fill="${F}"/><path d="M13 33h14l1.5 6h-17z" fill="${F}"/>${plinth}`; break;
+    case "rings": s = `<circle cx="15" cy="20" r="8" fill="none" stroke="${F}" stroke-width="3.2"/><circle cx="25" cy="20" r="8" fill="none" stroke="${F}" stroke-width="3.2"/><rect x="18.4" y="28" width="3.2" height="6" fill="${F}"/><path d="M13 34h14l1.5 5h-17z" fill="${F}"/>${plinth}`; break;
+    case "helmet": s = `<path d="M8 30a12 12 0 0 1 24 0z" fill="${F}"/><rect x="5" y="29" width="30" height="4" rx="2" fill="${F}"/><rect x="18.5" y="18" width="3" height="11" fill="${D}" opacity=".5"/><rect x="10" y="33" width="20" height="2" fill="${got ? "#3b2616" : "#16242c"}"/>${plinth}`; break;
+  }
+  return `<svg viewBox="0 0 40 46" aria-hidden="true">${s}</svg>`;
+}
+function achPlate(id) {
+  const a = ACHIEVEMENTS.find((x) => x.id === id) || ACHIEVEMENTS[0], t = S.ach[a.id];
+  return `<b>${esc(a.name)}</b><small>${esc(a.desc)}</small><em>${t !== undefined ? (() => { const d = turnDate(t); return `${fmtDate(d.y, d.m)} tarihinde kazanıldı`; })() : "Henüz kazanılmadı"}</em>`;
+}
+function achShowcaseHTML() {
+  const got = ACHIEVEMENTS.filter((a) => S.ach[a.id] !== undefined);
+  if (!UI.achSel || !ACHIEVEMENTS.some((a) => a.id === UI.achSel)) UI.achSel = (got.sort((a, b) => S.ach[b.id] - S.ach[a.id])[0] || ACHIEVEMENTS[0]).id;
+  const rows = [];
+  for (let i = 0; i < ACHIEVEMENTS.length; i += 5) rows.push(ACHIEVEMENTS.slice(i, i + 5));
+  const item = (a, i) => { const g = S.ach[a.id] !== undefined; return `<button class="vt-it ${g ? "got" : ""} ${UI.achSel === a.id ? "on" : ""}" data-a="achSel" data-id="${a.id}" style="--gd:${(i * 0.83) % 7}s" aria-label="${esc(a.name)}${g ? " (kazanıldı)" : ""}">${trophySVG(a.id, g)}<small>${esc(a.name).replace("Cumhurbaşkanı", "Cumhur&shy;başkanı")}</small></button>`; };
+  return `<div class="card vt-card"><h3>${icon("trophy")} Başarımlar vitrini <span class="vt-n">${got.length}/${ACHIEVEMENTS.length}</span></h3>${VT_DEFS}
+    <div class="vt"><div class="vt-glass">${rows.map((r, j) => `<div class="vt-shelf">${r.map((a, k) => item(a, j * 5 + k)).join("")}</div>`).join("")}</div></div>
+    <div class="vt-plate">${achPlate(UI.achSel)}</div></div>`;
 }

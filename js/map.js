@@ -169,12 +169,17 @@ function createMap(host, opts = {}) {
     mkG.innerHTML = s;
   }
   function markerShape(m) {
-    if (m.kind === "mayor") return `<circle r="4.6" fill="${m.color}" stroke="#fff" stroke-width="1.1"/><path d="${starPath(0, 0.3, 3, 1.3)}" fill="#fff"/>`;
     if (m.kind === "build") return `<circle r="4.6" fill="#f5c400" stroke="#1b1b1b" stroke-width=".9"/><path d="M-2.4,2.4 L-2.4,-2.6 L2.6,-2.6 M-2.4,-1 L1,-2.6 M1.6,-2.6 L1.6,0" stroke="#1b1b1b" stroke-width=".9" fill="none"/>`;
-    if (m.kind === "office") return `<path d="M0,4 L0,-4.5" stroke="#fff" stroke-width="1"/><path d="M0,-4.5 L5.5,-2.8 L0,-1 Z" fill="${m.color}" stroke="#fff" stroke-width=".5"/>`;
     if (m.kind === "ad") return `<path d="M0,4.2 L0,0.5" stroke="#1b1b1b" stroke-width=".9"/><rect x="-5" y="-4.6" width="10" height="5.6" rx=".9" fill="${m.color}" stroke="#fff" stroke-width=".8"/><path d="M-3,-2.6 H2.4 M-3,-0.9 H1" stroke="#fff" stroke-width=".7"/>`;
     if (m.kind === "alert") return `<circle r="4.6" fill="${m.color}" stroke="#fff" stroke-width="1.1"/><rect x="-0.65" y="-2.9" width="1.3" height="3.6" rx=".6" fill="#fff"/><circle cy="2.05" r=".8" fill="#fff"/>`;
-    if (m.kind === "hq") return `<circle r="5" fill="#fff"/><circle r="3.6" fill="${m.color}"/>`;
+    if (m.kind === "hq") return `<rect x="-5.5" y="-3.6" width="11" height="8" fill="#f3eee2" stroke="#3a2c20" stroke-width=".6"/><path d="M-6.6 -3.6 L0 -7 L6.6 -3.6z" fill="${m.color}" stroke="#fff" stroke-width=".5"/>${[-3.4, -1.15, 1.15, 3.4].map((x) => `<rect x="${x - 0.45}" y="-2.7" width=".9" height="5.8" fill="#c4b79f"/>`).join("")}<path d="M0 -7 V-12.6" stroke="#3b2a1a" stroke-width=".8"/><path d="M.4 -12.6 h5 v3.1 h-5z" fill="${m.color}" stroke="#fff" stroke-width=".4"/>`;
+    if (m.kind === "flag") return `<g class="mfl${m.fresh ? " plant" : ""}" style="${m.fresh ? `animation-delay:${m.d}s` : ""}"><ellipse cx="0" cy="5" rx="2.4" ry=".8" fill="rgba(0,0,0,.35)"/><path d="M0 5 V-8.4" stroke="#3b2a1a" stroke-width="1.1" stroke-linecap="round"/><path d="M.5 -8.4 q3 -1.3 6 0 t6 0 v6.4 q-3 -1.3 -6 0 t-6 0z" fill="${m.color}" stroke="#fff" stroke-width=".6"/><path d="M.5 -5.2 q3 -1.3 6 0 t6 0" stroke="${m.c2 || "#fff"}" stroke-width="1.1" fill="none" opacity=".9"/></g>`;
+    if (m.kind === "bina") {
+      const lv = clamp(m.lv | 0, 1, 5), h = 4.2 + lv * 1.35;
+      let w = "";
+      for (let f = 0; f < lv; f++) { const y = 1.1 - 1.35 * (f + 1); w += `<rect x="-2.4" y="${y.toFixed(2)}" width="1.2" height=".85" fill="#e9b949"/><rect x="1.2" y="${y.toFixed(2)}" width="1.2" height=".85" fill="#e9b949"/>`; }
+      return `<rect x="-3.7" y="${(4 - h).toFixed(2)}" width="7.4" height="${h.toFixed(2)}" fill="#f3eee2" stroke="#3a2c20" stroke-width=".55"/><rect x="-4.3" y="${(3.3 - h).toFixed(2)}" width="8.6" height="1.5" fill="${m.color}" stroke="#3a2c20" stroke-width=".35"/>${w}<rect x="-.9" y="1.9" width="1.8" height="2.1" fill="#3a2c20"/>`;
+    }
     if (m.kind === "bus") return busShape(m.color);
     return "";
   }

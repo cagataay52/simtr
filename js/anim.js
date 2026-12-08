@@ -66,7 +66,7 @@ function ceremonySVG(pr, lvl, P) {
     const x = rr() * W, c = [P.color, P.c2 || "#fff", P.c3 || "#ffc857", "#fff", "#ffc857"][i % 5];
     conf += `<rect class="cf" x="${x.toFixed(1)}" y="-8" width="3" height="5" fill="${c}" style="--x:${((rr() - 0.5) * 60).toFixed(0)}px;--r:${Math.round(rr() * 720)}deg;animation-delay:${(1.5 + rr() * 0.9).toFixed(2)}s;animation-duration:${(1.8 + rr() * 1.4).toFixed(2)}s"/>`;
   }
-  const av = renderAvatar(P.leader.look, { w: 64, h: 74 }).replace("<svg ", `<svg x="104" y="118" `);
+  const av = renderAvatar(leaderLook(P), { w: 64, h: 74 }).replace("<svg ", `<svg x="104" y="118" `);
   return `<svg class="cer-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Açılış töreni">
   <defs><linearGradient id="${sid}sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb2e6"/><stop offset="1" stop-color="#dff1fa"/></linearGradient></defs>
   <rect width="${W}" height="${H}" fill="url(#${sid}sk)"/><circle cx="330" cy="40" r="18" fill="#fff8de"/>
