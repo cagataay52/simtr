@@ -49,7 +49,26 @@ function roleOf(pid) {
 }
 
 /* ---------- Yasa oylaması ---------- */
-function lawIdeo(law, soft) { return soft ? law.ideo.map((x) => x * 0.5) : law.ideo; }
+/* Tasarı maddeleri: kapsam yasanın ideolojik keskinliğini ve etkisini, finansman ekonomi eksenini ve maliyetini belirler.
+   Eski kayıtlardaki "yumuşatılmış" yasa dar kapsama denktir; yapay zekâ tasarıları orta kapsam ve bütçeden finansmanla gelir. */
+const KAPSAM = [
+  { name: "Dar", ideo: 0.5, eff: 0.6 },
+  { name: "Orta", ideo: 1, eff: 1 },
+  { name: "Geniş", ideo: 1.25, eff: 1.3 },
+];
+const FINANS = {
+  butce: { name: "Bütçeden", desc: "Mevcut bütçeden karşılanır.", eco: {}, sup: 0, shift: 0 },
+  vergi: { name: "Yeni vergiyle", desc: "Yüksek gelire ek vergi. Enflasyonu frenler; piyasacılar karşı çıkar.", eco: { di: -0.012, dg: -0.004 }, sup: 0, shift: -0.3 },
+  borc: { name: "Borçlanarak", desc: "Hemen hissedilir ama enflasyonu artırır; mali disiplinciler hoşlanmaz.", eco: { di: 0.015, dg: 0.006 }, sup: -0.06, shift: 0 },
+};
+function draftOf(soft) {
+  if (soft && typeof soft === "object") return { k: soft.k ?? 1, f: FINANS[soft.f] ? soft.f : "butce" };
+  return { k: soft ? 0 : 1, f: "butce" };
+}
+function lawIdeo(law, soft) {
+  const d = draftOf(soft), m = KAPSAM[d.k].ideo, sh = FINANS[d.f].shift;
+  return law.ideo.map((x, i) => clamp(x * m + (i === 0 ? sh : 0), -1, 1));
+}
 function lawSupport(pid, law, by, soft, bonus = 0) {
   if (pid === by) return 1;
   const P = party(pid), L = lawIdeo(law, soft);
@@ -62,6 +81,7 @@ function lawSupport(pid, law, by, soft, bonus = 0) {
   else { if (pid === S.president) s -= 0.22; else if (inCoalition(pid)) s -= 0.15; }
   if (S.alliance && by === "p" && pid === S.alliance.with) s += 0.25;
   if (by === "p") s += (S.rel[pid] || 0) * 0.25;
+  s += FINANS[draftOf(soft).f].sup;
   return s + bonus;
 }
 function voteOf(s) { return s > 0.55 ? "evet" : s < 0.38 ? "hayir" : "cekimser"; }
@@ -81,8 +101,8 @@ function tallyLaw(law, by, soft, bonus = {}, noisy = false, playerVote = null) {
 }
 
 function enactLaw(law, by, soft) {
-  const m = soft ? 0.6 : 1;
-  S.laws.push({ id: law.id, by, y: S.date.y, m: S.date.m, soft: !!soft });
+  const d = draftOf(soft), m = KAPSAM[d.k].eff;
+  S.laws.push({ id: law.id, by, y: S.date.y, m: S.date.m, soft: d.k === 0, k: d.k, f: d.f });
   for (const id of PLATES) if (PROVS[id].issues.includes(law.issue)) S.prov[id].lg[by] = (S.prov[id].lg[by] || 0) + 0.05 * m;
   if (isGov(by) && law.appr) S.eco.boost += law.appr * m;
   if (law.stateBud) S.stateBud += S.president === "p" ? law.stateBud : 0;
@@ -91,7 +111,11 @@ function enactLaw(law, by, soft) {
 }
 function lawEcoSum() {
   const t = { dg: 0, di: 0, du: 0 };
-  for (const x of S.laws) { const L = lawById(x.id); if (!L) continue; const m = x.soft ? 0.6 : 1; for (const k in t) t[k] += (L.eco[k] || 0) * m; }
+  for (const x of S.laws) {
+    const L = lawById(x.id); if (!L) continue;
+    const d = draftOf(x.k !== undefined ? x : x.soft), m = KAPSAM[d.k].eff, fe = FINANS[d.f].eco;
+    for (const k in t) t[k] += (L.eco[k] || 0) * m + (fe[k] || 0);
+  }
   return t;
 }
 function lawAvailable(law) {
@@ -111,6 +135,7 @@ function proposeLaw(lawId, soft, bonus) {
   const t = tallyLaw(law, "p", soft, bonus, true);
   if (t.pass) {
     enactLaw(law, "p", soft);
+    Object.assign(S.laws[S.laws.length - 1], { ev: t.evet, ha: t.hayir });
     addNews(`${law.name} ${t.evet} oyla kabul edildi. Teklif ${PL().short} imzalı.`, "meclis");
   } else {
     S.lawCd[law.id] = S.turn + 6;
@@ -144,7 +169,7 @@ function resolveGovBill() {
   const pv = seatsOf("p") ? b.pv || "cekimser" : null;
   const t = tallyLaw(law, b.by, false, {}, true, pv);
   const G = party(b.by);
-  if (t.pass) { enactLaw(law, b.by, false); addNews(`Hükümetin "${law.name}" tasarısı ${t.evet} oyla yasalaştı.`, "meclis"); }
+  if (t.pass) { enactLaw(law, b.by, false); Object.assign(S.laws[S.laws.length - 1], { ev: t.evet, ha: t.hayir }); addNews(`Hükümetin "${law.name}" tasarısı ${t.evet} oyla yasalaştı.`, "meclis"); }
   else { S.lawCd[law.id] = S.turn + 8; addNews(`Hükümetin "${law.name}" tasarısı Meclis'te reddedildi.`, "meclis"); G.brand = clamp(G.brand - 0.02, 0.15, 1.8); }
   if (pv) {
     // oyuncunun tutumu: kendi çizgisine uygunsa marka +, tutarsızsa -

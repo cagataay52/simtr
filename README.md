@@ -50,7 +50,21 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
   (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla: sunucu yorumları,
   alt bant ve kayan sonuç yazısıyla TV stüdyosu havası.
-- **Meclis:** 16 kanun teklifi; partileri tek tek ikna etme, tasarıyı yumuşatma, canlı oylama.
+- **Meclis:** 16 kanun teklifi, her biri resimli bir kart olarak gelir; kartta konu, etki rozetleri
+  (bütçe, enflasyon, büyüme, halk desteği) ve ideoloji çubukları görünür.
+  - **Tasarı masası:** teklif, maddeleri olan bir belgedir. Madde 1 kapsamı (dar, orta, geniş),
+    Madde 2 finansmanı (bütçeden, yeni vergiyle, borçlanarak) belirler. Her seçim hem etkiyi hem
+    hangi partinin destekleyeceğini değiştirir; imza ve mühürle Meclis'e sunulur.
+  - **Canlı Meclis:** yarım daire salon, sen maddeleri değiştirdikçe sandalye sandalye yeniden boyanır.
+    Bir partinin sıralarına dokununca liderinin yüz ifadesi ve neden evet ya da hayır dediği çıkar.
+  - **Pazarlık:** görüş alışverişi, partinin illerine yatırım sözü, komisyonda değişiklik ya da baskı.
+    Her pazarlığın bedeli ve reddedilme ihtimali vardır.
+  - **Kürsü konuşması:** duygusal, rakamlarla ya da sert konuşma; salon alkışlar ya da homurdanır.
+  - **Genel Kurul:** elektronik oylama panosu, partiler sırayla oy verir, tokmak iner, kabul ya da ret
+    mührü basılır. Reddedilirse sokaktan tepkiler gelir.
+  - **Resmî Gazete:** kabul edilen yasa numarası, tarihi ve maddeleriyle gazetede yayımlanır; Meclis
+    sekmesindeki kitaplıktan eski sayılar açılabilir. Yanında halkın sesi: vatandaş yorumları.
+  - **Etki dalgası:** yasa yürürlüğe girince etki Ankara'dan başlayıp ilgili illere haritada yayılır.
   Hükümet tasarılarında oyunu sen belirlersin; yasalar ekonomiyi her ay etkiler.
 - **İttifak ve koalisyon:** ortak cumhurbaşkanı adayı, barajı birlikte aşma, seçim sonrası koalisyon
   pazarlığı; küçük ortak olunca bakanlık bütçesiyle devlet yatırımı. Partilerle ilişkiler oylarla değişir.
@@ -121,6 +135,8 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/events.js` | Ek gündem olayları ve zincirleme olaylar |
 | `js/tutorial.js` | İlk aylar için öğretici |
 | `js/politics.js`, `js/meclis.js` | Meclis, yasalar, ittifak ve koalisyon (motor ve arayüz) |
+| `js/kanun.js` | Kanun kartları ve çizimleri, tasarı masası, canlı Meclis yarım dairesi, parti tutumları, pazarlık, kürsü konuşması |
+| `js/genelkurul.js` | Genel Kurul oylama sahnesi, Resmî Gazete ve kitaplık, halkın sesi, haritada etki dalgası |
 | `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
 | `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
