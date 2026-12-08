@@ -95,13 +95,16 @@ function govTurn() {
   for (const id of PLATES) {
     const ps = S.prov[id];
     if (ps.mayor !== "p") continue;
-    const pol = munPol(ps);
-    ps.bud += (0.25 + (PROVS[id].pop / 1000) * 1.0) * pol.bud;
-    ps.hap = clamp(ps.hap - 0.45 + pol.hap + rnd(S, -0.6, 0.6), 5, 100);
+    const mm = mayorMonth(id), pol = munPol(ps);
+    ps.bud += munIncome(id) * pol.bud * mm.eff;
+    ps.hap = clamp(ps.hap - 0.45 + pol.hap + mm.hap + rnd(S, -0.6, 0.6), 5, 100);
     ps.dev = clamp(ps.dev + pol.dev, 0, 100);
     if (pol.lg) ps.lg.p += pol.lg * (pol.id === "kultur" && !(PROVS[id].metro || PROVS[id].tags.includes("E") || PROVS[id].tags.includes("U")) ? 0.4 : 1);
-    if (pol.id === "sosyal" && ps.bud < 0.3) { ps.pol = "dengeli"; addNews(`${PROVS[id].name} Belediyesi kasası boşaldı; sosyal programlar dengeli bütçeye döndü.`, "uyari", id); }
+    if (pol.id === "sosyal" && ps.bud < 0.3) { ps.pol = "dengeli"; ps.dir = null; addNews(`${PROVS[id].name} Belediyesi kasası boşaldı; sosyal programlar dengeli bütçeye döndü.`, "uyari", id); }
+    (ps.hapH = ps.hapH || []).push(Math.round(ps.hap * 10) / 10);
+    if (ps.hapH.length > 6) ps.hapH.shift();
   }
+  munReport();
 }
 
 /* ---------- Olaylar ---------- */
@@ -166,12 +169,13 @@ EVENTS.push(
   },
   {
     id: "belediye_skandal", w: 0.5, cond: () => PLATES.some((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45),
-    make: () => { const id = pick(S, PLATES.filter((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45)); return { id }; },
+    make: () => { const l = PLATES.filter((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45); return l.length ? { id: pick(S, l) } : null; },
     view: (d) => ({ icon: "office", title: `${PROVS[d.id].name} Belediyesi'nde yolsuzluk iddiası`, text: `Memnuniyetin düştüğü ${PROVS[d.id].name} Belediyesi'nde ihaleye fesat iddiasıyla gözaltılar var. Belediye başkanın${S.prov[d.id].mName ? " " + S.prov[d.id].mName : ""} suçlamaları reddediyor.`,
       choices: [{ t: "Başkanı partiden ihraç et", sub: "Marka +, ilde destek -" }, { t: "Bağımsız denetim başlat", sub: `-${fmtMoney(0.5)}, memnuniyet +` }, { t: "Siyasi operasyon de", sub: "Riskli" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { gainBrand(0.015); ps.lg.p -= 0.08; ps.mName = personName(rngNext(S) < 0.4 ? "k" : "e"); return `Başkanvekili ${ps.mName} göreve başladı.`; }
+      if (i === 0) { gainBrand(0.015); ps.lg.p -= 0.08; mayorVacate(d.id); return `Başkanvekili ${ps.mName} göreve başladı.`; }
+      ps.scand = S.turn; if (ps.may) ps.may.scand = (ps.may.scand || 0) + 1;
       if (i === 1) { if (!evPay(0.5)) return "Hazine yetmedi."; ps.hap = clamp(ps.hap + 6, 0, 100); gainBrand(0.006); return "Denetim raporu kamuoyuyla paylaşıldı."; }
       if (rngNext(S) < 0.45) { gainBrand(0.005); return "İddialar mahkemede çöktü."; } gainBrand(-0.04); ps.lg.p -= 0.12; return "Deliller ağır; parti zarar gördü.";
     },
@@ -194,17 +198,12 @@ function budgetCardHTML() {
 function munCardHTML(id) {
   const ps = S.prov[id];
   if (ps.mayor !== "p") return "";
-  const pol = munPol(ps), inc = (0.25 + (PROVS[id].pop / 1000) * 1.0) * pol.bud;
-  return `<div class="card"><h3>${icon("office")} Belediye yönetimi</h3>
-  <div class="kv" style="margin-bottom:10px"><div><div class="k">Başkan</div><div class="v" style="font-size:17px">${esc(ps.mName || PL().leader.name)}</div></div><div><div class="k">Memnuniyet</div><div class="v" style="color:${ps.hap >= 55 ? "var(--up)" : ps.hap < 40 ? "var(--down)" : "var(--warn)"}">%${Math.round(ps.hap)}</div></div><div><div class="k">Aylık gelir</div><div class="v">${fmtMoney(inc)}</div></div></div>
-  <h4>Hizmet politikası</h4><div class="policy">${MUN_POLICIES.map((x) => `<button class="${pol.id === x.id ? "on" : ""}" data-a="munPol" data-p="${x.id}"><b>${x.name}</b><small>${x.desc}</small></button>`).join("")}</div>
-  ${ps.hap < 45 ? `<p class="muted" style="font-size:14px;margin:8px 0 0;color:var(--warn)">Memnuniyet düşük: yolsuzluk iddiaları ve seçim kaybı riski artıyor.</p>` : ""}</div>`;
+  const pol = munPol(ps), inc = munMonthly(id);
+  return `<div class="card"><h3>${icon("office")} Belediye yönetimi</h3>${munAlertsHTML(id)}${mayorSectionHTML(id)}
+  <div class="kv" style="margin:12px 0 10px"><div><div class="k">Kasa</div><div class="v">${fmtMoney(ps.bud)}</div></div><div><div class="k">Memnuniyet</div><div class="v" style="color:${ps.hap >= 55 ? "var(--up)" : ps.hap < 40 ? "var(--down)" : "var(--warn)"}">%${Math.round(ps.hap)}</div></div><div><div class="k">Aylık gelir</div><div class="v">${fmtMoney(inc)}</div></div></div>
+  <h4>Hizmet politikası${ps.may && !ps.may.manual ? ` <small class="muted" style="font-weight:600">(seçtiğin politika ${DIR_MONTHS} aylık talimat olur)</small>` : ""}</h4><div class="policy">${MUN_POLICIES.map((x) => `<button class="${pol.id === x.id ? "on" : ""}" data-a="munPol" data-p="${x.id}"><b>${x.name}</b><small>${x.desc}</small></button>`).join("")}</div></div>`;
 }
-function myMunsHTML() {
-  const list = PLATES.filter((id) => S.prov[id].mayor === "p").sort((a, b) => PROVS[b].pop - PROVS[a].pop);
-  if (!list.length) return "";
-  return `<div class="card"><h3>${icon("office")} Belediyelerimiz · ${list.length}</h3><div class="muns">${list.map((id) => { const ps = S.prov[id]; return `<button class="mun" data-a="sel" data-id="${id}"><b>${esc(PROVS[id].name)}</b><small>${munPol(ps).name} · ${fmtMoney(ps.bud)}</small><span class="hap" style="color:${ps.hap >= 55 ? "var(--up)" : ps.hap < 40 ? "var(--down)" : "var(--warn)"}">%${Math.round(ps.hap)}</span></button>`; }).join("")}</div></div>`;
-}
+function myMunsHTML() { return munOverviewHTML(); }
 function openMinisterModal(mid) {
   const M = MINISTRIES.find((x) => x.id === mid), cur = S.cabinet[mid];
   const cands = ministerCandidates();
@@ -222,8 +221,9 @@ function openMinisterModal(mid) {
   });
 }
 function govClick(a, b) {
+  if (mayorClick(a, b)) return true;
   if (a === "minChange") { if (S.ap < 1) { toast("Eylem puanın kalmadı.", "bad"); SFX.bad(); return true; } openMinisterModal(b.dataset.m); return true; }
   if (a === "bud") { budgetShift(b.dataset.c, +b.dataset.d); SFX.click(); renderPanel(); saveGame(); return true; }
-  if (a === "munPol") { const ps = S.prov[UI.sel]; if (ps && ps.mayor === "p") { ps.pol = b.dataset.p; toast(`${PROVS[UI.sel].name}: ${munPol(ps).name} politikası.`, "ok"); SFX.click(); renderPanel(); saveGame(); } return true; }
+  if (a === "munPol") { const ps = S.prov[UI.sel]; if (ps && ps.mayor === "p") { toast(munDirective(UI.sel, b.dataset.p), "ok"); SFX.click(); renderPanel(); renderMap(); saveGame(); } return true; }
   return false;
 }
