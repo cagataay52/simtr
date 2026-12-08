@@ -17,8 +17,11 @@ function createMap(host, opts = {}) {
   const id = uid("map");
   const interactive = opts.interactive !== false;
   host.classList.add("map-host");
+  const vb = `viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="${NS}"`;
+  /* Katmanlar: hareketli şeyler (gece, ışıklar, trenler, işaretler) ayrı katmanlarda durur;
+     böylece onlar oynarken 81 ilin çizildiği taban harita yeniden boyanmaz. */
   host.innerHTML = `
-  <svg class="map-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="${NS}">
+  <svg class="map-svg map-base" ${vb}>
     <defs>
       <radialGradient id="${id}sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#17506b"/><stop offset=".6" stop-color="#0f3a52"/><stop offset="1" stop-color="#0a2639"/></radialGradient>
       <pattern id="${id}wv" width="38" height="18" patternUnits="userSpaceOnUse"><path d="M0,9 C6,5 13,5 19,9 S32,13 38,9" stroke="#ffffff" stroke-opacity=".045" fill="none" stroke-width="1"/></pattern>
@@ -26,7 +29,6 @@ function createMap(host, opts = {}) {
       <linearGradient id="${id}shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
       <clipPath id="${id}land"><path d="${G.outline}"/></clipPath>
       ${MAP_PATTERNS.map((pt, i) => `<pattern id="${id}pt${i}" width="${pt.w}" height="${pt.w}" patternUnits="userSpaceOnUse"${pt.r ? ` patternTransform="rotate(${pt.r})"` : ""}>${pt.d}</pattern>`).join("")}
-      <radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient>
     </defs>
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}sea)"/>
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}wv)"/>
@@ -42,17 +44,27 @@ function createMap(host, opts = {}) {
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
       <g class="rails" pointer-events="none"></g>
       <g class="snow" pointer-events="none"></g>
-      <rect class="night" x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" pointer-events="none"/>
-      <g class="lights" pointer-events="none"></g>
-      <path class="sel" d="" pointer-events="none"/>
-      <g class="mk" pointer-events="none"></g>
-      <g class="lbl" pointer-events="none"></g>
-      <g class="fx" pointer-events="none"></g>
+    </g>
+  </svg>
+  <i class="map-sky night" aria-hidden="true"></i><i class="map-sky dusk" aria-hidden="true"></i><i class="map-sky dawn" aria-hidden="true"></i>
+  <svg class="map-svg map-ov map-lights" ${vb} aria-hidden="true">
+    <defs><radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient></defs>
+    <g class="vp"><g class="lights"></g></g>
+  </svg>
+  <svg class="map-svg map-ov map-trains" ${vb} aria-hidden="true"><g class="vp"><g class="trains"></g></g></svg>
+  <svg class="map-svg map-ov map-top" ${vb}>
+    <g class="vp">
+      <path class="sel" d=""/>
+      <g class="mk"></g>
+      <g class="lbl"></g>
+      <g class="fx"></g>
     </g>
   </svg>`;
-  const svg = host.querySelector("svg"), vp = svg.querySelector(".vp"), selEl = svg.querySelector(".sel");
-  const lblG = svg.querySelector(".lbl"), mkG = svg.querySelector(".mk"), fxG = svg.querySelector(".fx");
-  const snowG = svg.querySelector(".snow"), lightG = svg.querySelector(".lights"), railG = svg.querySelector(".rails");
+  const svg = host.querySelector(".map-base"), vps = [...host.querySelectorAll(".vp")], top = host.querySelector(".map-top");
+  const selEl = top.querySelector(".sel"), lblG = top.querySelector(".lbl"), mkG = top.querySelector(".mk"), fxG = top.querySelector(".fx");
+  const snowG = svg.querySelector(".snow"), lightSvg = host.querySelector(".map-lights"), lightG = lightSvg.querySelector(".lights"), railG = svg.querySelector(".rails");
+  const trainSvg = host.querySelector(".map-trains"), trainG = trainSvg.querySelector(".trains");
+  const cycEls = [...host.querySelectorAll(".map-sky"), lightSvg];
   const pathById = {};
   svg.querySelectorAll(".pv").forEach((el) => (pathById[el.dataset.id] = el));
   const geoById = {};
@@ -62,8 +74,8 @@ function createMap(host, opts = {}) {
   const listeners = { select: [], hover: [], press: [] };
 
   function apply() {
-    vp.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
-    svg.style.setProperty("--k", view.k);
+    const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`;
+    for (const v of vps) v.setAttribute("transform", tf);
     drawLabels();
     if (lastMarkers.length) setMarkers(lastMarkers);
     selEl.setAttribute("stroke-width", (2.4 / view.k).toFixed(2));
@@ -212,12 +224,17 @@ function createMap(host, opts = {}) {
     const seg = (A, B) => `M${A.x},${A.y} L${B.x},${B.y}`;
     for (const [a, b] of edges) { const A = geoById[a], B = geoById[b]; if (A && B) s += `<path class="rl-bed" d="${seg(A, B)}"/><path class="rl-tie" d="${seg(A, B)}"/>`; }
     for (const pid of new Set(edges.flat())) { const P = geoById[pid]; if (P) s += `<circle class="rl-st" cx="${P.x}" cy="${P.y}" r="1.7"/>`; }
+    railG.innerHTML = s;
+    trains = [];
     if (anim) edges.forEach(([a, b], i) => {
       const A = geoById[a], B = geoById[b]; if (!A || !B) return;
-      const len = Math.hypot(B.x - A.x, B.y - A.y), dur = (3 + len / 14).toFixed(1);
-      s += `<g class="rl-train"><rect x="-3.2" y="-.9" width="6.4" height="1.8" rx=".9"/><animateMotion dur="${dur}s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear" begin="-${((i * 1.7) % dur).toFixed(1)}s" path="${seg(A, B)}"/></g>`;
+      const len = Math.hypot(B.x - A.x, B.y - A.y), dur = 3 + len / 14;
+      trains.push({ A, B, dur, off: (i * 1.7) % dur, ang: (Math.atan2(B.y - A.y, B.x - A.x) * 180 / Math.PI).toFixed(1) });
     });
-    railG.innerHTML = s;
+    trainG.innerHTML = trains.map(() => `<g class="rl-train"><rect x="-3.2" y="-.9" width="6.4" height="1.8" rx=".9"/></g>`).join("");
+    trains.forEach((tr, i) => (tr.el = trainG.children[i]));
+    trainSvg.style.display = trains.length ? "" : "none";
+    trainRun();
   }
   /* Gece şehir ışıkları ve kışın karlı iller */
   const patG = svg.querySelector(".pat");
@@ -238,6 +255,26 @@ function createMap(host, opts = {}) {
     if (RELIEF_URL != null && !RELIEF_BUSY) show(RELIEF_URL);
     else setTimeout(() => buildRelief(show), 60);
   }
+  /* Gece-gündüz döngüsü: yalnızca saydamlık oynar, ekran kartı halleder */
+  function setCycle(on, delay) { for (const el of cycEls) { el.style.animationDelay = delay; el.classList.toggle("cyc", !!on); } }
+  /* Boştayken ya da sekme gizliyken trenleri durdur */
+  /* Trenler saniyede 20 kare: haritadaki küçük bir vagon için yeterince akıcı, işlemciyi üç kat az yorar */
+  let trains = [], trainT = 0, trainHold = false;
+  function trainFrame() {
+    if (!host.isConnected) { clearInterval(trainT); trainT = 0; return; }
+    const now = performance.now() / 1000;
+    for (const tr of trains) {
+      let u = ((now + tr.off) % tr.dur) / tr.dur;
+      u = u < 0.5 ? u * 2 : 2 - u * 2;
+      tr.el.setAttribute("transform", `translate(${(tr.A.x + (tr.B.x - tr.A.x) * u).toFixed(2)} ${(tr.A.y + (tr.B.y - tr.A.y) * u).toFixed(2)}) rotate(${tr.ang})`);
+    }
+  }
+  function trainRun() {
+    const want = trains.length && !trainHold;
+    if (want && !trainT) { trainFrame(); trainT = setInterval(trainFrame, 50); }
+    else if (!want && trainT) { clearInterval(trainT); trainT = 0; }
+  }
+  function pauseAnim(p) { trainHold = !!p; trainRun(); }
   function setLights(list) { lightG.innerHTML = list.map((l) => { const p = geoById[l.id]; return p ? `<circle cx="${p.x}" cy="${p.y}" r="${l.r}" fill="url(#${id}glow)"/>` : ""; }).join(""); }
   function setSnow(ids) {
     snowG.innerHTML = "";
@@ -326,7 +363,7 @@ function createMap(host, opts = {}) {
 
   apply();
   return {
-    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief, setPatterns,
+    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief, setPatterns, setCycle, pauseAnim,
     zoom(f) { zoomAt(W / 2, H / 2, f); },
     on(ev, f) { listeners[ev].push(f); },
     get view() { return view; },

@@ -38,6 +38,7 @@ function showTitle() {
   const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduce) TITLE.timer = setInterval(() => {
     if ($("#scr-title").classList.contains("hidden")) { clearInterval(TITLE.timer); return; }
+    if (IDLE.on) return;
     for (let i = 0; i < 6; i++) {
       const id = PLATES[Math.floor(Math.random() * PLATES.length)];
       fills[id] = mix("#efe8da", cols[Math.floor(Math.random() * cols.length)], 0.35 + Math.random() * 0.6);

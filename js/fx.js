@@ -88,5 +88,34 @@ function applyAmbient(force = false) {
   UI.map.setSnow(on && wk === "kar" ? PLATES.filter((id) => PROVS[id].reg === 5 || [25, 36, 75, 4, 69, 24, 58, 38, 66, 50].includes(id)) : []);
   // gece-gündüz döngüsü: haritadaki ışıklar ve gökyüzü aynı saatle senkron
   const delay = `-${((Date.now() / 1000) % FX.cycle).toFixed(1)}s`;
-  for (const el of UI.map.svg.querySelectorAll(".lights, .night")) { el.style.animationDelay = delay; el.classList.toggle("cyc", on && !reduce); }
+  UI.map.setCycle(on && !reduce, delay);
+}
+
+/* ---------- Boşta tasarruf ----------
+   Bir süre dokunulmazsa ya da sekme gizlenirse, her karede yeniden çizim isteyen süs animasyonları
+   (il sahnesi, haritadaki trenler, kanun kartı çizimleri, başlık haritası) durur; ilk dokunuşta sürer.
+   Ekran dışına kayan il sahneleri ve kartlar da kendiliğinden durur. */
+const IDLE = { on: false, t: 0, last: 0, ms: 30000 };
+function idleSet(on) {
+  if (IDLE.on === on) return;
+  IDLE.on = on;
+  document.documentElement.classList.toggle("idle", on);
+  if (typeof UI !== "undefined" && UI.map) UI.map.pauseAnim(on);
+}
+function idlePoke() {
+  const now = Date.now();
+  if (!IDLE.on && now - IDLE.last < 1000) return;
+  IDLE.last = now;
+  idleSet(false);
+  clearTimeout(IDLE.t);
+  IDLE.t = setTimeout(() => idleSet(true), IDLE.ms);
+}
+for (const ev of ["pointerdown", "pointermove", "keydown", "wheel", "touchstart", "scroll"]) addEventListener(ev, idlePoke, { passive: true, capture: true });
+document.addEventListener("visibilitychange", () => (document.hidden ? idleSet(true) : idlePoke()));
+idlePoke();
+const VIEW_IO = typeof IntersectionObserver === "function" ? new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle("paused", !e.isIntersecting); }) : null;
+function watchOffscreen(root) {
+  if (!VIEW_IO || !root) return;
+  VIEW_IO.disconnect();
+  root.querySelectorAll(".scene.anim, .lcard").forEach((el) => VIEW_IO.observe(el));
 }

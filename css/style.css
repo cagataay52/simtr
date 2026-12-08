@@ -621,20 +621,30 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 @keyframes rcFall { from { transform: translateY(-4px) rotate(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(16px) rotate(320deg); opacity: 0; } }
 .map-svg .m-bus .bus { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
 .map-svg .snow path { fill: #ffffff; opacity: 0.2; }
-.map-svg .lights { opacity: 0; }
-.map-svg .lights.cyc { animation: lightCycle 240s linear infinite; }
+/* boşta ya da ekran dışındayken yeniden çizim isteyen süs animasyonları durur */
+html.idle .scene.anim *, .scene.anim.paused *, html.idle .la-spin, .lcard.paused .la-spin, html.idle #endTurn.armed, html.idle .brand-mark .bm-paper, html.idle .map-svg .rf, html.idle .tut-hl { animation-play-state: paused !important; }
+.map-ov { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
+.map-lights { opacity: 0; }
+.map-lights.cyc { animation: lightCycle 240s linear infinite; }
 @keyframes lightCycle { 0%, 40% { opacity: 0; } 50%, 82% { opacity: 1; } 90%, 100% { opacity: 0; } }
-.sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
-.map-svg .night { fill: #0b1838; opacity: 0; }
-.map-svg .night.cyc { animation: dayCycle 240s linear infinite; }
-@keyframes dayCycle { 0%, 36% { opacity: 0; fill: #0b1838; } 42% { opacity: 0.2; fill: #7a3c22; } 50%, 82% { opacity: 0.34; fill: #0b1838; } 88% { opacity: 0.16; fill: #6a3c66; } 94%, 100% { opacity: 0; fill: #0b1838; } }
+.sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; container-type: size; }
+.map-sky { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #0b1838; }
+.map-sky.dusk { background: #7a3c22; }
+.map-sky.dawn { background: #6a3c66; }
+.map-sky.night.cyc { animation: nightCycle 240s linear infinite; }
+.map-sky.dusk.cyc { animation: duskCycle 240s linear infinite; }
+.map-sky.dawn.cyc { animation: dawnCycle 240s linear infinite; }
+@keyframes nightCycle { 0%, 40% { opacity: 0; } 50%, 82% { opacity: 0.34; } 92%, 100% { opacity: 0; } }
+@keyframes duskCycle { 0%, 36% { opacity: 0; } 42% { opacity: 0.2; } 50%, 100% { opacity: 0; } }
+@keyframes dawnCycle { 0%, 82% { opacity: 0; } 88% { opacity: 0.16; } 94%, 100% { opacity: 0; } }
 .sky.wx-sicak::before { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 70% 10%, rgba(255, 196, 92, 0.16), transparent 60%); }
 .sky .parts { position: absolute; inset: 0; }
 .sky .sn { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation-name: snowFall, snowSway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
-@keyframes snowFall { from { top: -12px; } to { top: 102%; } }
-@keyframes snowSway { from { margin-left: -14px; } to { margin-left: 14px; } }
+/* yalnızca translate/transform oynar: her karede yerleşim hesabı olmaz */
+@keyframes snowFall { from { translate: 0 0; } to { translate: 0 105vh; translate: 0 calc(100cqh + 24px); } }
+@keyframes snowSway { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 .sky .rn { position: absolute; top: -40px; width: 1.4px; height: 26px; background: linear-gradient(to bottom, rgba(210, 230, 255, 0), rgba(210, 230, 255, 0.85)); transform: rotate(12deg); animation: rainFall linear infinite; }
-@keyframes rainFall { from { top: -40px; margin-left: 0; } to { top: 104%; margin-left: -120px; } }
+@keyframes rainFall { from { translate: 0 0; } to { translate: -120px 105vh; translate: -120px calc(100cqh + 80px); } }
 .sky .cl { position: absolute; left: -30%; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(225, 236, 245, 0.13), rgba(225, 236, 245, 0) 68%); animation: cloudDrift linear infinite; }
 @keyframes cloudDrift { from { transform: translateX(0); } to { transform: translateX(170vw); } }
 .stat .l .ic { vertical-align: -2px; }
@@ -1046,7 +1056,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .map-svg .rails .rl-bed { stroke: #1d2530; stroke-width: 1.6; stroke-linecap: round; opacity: 0.8; fill: none; }
 .map-svg .rails .rl-tie { stroke: #f5f0e6; stroke-width: 0.55; stroke-dasharray: 1.6 1.6; fill: none; opacity: 0.85; }
 .map-svg .rails .rl-st { fill: #fff; stroke: #1d2530; stroke-width: 0.7; }
-.map-svg .rails .rl-train rect { fill: #fff; stroke: #e5484d; stroke-width: 0.55; }
+.map-svg .rl-train rect { fill: #fff; stroke: #e5484d; stroke-width: 0.55; }
 .map-svg .sm-rip circle { transform-box: fill-box; transform-origin: center; animation: sm-rip 1.7s ease-out both; }
 @keyframes sm-rip { from { transform: scale(0.4); opacity: 0.95; } to { transform: scale(3.4); opacity: 0; } }
 .map-svg .sm-heart { animation: sm-heart 2.3s ease-out both; }
@@ -1054,7 +1064,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .map-svg .bd-pop { animation: bd-pop 1.9s ease-out both; }
 @keyframes bd-pop { 0% { transform: translateY(4px) scale(0.3); opacity: 0; } 22% { transform: translateY(-10px) scale(1.2); opacity: 1; } 35%, 82% { transform: translateY(-10px) scale(1); opacity: 1; } 100% { transform: translateY(-10px) scale(1); opacity: 0; } }
 .map-svg .bd-fl { transform-box: fill-box; transform-origin: center; animation: sm-rip 1.2s ease-out 0.35s both; }
-@media (prefers-reduced-motion: reduce) { .map-svg .rails .rl-train { display: none; } }
+@media (prefers-reduced-motion: reduce) { .map-svg .rl-train { display: none; } }
 
 /* ---------- Açılış töreni ---------- */
 .cer { background: #0b1a24; border-bottom: 1px solid var(--line); }
@@ -1352,9 +1362,9 @@ button { -webkit-tap-highlight-color: transparent; }
   --ink: #f5f2ec; --muted: #c3d0d8; --line: rgba(255, 255, 255, 0.12); --line2: rgba(255, 255, 255, 0.2); --panel: #0f1f2b; --panel2: #142937; --panel3: #1a3445; color: var(--ink);
 }
 [data-theme="acik"] .pc-bars i, [data-theme="acik"] .build .pb, [data-theme="acik"] .pb { background: rgba(16, 38, 54, 0.1); }
-[data-theme="acik"] #scr-game .map-svg radialGradient:first-of-type stop:nth-child(1) { stop-color: #b9d6e6; }
-[data-theme="acik"] #scr-game .map-svg radialGradient:first-of-type stop:nth-child(2) { stop-color: #a6c9dc; }
-[data-theme="acik"] #scr-game .map-svg radialGradient:first-of-type stop:nth-child(3) { stop-color: #8fb8cf; }
+[data-theme="acik"] #scr-game .map-base radialGradient:first-of-type stop:nth-child(1) { stop-color: #b9d6e6; }
+[data-theme="acik"] #scr-game .map-base radialGradient:first-of-type stop:nth-child(2) { stop-color: #a6c9dc; }
+[data-theme="acik"] #scr-game .map-base radialGradient:first-of-type stop:nth-child(3) { stop-color: #8fb8cf; }
 [data-theme="acik"] .zoomctl .iconbtn, [data-theme="acik"] .iconbtn { background: rgba(255, 255, 255, 0.92); color: var(--ink); border-color: var(--line2); }
 [data-theme="acik"] .btn.primary { color: #fff; }
 [data-theme="acik"] #scr-game .map-svg .nb path { fill: #d9d4c8; stroke: #c3bdb0; }
@@ -1410,7 +1420,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* ---------- Meclis: kanun kartları ---------- */
 .lcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.lcard { display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+.lcard { content-visibility: auto; contain-intrinsic-size: auto 230px; display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
 .lcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ic) 60%, transparent); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
 .lcard.off { opacity: 0.55; }
 .lcard.off:hover { transform: none; box-shadow: none; }

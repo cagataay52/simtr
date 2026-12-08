@@ -161,8 +161,9 @@ function icon(name, size = 20, sw = 1.8) {
 const SFX = {
   ctx: null, on: true,
   init() {
-    if (this.ctx) return;
+    if (this.ctx || this.failed) return;
     try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); } catch (e) { this.ctx = null; }
+    if (!this.ctx) this.failed = true;
   },
   tone(freq, dur = 0.08, type = "sine", vol = 0.06, when = 0) {
     if (!this.on) return; this.init(); const c = this.ctx; if (!c) return;

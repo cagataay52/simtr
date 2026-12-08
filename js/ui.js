@@ -325,6 +325,7 @@ function renderPanel() {
   else el.innerHTML = newsHTML();
   dtabStuck();
   renderTut();
+  watchOffscreen(el);
 }
 function renderTurnbar() {
   const fin = S.fin;
