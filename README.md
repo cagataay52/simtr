@@ -10,8 +10,18 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Parti kurma:** ad, kısaltma, slogan, renkler (hazır paletler ya da serbest renk seçici).
 - **Bayrak ve logo tasarımı:** 12 desen, 18 amblem, amblem konumu ve boyutu.
 - **İdeoloji pusulası:** ekonomi, sosyal ve yönetim eksenleri; her ilin seçmen profili farklı.
-- **81 il:** gerçek il sınırları, kaydırma/yakınlaştırma, 6 harita modu (siyasi, destek, belediyeler,
-  memnuniyet, teşkilat, kalkınma), il arama.
+- **81 il:** gerçek il sınırları, kaydırma/yakınlaştırma, 8 harita modu (siyasi, destek, son ayki değişim,
+  fırsat illeri, belediyeler, memnuniyet, teşkilat, kalkınma), il arama. Engebeli iller gölgeli kabartmayla
+  görünür. Fareyle bir ilin üstüne gelince (telefonda basılı tutunca) il kartı açılır: ilk üç parti, senin
+  oyun ve son ayki değişimi, teşkilat, belediye, öncelik uyumu, süren inşaat ve bekleyen tören. İl dosyası üç alt sekmeye ayrılır (Kampanya · Yatırım ·
+  Belediye); aşağı kaydırınca sekme çubuğu il adıyla birlikte üstte sabit kalır, dikkat isteyen sekmeler
+  noktayla işaretlenir. Geniş ekranlarda yan panel genişler.
+- **Canlı geri bildirim:** üst çubukta hazine, anket ve üye sayısı yeni değere sayarak ilerler; harcanan
+  para eylem düğmesinden hazineye uçar, kullanılan eylem puanı söner, ildeki destek artışı balonla görünür.
+  Telefonda eylemlerde ve seçim sonuçlarında kısa titreşim (menüden kapatılabilir).
+- **Ay sonu özeti:** her ayın sonunda gazete manşeti, anket (küçük grafikle), hazine, sıralama, biten
+  yatırımlar (buradan açılış törenine gidilebilir), belediye raporu, reklam harcaması, Meclis oylaması,
+  başarımlar, gündem ve önümüzdeki ayın takvimi tek ekranda. Menüden kapatılabilir.
 - **Yatırımlar:** parti, belediye ve devlet katmanında 39 proje (gıda bankası, metro, hastane, teleferik,
   hızlı tren, liman, teknopark...). İllerin özellikleri (kıyı, turizm, tarım, sanayi, üniversite, sınır, dağ)
   hangi yatırımın yapılabileceğini belirler. Yatırımlar üç seviyeye büyür (kreş → kreş ağı → eğitim kampüsü),
@@ -106,6 +116,8 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
 | `js/invest.js` | Yeni yatırımlar, il özellikleri, seviyeler, sinerjiler, bakım gideri ve açılış töreni |
 | `js/anim.js` | Hızlı tren ağı, harita reklam efektleri, açılış töreni ekranı ve reklam filmi |
+| `js/summary.js` | Ay sonu özeti ekranı: ayın olaylarını toplar, manşet seçer, sıradaki olaya geçer |
+| `js/feel.js` | Mikro geri bildirim: sayan sayılar, uçan para, eylem puanı animasyonu, titreşim |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |

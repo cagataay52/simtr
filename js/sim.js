@@ -376,6 +376,9 @@ function generalEligible() { return officeCount() >= 41; }
 function endTurn() {
   const report = { built: [], events: [] };
   const P = PL();
+  // ay başındaki il destekleri: haritadaki "Değişim" modu ve il kartı için
+  S.prevSh = {};
+  for (const id of PLATES) S.prevSh[id] = +S.prov[id].sh.p.toFixed(4);
   // inşaatlar ve teşkilat açılışları
   for (const id of PLATES) {
     const ps = S.prov[id];

@@ -1,6 +1,6 @@
 /* SANDIK — oyun ekranı arayüzü */
 
-const UI = { tab: "il", sel: null, mode: "siyasi", map: null, bound: false, hoverId: null, sheet: "half" };
+const UI = { tab: "il", dtab: "kampanya", sel: null, mode: "siyasi", map: null, bound: false, hoverId: null, sheet: "half" };
 const $ = (sel, root = document) => root.querySelector(sel);
 /* Telefon dikey düzeni: harita üstte, panel alttan açılan sayfa */
 const SHEET_MQ = "(max-width: 860px) and (min-height: 521px)";
@@ -16,7 +16,7 @@ function setSheet(s) {
 const openSheet = () => { if (sheetMode() && UI.sheet === "min") setSheet("half"); };
 
 const MAP_MODES = [
-  ["siyasi", "Siyasi"], ["destek", "Desteğim"], ["belediye", "Belediyeler"], ["memnun", "Memnuniyet"], ["teskilat", "Teşkilat"], ["kalkinma", "Kalkınma"],
+  ["siyasi", "Siyasi"], ["destek", "Desteğim"], ["degisim", "Değişim"], ["firsat", "Fırsat"], ["belediye", "Belediyeler"], ["memnun", "Memnuniyet"], ["teskilat", "Teşkilat"], ["kalkinma", "Kalkınma"],
 ];
 const TABS = [["il", "İl", "map"], ["ulke", "Ülke", "flag"], ["meclis", "Meclis", "scale"], ["parti", "Parti", "users"], ["anket", "Anket", "chart"], ["haber", "Haber", "news"]];
 const LAND = "#efe8da";
@@ -35,6 +35,7 @@ function startGameUI() {
     UI.map = createMap($("#map"));
     UI.map.on("select", (id) => { if (id) selectProvince(id, false); else if (sheetMode() && UI.sheet === "full") setSheet("half"); });
     UI.map.on("hover", onHover);
+    UI.map.on("press", onPress);
   }
   if (!UI.bound) bindGameUI();
   UI.tab = "il"; UI.sel = null; setSheet("half");
@@ -73,6 +74,7 @@ function bindGameUI() {
   $("#zoomReset").addEventListener("click", () => UI.map.reset());
   $("#endTurn").addEventListener("click", onEndTurn);
   $("#panel").addEventListener("click", onPanelClick);
+  $("#panel").addEventListener("scroll", dtabStuck, { passive: true });
   $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; openSheet(); renderPanel(); });
   $("#menuBtn").addEventListener("click", openMenu);
   bindTut();
@@ -163,15 +165,34 @@ function renderHUD() {
     <div class="stat s-next" title="Sonraki seçim">${icon("ballot", 18)}<div><div class="v">${mt <= 0 ? "Bu ay" : mt + " ay"}</div><div class="l">${nextEl.n}</div></div></div>
     ${inCoalition("p") ? `<div class="stat s-bud" title="Bakanlık bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.minBud)}</div><div class="l">bakanlık</div></div></div>` : ""}
     ${S.president === "p" ? `<div class="stat s-bud" title="Devlet bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.stateBud)}</div><div class="l">devlet bütçesi</div></div></div>` : ""}`;
+  hudFeel();
 }
 
 /* ---------- Harita ---------- */
+/* il desteğinde son ay sonundan bu yana değişim */
+function provDelta(id) { const p0 = S.prevSh && S.prevSh[id]; return p0 == null ? 0 : S.prov[id].sh.p - p0; }
+/* fırsat: önde değilsen öndekine oranın × milletvekili ağırlığı (0–1), öndeysen −1 */
+const MAX_SEATS = () => Math.max(...PLATES.map((id) => SEATS[id]));
+function provOpp(id) {
+  const L = leaderOf(id);
+  if (L.id === "p") return -1;
+  const r = clamp(S.prov[id].sh.p / Math.max(L.share, 0.01), 0, 1);
+  return Math.pow(r, 0.85) * (0.55 + 0.45 * Math.sqrt(SEATS[id] / MAX_SEATS()));
+}
 function provFill(id) {
   const ps = S.prov[id];
   switch (UI.mode) {
     case "destek": {
       const t = Math.pow(clamp(ps.sh.p / 0.45, 0, 1), 0.75);
       return mix(LAND, PL().color, t);
+    }
+    case "degisim": {
+      const t = clamp(provDelta(id) / 0.025, -1, 1), k = Math.pow(Math.abs(t), 0.75);
+      return Math.abs(t) < 0.04 ? "#ece6da" : mix("#ece6da", t > 0 ? "#159a63" : "#d63c3c", k);
+    }
+    case "firsat": {
+      const o = provOpp(id);
+      return o < 0 ? mix(LAND, PL().color, 0.5) : o < 0.02 ? "#e4ddcf" : mix("#f6e7c1", o > 0.5 ? "#d7263d" : "#ff9f1c", o > 0.5 ? (o - 0.5) * 2 : o * 2);
     }
     case "belediye": return ps.mayor ? mix(party(ps.mayor).color, "#ffffff", 0.08) : "#cfc8bb";
     case "memnun": return hapFill(ps.hap);
@@ -184,6 +205,7 @@ function provFill(id) {
   }
 }
 function renderMap() {
+  const tip = $("#tip"); if (tip) tip.dataset.id = "";
   const fills = {};
   for (const id of PLATES) fills[id] = provFill(id);
   UI.map.setFills(fills);
@@ -204,6 +226,7 @@ function renderMap() {
   }
   UI.map.setMarkers(mk);
   UI.map.setRails(railEdges(), sceneAnimOn());
+  UI.map.setRelief(fxEnabled());
   renderLegend();
 }
 function renderLegend() {
@@ -214,6 +237,13 @@ function renderLegend() {
     h = `<div class="lg-t">İllerde önde olan parti</div><div class="lg-items">${S.parties.filter((p) => PLATES.some((id) => leaderOf(id).id === p.id)).map((p) => `<span><i style="background:${p.color}"></i>${esc(p.short)}</span>`).join("")}</div><div class="muted" style="margin-top:4px">Koyu renk: fark büyük</div>`;
   } else if (UI.mode === "destek") {
     h = `<div class="lg-t">${esc(PL().short)} oy oranı</div><div class="ramp" style="background:linear-gradient(90deg,${LAND},${PL().color})"></div><div class="ramp-l"><span>%0</span><span>%45+</span></div>`;
+  } else if (UI.mode === "degisim") {
+    const ids = PLATES.slice().sort((a, b) => provDelta(b) - provDelta(a));
+    const up = ids.filter((id) => provDelta(id) >= 0.002).length, dn = ids.filter((id) => provDelta(id) <= -0.002).length;
+    h = `<div class="lg-t">${esc(PL().short)} desteğinde son ay</div><div class="ramp" style="background:linear-gradient(90deg,#d63c3c,#ece6da,#159a63)"></div><div class="ramp-l"><span>−2,5 puan</span><span>+2,5 puan</span></div><div class="muted" style="margin-top:5px">${S.prevSh ? `${up} ilde yükseliş, ${dn} ilde düşüş${provDelta(ids[0]) > 0.002 ? ` · en çok: ${esc(PROVS[ids[0]].name)}` : ""}` : "Ayı bitirince değişim görünür."}</div>`;
+  } else if (UI.mode === "firsat") {
+    const top = PLATES.filter((id) => provOpp(id) > 0).sort((a, b) => provOpp(b) - provOpp(a)).slice(0, 3);
+    h = `<div class="lg-t">Kazanılabilir iller</div><div class="ramp" style="background:linear-gradient(90deg,#f6e7c1,#ff9f1c,#d7263d)"></div><div class="ramp-l"><span>Uzak</span><span>Kıl payı + çok vekil</span></div><div class="lg-items" style="margin-top:5px"><span><i style="background:${mix(LAND, PL().color, 0.5)}"></i>Öndesin</span></div>${top.length ? `<div class="muted" style="margin-top:4px">Öncelik: ${top.map((id) => esc(PROVS[id].name)).join(", ")}</div>` : ""}`;
   } else if (UI.mode === "belediye") {
     const cnt = {};
     for (const id of PLATES) cnt[S.prov[id].mayor] = (cnt[S.prov[id].mayor] || 0) + 1;
@@ -227,18 +257,50 @@ function renderLegend() {
   }
   el.innerHTML = h;
 }
+function provCardHTML(id) {
+  const st = PROVS[id], ps = S.prov[id], L = leaderOf(id), P = PL(), me = ps.sh.p;
+  const ids = Object.keys(ps.sh).sort((a, b) => ps.sh[b] - ps.sh[a]);
+  const show = ids.slice(0, 3); if (!show.includes("p")) show.push("p");
+  const max = ps.sh[ids[0]] || 1, d = provDelta(id);
+  const match = st.issues.filter((k) => P.issues.includes(k)).length;
+  const notes = [];
+  if (UI.mode === "memnun" || UI.mode === "belediye") { if (ps.mayor) notes.push(`Memnuniyet %${Math.round(ps.hap)}${ps.mayor === "p" && ps.may ? ` · ${esc(ps.may.name)}` : ""}`); }
+  if (UI.mode === "firsat" && L.id !== "p") notes.push(`Öne geçmek için ${nfTR1.format((L.share - me) * 100)} puan`);
+  if (ps.builds.some((b) => b.by === "p")) { const b = ps.builds.find((x) => x.by === "p"), pr = projById(b.k); notes.push(`${icon(pr.icon, 13)} ${esc(projName(pr, ps.done[pr.id] || 0))}: ${b.left} ay`); }
+  if (ribbonList().some((r) => r.id === id)) notes.push(`${icon("scissors", 13)} Açılış töreni bekliyor`);
+  if (busNote(id)) notes.push(`${icon("bus", 13)} ${busNote(id).replace("otobüs", "Otobüs")}`);
+  return `<div class="pc-h"><span class="pc-pl">${String(id).padStart(2, "0")}</span><div><b>${esc(st.name)}</b><small>${REGIONS[st.reg]} · ${fmtPop(st.pop)} · ${SEATS[id]} vekil</small></div></div>
+  <div class="pc-bars">${show.map((k) => { const Q = party(k); return `<div class="${k === "p" ? "me" : ""}"><span>${esc(Q.short)}</span><i><em style="width:${((ps.sh[k] / max) * 100).toFixed(0)}%;background:${Q.color}"></em></i><span>${fmtPct(ps.sh[k])}</span></div>`; }).join("")}</div>
+  <div class="pc-kv"><span>Son ay <b class="${d > 0.0005 ? "up" : d < -0.0005 ? "down" : ""}">${Math.abs(d) < 0.0005 ? "=" : (d > 0 ? "▲ " : "▼ ") + nfTR1.format(Math.abs(d * 100))}</b></span><span>Teşkilat <b>${ps.off ? ps.off + ". sv" : ps.offP ? "açılıyor" : "yok"}</b></span><span>Belediye <b style="color:${ps.mayor ? shade(party(ps.mayor).color, 0.35) : "inherit"}">${ps.mayor ? esc(party(ps.mayor).short) : "—"}</b></span></div>
+  <div class="pc-iss" title="${esc(st.issues.map((k) => ISSUES[k]).join(", "))}">${st.issues.map((k) => `<i class="${P.issues.includes(k) ? "on" : ""}"></i>`).join("")}<span>Önceliklerden ${match}/${st.issues.length} programında</span></div>
+  ${notes.length ? `<div class="pc-notes">${notes.map((n) => `<div>${n}</div>`).join("")}</div>` : ""}`;
+}
+function placeTip(tip, x, y, above) {
+  const host = $(".stage").getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+  let lx = x - host.left + (above ? -w / 2 : 16), ly = y - host.top + (above ? -h - 28 : 16);
+  if (!above && lx + w > host.width - 8) lx = x - host.left - w - 14;
+  if (!above && ly + h > host.height - 8) ly = y - host.top - h - 12;
+  lx = clamp(lx, 8, Math.max(8, host.width - w - 8)); ly = clamp(ly, 8, Math.max(8, host.height - h - 8));
+  tip.style.left = lx + "px"; tip.style.top = ly + "px";
+}
 function onHover(id, e) {
   const tip = $("#tip");
+  if (UI.pressTip) return;
   if (!id || window.matchMedia("(hover: none)").matches) { tip.classList.add("hidden"); return; }
-  const ps = S.prov[id], L = leaderOf(id), P = party(L.id);
-  const munX = UI.mode === "belediye" || UI.mode === "memnun";
-  tip.innerHTML = `<b>${esc(PROVS[id].name)}</b><div class="r"><span>Önde</span><span style="color:${shade(P.color, 0.35)}">${esc(P.short)} ${fmtPct(L.share)}</span></div><div class="r"><span>${esc(PL().short)}</span><span>${fmtPct(ps.sh.p)}</span></div><div class="r muted"><span>Belediye</span><span>${ps.mayor ? esc(party(ps.mayor).short) : "-"}</span></div>${munX ? `<div class="r"><span>Memnuniyet</span><span>%${Math.round(ps.hap)}</span></div>${ps.mayor === "p" && ps.may ? `<div class="r muted"><span>Başkan</span><span>${esc(ps.may.name)}</span></div>` : ""}` : ""}`;
-  const host = $(".stage").getBoundingClientRect();
-  let x = e.clientX - host.left + 16, y = e.clientY - host.top + 16;
-  if (x > host.width - 200) x -= 210;
-  if (y > host.height - 120) y -= 120;
-  tip.style.left = x + "px"; tip.style.top = y + "px";
-  tip.classList.remove("hidden");
+  if (tip.dataset.id !== String(id) || tip.dataset.mode !== UI.mode) { tip.innerHTML = provCardHTML(id); tip.dataset.id = id; tip.dataset.mode = UI.mode; }
+  tip.classList.remove("hidden", "press");
+  placeTip(tip, e.clientX, e.clientY, false);
+}
+/* dokunmatik: ile basılı tutunca kart görünür, bırakınca kaybolur */
+function onPress(id, e) {
+  const tip = $("#tip");
+  if (!id) { UI.pressTip = false; tip.classList.add("hidden"); return; }
+  UI.pressTip = true;
+  tip.innerHTML = provCardHTML(id); tip.dataset.id = id; tip.dataset.mode = UI.mode;
+  tip.classList.remove("hidden"); tip.classList.add("press");
+  placeTip(tip, e.clientX, e.clientY, true);
+  UI.map.pulse(id, "#ffffff");
+  buzz(12);
 }
 
 /* ---------- Panel ---------- */
@@ -257,6 +319,7 @@ function renderPanel() {
   else if (UI.tab === "parti") el.innerHTML = partyHTML();
   else if (UI.tab === "anket") { el.innerHTML = pollsHTML(); drawPollChart(); }
   else el.innerHTML = newsHTML();
+  dtabStuck();
   renderTut();
 }
 function renderTurnbar() {
@@ -302,27 +365,71 @@ function calendarCard() {
   return `<div class="card"><h3>${icon("calendar")} Seçim takvimi</h3><div class="calendar">${items.map((it) => `<div class="cal-item"><div class="cd"><b>${it.m}</b><small>ay</small></div><div><b>${it.t}</b><div class="muted">${fmtDate(it.d.y, it.d.m)}</div>${it.reqs.map((r) => `<div class="req ${r.ok ? "ok" : "no"}">${icon(r.ok ? "check" : "info", 16)}${r.t}</div>${r.btn || ""}`).join("")}</div></div>`).join("")}</div></div>`;
 }
 
+/* İl dosyası: üstte sahne ve özet, altında yapışkan alt sekmeler (Kampanya · Yatırım · Belediye) */
+const DTABS = [["kampanya", "megaphone", "Kampanya"], ["yatirim", "crane", "Yatırım"], ["belediye", "office", "Belediye"]];
+function dtabMark(id, k) {
+  const ps = S.prov[id];
+  if (k === "yatirim") return ribbonList().some((r) => r.id === id) ? `<i class="dt-dot" title="Tören bekliyor"></i>` : ps.builds.length ? `<em>${ps.builds.length}</em>` : "";
+  if (k === "belediye") return munAlerts(id).some((a) => a.lvl === "bad") ? `<i class="dt-dot" title="Dikkat istiyor"></i>` : "";
+  return "";
+}
+function dtabsHTML(id) {
+  return `<div class="dtabs" role="tablist"><span class="dt-name"><i>${String(id).padStart(2, "0")}</i>${esc(PROVS[id].name)}</span>${DTABS.map(([k, ic, n]) => `<button role="tab" aria-selected="${UI.dtab === k}" class="${UI.dtab === k ? "on" : ""}" data-a="dtab" data-k="${k}">${icon(ic, 16)}<span>${n}</span>${dtabMark(id, k)}</button>`).join("")}</div>`;
+}
+function dtabStuck() {
+  const p = $("#panel"), t = p && p.querySelector(".dtabs");
+  if (t) t.classList.toggle("stuck", t.getBoundingClientRect().top - p.getBoundingClientRect().top < 2 && p.scrollTop > 40);
+}
+function setDtab(k) {
+  const p = $("#panel"), t = p.querySelector(".dtabs"), stuck = t && t.classList.contains("stuck");
+  UI.dtab = k; SFX.click(); renderPanel();
+  const t2 = p.querySelector(".dtabs");
+  if (t2) {
+    t2.style.position = "relative";
+    const y = Math.round(t2.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop);
+    t2.style.position = "";
+    p.style.scrollBehavior = "auto";
+    if (stuck || p.scrollTop > y) p.scrollTop = y;
+    p.style.scrollBehavior = "";
+  }
+  dtabStuck();
+  tutEvent("dtab:" + k);
+}
 function dossierHTML(id) {
   const st = PROVS[id], ps = S.prov[id], P = PL();
   const mayor = ps.mayor ? party(ps.mayor) : null;
   const L = leaderOf(id);
+  if (!DTABS.some(([k]) => k === UI.dtab)) UI.dtab = "kampanya";
   let h = `<div class="dossier-head">${renderCityScene(id)}<div class="dossier-title"><div><h2>${esc(st.name)}</h2><small>${REGIONS[st.reg]} Bölgesi · ${fmtPop(st.pop)}${st.metro ? " · Büyükşehir" : ""}</small></div><div class="plate"><i>TR</i><span>${String(id).padStart(2, "0")}</span></div></div></div>`;
-  if (mayor) h += `<div class="mayor-line"><div class="ava">${renderLogo(mayor, 40)}</div><div><b>Belediye: ${esc(mayor.name)}</b><small>Halkın memnuniyeti %${Math.round(ps.hap)}${ps.mayor === "p" ? ` · Bütçe ${fmtMoney(ps.bud)}` : ""}</small></div></div>`;
-  h += `<div class="kv" style="margin-bottom:12px"><div><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
-  h += `<div class="card"><h3>${icon("chart")} Anket</h3>${supportBars(ps.sh)}<h4>Halkın öncelikleri</h4><div class="issues">${st.issues.map((k) => `<span class="${P.issues.includes(k) ? "match" : ""}">${ISSUES[k]}</span>`).join("")}</div></div>`;
-  h += candCardHTML(id);
-  h += munCardHTML(id);
-  // kampanya
+  h += `<div class="kv dkv"><div><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Belediye</div><div class="v" style="color:${mayor ? shade(mayor.color, 0.3) : "var(--muted)"}">${mayor ? esc(mayor.short) : "—"}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
+  h += dtabsHTML(id);
+  if (UI.dtab === "yatirim") h += dosInvestHTML(id);
+  else if (UI.dtab === "belediye") h += dosMunHTML(id);
+  else h += dosCampaignHTML(id);
+  return h;
+}
+function dosCampaignHTML(id) {
+  const st = PROVS[id], ps = S.prov[id], P = PL();
+  let h = `<div class="card"><h3>${icon("chart")} Anket</h3>${supportBars(ps.sh)}<h4>Halkın öncelikleri</h4><div class="issues">${st.issues.map((k) => `<span class="${P.issues.includes(k) ? "match" : ""}">${ISSUES[k]}</span>`).join("")}</div></div>`;
   const off = ps.off >= 5 ? null : costOffice(id, ps.off + 1);
   const recent = ps.ral.filter((t) => S.turn - t < 3).length;
+  const notes = [];
+  if (busNote(id)) notes.push(`${icon("bus", 14)} ${busNote(id).replace("otobüs", "Seçim otobüsü")}`);
+  if (recent) notes.push(`${icon("megaphone", 14)} Son 3 ayda ${recent} miting${recent > 1 ? " · kalabalık yorgun" : ""}`);
+  if (ps.ad === S.turn) notes.push(`${icon("billboard", 14)} Bu ay yerel reklam yapıldı`);
+  if (S.adRep && S.adRep.t === S.turn - 1 && S.adRep.targets && S.adRep.targets.includes(id)) notes.push(`${icon("billboard", 14)} Tanıtım ekibinin panoları burada`);
+  if (!ps.off && !ps.offP) notes.push(`${icon("info", 14)} Teşkilat yok: seçimde aday çıkaramazsın`);
   h += `<div class="card"><h3>${icon("megaphone")} Kampanya</h3><div class="acts">
     ${actTile("rally", "megaphone", "Miting", `${fmtMoney(costRally(id))} · 1 eylem${busNote(id) ? " · " + busNote(id) : ""}${recent ? " · yorgunluk" : ""}`, canPay(costRally(id), 1))}
     ${actTile("door", "door", "Kapı kapı", `${fmtMoney(costDoor(id))} · 1 eylem`, canPay(costDoor(id), 1))}
     ${actTile("ad", "billboard", "Yerel reklam", ps.ad === S.turn ? "Bu ay yapıldı" : `${fmtMoney(costAd(id))}`, ps.ad !== S.turn && canPay(costAd(id)))}
     ${actTile("office", "office", ps.off ? "Teşkilatı büyüt" : "Teşkilat aç", ps.offP ? "Açılıyor…" : off === null ? "En üst seviye" : `${fmtMoney(off)} · seviye ${ps.off + 1}`, !ps.offP && off !== null && canPay(off))}
-  </div></div>`;
-  // yatırımlar
-  h += `<div class="card"><h3>${icon("crane")} Yatırımlar</h3>${provTagsHTML(id)}${ribbonCardHTML(id)}`;
+  </div>${notes.length ? `<div class="dnotes">${notes.map((n) => `<span>${n}</span>`).join("")}</div>` : ""}</div>`;
+  return h;
+}
+function dosInvestHTML(id) {
+  const ps = S.prov[id];
+  let h = `<div class="card"><h3>${icon("crane")} Yatırımlar</h3>${provTagsHTML(id)}${ribbonCardHTML(id)}`;
   if (ps.builds.length) {
     h += `<div class="builds">${ps.builds.map((b) => { const pr = PROJECTS.find((x) => x.id === b.k), by = party(b.by); return `<div class="build"><span class="bi">${icon(pr.icon, 18)}</span><div><b>${projName(pr, ps.done[pr.id] || 0)}</b> <span class="muted">· ${esc(by.short)}</span><div class="pb"><i style="width:${(((b.tot - b.left) / b.tot) * 100).toFixed(0)}%"></i></div></div><span class="muted nowrap">${b.left} ay</span></div>`; }).join("")}</div>`;
   }
@@ -331,7 +438,23 @@ function dossierHTML(id) {
   h += projGroup(id, "parti", "Parti projeleri", `Hazine ${fmtMoney(S.money)}`);
   h += ps.mayor === "p" ? projGroup(id, "bel", "Belediye projeleri", `Bütçe ${fmtMoney(ps.bud)}`) : `<div class="proj-head"><b>Belediye projeleri</b></div><div class="lockline">${icon("lock", 16)}Bu ilin belediyesini kazanınca açılır.</div>`;
   h += S.president === "p" ? projGroup(id, "dev", "Devlet yatırımları", `Bütçe ${fmtMoney(S.stateBud)}`) : inCoalition("p") ? projGroup(id, "dev", "Devlet yatırımları", `Bakanlık ${fmtMoney(S.minBud)}`) : `<div class="proj-head"><b>Devlet yatırımları</b></div><div class="lockline">${icon("lock", 16)}Cumhurbaşkanı ya da hükümet ortağı olunca açılır.</div>`;
-  h += `</div>`;
+  return h + `</div>`;
+}
+function dosMunHTML(id) {
+  const ps = S.prov[id], mayor = ps.mayor ? party(ps.mayor) : null, L = leaderOf(id);
+  let h = "";
+  if (mayor) h += `<div class="mayor-line"><div class="ava">${renderLogo(mayor, 40)}</div><div><b>Belediye: ${esc(mayor.name)}</b><small>Halkın memnuniyeti %${Math.round(ps.hap)}${ps.mayor === "p" ? ` · Bütçe ${fmtMoney(ps.bud)}` : ""}</small></div></div>`;
+  h += munCardHTML(id);
+  h += candCardHTML(id);
+  if (ps.mayor !== "p") {
+    const ml = monthsTo(S.nextLocal), lead = L.id === "p";
+    const reqs = [
+      { ok: ps.off > 0, t: ps.off > 0 ? `Teşkilatın var (${ps.off}. seviye)` : "Aday çıkarmak için önce teşkilat aç" },
+      nomOpen() ? { ok: !!ps.cand, t: ps.cand ? "Adayın belirlendi" : "Aday belirlenmedi" } : { ok: false, t: `Adaylar seçimden ${NOM_MONTHS} ay önce belirlenir` },
+      { ok: lead, t: lead ? `İlde öndesin: ${fmtPct(ps.sh.p)}` : `${esc(party(L.id).short)} önde: ${fmtPct(L.share)} · sen ${fmtPct(ps.sh.p)}` },
+    ];
+    h += `<div class="card"><h3>${icon("ballot")} Belediyeyi kazanmak</h3><p class="muted" style="margin:0 0 8px;font-size:14px">Yerel seçim ${fmtDate(S.nextLocal.y, S.nextLocal.m)} · ${ml} ay sonra. Kazanırsan belediye bütçesi, belediye projeleri ve başkan ataması açılır.</p>${reqs.map((r) => `<div class="req ${r.ok ? "ok" : "no"}">${icon(r.ok ? "check" : "info", 16)}${r.t}</div>`).join("")}${ps.off ? "" : `<button class="btn small" style="margin-top:10px" data-a="dtab" data-k="kampanya">${icon("office", 15)} Kampanya sekmesine git</button>`}</div>`;
+  }
   return h;
 }
 function actTile(a, ic, name, sub, ok) {
@@ -451,12 +574,10 @@ function onPanelClick(e) {
   e.preventDefault();
   const a = b.dataset.a, id = UI.sel;
   let r = null;
-  if (a === "sel") { selectProvince(+b.dataset.id, true); return; }
-  if (meclisClick(a, b)) return;
-  if (govClick(a, b)) return;
-  if (mediaClick(a, b)) return;
-  if (investClick(a, b)) return;
-  if (partyClick(a, b)) return;
+  if (a === "sel") { if (b.dataset.dt) UI.dtab = b.dataset.dt; selectProvince(+b.dataset.id, true); return; }
+  if (a === "dtab") { setDtab(b.dataset.k); return; }
+  const pre = feelBefore(b);
+  if (meclisClick(a, b) || govClick(a, b) || mediaClick(a, b) || investClick(a, b) || partyClick(a, b)) { feelAfter(pre, true, true); return; }
   const busFrom = busAt();
   if (a === "rally") r = actRally(id);
   else if (a === "door") r = actDoor(id);
@@ -479,6 +600,7 @@ function onPanelClick(e) {
   checkAchievements().forEach((x) => toast(`Başarım: ${x.name}`, "ok"));
   renderAll();
   saveGame();
+  feelAfter(pre, r.ok);
 }
 
 /* ---------- Ay sonu ---------- */
@@ -488,33 +610,30 @@ function onEndTurn() {
   if (S.ap > 0 && !UI.warnedAP) {
     UI.warnedAP = true;
     toast(`Hâlâ ${S.ap} eylem puanın var. Yine de bitirmek için tekrar bas.`, "bad");
-    setTimeout(() => (UI.warnedAP = false), 4000);
+    clearTimeout(UI.warnT); UI.warnT = setTimeout(() => (UI.warnedAP = false), 4000);
     return;
   }
-  UI.warnedAP = false;
+  UI.warnedAP = false; clearTimeout(UI.warnT);
   turnBusy = true;
   SFX.click();
-  const before = S.polls[S.polls.length - 1].s.p;
+  const pre = { share: S.polls[S.polls.length - 1].s.p, money: S.money, y: S.date.y, m: S.date.m, newsTop: S.news[0] };
   const res = endTurn();
   tutEvent("end");
-  const after = S.polls[S.polls.length - 1].s.p;
   let autoDone = 0;
   for (const b of res.report.built) {
     const pr = PROJECTS.find((x) => x.id === b.k), may = S.prov[b.id].may;
     UI.map.pulse(b.id, "#f5c400");
-    if (pr.tier === "bel" && may && !may.manual) { autoDone++; continue; } // başkanların projeleri rapora toplanır
-    toast(`${PROVS[b.id].name}: ${projName(pr, (S.prov[b.id].done[pr.id] || 1) - 1)} tamamlandı.`, "ok");
+    if (pr.tier === "bel" && may && !may.manual) autoDone++; // başkanların projeleri rapora toplanır
   }
-  munTurnToasts(autoDone);
-  investTurnToasts();
   adTurnFX();
-  if (res.report.bill) toast(`Meclis: ${res.report.bill.law.name} ${res.report.bill.t.pass ? "kabul edildi" : "reddedildi"}.`, res.report.bill.t.pass ? "ok" : "");
-  toast(`${fmtDate(S.date.y, S.date.m)} · Anket ${fmtPct(after)} (${after >= before ? "+" : ""}${nfTR1.format((after - before) * 100)})`, after >= before ? "ok" : "bad");
-  checkAchievements().forEach((x) => toast(`Başarım: ${x.name}`, "ok"));
+  const D = collectTurn(res, pre, checkAchievements(), autoDone);
+  const summary = sumEnabled() && !res.election && !tutActive();
+  if (summary) S.synNew = []; else turnToasts(D);
   renderAll();
   saveGame();
   turnBusy = false;
   if (res.election) { setTimeout(() => startElection(res.election), 500); return; }
+  if (summary) { setTimeout(() => openTurnSummary(D), 380); return; }
   if (S.pendingEvent) setTimeout(showEvent, 450);
 }
 
@@ -599,6 +718,8 @@ function openMenu() {
     <button class="choice" data-m="career"><b>Kariyer özeti</b><small>Anket grafiğin, önemli anlar ve istatistikler.</small></button>
     <button class="choice" data-m="sound"><b>Ses: ${SFX.on ? "Açık" : "Kapalı"}</b><small>Efekt seslerini aç ya da kapat.</small></button>
     <button class="choice" data-m="fx"><b>Hava ve gece efektleri: ${fxEnabled() ? "Açık" : "Kapalı"}</b><small>Kar, yağmur, bulutlar ve gece şehir ışıkları.</small></button>
+    <button class="choice" data-m="sum"><b>Ay sonu özeti: ${sumEnabled() ? "Açık" : "Kapalı"}</b><small>Her ayın sonunda gazete manşeti, anket, hazine ve ayın olayları tek ekranda.</small></button>
+    ${canVibrate() ? `<button class="choice" data-m="vib"><b>Titreşim: ${vibOn() ? "Açık" : "Kapalı"}</b><small>Eylemlerde, hatalarda ve seçim sonuçlarında kısa titreşim.</small></button>` : ""}
     <button class="choice" data-m="help"><b>Nasıl oynanır?</b><small>Kurallar ve ipuçları</small></button>
     <button class="choice" data-m="title"><b>Ana menüye dön</b><small>Oyun kayıtlı kalır.</small></button>
   </div></div><div class="modal-foot"><button class="btn" data-close>Kapat</button></div>`, (root) => {
@@ -608,6 +729,8 @@ function openMenu() {
       if (m === "save") { toast(saveGame() ? "Oyun kaydedildi." : "Bu tarayıcı kayıt yapmaya izin vermiyor.", "ok"); closeModal(); }
       if (m === "sound") { SFX.on = !SFX.on; closeModal(); openMenu(); }
       if (m === "fx") { setFxEnabled(!fxEnabled()); renderHUD(); closeModal(); openMenu(); }
+      if (m === "sum") { setSumEnabled(!sumEnabled()); closeModal(); openMenu(); }
+      if (m === "vib") { setVibOn(!vibOn()); buzz(20); closeModal(); openMenu(); }
       if (m === "help") { closeModal(); openHelp(); }
       if (m === "saves") { closeModal(); openSaves("game"); }
       if (m === "career") { closeModal(); openCareer(); }
