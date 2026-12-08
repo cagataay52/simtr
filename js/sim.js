@@ -297,6 +297,7 @@ function completeProject(id, b) {
   ps.done[pr.id] = (ps.done[pr.id] || 0) + 1;
   if (pr.tier === "dev") { S.eco.boost += 0.025; for (const n of st.nb) S.prov[n].lg[b.by] = (S.prov[n].lg[b.by] || 0) + pr.lg * 0.25; }
   if (b.by === "p") addNews(`${st.name}: ${pr.name} hizmete açıldı.`, "yatirim", id);
+  if (b.by === "p" && pr.tier === "bel" && ps.mayor === "p") munLog(id, "done", pr.id);
 }
 function tickBuilds(id) {
   const ps = S.prov[id];

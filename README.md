@@ -10,8 +10,8 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Parti kurma:** ad, kısaltma, slogan, renkler (hazır paletler ya da serbest renk seçici).
 - **Bayrak ve logo tasarımı:** 12 desen, 18 amblem, amblem konumu ve boyutu.
 - **İdeoloji pusulası:** ekonomi, sosyal ve yönetim eksenleri; her ilin seçmen profili farklı.
-- **81 il:** gerçek il sınırları, kaydırma/yakınlaştırma, 5 harita modu (siyasi, destek, belediyeler,
-  teşkilat, kalkınma), il arama.
+- **81 il:** gerçek il sınırları, kaydırma/yakınlaştırma, 6 harita modu (siyasi, destek, belediyeler,
+  memnuniyet, teşkilat, kalkınma), il arama.
 - **Yatırımlar:** parti, belediye ve devlet katmanında 22 proje (aşevi, metro, hastane, üniversite...);
   her ilin yordamsal şehir manzarası yatırımlarla değişir.
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
@@ -30,6 +30,11 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   belediyeyi kendisi yönetir: hizmet politikasını (dengeli, sosyal, altyapı, kültür ve yeşil, tasarruf) ve
   belediye projelerini ilin sorunlarına ve kendi tarzına göre seçer. Parti genelinde bir belediyecilik ilkesi
   belirlenebilir; istediğin ili "Elle yönet" ile kendin yönetirsin.
+- **Belediye raporu ve toplu yönetim:** her ay belediye raporu (ortalama memnuniyet, kasa, başlayan ve açılan
+  projeler, memnuniyeti artan ve düşen iller). "Dikkat isteyenler" listesi düşük memnuniyeti, boşalan kasayı,
+  skandalı ve seçim riskini tek tıkla düzeltme önerisiyle gösterir. Başkana 6 aylık politika talimatı
+  verilebilir; toplu yönetim penceresiyle birçok belediyeye aynı anda talimat ya da yönetim değişikliği
+  uygulanır. Memnuniyet harita modu rakip belediyelerin zayıf olduğu illeri de gösterir.
 - **Parti içi siyaset:** 5 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
   koordinatörü, gençlik kolları); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
   olağanüstü kurultay ister. Delege oylamalı kurultay ekranı; kaybedersen yeni liderle devam, partiden ayrılıp
@@ -74,7 +79,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/politics.js`, `js/meclis.js` | Meclis, yasalar, ittifak ve koalisyon (motor ve arayüz) |
 | `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
 | `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
-| `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik belediye yönetimi, belediyecilik ilkesi |
+| `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |

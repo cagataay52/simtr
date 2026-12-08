@@ -144,6 +144,7 @@ function createMap(host, opts = {}) {
     if (m.kind === "mayor") return `<circle r="4.6" fill="${m.color}" stroke="#fff" stroke-width="1.1"/><path d="${starPath(0, 0.3, 3, 1.3)}" fill="#fff"/>`;
     if (m.kind === "build") return `<circle r="4.6" fill="#f5c400" stroke="#1b1b1b" stroke-width=".9"/><path d="M-2.4,2.4 L-2.4,-2.6 L2.6,-2.6 M-2.4,-1 L1,-2.6 M1.6,-2.6 L1.6,0" stroke="#1b1b1b" stroke-width=".9" fill="none"/>`;
     if (m.kind === "office") return `<path d="M0,4 L0,-4.5" stroke="#fff" stroke-width="1"/><path d="M0,-4.5 L5.5,-2.8 L0,-1 Z" fill="${m.color}" stroke="#fff" stroke-width=".5"/>`;
+    if (m.kind === "alert") return `<circle r="4.6" fill="${m.color}" stroke="#fff" stroke-width="1.1"/><rect x="-0.65" y="-2.9" width="1.3" height="3.6" rx=".6" fill="#fff"/><circle cy="2.05" r=".8" fill="#fff"/>`;
     if (m.kind === "hq") return `<circle r="5" fill="#fff"/><circle r="3.6" fill="${m.color}"/>`;
     if (m.kind === "bus") return busShape(m.color);
     return "";
