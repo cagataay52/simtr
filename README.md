@@ -17,8 +17,14 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   hangi yatırımın yapılabileceğini belirler. Yatırımlar üç seviyeye büyür (kreş → kreş ağı → eğitim kampüsü),
   tamamlananlar her ay bakım gideri ister. Uyumlu iki yatırım aynı ilde buluşunca sinerji doğar (üniversite +
   teknopark = bilim vadisi, otoyol + organize sanayi = sanayi koridoru...). Biten yatırımın açılış törenine
-  gidersen (1 eylem) ilde ve komşularında görünürlüğün artar. Her ilin yordamsal şehir manzarası yatırımlarla
-  değişir.
+  gidersen (1 eylem) kurdele kesme töreni ekranı açılır; ilde ve komşularında görünürlüğün artar.
+- **Hareketli şehirler:** her ilin yordamsal şehir manzarası yatırımlarla değişir ve canlanır: tramvay ve
+  elektrikli otobüs yürür, uçak kalkar, rüzgâr türbinleri döner, fabrika tüter, stadyum ışıkları yanar,
+  gemi limana yanaşır, teleferik ve hızlı tren gider, ağaçlar sallanır. İnşaatlarda vinç çalışır, bina
+  ilerledikçe yükselir. Haritada hızlı tren hatları istasyonları birbirine bağlar ve trenler hat boyunca gider;
+  ay sonunda reklam panoları ve sosyal medya dalgaları belirir. Yeni reklam filmi dalgalanan bayrak, yazılan
+  slogan ve seçim şarkısıyla izlenir. Efektler menüden kapatılabilir, sistemde "hareketi azalt" seçiliyse
+  her şey durağan görünür.
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
   (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla: sunucu yorumları,
@@ -99,6 +105,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
 | `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
 | `js/invest.js` | Yeni yatırımlar, il özellikleri, seviyeler, sinerjiler, bakım gideri ve açılış töreni |
+| `js/anim.js` | Hızlı tren ağı, harita reklam efektleri, açılış töreni ekranı ve reklam filmi |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |

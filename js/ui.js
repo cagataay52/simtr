@@ -43,6 +43,7 @@ function startGameUI() {
   ensureParty();
   ensureMayors();
   ensureMedia();
+  ensureRails();
   renderAll();
   if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 400);
   else if (S.successionNow === "saglik") setTimeout(() => openSuccession("saglik", true), 400);
@@ -202,6 +203,7 @@ function renderMap() {
     if ((UI.mode === "belediye" || UI.mode === "memnun") && ps.mayor === "p") { const lv = lvlOf(munAlerts(id)); if (lv) mk.push({ id, kind: "alert", color: lv === "bad" ? "#e5484d" : "#f59e0b" }); }
   }
   UI.map.setMarkers(mk);
+  UI.map.setRails(railEdges(), sceneAnimOn());
   renderLegend();
 }
 function renderLegend() {
@@ -505,6 +507,7 @@ function onEndTurn() {
   }
   munTurnToasts(autoDone);
   investTurnToasts();
+  adTurnFX();
   if (res.report.bill) toast(`Meclis: ${res.report.bill.law.name} ${res.report.bill.t.pass ? "kabul edildi" : "reddedildi"}.`, res.report.bill.t.pass ? "ok" : "");
   toast(`${fmtDate(S.date.y, S.date.m)} · Anket ${fmtPct(after)} (${after >= before ? "+" : ""}${nfTR1.format((after - before) * 100)})`, after >= before ? "ok" : "bad");
   checkAchievements().forEach((x) => toast(`Başarım: ${x.name}`, "ok"));

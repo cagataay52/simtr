@@ -155,7 +155,7 @@ function mediaCardHTML() {
   <div class="ad-row"><span><b>Seçim modu</b><small>Seçime 4 ay kala bütçe iki katına çıkar</small></span><div class="seg sm"><button class="${A.secim ? "on" : ""}" data-a="adSecim" data-v="1">Açık</button><button class="${A.secim ? "" : "on"}" data-a="adSecim" data-v="0">Kapalı</button></div></div>
   <h4>Hedef</h4><div class="chips ad-strat">${AD_STRATS.map((s) => `<button class="chip ${A.strat === s.id ? "on" : ""}" data-a="adStrat" data-v="${s.id}">${s.name}</button>`).join("")}</div>
   <p class="muted ad-note">${adStrat(A.strat).desc}</p>
-  <h4>Kampanya filmi</h4><div class="ad-film"><div class="film-poster" style="--pc:${PL().color}"><span>${esc(T.name)}</span><small>“${esc(adSlogan(T))}”</small></div><div><b>${T.name} temalı film</b><small>${S.turn - A.film.t0} aydır yayında · etkisi %${Math.round(fat * 100)} · gündeme uyum <b class="${fitCls(f)}">${fitLabel(f)}</b></small><button class="btn small ghost" data-a="adFilm">Yeni film çek</button></div></div>`;
+  <h4>Kampanya filmi</h4><div class="ad-film"><button class="film-poster" style="--pc:${PL().color}" data-a="adWatch" aria-label="Filmi izle"><span>${esc(T.name)}</span><small>“${esc(adSlogan(T))}”</small><i class="fp-play">${icon("play", 16)}</i></button><div><b>${T.name} temalı film</b><small>${S.turn - A.film.t0} aydır yayında · etkisi %${Math.round(fat * 100)} · gündeme uyum <b class="${fitCls(f)}">${fitLabel(f)}</b></small><button class="btn small ghost" data-a="adFilm">Yeni film çek</button></div></div>`;
   if (R) {
     h += `<h4>${MONTHS[R.m]} ayında</h4>`;
     if (R.spend > 0) h += `<div class="kv k3"><div><div class="k">Harcama</div><div class="v">${fmtMoney(R.spend)}</div></div><div><div class="k">Erişim</div><div class="v">${Math.round(R.reach)} Mn</div></div><div><div class="k">Marka</div><div class="v ${R.brandD >= 0 ? "up" : "down"}">${R.brandD >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(R.brandD * 100))}</div></div></div>${adMixBar(R.ch, R.spend)}`;
@@ -194,7 +194,8 @@ function openFilmModal() {
       S.money -= FILM_COST; S.ad.film = { theme: b.dataset.t, t0: S.turn };
       const T = adTheme(b.dataset.t);
       addNews(`${PL().short} yeni reklam filmini yayınladı: “${adSlogan(T)}”`, "parti");
-      closeModal(); toast(`${T.name} temalı film çekildi.`, "ok"); SFX.good(); renderAll(); saveGame();
+      toast(`${T.name} temalı film çekildi.`, "ok"); renderAll(); saveGame();
+      playAdFilm();
     }));
   });
 }
@@ -203,6 +204,7 @@ function mediaClick(a, b) {
   if (a === "adSecim") { S.ad.secim = b.dataset.v === "1"; SFX.click(); renderPanel(); saveGame(); return true; }
   if (a === "adStrat") { S.ad.strat = b.dataset.v; toast(`Hedef: ${adStrat(S.ad.strat).name}.`, "ok"); SFX.click(); renderPanel(); saveGame(); return true; }
   if (a === "adFilm") { openFilmModal(); return true; }
+  if (a === "adWatch") { playAdFilm(); return true; }
   if (a === "adRep") { openAdReport(); return true; }
   return false;
 }

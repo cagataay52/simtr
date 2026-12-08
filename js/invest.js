@@ -146,7 +146,11 @@ function checkSynergy(id, by) {
 const UPKEEP = { bel: 0.01, dev: 0.004, parti: 0.02 };
 function upkeepIn(id, tier) {
   const ps = S.prov[id]; let t = 0;
-  for (const k in ps.done) { const pr = projById(k); if (pr && !pr.repeat && pr.tier === tier) t += costProject(pr, id) * UPKEEP[tier] * Math.min(ps.done[k], 3); }
+  for (const k in ps.done) {
+    const pr = projById(k); if (!pr || pr.repeat || pr.tier !== tier) continue;
+    if (k === "hizlitren" && typeof RAIL_SEED !== "undefined" && RAIL_SEED.includes(+id)) continue; // mevcut ana hat ulusal demiryolu bütçesinden
+    t += costProject(pr, id) * UPKEEP[tier] * Math.min(ps.done[k], 3);
+  }
   return t;
 }
 const munUpkeep = (id) => upkeepIn(id, "bel");

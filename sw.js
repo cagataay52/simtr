@@ -4,7 +4,7 @@ const VERSION = "sandik-v12";
 const SHELL = [
   "./", "index.html", "css/style.css", "manifest.webmanifest",
   "js/geo.js", "js/data.js", "js/util.js", "js/avatar.js", "js/flag.js", "js/map.js", "js/sim.js", "js/events.js", "js/politics.js", "js/gov.js", "js/party.js", "js/mayor.js",
-  "js/media.js", "js/invest.js", "js/meclis.js",
+  "js/media.js", "js/invest.js", "js/anim.js", "js/meclis.js",
   "js/scene.js", "js/fx.js", "js/music.js", "js/meta.js", "js/ui.js", "js/tutorial.js", "js/creator.js", "js/election.js", "js/main.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/icon.svg",
 ];
