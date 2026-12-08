@@ -672,21 +672,36 @@ function showEvent() {
   const pe = S.pendingEvent; if (!pe) return;
   const v = eventView(pe);
   const P = PL(), tick = S.news.slice(0, 6).map((n) => esc(n.txt)).join(" <b>•</b> ");
-  openModal(`<div class="ev-tv"><div class="tv-screen"><div class="tv-ic">${icon(v.icon, 46)}</div>
+  const cam = (mood) => renderAvatar(P.leader.look, { crop: "head", w: 62, h: 62, bg: P.color, mood });
+  openModal(`<div class="ev-tv"><div class="tv-screen">${eventSceneHTML(pe, v)}
     <span class="tv-logo">SND<i>HABER</i></span><span class="tv-live"><i></i>${v.follow ? "GELİŞME" : "CANLI"}</span>
-    <span class="tv-cam">${renderAvatar(P.leader.look, { crop: "head", w: 62, h: 62, bg: P.color, mood: "dusunceli" })}</span>
-    <div class="tv-lower"><small>${fmtDate(S.date.y, S.date.m)} · ${v.follow ? "Gelişme" : "Son dakika"}</small><h2>${esc(v.title)}</h2></div></div>
+    <span class="tv-cam">${cam("dusunceli")}</span></div>
+    <div class="tv-lower"><small>${icon(v.icon, 13, 2.2)} ${fmtDate(S.date.y, S.date.m)} · ${v.follow ? "Gelişme" : "Son dakika"}</small><h2>${esc(v.title)}</h2></div>
     ${tick ? `<div class="tv-ticker"><span>${tick} <b>•</b> ${tick}</span></div>` : ""}</div>
-  <div class="modal-body"><p>${esc(v.text)}</p><div class="choices">${v.choices.map((c, i) => `<button class="choice" data-c="${i}"><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></button>`).join("")}</div></div>`, (root) => {
-    root.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
-      const msg = eventApply(pe, +b.dataset.c);
-      S.pendingEvent = null;
-      closeModal();
-      toast(msg, "ok"); SFX.click();
-      renderAll(); saveGame();
+  <div class="modal-body"><p>${esc(v.text)}</p><div class="choices ev-choices">${v.choices.map((c, i) => `<button class="choice" data-c="${i}"><i class="ch-n">${i + 1}</i><span><b>${esc(c.t)}</b><small>${esc(c.sub)}</small></span></button>`).join("")}</div></div>`, (root) => {
+    const after = () => {
       if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 250);
       else if (S.successionNow) { const w = S.successionNow; if (w !== "saglik") S.successionNow = null; setTimeout(() => openSuccession(w, w === "saglik"), 250); }
       else if (UI.after) { const f = UI.after; UI.after = null; setTimeout(f, 250); }
+    };
+    root.querySelectorAll("[data-c]").forEach((b) => b.addEventListener("click", () => {
+      if (root.dataset.done) return;
+      root.dataset.done = "1";
+      const i = +b.dataset.c, before = { sh: nationalShares().p, money: S.money, ap: S.ap };
+      const msg = eventApply(pe, i);
+      S.pendingEvent = null;
+      renderAll(); saveGame();
+      // karar ekranda: seçilen yol, etkisi ve liderin yüzü
+      const r = eventResultHTML(v.choices[i], before, msg);
+      root.querySelectorAll("[data-c]").forEach((x) => { x.disabled = true; x.classList.toggle("on", x === b); });
+      const scr = root.querySelector(".tv-screen");
+      scr.insertAdjacentHTML("beforeend", r.html); scr.classList.add("decided");
+      root.querySelector(".tv-cam").innerHTML = cam(r.mood);
+      if (r.mood === "mutlu") SFX.good(); else if (r.mood === "uzgun") SFX.bad(); else SFX.click();
+      let tm = 0;
+      const finish = () => { if (root.dataset.fin) return; root.dataset.fin = "1"; clearTimeout(tm); closeModal(); after(); };
+      tm = setTimeout(finish, 3400);
+      setTimeout(() => root.parentElement.addEventListener("click", finish), 200);
     }));
   }, false);
 }
