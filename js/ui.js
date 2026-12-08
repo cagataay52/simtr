@@ -41,6 +41,7 @@ function startGameUI() {
   UI.map.select(null);
   UI.map.reset();
   ensureParty();
+  ensureMayors();
   renderAll();
   if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 400);
   else if (S.successionNow === "saglik") setTimeout(() => openSuccession("saglik", true), 400);
@@ -282,9 +283,9 @@ function calendarCard() {
       { ok: generalEligible(), t: `Meclis için 41 ilde teşkilat (${officeCount()}/41)` },
       { ok: presEligible(), t: `Adaylık: 100.000 üye veya imza (${fmtInt(Math.max(S.members, S.sigs))})` },
     ] },
-    { d: S.nextLocal, m: ml, t: "Yerel seçimler (81 il belediyesi)", reqs: [{ ok: officeCount() > 0, t: `Teşkilatın olan illerde aday çıkarırsın (${officeCount()} il)` }] },
+    { d: S.nextLocal, m: ml, t: "Yerel seçimler (81 il belediyesi)", reqs: [{ ok: officeCount() > 0, t: `Teşkilatın olan illerde aday çıkarırsın (${officeCount()} il)` }, nomOpen() ? { ok: candCount() > 0, t: `Adaylar belirlendi: ${candCount()} il`, btn: `<button class="btn small ghost" data-a="candList">Aday listesi</button>` } : { ok: false, t: `Adaylar seçimden ${NOM_MONTHS} ay önce belirlenir` }] },
   ].sort((a, b) => a.m - b.m);
-  return `<div class="card"><h3>${icon("calendar")} Seçim takvimi</h3><div class="calendar">${items.map((it) => `<div class="cal-item"><div class="cd"><b>${it.m}</b><small>ay</small></div><div><b>${it.t}</b><div class="muted">${fmtDate(it.d.y, it.d.m)}</div>${it.reqs.map((r) => `<div class="req ${r.ok ? "ok" : "no"}">${icon(r.ok ? "check" : "info", 16)}${r.t}</div>`).join("")}</div></div>`).join("")}</div></div>`;
+  return `<div class="card"><h3>${icon("calendar")} Seçim takvimi</h3><div class="calendar">${items.map((it) => `<div class="cal-item"><div class="cd"><b>${it.m}</b><small>ay</small></div><div><b>${it.t}</b><div class="muted">${fmtDate(it.d.y, it.d.m)}</div>${it.reqs.map((r) => `<div class="req ${r.ok ? "ok" : "no"}">${icon(r.ok ? "check" : "info", 16)}${r.t}</div>${r.btn || ""}`).join("")}</div></div>`).join("")}</div></div>`;
 }
 
 function dossierHTML(id) {
@@ -295,6 +296,7 @@ function dossierHTML(id) {
   if (mayor) h += `<div class="mayor-line"><div class="ava">${renderLogo(mayor, 40)}</div><div><b>Belediye: ${esc(mayor.name)}</b><small>Halkın memnuniyeti %${Math.round(ps.hap)}${ps.mayor === "p" ? ` · Bütçe ${fmtMoney(ps.bud)}` : ""}</small></div></div>`;
   h += `<div class="kv" style="margin-bottom:12px"><div><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
   h += `<div class="card"><h3>${icon("chart")} Anket</h3>${supportBars(ps.sh)}<h4>Halkın öncelikleri</h4><div class="issues">${st.issues.map((k) => `<span class="${P.issues.includes(k) ? "match" : ""}">${ISSUES[k]}</span>`).join("")}</div></div>`;
+  h += candCardHTML(id);
   h += munCardHTML(id);
   // kampanya
   const off = ps.off >= 5 ? null : costOffice(id, ps.off + 1);
@@ -510,6 +512,7 @@ function showEvent() {
       renderAll(); saveGame();
       if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 250);
       else if (S.successionNow) { const w = S.successionNow; if (w !== "saglik") S.successionNow = null; setTimeout(() => openSuccession(w, w === "saglik"), 250); }
+      else if (UI.after) { const f = UI.after; UI.after = null; setTimeout(f, 250); }
     }));
   }, false);
 }

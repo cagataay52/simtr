@@ -135,6 +135,7 @@ function appeal(P, id, opt = {}) {
   else if (P.leader.birth && st.nb.includes(P.leader.birth)) a *= 1.08;
   if (P.hq === id) a *= 1.1;
   if (ps.mayor === P.id) a *= 0.8 + (ps.hap / 100) * 0.45;
+  if (P.id === "p" && ps.cand && !opt.pres && !opt.gen) a *= candVote(ps.cand, id);
   if (S.president === P.id) a *= 0.72 + S.eco.appr * 0.56;
   if (P.id === "p" && inCoalition("p")) a *= 0.86 + S.eco.appr * 0.28;
   if (P.leader.age > 72) a *= 1 - Math.min(0.12, (P.leader.age - 72) * 0.01);
@@ -414,6 +415,7 @@ function endTurn() {
   const newYear = S.date.m > 11;
   if (newYear) { S.date.m = 0; S.date.y++; P.leader.age++; S.parties.forEach((x) => x.ai && x.leader.age++); }
   partyTurn(newYear);
+  mayorTurn();
   S.apMax = apMaxFor();
   S.ap = S.apMax;
 
@@ -536,7 +538,7 @@ function simulateGeneral(ids, quiet) {
   ids.forEach((k) => (votes[k] = 0));
   let total = 0;
   for (const id of PLATES) {
-    const sh = noisyShares(id, ids, {}, quiet);
+    const sh = noisyShares(id, ids, { gen: true }, quiet);
     const v = PROVS[id].pop * 1000 * 0.72 * turnout(id);
     prov[id] = sh;
     for (const k in sh) votes[k] += sh[k] * v;
@@ -640,8 +642,9 @@ function applyLocal(loc) {
   const prevMay = mayorCount();
   for (const id of PLATES) {
     const ps = S.prov[id], w = loc.winners[id];
-    if (ps.mayor !== w) { ps.mayor = w; ps.hap = clamp(ps.hap * 0.6 + 50 * 0.4, 0, 100); if (w === "p") { ps.bud = 0.5 + PROVS[id].pop / 1000; ps.mName = personName(rngNext(S) < 0.35 ? "k" : "e"); ps.pol = "dengeli"; } }
+    if (ps.mayor !== w) { ps.mayor = w; ps.hap = clamp(ps.hap * 0.6 + 50 * 0.4, 0, 100); if (w === "p") { ps.bud = 0.5 + PROVS[id].pop / 1000; ps.pol = "dengeli"; } }
   }
+  installMayors(loc.winners);
   S.lastLocal = loc.count;
   S.nextLocal = { y: S.date.y + 5, m: S.date.m };
   const ns = {};

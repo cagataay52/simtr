@@ -498,7 +498,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .ally-row { grid-template-columns: auto minmax(0, 1fr) auto; }
 .mp-logo { width: 30px; height: 30px; display: grid; place-items: center; flex: none; }
 .mp-logo svg { display: block; }
-.mp-n b { display: block; font-size: 15px; line-height: 1.15; }
+.mp-n > b { display: block; font-size: 15px; line-height: 1.15; }
+.mp-n small b { font-weight: 700; color: var(--ink); }
+.mp-n small b.up { color: var(--up); }
+.mp-n small b.down { color: var(--down); }
 .mp-n small { color: var(--muted); font-size: 12.5px; }
 .mp-s { font-size: 20px; min-width: 36px; text-align: right; }
 .mp-list.bill .mp-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }
@@ -815,3 +818,37 @@ button { -webkit-tap-highlight-color: transparent; }
   .turnbar .btn.big { min-height: 40px; font-size: 16px; padding: 6px 14px; }
   .modal, .modal.wide { max-height: 100vh; max-height: 100dvh; }
 }
+
+/* ---------- Belediye başkanları ve adaylar ---------- */
+.mtype { display: inline-block; vertical-align: 2px; margin-left: 4px; padding: 1px 7px; border-radius: 99px; font-family: var(--text); font-size: 11px; font-weight: 700; border: 1px solid currentColor; white-space: nowrap; }
+.mtype.t-teknokrat { color: #7cc4ff; }
+.mtype.t-yerel { color: var(--up); }
+.mtype.t-sadik { color: #c9b8ff; }
+.mtype.t-genc { color: var(--warn); }
+.mtype.t-isinsani { color: #ff9f6b; }
+.mayor-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: center; }
+.mayor-head .mava, .cand-row .mava, .cand-pick .mava { width: 48px; height: 48px; }
+.mstats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; margin: 10px 0 12px; font-size: 13px; color: var(--muted); }
+.mstats > div { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pips.sm { display: inline-flex; gap: 2px; }
+.pips.sm i { width: 6px; height: 10px; border-radius: 2px; background: var(--line2); }
+.pips.sm i.on { background: #4fb3ff; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--sea2); border: 1px solid var(--line); }
+.seg button { min-height: 38px; border-radius: 9px; font-weight: 700; font-size: 14.5px; color: var(--muted); }
+.seg button.on { background: #fff; color: #0b1a24; }
+.mlog { margin-top: 8px; display: grid; gap: 4px; font-size: 13.5px; }
+.mlog > div { padding: 6px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+.mlog small { display: block; color: var(--dim); font-size: 11.5px; }
+.row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.req + .btn { margin: 6px 0 2px; }
+.cand-list { display: grid; gap: 2px; margin-top: 8px; }
+.cand-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+.cand-row:last-child { border-bottom: 0; }
+.cand-pick { display: grid !important; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; position: relative; }
+.cand-pick .cp-more { grid-column: 1 / -1; }
+.cand-pick .cp-more .mstats { margin: 6px 0 0; }
+.cand-pick.cur { border-color: var(--up); }
+.cand-pick .tag-cur { position: absolute; top: 10px; right: 12px; }
+.chips.doc .chip { min-height: 36px; padding: 6px 11px; font-size: 14px; }
+.doc-desc { font-size: 13.5px; margin: 8px 0 2px; }
+@media (max-width: 600px) { .cand-pick .tag-cur { position: static; grid-column: 1 / -1; } .mstats { grid-template-columns: minmax(0, 1fr); } }

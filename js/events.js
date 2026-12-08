@@ -342,7 +342,8 @@ EVENTS.push(
       choices: [{ t: "Aday olarak açıkla", sub: `-${fmtMoney(1.5)}, ilde büyük destek` }, { t: "Kendi kadromuzdan aday çıkaracağız", sub: "Teşkilat +" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { if (!evPay(1.5)) return "Hazine yetmedi; aday tanıtımı ertelendi."; ps.gw.p += 0.3; ps.lg.p += 0.1; if (chance(0.3)) schedule("aday_skandal", { id: d.id }, 2, 4); return "Aday tanıtım toplantısı ilde büyük heyecan yarattı."; }
+      if (i === 0) { if (!evPay(1.5)) return "Hazine yetmedi; aday tanıtımı ertelendi."; ps.gw.p += 0.3; ps.lg.p += 0.1;
+        const c = makeMayor(d.id, /iş insanı/.test(d.w) ? "isinsani" : "yerel", "iyi"); c.st.hlk = Math.max(c.st.hlk, 8); if (ps.off > 0 && nomOpen()) { ps.cand = c; ps.cAlt = null; } else ps.candPre = c; if (chance(0.3)) schedule("aday_skandal", { id: d.id }, 2, 4); return "Aday tanıtım toplantısı ilde büyük heyecan yarattı."; }
       ps.orgB = Math.min(0.25, ps.orgB + 0.03); return "Teşkilat bu kararı sevinçle karşıladı.";
     },
   },
@@ -352,7 +353,7 @@ EVENTS.push(
       choices: [{ t: "Adayı değiştir", sub: "İlde destek -, marka korunur" }, { t: "Arkasında dur", sub: "Riskli" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { ps.lg.p -= 0.08; gainBrand(0.005); return "Hızlı karar kamuoyunda karşılık buldu."; }
+      if (i === 0) { ps.lg.p -= 0.08; gainBrand(0.005); if (ps.cand) { ps.cand = makeMayor(d.id, "sadik"); ps.cAlt = null; } else ps.candPre = null; return "Hızlı karar kamuoyunda karşılık buldu."; }
       if (chance(0.5)) { ps.lg.p -= 0.18; gainBrand(-0.02); return "Dava dosyası yeniden açıldı. Ağır hasar."; } ps.gw.p += 0.05; return "Mahkeme adayını aklamıştı; haber geri çekildi.";
     },
   },
