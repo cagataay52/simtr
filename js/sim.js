@@ -136,6 +136,7 @@ function appeal(P, id, opt = {}) {
   if (P.hq === id) a *= 1.1;
   if (ps.mayor === P.id) a *= 0.8 + (ps.hap / 100) * 0.45;
   if (P.id === "p" && ps.cand && !opt.pres && !opt.gen) a *= candVote(ps.cand, id);
+  if (P.id === "p" && opt.gen && ps.mayor === "p" && ps.may && ps.may.mp) a *= mpBoost(ps.may); // milletvekili adayı başkan
   if (S.president === P.id) a *= 0.72 + S.eco.appr * 0.56;
   if (P.id === "p" && inCoalition("p")) a *= 0.86 + S.eco.appr * 0.28;
   if (P.leader.age > 72) a *= 1 - Math.min(0.12, (P.leader.age - 72) * 0.01);
@@ -297,7 +298,7 @@ function completeProject(id, b) {
   ps.done[pr.id] = (ps.done[pr.id] || 0) + 1;
   if (pr.tier === "dev") { S.eco.boost += 0.025; for (const n of st.nb) S.prov[n].lg[b.by] = (S.prov[n].lg[b.by] || 0) + pr.lg * 0.25; }
   if (b.by === "p") addNews(`${st.name}: ${pr.name} hizmete açıldı.`, "yatirim", id);
-  if (b.by === "p" && pr.tier === "bel" && ps.mayor === "p") munLog(id, "done", pr.id);
+  if (b.by === "p" && pr.tier === "bel" && ps.mayor === "p") { munLog(id, "done", pr.id); if (ps.may) ps.may.done = (ps.may.done || 0) + 1; }
 }
 function tickBuilds(id) {
   const ps = S.prov[id];
@@ -637,6 +638,7 @@ function applyGeneral(gen, pres1, pres2) {
   addNews(`${S.date.y} seçimlerinin galibi ${party(win).leader.name} (${party(win).short}). Mecliste ${party(win).short} ${gen.seats[win] || 0} sandalye.`, "secim");
   // iki dönem sınırı
   if (S.president === "p" && S.presTerms >= 2) addNews(`Anayasa gereği ${PL().leader.name} bir sonraki seçimde aday olamayacak.`, "uyari");
+  mayorsAfterGeneral();
   partyAfterGeneral(prevShare, prevSeats, gen, win);
 }
 function applyLocal(loc) {

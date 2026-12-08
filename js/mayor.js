@@ -47,7 +47,10 @@ function suggestType(id) {
 function defaultCand(id) {
   const ps = S.prov[id];
   if (ps.candPre) { const c = ps.candPre; ps.candPre = null; return c; }
-  if (ps.mayor === "p" && ps.may) return ps.may; // görevdeki başkan yeniden aday
+  if (ps.mayor === "p" && ps.may) { // görevdeki başkan yeniden aday; karnesi zayıfsa teşkilat başka isim önerir
+    if (karne(id).g > 2) return ps.may;
+    addNews(`${PROVS[id].name} teşkilatı, karnesi zayıf olan ${ek(ps.may.name, "in")} yerine yeni aday önerdi.`, "secim", id);
+  }
   return makeMayor(id, suggestType(id), ps.off >= 3 ? "iyi" : ps.off <= 1 ? "zayif" : "orta");
 }
 /* adayın o ildeki oy etkisi (çarpan) */
@@ -55,7 +58,8 @@ function candVote(c, id) {
   const T = mayorType(c), st = PROVS[id];
   let v = 1 + T.vote + (c.st.hlk - 5) * 0.015;
   if (c.type === "genc" && (st.metro || st.tags.includes("U"))) v += 0.04;
-  if (c.since) v += 0.02; // tanınan başkan
+  const ps = S.prov[id];
+  if (c.since && ps.mayor === "p" && ps.may && ps.may.uid === c.uid) v += 0.01 + (karne(id).score - 55) / 900; // görevdeki başkan: karnesine göre
   return clamp(v, 0.88, 1.3);
 }
 const fmtVote = (v) => { const p = Math.round((v - 1) * 100); return (p >= 0 ? "+%" : "−%") + Math.abs(p); };
@@ -82,6 +86,7 @@ function ensureMayors() {
 /* her ay: aday belirleme ve başkanların kararları */
 function mayorTurn() {
   ensureMayors();
+  mayorPromises();
   if (nomOpen()) {
     let n = 0;
     for (const id of PLATES) { const ps = S.prov[id]; if (ps.off > 0 && !ps.cand) { ps.cand = defaultCand(id); n++; } }
@@ -156,8 +161,9 @@ function installMayors(winners) {
     const ps = S.prov[id];
     if (winners[id] === "p") {
       const c = ps.cand || defaultCand(id);
-      if (ps.may && ps.may.uid === c.uid) ps.may.terms++;
-      else { ps.may = { ...c, since: { y: S.date.y, m: S.date.m }, terms: 1, manual: false }; ps.hapH = []; ps.dir = null; }
+      const term = { hap0: Math.round(ps.hap), dev0: ps.dev, done: 0, scand: 0, t0: S.turn, mp: false, vekil: false };
+      if (ps.may && ps.may.uid === c.uid) { ps.may.terms++; Object.assign(ps.may, term); }
+      else { ps.may = { ...c, since: { y: S.date.y, m: S.date.m }, terms: 1, manual: false, ...term }; ps.hapH = []; ps.dir = null; }
       ps.mName = ps.may.name;
     } else { ps.may = null; ps.hapH = null; ps.dir = null; }
     ps.cand = null; ps.cAlt = null;
@@ -179,7 +185,9 @@ function mayorSectionHTML(id) {
   if (!M) return "";
   const last = (S.munLog || []).filter((x) => x.id === id).slice(0, 3);
   const dir = dirActive(ps) && !M.manual ? `<div class="dir-line">${icon("pen", 16)}<span>Talimatın: <b>${MUN_POLICIES.find((p) => p.id === ps.dir.pol).name}</b> · ${ps.dir.until - S.turn} ay kaldı</span><button class="btn small ghost" data-a="dirClear" data-id="${id}">Kaldır</button></div>` : "";
-  return `<div class="mayor-head">${personRow(M, id)}</div>${statsBlock(M)}
+  const k = karne(id);
+  return `<div class="mayor-head">${personRow(M, id, `${M.vekil ? " · başkanvekili" : ""}${M.mp ? " · milletvekili adayı" : ""}`)}</div>${statsBlock(M)}
+  <button class="kn-mini" data-a="mayCard" data-id="${id}">${gradeChip(k)}<span><b>Dönem karnesi</b><small>Puan ${Math.round(k.score)}/100 · terfi, görevden alma</small></span>${icon("chev", 18)}</button>
   <div class="seg" role="group" aria-label="Yönetim"><button class="${M.manual ? "" : "on"}" data-a="mayMode" data-v="auto">Başkan yönetsin</button><button class="${M.manual ? "on" : ""}" data-a="mayMode" data-v="manual">Elle yönet</button></div>
   <p class="muted" style="font-size:14px;margin:8px 0 0">${M.manual ? "Politikayı ve belediye projelerini sen seçiyorsun. Başkanın yetenekleri gelir ve memnuniyeti yine etkiler." : `Başkan politikayı ve belediye projelerini kendisi seçiyor. Parti ilkesi: <b>${MUN_DOCS.find((d) => d.id === S.munDoc).name}</b>.`}</p>${dir}
   ${last.length ? `<div class="mlog">${last.map((x) => `<div><small>${logDate(x.t)}</small>${logLine(x)}</div>`).join("")}</div>` : ""}`;
@@ -206,7 +214,7 @@ function openCandChooser(id, back) {
   const list = [ps.cand, ...ps.cAlt.filter((x) => x.uid !== ps.cand.uid)];
   if (ps.may && ps.may.uid !== ps.cand.uid && !list.some((x) => x.uid === ps.may.uid)) list.push(ps.may);
   openModal(`<div class="modal-hero"><div class="mi">${icon("ballot", 34)}</div><div><small>${PROVS[id].name} · yerel seçim ${fmtDate(S.nextLocal.y, S.nextLocal.m)}</small><h2>Belediye başkan adayı</h2></div></div>
-  <div class="modal-body"><div class="choices">${list.map((c, i) => `<button class="choice cand-pick ${c.uid === ps.cand.uid ? "cur" : ""}" data-u="${c.uid}">${personRow(c, id, ` · oy etkisi ${fmtVote(candVote(c, id))}`)}<div class="cp-more"><small class="muted">${mayorType(c).desc}</small>${statsBlock(c)}</div>${c.uid === ps.cand.uid ? `<span class="tag-cur">Şu anki aday</span>` : ""}</button>`).join("")}</div></div>
+  <div class="modal-body"><div class="choices">${list.map((c, i) => `<button class="choice cand-pick ${c.uid === ps.cand.uid ? "cur" : ""}" data-u="${c.uid}">${personRow(c, id, `${ps.may && ps.may.uid === c.uid ? ` · görevdeki başkan, karne <b>${karne(id).name}</b>` : ""} · oy etkisi ${fmtVote(candVote(c, id))}`)}<div class="cp-more"><small class="muted">${mayorType(c).desc}</small>${statsBlock(c)}</div>${c.uid === ps.cand.uid ? `<span class="tag-cur">Şu anki aday</span>` : ""}</button>`).join("")}</div></div>
   <div class="modal-foot"><button class="btn" data-close>${back ? "Listeye dön" : "Kapat"}</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", () => { closeModal(); if (back) back(); });
     root.querySelectorAll("[data-u]").forEach((b) => b.addEventListener("click", () => {
@@ -238,6 +246,7 @@ function mayorClick(a, b) {
   if (a === "munFix") { const id = +b.dataset.id; toast(munFix(id, b.dataset.v), "ok"); SFX.click(); renderPanel(); renderMap(); saveGame(); return true; }
   if (a === "dirClear") { const id = +b.dataset.id; munClearDir(id); toast(`${PROVS[id].name}: talimat kaldırıldı; karar yine başkanda.`, "ok"); SFX.click(); renderPanel(); saveGame(); return true; }
   if (a === "munRep") { openMunReport(); return true; }
+  if (a === "mayCard") { openMayorCard(+b.dataset.id); return true; }
   if (a === "munBulk") { openMunBulk(b.dataset.f || ""); return true; }
   return false;
 }
@@ -449,3 +458,219 @@ EVENTS.push({
     choices: [{ t: "Aday listesini gözden geçir", sub: "Önemsediğin illerde adayı değiştir" }, { t: "Teşkilatların önerilerini onayla", sub: "Adayları sonra il sayfasından da değiştirebilirsin" }] }),
   apply: (d, i) => { if (i === 0 && typeof UI !== "undefined") UI.after = openCandList; return i === 0 ? "Aday listesi açılıyor." : "Teşkilatların önerdiği adaylar onaylandı."; },
 });
+
+/* ---------- Karne, terfi, görevden alma ---------- */
+const GRADES = ["", "Zayıf", "Geçer", "Orta", "İyi", "Pekiyi"];
+const MAYOR_BG = { teknokrat: "ekonomist", yerel: "muhtar", sadik: "sendikaci", genc: "akademisyen", isinsani: "isinsani" };
+/* eski kayıtlardaki başkanlarda eksik dönem alanlarını tamamla */
+function mayorMeta(id) {
+  const ps = S.prov[id], M = ps && ps.may;
+  if (!M) return null;
+  if (M.hap0 == null) M.hap0 = Math.round(ps.hap);
+  if (M.dev0 == null) M.dev0 = ps.dev;
+  if (M.done == null) M.done = 0;
+  if (M.scand == null) M.scand = 0;
+  if (M.t0 == null) M.t0 = S.turn;
+  return M;
+}
+/* dönem karnesi: memnuniyet, gidişat, projeler, kalkınma, kasa; skandallar not kırar */
+function karne(id) {
+  const ps = S.prov[id], M = mayorMeta(id);
+  if (!M) return null;
+  const months = Math.max(1, S.turn - M.t0), inc = munIncome(id), dh = ps.hap - M.hap0, dd = ps.dev - M.dev0;
+  const parts = [
+    { k: "Memnuniyet", v: clamp((ps.hap - 45) / 45, 0, 1) * 40, max: 40, t: `%${Math.round(ps.hap)}` },
+    { k: "Gidişat", v: (clamp(dh / 20, -1, 1) + 1) * 10, max: 20, t: `${dh >= 0 ? "+" : "−"}${Math.abs(Math.round(dh))} puan, göreve gelişten beri` },
+    { k: "Projeler", v: months < 5 && !M.done ? 10 : clamp(M.done / (months / 4), 0, 1) * 20, max: 20, t: `${M.done} proje hizmete açıldı` },
+    { k: "Kalkınma", v: clamp(dd / 5, 0, 1) * 10, max: 10, t: `${dd >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(dd))} puan` },
+    { k: "Kasa", v: ps.bud >= inc ? 10 : ps.bud >= inc * 0.3 ? 5 : 0, max: 10, t: fmtMoney(ps.bud) },
+  ];
+  const score = clamp(parts.reduce((t, p) => t + p.v, 0) - M.scand * 12, 0, 100);
+  const g = score >= 82 ? 5 : score >= 66 ? 4 : score >= 50 ? 3 : score >= 34 ? 2 : 1;
+  return { score, g, name: GRADES[g], parts, months, scand: M.scand };
+}
+const gradeChip = (k) => `<span class="grade g${k.g}">${k.name}</span>`;
+
+/* başkan ayrılınca belediye meclisi başkanvekili seçer */
+function mayorVacate(id) {
+  const ps = S.prov[id];
+  const v = makeMayor(id, "sadik");
+  ps.may = { ...v, since: { y: S.date.y, m: S.date.m }, terms: 1, vekil: true, hap0: Math.round(ps.hap), dev0: ps.dev, done: 0, scand: 0, t0: S.turn };
+  ps.mName = ps.may.name; ps.dir = null;
+  ps.hap = clamp(ps.hap - 2, 0, 100);
+  return ps.may;
+}
+/* başkan belediyeyle birlikte ildeki en güçlü rakip partiye geçer */
+function mayorDefect(id, to) {
+  const ps = S.prov[id], M = ps.may;
+  to = to && party(to) && party(to).ai ? to : S.parties.filter((x) => x.ai).sort((a, b) => (ps.sh[b.id] || 0) - (ps.sh[a.id] || 0))[0].id;
+  ps.mayor = to; ps.may = null; ps.mName = M.name; ps.dir = null; ps.hapH = null; ps.cand = null; ps.cAlt = null;
+  ps.lg.p -= 0.12; ps.lg[to] = (ps.lg[to] || 0) + 0.06;
+  gainBrand(-0.012);
+  addNews(`${PROVS[id].name} Belediye Başkanı ${M.name} partimizden istifa edip ${ek(party(to).short, "a")} geçti; belediye el değiştirdi.`, "uyari", id);
+  return to;
+}
+function promoteCadre(id, role) {
+  const ps = S.prov[id], M = ps.may, R = cadreRole(role), old = S.cadres[role];
+  S.cadres[role] = { name: M.name, g: M.g, look: { ...M.look }, age: M.age, role, skill: clamp(Math.round(M.st.yon * 0.6 + M.st.hlk * 0.4), 1, 10), loy: M.st.sad, amb: M.st.hir, birth: id, bg: MAYOR_BG[M.type] || "muhtar", since: S.turn, rew: -99, fromMayor: id };
+  if (old && old.amb >= 7) { S.dissent = clamp(S.dissent + 6, 0, 100); addNews(`Görevden alınan ${old.name} küskün: "Belediye başkanlarına yer açmak için bizi harcadılar."`, "parti"); }
+  S.dissent = Math.max(0, S.dissent - (M.st.hir >= 7 ? 6 : 2));
+  const v = mayorVacate(id);
+  addNews(`${M.name}, ${PROVS[id].name} Belediye Başkanlığından ayrılıp ${R.name} oldu. Belediyeye başkanvekili ${v.name} seçildi.`, "parti", id);
+  return `${M.name} artık ${R.name}. ${locSuffix(PROVS[id].name)} başkanvekili ${v.name} göreve başladı.`;
+}
+function promoteMinister(id, mid) {
+  const M = S.prov[id].may, Mi = MINISTRIES.find((x) => x.id === mid);
+  appointMinister(mid, { name: M.name, g: M.g, look: { ...M.look }, from: "p", comp: clamp(Math.round(M.st.yon * 0.7 + M.st.hlk * 0.3), 1, 10), loy: M.st.sad, since: S.turn });
+  const v = mayorVacate(id);
+  return `${M.name} ${Mi.name} Bakanı oldu. ${locSuffix(PROVS[id].name)} başkanvekili ${v.name} göreve başladı.`;
+}
+function forceResign(id) {
+  const ps = S.prov[id], M = ps.may;
+  gainBrand(-0.004); ps.lg.p -= 0.05;
+  if (M.st.hir >= 7 && M.st.sad <= 5 && chance(0.45)) { const to = mayorDefect(id); return `${M.name} istifayı reddetti ve belediyeyle birlikte ${ek(party(to).short, "a")} geçti.`; }
+  S.dissent = clamp(S.dissent + (M.st.sad >= 8 ? 4 : 2), 0, 100);
+  const v = mayorVacate(id);
+  addNews(`${PROVS[id].name} Belediye Başkanı ${M.name} istifa etti; belediye meclisi ${ek(v.name, "i")} başkanvekili seçti.`, "parti", id);
+  return `${M.name} istifa etti. Başkanvekili ${v.name} göreve başladı.`;
+}
+/* milletvekili adaylığı: genel seçimden önceki 10 ay */
+const mpOpen = () => { const m = monthsTo(S.nextPres); return m >= 0 && m <= 10; };
+const mpBoost = (M) => 1.03 + M.st.hlk * 0.004;
+function mayorsAfterGeneral() {
+  for (const id of PLATES) {
+    const ps = S.prov[id], M = ps.may;
+    if (!M || !M.mp) continue;
+    M.mp = false;
+    if (ps.mayor !== "p") continue;
+    if ((S.parliament.p || 0) > 0) { const v = mayorVacate(id); addNews(`${PROVS[id].name} Belediye Başkanı ${M.name} milletvekili oldu; belediyeye başkanvekili ${v.name} geçti.`, "secim", id); }
+    else { ps.hap = clamp(ps.hap - 3, 0, 100); addNews(`Meclise giremeyen ${M.name}, ${PROVS[id].name} Belediyesi'ne geri döndü.`, "secim", id); }
+  }
+}
+/* görev sözü tutulmazsa başkan küser (mayorTurn içinden) */
+function mayorPromises() {
+  for (const id of myMuns()) {
+    const M = S.prov[id].may;
+    if (M && M.promise != null && S.turn - M.promise >= 12) { M.promise = null; M.st.sad = Math.max(1, M.st.sad - 3); addNews(`${M.name}: "Genel merkez bana verdiği sözü unuttu."`, "parti", id); }
+  }
+}
+
+/* başkan kartı: karne ve görev değişiklikleri */
+function openMayorCard(id, view = "") {
+  const ps = S.prov[id], M = mayorMeta(id);
+  if (!M || ps.mayor !== "p") return;
+  const k = karne(id), ap = S.ap >= 1;
+  const acts = [
+    { a: "cadre", t: "Parti yönetimine al", sub: "1 eylem · bir MYK koltuğuna geçer, belediyeye başkanvekili gelir", ok: ap },
+    S.president === "p" && S.cabinet ? { a: "cab", t: "Kabineye al", sub: "1 eylem · bakan olur, belediyeye başkanvekili gelir", ok: ap } : null,
+    M.mp ? { a: "mpOff", t: "Milletvekili adaylığından çek", sub: "Belediyede kalır", ok: true }
+      : mpOpen() ? { a: "mp", t: "Milletvekili adayı yap", sub: `Genel seçimde ilde oy ${fmtVote(mpBoost(M))}; seçilirse belediyeden ayrılır`, ok: true } : null,
+    { a: "resign", t: "İstifaya zorla", sub: `1 eylem · marka ve ilde destek biraz düşer${M.st.hir >= 7 && M.st.sad <= 5 ? "; hırslı ve sadakatsiz: belediyeyle birlikte partiden kopabilir" : ""}`, ok: ap },
+  ].filter(Boolean);
+  let body;
+  if (view === "cadre") body = `<p class="muted">Hangi koltuğa geçsin? Şu anki kadro görevden alınır.</p><div class="choices">${CADRE_ROLES.map((r) => { const c = S.cadres[r.id]; return `<button class="choice" data-role="${r.id}"><b>${r.name}</b><small>Şu an ${esc(c.name)} · yetenek ${c.skill}${c.amb >= 7 ? " · hırslı, küsebilir" : ""}</small></button>`; }).join("")}</div>`;
+  else if (view === "cab") body = `<p class="muted">Hangi bakanlığa? Yetkinliği ${clamp(Math.round(M.st.yon * 0.7 + M.st.hlk * 0.3), 1, 10)}, sadakati ${M.st.sad} olur.</p><div class="choices">${MINISTRIES.map((m) => { const x = S.cabinet[m.id]; return `<button class="choice" data-min="${m.id}"><b>${m.name}</b><small>Şu an ${esc(x.name)} · yetkinlik ${x.comp}</small></button>`; }).join("")}</div>`;
+  else body = `<div class="mayor-head">${personRow(M, id)}</div>${statsBlock(M)}
+  <div class="karne"><div class="kn-head">${gradeChip(k)}<span><b>Dönem karnesi</b><small>${k.months} aydır görevde · puan ${Math.round(k.score)}/100${k.scand ? ` · ${k.scand} skandal` : ""}</small></span></div>
+  ${k.parts.map((p) => `<div class="kn-row"><span>${p.k}</span><i><b style="width:${(p.v / p.max) * 100}%"></b></i><small>${esc(p.t)}</small></div>`).join("")}
+  <p class="muted kn-note">${k.g >= 4 ? "Yeniden aday olursa oy getirir." : k.g <= 2 ? "Yeniden aday olursa oy kaybettirir; teşkilat başka bir isim önerecek." : "Yeniden adaylıkta etkisi sınırlı."} Oy etkisi ${fmtVote(candVote(M, id))}.</p></div>
+  <h4>Görev</h4><div class="choices">${acts.map((x) => `<button class="choice ${x.ok ? "" : "off"}" data-act="${x.a}"><b>${x.t}</b><small>${x.sub}</small></button>`).join("")}</div>`;
+  openModal(`<div class="modal-hero"><div class="mi">${icon("office", 34)}</div><div><small>${PROVS[id].name} · ${M.vekil ? "Başkanvekili" : "Belediye başkanı"}</small><h2>${esc(M.name)}</h2></div></div>
+  <div class="modal-body">${body}</div>
+  <div class="modal-foot"><button class="btn" data-close>${view ? "Geri" : "Kapat"}</button></div>`, (root) => {
+    root.querySelector("[data-close]").addEventListener("click", () => (view ? openMayorCard(id) : closeModal()));
+    const done = (msg) => { closeModal(); toast(msg, "ok"); SFX.good(); renderAll(); saveGame(); };
+    const needAP = () => { if (S.ap < 1) { toast("Eylem puanın kalmadı.", "bad"); SFX.bad(); return false; } S.ap -= 1; return true; };
+    root.querySelectorAll("[data-act]").forEach((b) => b.addEventListener("click", () => {
+      const a = b.dataset.act;
+      if (a === "cadre" || a === "cab") { if (S.ap < 1) { toast("Eylem puanın kalmadı.", "bad"); SFX.bad(); return; } openMayorCard(id, a); return; }
+      if (a === "mp") { M.mp = true; done(`${M.name} milletvekili adayı. Genel seçimde ${locSuffix(PROVS[id].name)} oy getirecek.`); return; }
+      if (a === "mpOff") { M.mp = false; done(`${M.name} belediyede kalacak.`); return; }
+      if (a === "resign") { if (!needAP()) return; done(forceResign(id)); }
+    }));
+    root.querySelectorAll("[data-role]").forEach((b) => b.addEventListener("click", () => { if (!needAP()) return; done(promoteCadre(id, b.dataset.role)); }));
+    root.querySelectorAll("[data-min]").forEach((b) => b.addEventListener("click", () => { if (!needAP()) return; done(promoteMinister(id, b.dataset.min)); }));
+  });
+}
+/* kurultayda belediye başkanı rakip (party.js openKurultay bunu kullanır) */
+function mayorRival(d) {
+  const ps = S.prov[d.prov], M = ps && ps.may;
+  if (!M || M.uid !== d.uid || ps.mayor !== "p") return null;
+  return { name: M.name, g: M.g, look: M.look, age: M.age, role: "secim", skill: clamp(Math.round((M.st.yon + M.st.hlk) / 2), 1, 10), loy: M.st.sad, amb: M.st.hir, birth: d.prov, bg: MAYOR_BG[M.type] || "muhtar", prov: d.prov, title: `${PROVS[d.prov].name} Belediye Başkanı` };
+}
+/* kurultayı kaybeden başkan rakip */
+function mayorLostKurultay(ch) {
+  const ps = S.prov[ch.prov], M = ps.may;
+  if (M.st.hir >= 8 && chance(0.5)) { const to = mayorDefect(ch.prov); return `${M.name} yenilgiyi kabullenemedi; belediyeyle birlikte ${ek(party(to).short, "a")} geçti.`; }
+  M.st.sad = 6; M.st.hir = Math.max(1, M.st.hir - 2);
+  return `${M.name} seni tebrik etti ve belediyesine döndü.`;
+}
+
+/* ---------- Başkan olayları ---------- */
+const mayEligible = (f) => myMuns().filter((id) => { const ps = S.prov[id], M = mayorMeta(id); return M && S.turn - (M.evT == null ? -99 : M.evT) >= 12 && f(ps, M, id); });
+const mayOk = (d) => { const ps = S.prov[d.id]; return !!(ps && ps.mayor === "p" && ps.may && ps.may.uid === d.uid); };
+const IHALE = ["asfalt", "otobüs alımı", "kentsel dönüşüm", "park yapımı", "çöp toplama"];
+EVENTS.push(
+  {
+    id: "ihale_skandali", w: 0.6, cond: () => mayEligible((ps, M) => M.st.dur <= 4 && S.turn - M.t0 >= 4).length > 0,
+    make: () => { const id = mayEligible((ps, M) => M.st.dur <= 4 && S.turn - M.t0 >= 4).sort((a, b) => S.prov[a].may.st.dur - S.prov[b].may.st.dur)[0]; return id ? { id, uid: S.prov[id].may.uid, k: pick(S, IHALE) } : null; },
+    view: (d) => { const M = S.prov[d.id].may || { name: "başkan" }; return { icon: "office", title: `${locSuffix(PROVS[d.id].name)} ihale skandalı`, text: `${PROVS[d.id].name} Belediyesi'nin ${d.k} ihalesini Başkan ${ek(M.name, "in")} yakın akrabasının şirketi aldı. Muhalefet belgeleri belediye meclisine taşıdı, savcılık inceleme başlattı.`,
+      choices: [{ t: "Başkanı istifaya zorla", sub: "Marka +, ilde kısa süreli tepki" }, { t: "Müfettiş gönder", sub: `-${fmtMoney(0.5)}, gerçek ortaya çıkar` }, { t: "Başkanının arkasında dur", sub: "Sadakat +, riskli" }] }; },
+    apply: (d, i) => {
+      if (!mayOk(d)) return "Gündem değişti.";
+      const ps = S.prov[d.id], M = ps.may; M.evT = S.turn;
+      if (i === 0) { gainBrand(0.012); ps.lg.p -= 0.04; S.dissent = clamp(S.dissent + 2, 0, 100); const v = mayorVacate(d.id); addNews(`İhale skandalının ardından ${M.name} istifa etti; ${locSuffix(PROVS[d.id].name)} başkanvekili ${v.name}.`, "parti", d.id); return `${M.name} istifa etti. Temiz siyaset mesajı karşılık buldu.`; }
+      if (i === 1) {
+        if (!evPay(0.5)) return "Hazine yetmedi.";
+        if (chance(M.st.dur <= 3 ? 0.75 : 0.5)) { M.scand++; ps.scand = S.turn; gainBrand(-0.008); return "Müfettiş raporu usulsüzlüğü doğruladı. Başkanın karnesi zayıfladı; istifaya zorlamayı düşünebilirsin."; }
+        ps.hap = clamp(ps.hap + 2, 0, 100); M.st.dur = Math.min(10, M.st.dur + 1); return "İddialar asılsız çıktı; başkan aklandı.";
+      }
+      M.st.sad = Math.min(10, M.st.sad + 1);
+      if (chance(0.5)) return "Gündem değişti, iddialar unutuldu. Başkanın sana minnettar.";
+      M.scand++; ps.scand = S.turn; gainBrand(-0.025); ps.lg.p -= 0.1; return "Yeni belgeler çıktı; skandal partiye sıçradı.";
+    },
+  },
+  {
+    id: "parti_degistirme", w: 0.5, cond: () => mayEligible((ps, M) => M.st.sad <= 4 && S.turn - M.t0 >= 3).length > 0,
+    make: () => { const id = mayEligible((ps, M) => M.st.sad <= 4 && S.turn - M.t0 >= 3).sort((a, b) => S.prov[a].may.st.sad - S.prov[b].may.st.sad)[0], ps = S.prov[id]; if (!id) return null; const to = S.parties.filter((x) => x.ai).sort((a, b) => (ps.sh[b.id] || 0) - (ps.sh[a.id] || 0))[0].id; return { id, uid: ps.may.uid, to, c: Math.round((1 + PROVS[id].pop / 2500) * 10) / 10 }; },
+    view: (d) => { const M = S.prov[d.id].may || { name: "Başkan" }; return { icon: "office", title: `${M.name} kapıyı aralık bıraktı`, text: `${PROVS[d.id].name} Belediye Başkanı ${M.name}, ${party(d.to).short} ile görüştüğünü basına sızdırdı: "Belediyeme genel merkezden destek gelmiyor." Belediyeyle birlikte geçmesi an meselesi.`,
+      choices: [{ t: "İline kaynak sözü ver", sub: `-${fmtMoney(d.c)}, sadakat ++` }, { t: "Genel merkezde görev sözü ver", sub: "Sadakat +, sözü tutmazsan küser" }, { t: "Gidiyorsa gitsin", sub: "Belediyeyi kaybedebilirsin" }] }; },
+    apply: (d, i) => {
+      if (!mayOk(d)) return "Gündem değişti.";
+      const ps = S.prov[d.id], M = ps.may; M.evT = S.turn;
+      if (i === 0) { if (!evPay(d.c)) i = 2; else { ps.bud += d.c * 0.6; M.st.sad = Math.min(10, M.st.sad + 3); return `${M.name} geri adım attı: "Partimle yola devam."`; } }
+      if (i === 1) { M.st.sad = Math.min(10, M.st.sad + 2); M.promise = S.turn; S.dissent = clamp(S.dissent + 2, 0, 100); return "Başkan ikna oldu. Bir yıl içinde ona görev vermezsen küsecek (başkan kartından terfi ettirebilirsin)."; }
+      if (chance(0.55 + (4 - M.st.sad) * 0.08)) { const to = mayorDefect(d.id, d.to); return `${M.name} belediyeyle birlikte ${ek(party(to).short, "a")} geçti.`; }
+      M.st.sad = Math.max(1, M.st.sad - 1); return `${M.name} blöf yapmış; görevine devam ediyor ama küskün.`;
+    },
+  },
+  {
+    id: "kurultay_rakibi", w: 0.45, cond: () => !!S.cadres && !chainHas("kurultay") && mayEligible((ps, M) => M.st.hir >= 7 && M.st.sad <= 6 && ps.hap >= 60 && S.turn - M.t0 >= 10).length > 0,
+    make: () => { const l = mayEligible((ps, M) => M.st.hir >= 7 && M.st.sad <= 6 && ps.hap >= 60 && S.turn - M.t0 >= 10); if (!l.length) return null; const id = pick(S, l); return { id, uid: S.prov[id].may.uid }; },
+    view: (d) => { const M = S.prov[d.id].may || { name: "Başkan" }; return { icon: "users", title: `${M.name} genel başkanlığa göz dikti`, text: `Belediyeciliğiyle öne çıkan ${PROVS[d.id].name} Belediye Başkanı ${M.name}, "Partimiz yeni bir soluk istiyor" dedi ve delegelerle tek tek görüşmeye başladı.`,
+      choices: [{ t: "Parti yönetimine al", sub: "En zayıf MYK koltuğu ona; belediyeye başkanvekili gelir" }, { t: "Kurultayda karşıma çıksın", sub: "1–2 ay içinde olağanüstü kurultay" }, { t: "Kamuoyu önünde kına", sub: "Huzur bozulur, partiden kopabilir" }] }; },
+    apply: (d, i) => {
+      if (!mayOk(d)) return "Gündem değişti.";
+      const ps = S.prov[d.id], M = ps.may; M.evT = S.turn;
+      if (i === 0) { const role = CADRE_ROLES.map((r) => r.id).sort((a, b) => S.cadres[a].skill - S.cadres[b].skill)[0]; M.st.sad = Math.min(10, M.st.sad + 2); return promoteCadre(d.id, role); }
+      if (i === 1) { schedule("kurultay", { prov: d.id, uid: d.uid, regular: false }, 1, 2); S.dissent = clamp(S.dissent + 4, 0, 100); return "Kurultay tarihi belirlendi. Delegelerin kalbini kazanmak için hazırlan."; }
+      S.dissent = clamp(S.dissent + 6, 0, 100); M.st.sad = Math.max(1, M.st.sad - 2);
+      if (chance(0.35)) { const to = mayorDefect(d.id); return `${M.name} kınamaya istifayla yanıt verdi ve ${ek(party(to).short, "a")} geçti.`; }
+      M.st.hir = Math.max(1, M.st.hir - 1); return `${M.name} geri çekildi ama tabanda kırgınlık var.`;
+    },
+  },
+  {
+    id: "yukselen_yildiz", w: 0.55, cond: () => mayEligible((ps, M, id) => S.turn - M.t0 >= 10 && M.st.hlk >= 6 && karne(id).g >= 4).length > 0,
+    make: () => { const l = mayEligible((ps, M, id) => S.turn - M.t0 >= 10 && M.st.hlk >= 6 && karne(id).g >= 4); if (!l.length) return null; const id = pick(S, l); return { id, uid: S.prov[id].may.uid }; },
+    view: (d) => { const M = S.prov[d.id].may || { name: "Başkan" }; return { icon: "star", title: `Yükselen yıldız: ${M.name}`, text: `${PROVS[d.id].name} Belediye Başkanı ${M.name} ulusal basının gündeminde. Bir anket onu yılın en başarılı belediye başkanı seçti; televizyonlar röportaj için sıraya girdi.`,
+      choices: [{ t: "Partinin vitrinine çıkar", sub: "Marka +, ama hırsı büyür" }, { t: "Terfi için değerlendir", sub: "Başkan kartını aç" }, { t: "Belediyesine odaklansın", sub: "İlde memnuniyet +, sadakat +" }] }; },
+    apply: (d, i) => {
+      if (!mayOk(d)) return "Gündem değişti.";
+      const ps = S.prov[d.id], M = ps.may; M.evT = S.turn;
+      if (i === 0) { gainBrand(0.02); for (const id of myMuns()) S.prov[id].lg.p += 0.02; M.st.hir = Math.min(10, M.st.hir + 1); return `${M.name} partinin yüzü oldu; belediyecilik başarın konuşuluyor.`; }
+      if (i === 1) { gainBrand(0.006); UI.after = () => openMayorCard(d.id); return `${M.name} için görev seçeneklerine bakıyorsun.`; }
+      ps.hap = clamp(ps.hap + 4, 0, 100); M.st.sad = Math.min(10, M.st.sad + 1); return `${M.name} "Önce hemşehrilerim" dedi; ilde memnuniyet arttı.`;
+    },
+  },
+);
+

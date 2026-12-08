@@ -146,7 +146,7 @@ function partyAfterLocal(prev, now) {
 /* ---------- Lider değişimi ---------- */
 function leaderFromCadre(c, color) {
   const stats = { kar: rndInt(S, 4, 7), hit: rndInt(S, 4, 7), eko: rndInt(S, 4, 7), org: rndInt(S, 4, 7) };
-  const k = cadreRole(c.role).stat;
+  const k = c.prov ? "kar" : cadreRole(c.role).stat;
   stats[k] = Math.max(stats[k], c.skill);
   return { name: c.name, gender: c.g, age: c.age, birth: c.birth, bg: c.bg, stats, look: { ...c.look, gender: c.g, age: c.age, tie: color }, hp: 100 };
 }
@@ -155,7 +155,8 @@ function becomeLeader(c, why) {
   const P = PL(), old = P.leader.name;
   P.leader = leaderFromCadre(c, P.color);
   S.leaders.push({ name: c.name, y: S.date.y, m: S.date.m, why });
-  S.cadres[c.role] = makeCadre(c.role, "zayif");
+  if (c.prov) mayorVacate(c.prov); // kurultayı kazanan belediye başkanı belediyeden ayrılır
+  else S.cadres[c.role] = makeCadre(c.role, "zayif");
   for (const r in S.cadres) { const x = S.cadres[r]; if (x.amb >= 7) x.loy = Math.max(0, x.loy - 2); }
   S.dissent = why === "kurultay" ? 22 : 12;
   gainBrand(why === "kurultay" ? -0.02 : -0.01);
@@ -238,8 +239,8 @@ function kurCandHTML(name, sub, look, color, cls) {
 }
 function openKurultay(d) {
   S.kurNow = d;
-  const P = PL(), L = P.leader, ch = S.cadres[d.role];
-  if (!ch) return;
+  const P = PL(), L = P.leader, ch = d.prov ? mayorRival(d) : S.cadres[d.role];
+  if (!ch) { S.kurNow = null; return; }
   const st = { bonus: 0, used: {}, done: false };
   const base = kurultayBase(ch, d.regular);
   const est = () => clamp(base + st.bonus, 0.05, 0.95);
@@ -251,7 +252,7 @@ function openKurultay(d) {
   ];
   openModal(`<div class="modal-hero"><div class="mi">${icon("users", 34)}</div><div><small>${d.regular ? "Olağan" : "Olağanüstü"} kurultay · ${fmtDate(S.date.y, S.date.m)}</small><h2>Genel başkanlık seçimi</h2></div></div>
   <div class="modal-body">
-    <div class="kur-vs">${kurCandHTML(L.name, "Genel Başkan", L.look, P.color, "a")}<span class="kur-x">vs</span>${kurCandHTML(ch.name, cadreRole(ch.role).name, ch.look, shade(P.color, -0.35), "b")}</div>
+    <div class="kur-vs">${kurCandHTML(L.name, "Genel Başkan", L.look, P.color, "a")}<span class="kur-x">vs</span>${kurCandHTML(ch.name, ch.title || cadreRole(ch.role).name, ch.look, shade(P.color, -0.35), "b")}</div>
     <div class="kur-bar"><i class="a" style="width:0%"></i><i class="b" style="width:0%"></i><span class="kur-mid"></span></div>
     <p class="kur-est muted">${KUR_DELEGATES.toLocaleString("tr-TR")} delege oy kullanacak; kazanmak için ${KUR_DELEGATES / 2 + 1} oy gerekir. <b>${estTxt()}</b>.</p>
     <div class="kur-tac choices">${tactics.map((x) => `<button class="choice" data-t="${x.id}"><b>${x.t}</b><small>${x.sub}</small></button>`).join("")}</div>
@@ -298,7 +299,10 @@ function kurultayResult(root, d, ch, win, share) {
     celebrate(); confetti([P.color, P.c2, "#ffffff"]);
     S.dissent = Math.max(5, S.dissent - 40); gainBrand(0.02);
     let fate;
-    if (ch.amb >= 7) {
+    if (ch.prov) {
+      fate = mayorLostKurultay(ch);
+      addNews(`${P.short} kurultayında ${P.leader.name} kazandı. ${fate}`, "parti");
+    } else if (ch.amb >= 7) {
       const out = Math.round((S.parliament.p || 0) * 0.12 * rngNext(S));
       const to = S.parties.filter((x) => x.ai).sort((a, b) => ideoGap(a) - ideoGap(b))[0];
       if (out > 0 && to) { S.parliament.p -= out; S.parliament[to.id] = (S.parliament[to.id] || 0) + out; }
@@ -472,8 +476,8 @@ EVENTS.push(
     },
   },
   {
-    id: "kurultay", chain: true, w: 0, cond: (d) => !!(S.cadres && S.cadres[d.role]), make: () => ({}),
-    view: (d) => ({ icon: "users", title: d.regular ? "Olağan kurultay: rakibin var" : "Olağanüstü kurultay günü", text: `${S.cadres[d.role].name} genel başkanlığa aday. Salon tıklım tıklım; delegeler oy vermek için sıraya giriyor.`,
+    id: "kurultay", chain: true, w: 0, cond: (d) => (d.prov ? !!mayorRival(d) : !!(S.cadres && S.cadres[d.role])), make: () => ({}),
+    view: (d) => ({ icon: "users", title: d.regular ? "Olağan kurultay: rakibin var" : "Olağanüstü kurultay günü", text: `${(d.prov ? mayorRival(d) : S.cadres[d.role]).name} genel başkanlığa aday. Salon tıklım tıklım; delegeler oy vermek için sıraya giriyor.`,
       choices: [{ t: "Kurultay salonuna gir", sub: "Son hamlelerini yap ve oylamayı izle" }] }),
     apply: (d) => { S.kurNow = d; return "Delegeler salonu doldurdu."; },
   },

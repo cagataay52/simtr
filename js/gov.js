@@ -169,13 +169,13 @@ EVENTS.push(
   },
   {
     id: "belediye_skandal", w: 0.5, cond: () => PLATES.some((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45),
-    make: () => { const id = pick(S, PLATES.filter((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45)); return { id }; },
+    make: () => { const l = PLATES.filter((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45); return l.length ? { id: pick(S, l) } : null; },
     view: (d) => ({ icon: "office", title: `${PROVS[d.id].name} Belediyesi'nde yolsuzluk iddiası`, text: `Memnuniyetin düştüğü ${PROVS[d.id].name} Belediyesi'nde ihaleye fesat iddiasıyla gözaltılar var. Belediye başkanın${S.prov[d.id].mName ? " " + S.prov[d.id].mName : ""} suçlamaları reddediyor.`,
       choices: [{ t: "Başkanı partiden ihraç et", sub: "Marka +, ilde destek -" }, { t: "Bağımsız denetim başlat", sub: `-${fmtMoney(0.5)}, memnuniyet +` }, { t: "Siyasi operasyon de", sub: "Riskli" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { gainBrand(0.015); ps.lg.p -= 0.08; ps.may = { ...makeMayor(d.id, "sadik"), since: { y: S.date.y, m: S.date.m }, terms: 1 }; ps.mName = ps.may.name; return `Başkanvekili ${ps.mName} göreve başladı.`; }
-      ps.scand = S.turn;
+      if (i === 0) { gainBrand(0.015); ps.lg.p -= 0.08; mayorVacate(d.id); return `Başkanvekili ${ps.mName} göreve başladı.`; }
+      ps.scand = S.turn; if (ps.may) ps.may.scand = (ps.may.scand || 0) + 1;
       if (i === 1) { if (!evPay(0.5)) return "Hazine yetmedi."; ps.hap = clamp(ps.hap + 6, 0, 100); gainBrand(0.006); return "Denetim raporu kamuoyuyla paylaşıldı."; }
       if (rngNext(S) < 0.45) { gainBrand(0.005); return "İddialar mahkemede çöktü."; } gainBrand(-0.04); ps.lg.p -= 0.12; return "Deliller ağır; parti zarar gördü.";
     },

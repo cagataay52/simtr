@@ -909,3 +909,29 @@ button { -webkit-tap-highlight-color: transparent; }
   .al { flex-wrap: wrap; }
   .al .btn { margin-left: auto; }
 }
+
+/* ---------- Başkan karnesi ---------- */
+.grade { display: inline-grid; place-items: center; min-width: 62px; height: 30px; padding: 0 10px; border-radius: 9px; font: 700 15px var(--disp); letter-spacing: 0.02em; color: #0b1a24; flex: none; }
+.grade.g5 { background: #3ddc97; }
+.grade.g4 { background: #9be26f; }
+.grade.g3 { background: #ffc857; }
+.grade.g2 { background: #ff9f5a; }
+.grade.g1 { background: #ff6b6b; }
+.kn-mini { display: flex; align-items: center; gap: 12px; width: 100%; margin: 10px 0; padding: 8px 10px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); text-align: left; }
+.kn-mini span:not(.grade) { flex: 1; min-width: 0; }
+.kn-mini b { display: block; font-size: 14.5px; }
+.kn-mini small { display: block; color: var(--muted); font-size: 12.5px; }
+.kn-mini .ic { color: var(--muted); flex: none; }
+.karne { margin: 12px 0 4px; padding: 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--line); }
+.kn-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.kn-head b { display: block; }
+.kn-head small { display: block; color: var(--muted); font-size: 13px; }
+.kn-row { display: grid; grid-template-columns: 96px minmax(60px, 1fr) minmax(0, 1.3fr); align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
+.kn-row i { height: 8px; border-radius: 5px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.kn-row i b { display: block; height: 100%; border-radius: 5px; background: var(--up); }
+.kn-row small { color: var(--muted); font-size: 12.5px; }
+.karne p.kn-note { font-size: 13.5px; margin: 8px 0 0; }
+@media (max-width: 600px) {
+  .kn-row { grid-template-columns: 84px minmax(50px, 1fr); }
+  .kn-row small { grid-column: 1 / -1; margin-top: -2px; }
+}

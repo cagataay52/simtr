@@ -143,6 +143,7 @@ const ICONS = {
   crane: "M5 21V5h2v16M3 21h8M7 5h13M7 5l4-3M18 5v5M17 10h2v3h-2zM7 9l4-4",
   up: "M12 19V5M5 12l7-7 7 7",
   down: "M12 5v14M19 12l-7 7-7-7",
+  chev: "M9 6l6 6-6 6",
   arrowR: "M5 12h14M13 6l6 6-6 6",
   arrowL: "M19 12H5M11 6l-6 6 6 6",
   dice: "M4 4h16v16H4zM8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01",
