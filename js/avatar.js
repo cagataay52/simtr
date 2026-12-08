@@ -70,7 +70,23 @@ function hairLayers(style, S) {
   }
 }
 
+/* listelerdeki küçük portreler: SVG bir kez resme çevrilip önbelleğe alınır;
+   sayfada ~100 SVG öğesi yerine tek bir <img>/<image> öğesi kalır */
+const AV_URL = new Map();
+function avatarURL(look, opts) {
+  const o = { crop: opts.crop, w: opts.w, h: opts.h, bg: opts.bg, mood: opts.mood || undefined };
+  const key = JSON.stringify([look, o]);
+  let u = AV_URL.get(key);
+  if (!u) {
+    u = "data:image/svg+xml," + encodeURIComponent(renderAvatar(look, o));
+    if (AV_URL.size > 300) AV_URL.clear();
+    AV_URL.set(key, u);
+  }
+  return u;
+}
 function renderAvatar(look, opts = {}) {
+  if (opts.img) return `<img class="avatar" src="${avatarURL(look, opts)}" width="${opts.w || 200}" height="${opts.h || 230}" alt="" decoding="async" draggable="false">`;
+  if (opts.svgImg) return `<image href="${avatarURL(look, opts)}" width="${opts.w || 200}" height="${opts.h || 230}"/>`;
   const L = Object.assign(defaultLook(look && look.gender), look || {});
   const id = uid("av");
   const g = FACE_GEOM[L.face] || FACE_GEOM.oval;

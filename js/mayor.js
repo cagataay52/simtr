@@ -174,7 +174,7 @@ function installMayors(winners) {
 const pips5 = (v) => `<span class="pips sm">${Array.from({ length: 10 }, (_, i) => `<i class="${i < v ? "on" : ""}"></i>`).join("")}</span>`;
 function mayorTag(M) { return `<span class="mtype t-${M.type}">${mayorType(M).name}</span>`; }
 function personRow(M, id, extra = "") {
-  return `<span class="mava">${renderAvatar(M.look, { crop: "head", w: 48, h: 48, bg: PL().color })}</span><div class="mp-n"><b>${esc(M.name)} ${mayorTag(M)}</b><small>${M.age} yaşında${M.since ? ` · ${M.terms}. dönem` : ""}${extra}</small></div>`;
+  return `<span class="mava">${renderAvatar(M.look, { crop: "head", w: 48, h: 48, bg: PL().color, img: true })}</span><div class="mp-n"><b>${esc(M.name)} ${mayorTag(M)}</b><small>${M.age} yaşında${M.since ? ` · ${M.terms}. dönem` : ""}${extra}</small></div>`;
 }
 function statsBlock(M) {
   return `<div class="mstats">${MAYOR_STATS.map(([k, n]) => `<div><span>${n}</span>${pips5(M.st[k])}</div>`).join("")}</div>`;

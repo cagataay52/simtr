@@ -185,10 +185,42 @@ EVENTS.push(
 
 /* ---------- Arayüz parçaları ---------- */
 function pips(v, max = 10) { return `<span class="pips sm">${Array.from({ length: max }, (_, i) => `<i class="${i < v ? "on" : ""}"></i>`).join("")}</span>`; }
+/* kabine masası: bakanlar oval masanın çevresinde; halka rengi yetkinliği, "!" düşük sadakati gösterir */
+const MIN_SHORT = { hazine: "Hazine", egitim: "Eğitim", saglik: "Sağlık", tarim: "Tarım", sehir: "Şehircilik", ulasim: "Ulaştırma", adalet: "Adalet" };
+function cabinetTableSVG() {
+  const P = PL(), cx = 180, cy = 112;
+  const compC = (v) => (v >= 7 ? "#3ddc97" : v >= 4 ? "#ffc857" : "#ff5a66");
+  const fromC = (x) => (x.from === "tek" ? "#7c8b96" : party(x.from === "p" ? "p" : x.from).color);
+  const seat = (i) => { const t = -Math.PI / 2 + (i / 8) * Math.PI * 2; return { x: cx + Math.cos(t) * 142, y: cy - 6 + Math.sin(t) * 64, back: Math.sin(t) < -0.01 }; };
+  const head = (x, y, look, bg, ring, mood) => `<rect x="${x - 25}" y="${y - 30}" width="50" height="40" rx="12" fill="#2a2420"/><g transform="translate(${x - 19} ${y - 23})" clip-path="url(#cabclip)">${renderAvatar(look, { crop: "head", w: 38, h: 38, bg, mood, svgImg: true })}</g><circle cx="${x}" cy="${y - 4}" r="19.5" fill="none" stroke="${ring}" stroke-width="3.4"/>`;
+  const plate = (x, y, txt, c = "#0f1c27") => `<rect x="${x - txt.length * 2.9 - 6}" y="${y + 19}" width="${txt.length * 5.8 + 12}" height="15" rx="3.5" fill="${c}"/><text x="${x}" y="${y + 30}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="Barlow">${esc(txt)}</text>`;
+  /* arkadaki koltuklarda yüz masadan önce, isim kartı masanın üstüne çizilir */
+  const minister = (m, i, part) => {
+    const x = S.cabinet[m.id], p = seat(i + 1), risk = x.loy <= 3;
+    const mood = x.comp >= 7 && x.loy >= 6 ? "mutlu" : risk ? "kizgin" : undefined;
+    const face = part !== "deco" ? head(p.x, p.y, x.look, fromC(x), compC(x.comp), mood) : "";
+    const deco = part !== "face" ? `<circle cx="${p.x - 16}" cy="${p.y + 12}" r="5" fill="${fromC(x)}" stroke="#fff" stroke-width="1.4"/>${risk ? `<g transform="translate(${p.x + 17} ${p.y - 22})"><circle r="7" fill="#e5484d" stroke="#fff" stroke-width="1.4"/><text y="3.6" text-anchor="middle" font-size="10" font-weight="800" fill="#fff" font-family="Barlow">!</text></g>` : ""}${plate(p.x, p.y, MIN_SHORT[m.id] || m.name)}` : "";
+    return `<g class="cab-seat" data-a="minChange" data-m="${m.id}"><title>${esc(m.name)}: ${esc(x.name)} · Yetkinlik ${x.comp} · Sadakat ${x.loy}. Değiştirmek için dokun.</title>${face}${deco}</g>`;
+  };
+  const order = MINISTRIES.map((m, i) => ({ m, i, s: seat(i + 1) }));
+  const backs = order.filter((o) => o.s.back), fronts = order.filter((o) => !o.s.back);
+  const pres = seat(0);
+  const props = Array.from({ length: 8 }, (_, i) => { const t = -Math.PI / 2 + (i / 8) * Math.PI * 2, x = cx + Math.cos(t) * 92, y = cy + Math.sin(t) * 34; return `<rect x="${(x - 7).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="14" height="9" rx="1" fill="#f4efe4" transform="rotate(${(Math.cos(t) * 14).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/><circle cx="${(x + 10).toFixed(1)}" cy="${(y - 2).toFixed(1)}" r="2.4" fill="#bfe3f5" opacity=".85"/>`; }).join("");
+  return `<svg class="cab-svg" viewBox="0 0 360 214" role="img" aria-label="Kabine masası">
+    <defs><clipPath id="cabclip"><circle cx="19" cy="19" r="18.5"/></clipPath><radialGradient id="cabw" cx="50%" cy="40%" r="65%"><stop offset="0" stop-color="#9a6a42"/><stop offset="1" stop-color="#5c3b22"/></radialGradient><radialGradient id="cabf" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#2a3b52"/><stop offset="1" stop-color="#0e1724"/></radialGradient></defs>
+    <rect width="360" height="214" rx="12" fill="url(#cabf)"/><ellipse cx="${cx}" cy="${cy + 8}" rx="176" ry="94" fill="#8b1a2b" opacity=".35"/><ellipse cx="${cx}" cy="${cy + 8}" rx="170" ry="88" fill="none" stroke="#c9a14a" stroke-width="1" opacity=".35"/>
+    ${head(pres.x, pres.y, P.leader.look, P.color, "#f5c400", "mutlu")}
+    ${backs.map((o) => minister(o.m, o.i, "face")).join("")}
+    <ellipse cx="${cx}" cy="${cy + 6}" rx="118" ry="48" fill="#3a2414"/><ellipse cx="${cx}" cy="${cy}" rx="118" ry="48" fill="url(#cabw)"/><ellipse cx="${cx}" cy="${cy}" rx="104" ry="40" fill="none" stroke="#c9a46a" stroke-width="1" opacity=".5"/>
+    <g transform="translate(${cx} ${cy})"><circle r="17" fill="#e30a17"/><circle cx="-2" r="9" fill="#fff"/><circle cx="0.6" r="7.2" fill="#e30a17"/><path d="M8.6 0 l-5.2 1.8 3.2 -4.4 v5.4 l-3.2 -4.4z" fill="#fff"/></g>${props}
+    ${plate(pres.x, pres.y, "Cumhurbaşkanı", "#7a5a00")}${backs.map((o) => minister(o.m, o.i, "deco")).join("")}${fronts.map((o) => minister(o.m, o.i)).join("")}</svg>`;
+}
 function cabinetCardHTML() {
   if (S.president !== "p" || !S.cabinet) return "";
-  return `<div class="card"><h3>${icon("users")} Kabine</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Yetkin bakanlar ilgili konuda bütün illerde itibar kazandırır; sadakati ve yetkinliği düşük bakanlar skandal üretir. Değişiklik 1 eylem puanı ister.</p>
-  <div class="cabinet">${MINISTRIES.map((m) => { const x = S.cabinet[m.id]; const tag = x.from === "tek" ? "Teknokrat" : x.from === "p" ? PL().short : party(x.from).short; return `<div class="minister"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 44, h: 44, bg: x.from === "tek" ? "#5b6b77" : party(x.from === "p" ? "p" : x.from).color })}</span><div class="mp-n"><small>${m.name}</small><b>${esc(x.name)}</b><small>${tag} · Yetkinlik ${pips(x.comp)} Sadakat ${pips(x.loy)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="minChange" data-m="${m.id}">Değiştir</button></div>`; }).join("")}</div></div>`;
+  return `<div class="card"><h3>${icon("users")} Kabine</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Yetkin bakanlar ilgili konuda bütün illerde itibar kazandırır; sadakati ve yetkinliği düşük bakanlar skandal üretir. Bir bakana dokunup değiştirebilirsin (1 eylem).</p>
+  <div class="cab-pic">${cabinetTableSVG()}</div>
+  <div class="hq-legend cab-legend"><span><i style="background:#3ddc97"></i>Yetkin</span><span><i style="background:#ffc857"></i>Orta</span><span><i style="background:#ff5a66"></i>Zayıf</span><span><i class="amb">!</i>Sadakati düşük</span><span><i style="background:#7c8b96;border-radius:50%"></i>Teknokrat</span></div>
+  <details class="cab-list"><summary>Bakan listesi</summary><div class="cabinet">${MINISTRIES.map((m) => { const x = S.cabinet[m.id]; const tag = x.from === "tek" ? "Teknokrat" : x.from === "p" ? PL().short : party(x.from).short; return `<div class="minister"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 44, h: 44, bg: x.from === "tek" ? "#5b6b77" : party(x.from === "p" ? "p" : x.from).color, img: true })}</span><div class="mp-n"><small>${m.name}</small><b>${esc(x.name)}</b><small>${tag} · Yetkinlik ${pips(x.comp)} Sadakat ${pips(x.loy)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="minChange" data-m="${m.id}">Değiştir</button></div>`; }).join("")}</div></details></div>`;
 }
 function budgetCardHTML() {
   if (S.president !== "p") return "";
@@ -211,7 +243,7 @@ function openMinisterModal(mid) {
   const kindName = (x) => (x.from === "tek" ? "Teknokrat" : x.from === "p" ? (x.loy >= 8 ? "Sadık parti kadrosu" : "Parti kadrosu") : `${party(x.from).short} kontenjanı`);
   openModal(`<div class="modal-hero"><div class="mi">${icon(M.icon, 34)}</div><div><small>Kabine değişikliği · 1 eylem</small><h2>${M.name} Bakanlığı</h2></div></div>
   <div class="modal-body"><p class="muted" style="font-size:15px">Şu anki bakan: <b>${esc(cur.name)}</b> (yetkinlik ${cur.comp}, sadakat ${cur.loy})</p>
-  <div class="choices">${cands.map((x, i) => `<button class="choice cand-min" data-i="${i}"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 48, h: 48, bg: x.from === "tek" ? "#5b6b77" : party(x.from).color })}</span><span><b>${esc(x.name)}</b><small>${kindName(x)} · Yetkinlik ${x.comp} · Sadakat ${x.loy}</small></span></button>`).join("")}</div></div>
+  <div class="choices">${cands.map((x, i) => `<button class="choice cand-min" data-i="${i}"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 48, h: 48, bg: x.from === "tek" ? "#5b6b77" : party(x.from).color , img: true})}</span><span><b>${esc(x.name)}</b><small>${kindName(x)} · Yetkinlik ${x.comp} · Sadakat ${x.loy}</small></span></button>`).join("")}</div></div>
   <div class="modal-foot"><button class="btn" data-close>Vazgeç</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
     root.querySelectorAll("[data-i]").forEach((b) => b.addEventListener("click", () => {

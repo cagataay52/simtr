@@ -149,7 +149,7 @@ function mediaCardHTML() {
   const A = S.ad, R = S.adRep, head = S.cadres && S.cadres.medya, T = adTheme(A.film.theme), f = themeFit(T.id);
   const bud = adBudget(), fat = adFatigue();
   let h = `<div class="card ad-card"><h3>${icon("megaphone")} Tanıtım ekibi</h3>`;
-  if (head) h += `<div class="ad-head"><span class="mava">${renderAvatar(head.look, { crop: "head", w: 44, h: 44, bg: PL().color })}</span><div class="mp-n"><b>${esc(head.name)}</b><small>Medya Koordinatörü · yetenek ${head.skill} · ekip verimi %${Math.round(adEff() * 100)}</small></div></div>`;
+  if (head) h += `<div class="ad-head"><span class="mava">${renderAvatar(head.look, { img: true, crop: "head", w: 44, h: 44, bg: PL().color })}</span><div class="mp-n"><b>${esc(head.name)}</b><small>Medya Koordinatörü · yetenek ${head.skill} · ekip verimi %${Math.round(adEff() * 100)}</small></div></div>`;
   h += `<h4>Aylık reklam bütçesi</h4><div class="chips ad-pct">${AD_PCTS.map((p) => `<button class="chip ${A.pct === p ? "on" : ""}" data-a="adPct" data-v="${p}">${p ? "%" + p : "Kapalı"}</button>`).join("")}</div>
   <p class="muted ad-note">${A.pct ? `Gelirin %${A.pct}'i: bu ay yaklaşık <b>${fmtMoney(bud)}</b>${adElectionBoost() ? " (seçim modu: iki katı)" : ""}. Eylem puanı harcanmaz; para ay sonunda çekilir.` : "Ekip şu an reklam vermiyor."}</p>
   <div class="ad-row"><span><b>Seçim modu</b><small>Seçime 4 ay kala bütçe iki katına çıkar</small></span><div class="seg sm"><button class="${A.secim ? "on" : ""}" data-a="adSecim" data-v="1">Açık</button><button class="${A.secim ? "" : "on"}" data-a="adSecim" data-v="0">Kapalı</button></div></div>

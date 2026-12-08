@@ -16,7 +16,7 @@ function persWeight(P, pid) {
 const persTag = (P) => P.ai ? `<span class="pers p-${P.leader.pers || "temkinli"}">${persOf(P).name}</span>` : "";
 function rivalsHTML() {
   const list = S.parties.filter((p) => p.ai).sort((a, b) => (S.polls[S.polls.length - 1].s[b.id] || 0) - (S.polls[S.polls.length - 1].s[a.id] || 0));
-  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival"><span class="mava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""}</small><small class="muted">${persOf(P).desc}</small></div></div>`).join("")}</div></div>`;
+  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival"><span class="mava">${renderAvatar(P.leader.look, { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""}</small><small class="muted">${persOf(P).desc}</small></div></div>`).join("")}</div></div>`;
 }
 const pickPers = (k) => { const l = S.parties.filter((p) => p.ai && p.leader.pers === k); return l.length ? l.sort((a, b) => b.brand - a.brand)[0] : null; };
 

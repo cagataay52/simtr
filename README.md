@@ -70,6 +70,8 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   pazarlığı; küçük ortak olunca bakanlık bütçesiyle devlet yatırımı. Partilerle ilişkiler oylarla değişir.
 - **Cumhurbaşkanı olarak yönetim:** 7 bakanlıklı kabine (teknokrat, sadık kadro ya da ortak parti
   kontenjanı; yetkinlik ve sadakat), aylık bütçe dağılımı (yatırım, sosyal destek, kamu hizmeti, borç ödeme).
+  Kabine oval bir toplantı masası olarak çizilir: başta sen, çevrede bakanlar; halka rengi yetkinliği,
+  kırmızı ünlem düşük sadakati gösterir. Bir bakana dokununca değiştirme penceresi açılır.
 - **Belediye başkanları:** yerel seçimden 8 ay önce teşkilatlar her ilde aday önerir (teknokrat, sevilen yerel
   isim, parti sadığı, genç aktivist, iş insanı; yönetim, halkla ilişkiler, dürüstlük, sadakat, hırs). Önerileri
   onaylayabilir ya da önemli illerde adayı değiştirebilirsin; aday oyu etkiler. Kazanılan illerde başkan
@@ -87,10 +89,14 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   milletvekili adayı gösterilebilir; başarısızlar istifaya zorlanabilir (hırslı ve sadakatsiz olan belediyeyle
   birlikte partiden kopabilir). Başkan ayrılınca belediye meclisi başkanvekili seçer. Başkan olayları: ihale
   skandalı, parti değiştirme tehdidi, genel başkanlığa göz diken başkanla kurultay, yükselen yıldız.
+- **Genel merkez binası:** parti büyüdükçe bina da büyür (mütevazı bina → genel merkez → kule). Pencerelerde
+  parti yönetimi oturur; ışığın rengi sadakati, kırmızı ünlem hırsı gösterir, pencereye dokununca kadro
+  kartına gidilir. Parti içi huzur düşünce kapının önünde "İstifa" pankartları belirir.
 - **Parti içi siyaset:** 6 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
   koordinatörü, gençlik kolları, medya koordinatörü); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
   olağanüstü kurultay ister. Delege oylamalı kurultay ekranı; kaybedersen yeni liderle devam, partiden ayrılıp
-  yeni parti kurma ya da siyaseti bırakma. Liderler yaşlanır; sağlık sorunlarında halef seçilir.
+  yeni parti kurma ya da siyaseti bırakma. Liderler yaşlanır; sağlık sorunlarında halef seçilir. Kurultay
+  salonunda kürsüler, pankart ve 240 delege koltuğu vardır; oylama sırasında koltuklar adayların rengine boyanır.
 - **Tanıtım ekibi:** gelirin %10–40'ı otomatik reklam bütçesine ayrılır, eylem puanı harcanmaz. Seçim modu
   seçime 4 ay kala bütçeyi ikiye katlar. Para televizyon, sosyal medya, açık hava ve yerel radyo/gazete
   arasında hedefe göre (dengeli, kalelerimizi koru, kıl payı iller, yeni bölgeler) paylaştırılır; panolar
@@ -108,10 +114,22 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   Kişilikler Anket sekmesindeki "Rakip liderler" kartında ve Meclis listesinde görünür.
 - **Kariyer özeti:** anketteki yolculuğunun grafiği, önemli anlar zaman çizelgesi (seçimler, kurultaylar,
   başarımlar) ve istatistikler; özet panoya kopyalanabilir. Kariyer bittiğinde de bu ekran açılır.
-- **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
+- **Münazara stüdyosu:** iki kürsü, sunucu ve stüdyo seyircisi. Her sorudan sonra seyirci tepki verir
+  (alkış, "sözünü kesti", rakibe fırsat), liderlerin yüz ifadesi değişir, iki renkli seyirci çubuğu kayar;
+  seyircinin renkleri de tartıya göre değişir. Yayın sonunda kazanan kürsüde işaretlenir.
+- **Ülke sekmesi:** ulusal eylemler (münazara, reklam, sosyal medya, kongre, bağış gecesi, imza kampanyası)
+  çizimli kartlar olarak durur; maliyet ve bekleme süresi kartın üstünde, imza kartında 100.000'e kalan yol.
+- **Haber:** Sandık Gazetesi manşeti fotoğraflı ana haber ve iki yan haberle çıkar; altta aylara göre
+  gruplanan, renkli türleri olan gündem akışı ve başlık süzgeçleri (Meclis, Parti, Seçim, Ekonomi, Rakipler).
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
 - **82 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
-  aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar).
+  aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar). Her olay haber kanalı ekranında kendi
+  çizimiyle gelir (sel, yangın, grev, kur şoku, stadyum, Meclis…; 40'a yakın sahne, yağmur, alev, duman,
+  bayrak gibi hareketlerle). Karar verince ekranda seçtiğin yol ve etkisi (destek, hazine, eylem) görünür.
+- **Performans:** harita katmanlara ayrılmıştır; trenler, gece ışıkları ve hava efektleri haritanın
+  tamamını yeniden boyatmaz. 30 saniye dokunulmayınca ya da sekme arka plandayken bütün animasyonlar durur;
+  ekran dışındaki sahneler boyanmaz. Listelerdeki küçük portreler bir kez resme çevrilip önbelleğe alınır,
+  Meclis'in 600 sandalyesi renk başına tek şekil olarak çizilir.
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
   dışa aktarma ve başka cihazda içe alma.
@@ -137,8 +155,9 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/politics.js`, `js/meclis.js` | Meclis, yasalar, ittifak ve koalisyon (motor ve arayüz) |
 | `js/kanun.js` | Kanun kartları ve çizimleri, tasarı masası, canlı Meclis yarım dairesi, parti tutumları, pazarlık, kürsü konuşması |
 | `js/genelkurul.js` | Genel Kurul oylama sahnesi, Resmî Gazete ve kitaplık, halkın sesi, haritada etki dalgası |
-| `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
-| `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
+| `js/olay.js` | Gündem olaylarının haber sahneleri ve karar ekranı; Ülke kartlarındaki ve gazetedeki durağan çizimler |
+| `js/gov.js` | Kabine ve kabine masası çizimi, devlet bütçesi, belediye politikaları |
+| `js/party.js` | Kadrolar, genel merkez binası, parti içi huzur, kurultay salonu, halef ve bölünme |
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
 | `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
 | `js/invest.js` | Yeni yatırımlar, il özellikleri, seviyeler, sinerjiler, bakım gideri ve açılış töreni |
@@ -149,7 +168,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
-| `js/ui.js` | Oyun arayüzü ve paneller |
+| `js/ui.js` | Oyun arayüzü ve paneller, münazara stüdyosu, gazete ve gündem akışı |
 | `js/creator.js` | Karakter ve parti oluşturma |
 | `js/election.js` | Seçim gecesi ekranları |
 | `js/avatar.js`, `js/flag.js`, `js/scene.js`, `js/map.js` | Çizim katmanları |
