@@ -206,6 +206,7 @@ const NATIONAL_ACTIONS = [
   { id: "kongre", name: "Büyük kongre", icon: "flag", ap: 2, cost: 5, cooldown: 6, desc: "Teşkilatı coşturur, markayı büyütür. 6 ayda bir." },
   { id: "bagis", name: "Bağış gecesi", icon: "coin", ap: 1, cost: 0, desc: "İş dünyasından kampanya bağışı topla." },
   { id: "imza", name: "Adaylık imza kampanyası", icon: "pen", ap: 2, cost: 3, desc: "Cumhurbaşkanlığı adaylığı için 100.000 imza gerekir." },
+  { id: "beyanname", name: "Seçim beyannamesi", icon: "news", ap: 1, cost: 4, season: true, desc: "Programını broşürle 81 ile dağıt; gündemi seninle örtüşen illerde daha etkili. Seçime 6 ay kala, seçim başına bir kez." },
 ];
 
 /* Ekonomi politikaları (cumhurbaşkanıyken) */

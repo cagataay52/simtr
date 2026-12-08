@@ -137,6 +137,30 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Liderin değişen görünüşü:** yaş ilerledikçe saç ve sakal ağarır; cumhurbaşkanı olunca koyu resmî takım ve
   ay yıldızlı rozet; anket düşüşü, borç ya da parti içi huzursuzluk olan aylarda yüzünde yorgunluk okunur.
   Parti sekmesindeki lider kartı bu değişimleri kısaca yazar.
+- **Rakiplerin izleri:** ay geçerken rakip liderlerin o ay miting yaptığı illerde haritada kısa bir kalabalık
+  belirir, kendi renkleriyle.
+- **Özel günler:** 29 Ekim, 23 Nisan, 19 Mayıs, Ramazan ve Kurban bayramları, yılbaşı; haritanın üstünde
+  bayraklar, çocuk uçurtmaları ya da yılbaşı ışıkları, takvim yaprağında o günün adı.
+- **Mevsimler:** kara rengi mevsimle değişir: kışın karlı, baharda yeşil, yazın sarı, güzün kızıl.
+- **Kriz havası:** deprem, skandal gibi büyük bir olayın yaşandığı ayda ya da ekonomi daralırken, enflasyon
+  rekor kırarken, parti kasası eksideyken harita kenarlardan kararır ve üstte "SON DAKİKA" bandı akar
+  (bant kapatılabilir); haritada krizin yaşandığı il işaretlenir. Durum düzelince hava da düzelir.
+- **Ayın karikatürü:** gazetede ayın olayına göre çizilen karikatür: terazi, merdiven, pazar, halat çekme…
+  liderler balonlarla konuşur.
+- **Sosyal medya:** Haber sekmesinde telefon ekranı; vatandaşların paylaşımları, gündemdeki etiketler ve
+  partinin hakkındaki olumlu ya da olumsuz havası. Paylaşımlar beğenilebilir.
+- **Anı albümü:** seçim zaferleri, krizler, kanunlar, açılışlar polaroid fotoğraflar olarak birikir; sayfaları
+  çevrilen bir albümde (kaydırma ve ok tuşlarıyla) gezilir.
+- **Genel başkanlar galerisi:** partinin önceki genel başkanları, görev süreleri ve portreleriyle duvarda.
+- **Hazine akışı:** Parti sekmesinde gelirler soldan kasaya, giderler kasadan sağa akan şeritler olarak
+  çizilir; şeridin kalınlığı tutarla, kasadaki altın yığını paranla büyür. Son ayların neti küçük bir grafikte.
+- **Seçim beyannamesi:** seçime altı ay kala açılan katlanır broşür; partinin önceliklerine göre vaatler.
+  "81 ile dağıt" deyince broşürler havada uçuşur, öncelikleri tutan illerde haritada işaret yanar.
+- **Ekran geçişleri:** sekmeler yana kayarak, pencereler küçülerek kapanır; ekranlar arasında perde açılır.
+- **Paylaşım kartı:** kariyer özeti, seçim sonucu ya da kazanılan başarım için PNG kart; telefonda doğrudan
+  paylaşılır, bilgisayarda indirilir.
+- **Büyükşehir simgeleri:** harita yakınlaştırılınca 19 ilde o şehrin simgesi belirir: köprü, kale, saat
+  kulesi, peri bacaları…
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
 - **82 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
   aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar). Her olay haber kanalı ekranında kendi
@@ -172,6 +196,9 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/kanun.js` | Kanun kartları ve çizimleri, tasarı masası, canlı Meclis yarım dairesi, parti tutumları, pazarlık, kürsü konuşması |
 | `js/genelkurul.js` | Genel Kurul oylama sahnesi, Resmî Gazete ve kitaplık, halkın sesi, haritada etki dalgası |
 | `js/olay.js` | Gündem olaylarının haber sahneleri ve karar ekranı; Ülke kartlarındaki ve gazetedeki durağan çizimler |
+| `js/basin.js` | Ayın karikatürü, sosyal medya telefonu, seçim beyannamesi broşürü |
+| `js/gorsel.js` | Hazine akışı, kriz havası, özel günler, mevsimler, ekran geçişleri, büyükşehir simgeleri |
+| `js/album.js` | Anı albümü, genel başkanlar galerisi, paylaşım kartı (PNG) |
 | `js/gov.js` | Kabine ve kabine masası çizimi, devlet bütçesi, belediye politikaları |
 | `js/party.js` | Kadrolar, genel merkez binası, parti içi huzur, kurultay salonu, halef ve bölünme |
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
