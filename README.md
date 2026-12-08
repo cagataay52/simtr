@@ -12,8 +12,13 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **İdeoloji pusulası:** ekonomi, sosyal ve yönetim eksenleri; her ilin seçmen profili farklı.
 - **81 il:** gerçek il sınırları, kaydırma/yakınlaştırma, 6 harita modu (siyasi, destek, belediyeler,
   memnuniyet, teşkilat, kalkınma), il arama.
-- **Yatırımlar:** parti, belediye ve devlet katmanında 22 proje (aşevi, metro, hastane, üniversite...);
-  her ilin yordamsal şehir manzarası yatırımlarla değişir.
+- **Yatırımlar:** parti, belediye ve devlet katmanında 39 proje (gıda bankası, metro, hastane, teleferik,
+  hızlı tren, liman, teknopark...). İllerin özellikleri (kıyı, turizm, tarım, sanayi, üniversite, sınır, dağ)
+  hangi yatırımın yapılabileceğini belirler. Yatırımlar üç seviyeye büyür (kreş → kreş ağı → eğitim kampüsü),
+  tamamlananlar her ay bakım gideri ister. Uyumlu iki yatırım aynı ilde buluşunca sinerji doğar (üniversite +
+  teknopark = bilim vadisi, otoyol + organize sanayi = sanayi koridoru...). Biten yatırımın açılış törenine
+  gidersen (1 eylem) ilde ve komşularında görünürlüğün artar. Her ilin yordamsal şehir manzarası yatırımlarla
+  değişir.
 - **Kampanya:** miting, kapı kapı, yerel reklam, il başkanlığı; ulusal TV, sosyal medya, kongre, bağış, imza.
 - **Seçimler:** Milletvekili genel seçimi (600 sandalye, D'Hondt, %7 baraj), cumhurbaşkanlığı
   (gerekirse ikinci tur) ve yerel seçimler, il il açılan canlı seçim gecesi ekranıyla: sunucu yorumları,
@@ -93,6 +98,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
 | `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
+| `js/invest.js` | Yeni yatırımlar, il özellikleri, seviyeler, sinerjiler, bakım gideri ve açılış töreni |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |

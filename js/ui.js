@@ -279,6 +279,7 @@ function provinceHomeHTML() {
   return `<div class="card"><h3>${icon("map")} Bir il seç</h3><p class="muted">Haritada bir ile dokun ya da ara. Her ilde miting yapabilir, teşkilat kurabilir ve yatırım yapabilirsin.</p>
   <h4>Fırsat illeri</h4><div class="chips">${targets.map((t) => `<button class="chip" data-a="sel" data-id="${t.id}">${esc(PROVS[t.id].name)} <span class="muted">${fmtPct(t.sh, 0)}</span></button>`).join("")}</div>
   <h4>Büyükşehirler</h4><div class="chips">${[34, 6, 35, 16, 7, 1, 42, 27, 33, 38, 21, 63].map((id) => `<button class="chip" data-a="sel" data-id="${id}">${esc(PROVS[id].name)}</button>`).join("")}</div></div>
+  ${ribbonHomeHTML()}
   ${calendarCard()}
   <div class="card"><h3>${icon("info")} Nasıl ilerlerim?</h3>
   <p>1. İllerde <b>teşkilat</b> aç: genel seçime girmek için en az 41 il gerekir.</p>
@@ -319,12 +320,12 @@ function dossierHTML(id) {
     ${actTile("office", "office", ps.off ? "Teşkilatı büyüt" : "Teşkilat aç", ps.offP ? "Açılıyor…" : off === null ? "En üst seviye" : `${fmtMoney(off)} · seviye ${ps.off + 1}`, !ps.offP && off !== null && canPay(off))}
   </div></div>`;
   // yatırımlar
-  h += `<div class="card"><h3>${icon("crane")} Yatırımlar</h3>`;
+  h += `<div class="card"><h3>${icon("crane")} Yatırımlar</h3>${provTagsHTML(id)}${ribbonCardHTML(id)}`;
   if (ps.builds.length) {
-    h += `<div class="builds">${ps.builds.map((b) => { const pr = PROJECTS.find((x) => x.id === b.k), by = party(b.by); return `<div class="build"><span class="bi">${icon(pr.icon, 18)}</span><div><b>${pr.name}</b> <span class="muted">· ${esc(by.short)}</span><div class="pb"><i style="width:${(((b.tot - b.left) / b.tot) * 100).toFixed(0)}%"></i></div></div><span class="muted nowrap">${b.left} ay</span></div>`; }).join("")}</div>`;
+    h += `<div class="builds">${ps.builds.map((b) => { const pr = PROJECTS.find((x) => x.id === b.k), by = party(b.by); return `<div class="build"><span class="bi">${icon(pr.icon, 18)}</span><div><b>${projName(pr, ps.done[pr.id] || 0)}</b> <span class="muted">· ${esc(by.short)}</span><div class="pb"><i style="width:${(((b.tot - b.left) / b.tot) * 100).toFixed(0)}%"></i></div></div><span class="muted nowrap">${b.left} ay</span></div>`; }).join("")}</div>`;
   }
   const doneK = Object.keys(ps.done);
-  if (doneK.length) h += `<h4>Tamamlananlar</h4><div class="done-icons">${doneK.map((k) => { const pr = PROJECTS.find((x) => x.id === k); return `<span>${icon(pr.icon, 15)}${pr.name}${ps.done[k] > 1 ? " ×" + ps.done[k] : ""}</span>`; }).join("")}</div>`;
+  if (doneK.length) h += `<h4>Tamamlananlar</h4><div class="done-icons">${doneK.map((k) => { const pr = PROJECTS.find((x) => x.id === k); return `<span>${icon(pr.icon, 15)}${pr.repeat ? pr.name + (ps.done[k] > 1 ? " ×" + ps.done[k] : "") : projName(pr, ps.done[k] - 1) + (pr.lv && ps.done[k] > 1 ? ` <small>sv ${Math.min(ps.done[k], 3)}</small>` : "")}</span>`; }).join("")}</div>${synHTML(id)}`;
   h += projGroup(id, "parti", "Parti projeleri", `Hazine ${fmtMoney(S.money)}`);
   h += ps.mayor === "p" ? projGroup(id, "bel", "Belediye projeleri", `Bütçe ${fmtMoney(ps.bud)}`) : `<div class="proj-head"><b>Belediye projeleri</b></div><div class="lockline">${icon("lock", 16)}Bu ilin belediyesini kazanınca açılır.</div>`;
   h += S.president === "p" ? projGroup(id, "dev", "Devlet yatırımları", `Bütçe ${fmtMoney(S.stateBud)}`) : inCoalition("p") ? projGroup(id, "dev", "Devlet yatırımları", `Bakanlık ${fmtMoney(S.minBud)}`) : `<div class="proj-head"><b>Devlet yatırımları</b></div><div class="lockline">${icon("lock", 16)}Cumhurbaşkanı ya da hükümet ortağı olunca açılır.</div>`;
@@ -335,14 +336,8 @@ function actTile(a, ic, name, sub, ok) {
   return `<button class="act ${ok ? "" : "off"}" data-a="${a}">${`<span class="ai">${icon(ic, 20)}</span>`}<b>${name}</b><small>${sub}</small></button>`;
 }
 function projGroup(id, tier, title, budget) {
-  const list = PROJECTS.filter((p) => p.tier === tier);
   const w = tier === "bel" ? S.prov[id].bud : tier === "dev" ? (S.president === "p" ? S.stateBud : S.minBud) : S.money;
-  return `<div class="proj-head"><b>${title}</b><span>${budget}</span></div><div class="acts">${list.map((pr) => {
-    const av = projectAvailable(pr, id), c = projectCost(pr, id);
-    const ok = av.ok && w >= c;
-    const sub = av.ok ? `${fmtMoney(c)} · ${pr.months} ay` : av.why;
-    return `<button class="act tier-${tier} ${ok ? "" : "off"}" data-a="proj" data-p="${pr.id}" title="${esc(pr.desc)}"><span class="ai">${icon(pr.icon, 20)}</span><b>${pr.name}</b><small>${sub}</small></button>`;
-  }).join("")}</div>`;
+  return `<div class="proj-head"><b>${title}</b><span>${budget}</span></div>${projListHTML(id, tier, w)}`;
 }
 
 function countryHTML() {
@@ -378,7 +373,7 @@ function partyHTML() {
   <h4>Program başlıkları</h4><div class="issues">${P.issues.map((k) => `<span class="match">${ISSUES[k]}</span>`).join("")}</div></div>`;
   h += partyMgmtHTML();
   h += songCardHTML();
-  if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div>${fin.reklam ? `<div><span>Tanıtım ekibi</span><span class="down">−${nfTR1.format(fin.reklam)}</span></div>` : ""}<div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
+  if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div>${fin.bakim >= 0.01 ? `<div><span>Tesis bakımı</span><span class="down">−${nfTR1.format(fin.bakim)}</span></div>` : ""}${fin.reklam ? `<div><span>Tanıtım ekibi</span><span class="down">−${nfTR1.format(fin.reklam)}</span></div>` : ""}<div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
   h += `<div class="card"><h3>${icon("trophy")} Hedefler</h3><div class="ach">${ACHIEVEMENTS.map((a) => `<div class="${S.ach[a.id] !== undefined ? "got" : ""}"><b>${a.name}</b>${a.desc}</div>`).join("")}</div></div>`;
   return h;
 }
@@ -458,6 +453,7 @@ function onPanelClick(e) {
   if (meclisClick(a, b)) return;
   if (govClick(a, b)) return;
   if (mediaClick(a, b)) return;
+  if (investClick(a, b)) return;
   if (partyClick(a, b)) return;
   const busFrom = busAt();
   if (a === "rally") r = actRally(id);
@@ -505,9 +501,10 @@ function onEndTurn() {
     const pr = PROJECTS.find((x) => x.id === b.k), may = S.prov[b.id].may;
     UI.map.pulse(b.id, "#f5c400");
     if (pr.tier === "bel" && may && !may.manual) { autoDone++; continue; } // başkanların projeleri rapora toplanır
-    toast(`${PROVS[b.id].name}: ${pr.name} tamamlandı.`, "ok");
+    toast(`${PROVS[b.id].name}: ${projName(pr, (S.prov[b.id].done[pr.id] || 1) - 1)} tamamlandı.`, "ok");
   }
   munTurnToasts(autoDone);
+  investTurnToasts();
   if (res.report.bill) toast(`Meclis: ${res.report.bill.law.name} ${res.report.bill.t.pass ? "kabul edildi" : "reddedildi"}.`, res.report.bill.t.pass ? "ok" : "");
   toast(`${fmtDate(S.date.y, S.date.m)} · Anket ${fmtPct(after)} (${after >= before ? "+" : ""}${nfTR1.format((after - before) * 100)})`, after >= before ? "ok" : "bad");
   checkAchievements().forEach((x) => toast(`Başarım: ${x.name}`, "ok"));
