@@ -391,6 +391,7 @@ function endTurn() {
   fin.net = fin.aidat + fin.bagis + fin.hazine - fin.gider;
   S.money += fin.net; S.fin = fin;
   govTurn();
+  adTurn();
 
   // sönümleme ve memnuniyet
   for (const id of PLATES) {

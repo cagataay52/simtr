@@ -42,6 +42,7 @@ function startGameUI() {
   UI.map.reset();
   ensureParty();
   ensureMayors();
+  ensureMedia();
   renderAll();
   if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 400);
   else if (S.successionNow === "saglik") setTimeout(() => openSuccession("saglik", true), 400);
@@ -197,6 +198,7 @@ function renderMap() {
     if (ps.mayor === "p") mk.push({ id, kind: "mayor", color: P.color });
     if (ps.builds.some((b) => b.by === "p")) mk.push({ id, kind: "build" });
     if (UI.mode === "teskilat" && ps.off > 0 && id !== P.hq) mk.push({ id, kind: "office", color: P.color });
+    if ((UI.mode === "siyasi" || UI.mode === "destek") && S.adRep && S.adRep.t === S.turn - 1 && S.adRep.targets.includes(id)) mk.push({ id, kind: "ad", color: P.color });
     if ((UI.mode === "belediye" || UI.mode === "memnun") && ps.mayor === "p") { const lv = lvlOf(munAlerts(id)); if (lv) mk.push({ id, kind: "alert", color: lv === "bad" ? "#e5484d" : "#f59e0b" }); }
   }
   UI.map.setMarkers(mk);
@@ -352,6 +354,7 @@ function countryHTML() {
     const sub = cd ? `${S.cd[a.id] - S.turn} ay bekle` : `${c ? fmtMoney(c) + " · " : ""}${a.ap} eylem`;
     return `<button class="act ${ok ? "" : "off"}" data-a="nat" data-n="${a.id}" title="${esc(a.desc)}"><span class="ai">${icon(a.icon, 20)}</span><b>${a.name}</b><small>${sub}</small></button>`;
   }).join("")}</div></div>`;
+  h += mediaCardHTML();
   h += `<div class="card"><h3>${icon("crown")} Cumhurbaşkanlığı</h3><div class="mayor-line"><div class="ava" style="background:${pres.color}">${renderAvatar(pres.leader.look, { crop: "head", w: 40, h: 40, bg: pres.color })}</div><div><b>${esc(S.presName)}</b><small>${esc(pres.name)} · ${fmtDate(S.presSince.y, S.presSince.m)}'den beri</small></div></div>
   <div class="kv"><div><div class="k">Hükümete onay</div><div class="v">%${Math.round(e.appr * 100)}</div></div><div><div class="k">Büyüme</div><div class="v">${nfTR1.format(e.g)}</div></div><div><div class="k">Enflasyon</div><div class="v">${nfTR1.format(e.inf)}</div></div><div><div class="k">İşsizlik</div><div class="v">${nfTR1.format(e.un)}</div></div></div>`;
   if (S.president === "p") {
@@ -375,7 +378,7 @@ function partyHTML() {
   <h4>Program başlıkları</h4><div class="issues">${P.issues.map((k) => `<span class="match">${ISSUES[k]}</span>`).join("")}</div></div>`;
   h += partyMgmtHTML();
   h += songCardHTML();
-  if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div><div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
+  if (fin) h += `<div class="card"><h3>${icon("coin")} Geçen ayın hesabı</h3><div class="fin"><div><span>Üye aidatları</span><span class="up">+${nfTR1.format(fin.aidat)}</span></div><div><span>Bağışlar</span><span class="up">+${nfTR1.format(fin.bagis)}</span></div><div><span>Hazine yardımı</span><span class="up">+${nfTR1.format(fin.hazine)}</span></div><div><span>Personel ve il binaları</span><span class="down">−${nfTR1.format(fin.gider)}</span></div>${fin.reklam ? `<div><span>Tanıtım ekibi</span><span class="down">−${nfTR1.format(fin.reklam)}</span></div>` : ""}<div style="border-top:1px solid var(--line);padding-top:6px"><b>Net</b><span class="${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)} Mn</span></div></div>${(S.lastGeneral.p || 0) < 0.03 ? `<p class="muted" style="margin:8px 0 0;font-size:14px">Genel seçimde %3'ü geçersen devletten hazine yardımı alırsın.</p>` : ""}</div>`;
   h += `<div class="card"><h3>${icon("trophy")} Hedefler</h3><div class="ach">${ACHIEVEMENTS.map((a) => `<div class="${S.ach[a.id] !== undefined ? "got" : ""}"><b>${a.name}</b>${a.desc}</div>`).join("")}</div></div>`;
   return h;
 }
@@ -454,6 +457,7 @@ function onPanelClick(e) {
   if (a === "sel") { selectProvince(+b.dataset.id, true); return; }
   if (meclisClick(a, b)) return;
   if (govClick(a, b)) return;
+  if (mediaClick(a, b)) return;
   if (partyClick(a, b)) return;
   const busFrom = busAt();
   if (a === "rally") r = actRally(id);

@@ -41,10 +41,16 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   milletvekili adayı gösterilebilir; başarısızlar istifaya zorlanabilir (hırslı ve sadakatsiz olan belediyeyle
   birlikte partiden kopabilir). Başkan ayrılınca belediye meclisi başkanvekili seçer. Başkan olayları: ihale
   skandalı, parti değiştirme tehdidi, genel başkanlığa göz diken başkanla kurultay, yükselen yıldız.
-- **Parti içi siyaset:** 5 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
-  koordinatörü, gençlik kolları); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
+- **Parti içi siyaset:** 6 kişilik parti yönetimi (genel sekreter, sözcü, ekonomi kurmayı, seçim
+  koordinatörü, gençlik kolları, medya koordinatörü); yetenek, sadakat ve hırs. Yenilgiler parti içi huzuru bozar, hırslı kadrolar
   olağanüstü kurultay ister. Delege oylamalı kurultay ekranı; kaybedersen yeni liderle devam, partiden ayrılıp
   yeni parti kurma ya da siyaseti bırakma. Liderler yaşlanır; sağlık sorunlarında halef seçilir.
+- **Tanıtım ekibi:** gelirin %10–40'ı otomatik reklam bütçesine ayrılır, eylem puanı harcanmaz. Seçim modu
+  seçime 4 ay kala bütçeyi ikiye katlar. Para televizyon, sosyal medya, açık hava ve yerel radyo/gazete
+  arasında hedefe göre (dengeli, kalelerimizi koru, kıl payı iller, yeni bölgeler) paylaştırılır; panolar
+  haritada görünür. Kampanya filminin teması (umut, değişim, istikrar, ekonomi, gençlik) gündeme uydukça
+  güçlenir, aylar geçtikçe seyirci sıkılır. Her ay reklam raporu ve ekibin önerileri; viral video, yayın
+  cezası, karşı kampanya gibi reklam olayları.
 - **Kampanya otobüsü:** her mitingde otobüs o ile gider; otobüsün bulunduğu ilde miting %40, komşu illerde
   %30 daha ucuz. Mitingler haritada kalabalık, bayrak ve konfeti animasyonuyla görünür.
 - **Seçim şarkısı stüdyosu:** marş, halay, pop ya da türkü; tempo, ton, ezgi ve nakarat seçilir, Web Audio ile
@@ -58,7 +64,7 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   başarımlar) ve istatistikler; özet panoya kopyalanabilir. Kariyer bittiğinde de bu ekran açılır.
 - **Münazara ve medya:** televizyon münazarası, başarımlar, anket grafiği, gazete.
 - **Öğretici:** ilk aylarda il seçmekten yatırım yapmaya adım adım yönlendirme (atlanabilir).
-- **77 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
+- **82 gündem olayı:** depremden asgari ücrete, kitap teklifinden imar skandalına; bazı kararlar
   aylar sonra yeni bir gelişmeyle geri döner (zincirleme olaylar).
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
@@ -86,6 +92,7 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `js/gov.js` | Kabine, devlet bütçesi ve belediye politikaları |
 | `js/party.js` | Kadrolar, parti içi huzur, kurultay, halef ve bölünme |
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
+| `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
 | `js/fx.js`, `js/music.js` | Miting ve otobüs animasyonları, gece-gündüz ve hava; seçim şarkısı stüdyosu |
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |

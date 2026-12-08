@@ -6,6 +6,7 @@ const CADRE_ROLES = [
   { id: "ekonomi", name: "Ekonomi Kurmayı", stat: "eko", icon: "coin", desc: "Bağışlar artar" },
   { id: "secim", name: "Seçim Koordinatörü", stat: "kar", icon: "flag", desc: "Miting ve kapı kapı çalışma güçlenir" },
   { id: "genclik", name: "Gençlik Kolları", stat: "kar", icon: "spark", desc: "Sosyal medya ve imza kampanyası güçlenir" },
+  { id: "medya", name: "Medya Koordinatörü", stat: "hit", icon: "megaphone", desc: "Tanıtım ekibini yönetir; reklam bütçesi daha verimli harcanır" },
 ];
 const cadreRole = (id) => CADRE_ROLES.find((r) => r.id === id);
 const KUR_DELEGATES = 1200;
@@ -24,7 +25,8 @@ function makeCadre(role, q = "orta") {
 /* Eski kayıtlarda ve yeni oyunda parti içi alanları kurar (idempotent) */
 function ensureParty() {
   if (!S) return;
-  if (!S.cadres) { S.cadres = {}; for (const r of CADRE_ROLES) S.cadres[r.id] = makeCadre(r.id); }
+  if (!S.cadres) S.cadres = {};
+  for (const r of CADRE_ROLES) if (!S.cadres[r.id]) S.cadres[r.id] = makeCadre(r.id);
   if (S.dissent === undefined) S.dissent = 12;
   if (!S.nextKurultay) S.nextKurultay = { y: S.date.y + 3, m: 9 };
   if (!S.leaders) S.leaders = [{ name: PL().leader.name, y: S.date.y, m: S.date.m, why: "kurucu" }];
