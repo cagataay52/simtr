@@ -373,11 +373,11 @@ function munOverviewHTML() {
   <div class="row-btns">${R ? `<button class="btn small ghost" data-a="munRep">${icon("news", 16)} ${MONTHS[R.m]} raporu</button>` : `<span class="muted" style="font-size:13.5px">İlk rapor ay sonunda hazırlanır.</span>`}<button class="btn small ghost" data-a="munBulk">${icon("users", 16)} Toplu yönetim</button></div>
   <h4>Dikkat isteyenler${rows.length ? " · " + rows.length : ""}</h4>`;
   if (rows.length) {
-    h += `<div class="al-list">${rows.slice(0, 6).map((id) => { const a = al[id], f = a.find((x) => x.fix); return `<div class="al-row ${lvlOf(a)}"><button class="al-main" data-a="sel" data-id="${id}"><i class="lv"></i><span><b>${esc(PROVS[id].name)}</b><small>${a.map((x) => esc(x.t)).join(" · ")}</small></span></button>${f ? fixBtn(id, f.fix) : ""}</div>`; }).join("")}</div>`;
+    h += `<div class="al-list">${rows.slice(0, 6).map((id) => { const a = al[id], f = a.find((x) => x.fix); return `<div class="al-row ${lvlOf(a)}"><button class="al-main" data-a="sel" data-dt="belediye" data-id="${id}"><i class="lv"></i><span><b>${esc(PROVS[id].name)}</b><small>${a.map((x) => esc(x.t)).join(" · ")}</small></span></button>${f ? fixBtn(id, f.fix) : ""}</div>`; }).join("")}</div>`;
     if (rows.length > 6) h += `<button class="btn small ghost more-al" data-a="munBulk" data-f="alert">+${rows.length - 6} belediye daha</button>`;
   } else h += `<p class="muted ok-line">${icon("check", 16)} Her şey yolunda; başkanlar işini yapıyor.</p>`;
   h += munDocHTML();
-  h += `<h4>Belediyeler</h4><div class="muns">${ids.map((id) => { const ps = S.prov[id], lv = lvlOf(al[id]); return `<button class="mun ${lv ? "al-" + lv : ""}" data-a="sel" data-id="${id}"><b>${esc(PROVS[id].name)}</b><small>${munSmall(id)}</small><span class="hap" style="color:${hapCol(ps.hap)}">%${Math.round(ps.hap)}</span></button>`; }).join("")}</div></div>`;
+  h += `<h4>Belediyeler</h4><div class="muns">${ids.map((id) => { const ps = S.prov[id], lv = lvlOf(al[id]); return `<button class="mun ${lv ? "al-" + lv : ""}" data-a="sel" data-dt="belediye" data-id="${id}"><b>${esc(PROVS[id].name)}</b><small>${munSmall(id)}</small><span class="hap" style="color:${hapCol(ps.hap)}">%${Math.round(ps.hap)}</span></button>`; }).join("")}</div></div>`;
   return h;
 }
 

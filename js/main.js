@@ -5,8 +5,8 @@ const TITLE = { map: null, timer: null };
 function ballotMark(size = 64) {
   return `<svg class="brand-mark" viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true">
   <defs><linearGradient id="bmA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e2e8"/></linearGradient></defs>
-  <path d="M22,4 L44,4 L44,28 L22,28 Z" fill="#fff" transform="rotate(-8 33 16)"/>
-  <path d="M27,14 L31,19 L39,9" stroke="#e30a17" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8 33 16)"/>
+  <g class="bm-paper"><path d="M22,4 L44,4 L44,28 L22,28 Z" fill="#fff" transform="rotate(-8 33 16)"/>
+  <path d="M27,14 L31,19 L39,9" stroke="#e30a17" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-8 33 16)"/></g>
   <path d="M8,26 L56,26 L52,60 L12,60 Z" fill="url(#bmA)"/>
   <path d="M8,26 L56,26 L55,33 L9,33 Z" fill="#b8c6cf"/>
   <rect x="20" y="28" width="24" height="3.4" rx="1.7" fill="#0b2a3c"/>
@@ -25,6 +25,11 @@ function showTitle() {
   const n = SLOT_KEYS.filter((_, i) => readSlot(i)).length;
   $("#btnSaves").textContent = n ? `Kayıtlar (${n}/3)` : "Kayıtlar";
   if (!TITLE.map) TITLE.map = createMap($("#title-map"), { interactive: false, labels: "none" });
+  // başlık harfleri sırayla yükselir
+  const h1 = $("#scr-title h1");
+  if (h1 && !h1.dataset.split) { h1.dataset.split = "1"; h1.innerHTML = [..."SANDIK"].map((c, i) => `<i style="--i:${i}">${c}</i>`).join("") + `<span style="--i:6">.</span>`; }
+  $("#scr-title").classList.remove("in"); void $("#scr-title").offsetWidth; $("#scr-title").classList.add("in");
+  TITLE.map.setRelief(fxEnabled());
   const cols = AI_PARTIES.map((p) => p.color).concat(["#C8102E", "#0B4F9C"]);
   const fills = {};
   PLATES.forEach((id) => (fills[id] = mix("#efe8da", cols[(id * 7) % cols.length], 0.25 + ((id * 13) % 10) / 20)));
@@ -38,6 +43,8 @@ function showTitle() {
       fills[id] = mix("#efe8da", cols[Math.floor(Math.random() * cols.length)], 0.35 + Math.random() * 0.6);
     }
     TITLE.map.setFills(fills);
+    // seçim gecesi: rastgele illerde sonuç nabzı
+    if (Math.random() < 0.7) { const id = PLATES[Math.floor(Math.random() * PLATES.length)]; TITLE.map.pulse(id, "#ffffff"); }
   }, 900);
 }
 

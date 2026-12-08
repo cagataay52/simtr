@@ -1,5 +1,17 @@
 /* SANDIK — SVG Türkiye haritası: katmanlar, kaydırma/yakınlaştırma, seçim, işaretler. */
 
+/* renk körü dostu desenler: parti sırasına göre (0 desensiz) */
+const PAT_INK = `stroke="#0b1a24" stroke-opacity=".34"`;
+const MAP_PATTERNS = [
+  { w: 6, d: "" },
+  { w: 6, r: 45, d: `<line x1="0" y1="0" x2="0" y2="6" ${PAT_INK} stroke-width="1.6"/>` },
+  { w: 6, d: `<circle cx="3" cy="3" r="1" fill="#0b1a24" fill-opacity=".36"/>` },
+  { w: 5, d: `<line x1="0" y1="2.5" x2="5" y2="2.5" ${PAT_INK} stroke-width="1.3"/>` },
+  { w: 7, r: 45, d: `<path d="M0,0 V7 M0,0 H7" ${PAT_INK} stroke-width="1.2" fill="none"/>` },
+  { w: 6, r: -45, d: `<line x1="0" y1="0" x2="0" y2="6" ${PAT_INK} stroke-width="1.6"/>` },
+  { w: 5, d: `<line x1="2.5" y1="0" x2="2.5" y2="5" ${PAT_INK} stroke-width="1.3"/>` },
+  { w: 7, d: `<rect x="1.5" y="1.5" width="4" height="4" fill="none" ${PAT_INK} stroke-width="1"/>` },
+];
 function createMap(host, opts = {}) {
   const G = TR_GEO, W = G.w, H = G.h, NS = "http://www.w3.org/2000/svg";
   const id = uid("map");
@@ -13,6 +25,7 @@ function createMap(host, opts = {}) {
       <linearGradient id="${id}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb3"/><stop offset="1" stop-color="#23688a"/></linearGradient>
       <linearGradient id="${id}shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
       <clipPath id="${id}land"><path d="${G.outline}"/></clipPath>
+      ${MAP_PATTERNS.map((pt, i) => `<pattern id="${id}pt${i}" width="${pt.w}" height="${pt.w}" patternUnits="userSpaceOnUse"${pt.r ? ` patternTransform="rotate(${pt.r})"` : ""}>${pt.d}</pattern>`).join("")}
       <radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient>
     </defs>
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}sea)"/>
@@ -23,6 +36,8 @@ function createMap(host, opts = {}) {
       <path class="slab2" d="${G.outline}" transform="translate(.6 3.4)"/>
       <path class="coast" d="${G.outline}"/>
       <g class="pvs">${G.provinces.map((p) => `<path class="pv" data-id="${p.id}" d="${p.d}"/>`).join("")}</g>
+      <image class="relief" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none" style="display:none"/>
+      <g class="pat" pointer-events="none"></g>
       <rect class="shine" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}shine)" clip-path="url(#${id}land)" pointer-events="none"/>
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
       <g class="rails" pointer-events="none"></g>
@@ -44,7 +59,7 @@ function createMap(host, opts = {}) {
   G.provinces.forEach((p) => (geoById[p.id] = p));
 
   let view = { k: 1, x: 0, y: 0 }, selected = null, labelMode = opts.labels || "auto";
-  const listeners = { select: [], hover: [] };
+  const listeners = { select: [], hover: [], press: [] };
 
   function apply() {
     vp.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`);
@@ -205,6 +220,24 @@ function createMap(host, opts = {}) {
     railG.innerHTML = s;
   }
   /* Gece şehir ışıkları ve kışın karlı iller */
+  const patG = svg.querySelector(".pat");
+  let patKey = "";
+  /* renk körü desenleri: { il: desen no } (0 = desensiz) */
+  function setPatterns(m) {
+    const key = m ? JSON.stringify(m) : "";
+    if (key === patKey) return;
+    patKey = key;
+    patG.innerHTML = m ? Object.keys(m).filter((pid) => m[pid] > 0 && pathById[pid]).map((pid) => `<path d="${pathById[pid].getAttribute("d")}" fill="url(#${id}pt${m[pid]})"/>`).join("") : "";
+  }
+  const reliefEl = svg.querySelector(".relief");
+  let reliefOn = false;
+  function setRelief(on) {
+    reliefOn = !!on;
+    if (!reliefOn) { reliefEl.style.display = "none"; return; }
+    const show = (url) => { if (!url || !reliefOn) return; reliefEl.setAttribute("href", url); reliefEl.style.display = ""; };
+    if (RELIEF_URL != null && !RELIEF_BUSY) show(RELIEF_URL);
+    else setTimeout(() => buildRelief(show), 60);
+  }
   function setLights(list) { lightG.innerHTML = list.map((l) => { const p = geoById[l.id]; return p ? `<circle cx="${p.x}" cy="${p.y}" r="${l.r}" fill="url(#${id}glow)"/>` : ""; }).join(""); }
   function setSnow(ids) {
     snowG.innerHTML = "";
@@ -214,12 +247,29 @@ function createMap(host, opts = {}) {
   // etkileşim
   if (interactive) {
     const pts = new Map();
-    let down = null, moved = false, pinch0 = null;
+    let down = null, moved = false, pinch0 = null, pressT = 0, pressed = false;
+    const cancelPress = () => { clearTimeout(pressT); pressT = 0; if (pressed) { pressed = false; listeners.press.forEach((f) => f(null)); } };
+    svg.addEventListener("contextmenu", (e) => { if (e.pointerType !== "mouse") e.preventDefault(); });
     svg.addEventListener("pointerdown", (e) => {
       svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, target: e.target }; moved = false; }
+      if (pts.size === 1) {
+        down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, target: e.target }; moved = false; pressed = false;
+        // dokunmatikte basılı tutma: il kartı
+        if (e.pointerType !== "mouse" && listeners.press.length) {
+          clearTimeout(pressT);
+          pressT = setTimeout(() => {
+            pressT = 0;
+            if (!down || moved || pts.size !== 1) return;
+            const t = down.target && down.target.closest && down.target.closest(".pv");
+            if (!t) return;
+            pressed = true;
+            listeners.press.forEach((f) => f(+t.dataset.id, { clientX: down.x, clientY: down.y }));
+          }, 450);
+        }
+      }
       if (pts.size === 2) {
+        cancelPress();
         const [a, b] = [...pts.values()];
         pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), k: view.k, mid: toSvg((a.x + b.x) / 2, (a.y + b.y) / 2), vx: view.x, vy: view.y };
       }
@@ -243,7 +293,8 @@ function createMap(host, opts = {}) {
       if (!down) return;
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (!moved && Math.hypot(dx, dy) < 6) return;
-      moved = true;
+      if (pressed) return;
+      moved = true; clearTimeout(pressT);
       const m = svg.getScreenCTM();
       const s = m ? 1 / m.a : 1;
       view.x = down.vx + dx * s; view.y = down.vy + dy * s;
@@ -255,6 +306,7 @@ function createMap(host, opts = {}) {
       pts.delete(e.pointerId);
       if (pts.size < 2) pinch0 = null;
       host.classList.remove("dragging");
+      if (pressed || pressT) { const was = pressed; cancelPress(); if (was) { if (pts.size === 0) down = null; return; } }
       if (wasDown && !moved && e.type === "pointerup") {
         const el = document.elementFromPoint(e.clientX, e.clientY);
         const t = el && el.closest && el.closest(".pv");
@@ -274,7 +326,7 @@ function createMap(host, opts = {}) {
 
   apply();
   return {
-    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails,
+    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief, setPatterns,
     zoom(f) { zoomAt(W / 2, H / 2, f); },
     on(ev, f) { listeners[ev].push(f); },
     get view() { return view; },
@@ -287,4 +339,82 @@ function busShape(color) {
   return `<g class="bus"><rect x="-6.5" y="-3.8" width="13" height="6.6" rx="1.8" fill="${color}" stroke="#fff" stroke-width=".8"/>
   <rect x="-5.3" y="-2.8" width="2.7" height="2.1" rx=".4" fill="#dff3ff"/><rect x="-2" y="-2.8" width="2.7" height="2.1" rx=".4" fill="#dff3ff"/><rect x="1.3" y="-2.8" width="3.9" height="2.1" rx=".5" fill="#dff3ff"/>
   <circle cx="-3.6" cy="2.9" r="1.3" fill="#1b1b1b" stroke="#fff" stroke-width=".45"/><circle cx="3.6" cy="2.9" r="1.3" fill="#1b1b1b" stroke="#fff" stroke-width=".45"/></g>`;
+}
+
+/* ---------- Kabartma: illerin engebesinden bir kez üretilen gölge dokusu ----------
+   Her ilin engebe değeri (0 düz – 1 çok dağlık) tuvale boyanır, yumuşatılır, sırt gürültüsü eklenir
+   ve kuzeybatıdan ışıkla gölgelenir. Sonuç saydam bir resimdir; harita renklerinin üstüne biner. */
+const RELIEF_H = {
+  1: 0.45, 2: 0.55, 3: 0.45, 4: 0.85, 5: 0.45, 6: 0.32, 7: 0.62, 8: 0.92, 9: 0.3, 10: 0.36, 11: 0.42, 12: 0.85, 13: 0.85,
+  14: 0.6, 15: 0.55, 16: 0.48, 17: 0.3, 18: 0.45, 19: 0.45, 20: 0.52, 21: 0.28, 22: 0.06, 23: 0.6, 24: 0.9, 25: 1, 26: 0.3,
+  27: 0.32, 28: 0.7, 29: 0.92, 30: 1, 31: 0.45, 32: 0.62, 33: 0.62, 34: 0.12, 35: 0.32, 36: 0.78, 37: 0.56, 38: 0.6, 39: 0.2,
+  40: 0.28, 41: 0.26, 42: 0.25, 43: 0.5, 44: 0.6, 45: 0.36, 46: 0.66, 47: 0.35, 48: 0.52, 49: 0.75, 50: 0.4, 51: 0.6, 52: 0.6,
+  53: 0.88, 54: 0.3, 55: 0.3, 56: 0.7, 57: 0.4, 58: 0.62, 59: 0.1, 60: 0.52, 61: 0.78, 62: 0.92, 63: 0.12, 64: 0.38, 65: 0.8,
+  66: 0.45, 67: 0.48, 68: 0.32, 69: 0.9, 70: 0.45, 71: 0.3, 72: 0.35, 73: 0.88, 74: 0.45, 75: 0.9, 76: 0.42, 77: 0.32, 78: 0.52,
+  79: 0.22, 80: 0.5, 81: 0.46,
+};
+let RELIEF_URL = null, RELIEF_BUSY = false;
+const RELIEF_WAIT = [];
+function boxBlur(a, w, h, r) {
+  const t = new Float32Array(a.length), n = 2 * r + 1;
+  for (let y = 0; y < h; y++) {
+    const o = y * w; let s = 0;
+    for (let x = -r; x <= r; x++) s += a[o + Math.min(w - 1, Math.max(0, x))];
+    for (let x = 0; x < w; x++) { t[o + x] = s / n; s += a[o + Math.min(w - 1, x + r + 1)] - a[o + Math.max(0, x - r)]; }
+  }
+  for (let x = 0; x < w; x++) {
+    let s = 0;
+    for (let y = -r; y <= r; y++) s += t[Math.min(h - 1, Math.max(0, y)) * w + x];
+    for (let y = 0; y < h; y++) { a[y * w + x] = s / n; s += t[Math.min(h - 1, y + r + 1) * w + x] - t[Math.max(0, y - r) * w + x]; }
+  }
+}
+function buildRelief(done) {
+  if (RELIEF_URL) { done(RELIEF_URL); return; }
+  RELIEF_WAIT.push(done);
+  if (RELIEF_BUSY) return;
+  RELIEF_BUSY = true;
+  const fin = (url) => { RELIEF_URL = url; RELIEF_BUSY = false; RELIEF_WAIT.splice(0).forEach((f) => f(url)); };
+  try {
+    const G = TR_GEO, SC = 1, CW = Math.round(G.w * SC), CH = Math.round(G.h * SC), N = CW * CH;
+    const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+    const ctx = cv.getContext("2d");
+    if (!ctx || typeof Path2D === "undefined") { fin(""); return; }
+    ctx.setTransform(SC, 0, 0, SC, 0, 0);
+    for (const p of G.provinces) {
+      const v = Math.round((RELIEF_H[p.id] == null ? 0.3 : RELIEF_H[p.id]) * 255), path = new Path2D(p.d);
+      ctx.fillStyle = ctx.strokeStyle = `rgb(${v},${v},${v})`; ctx.lineWidth = 1.2; ctx.fill(path); ctx.stroke(path);
+    }
+    const px = ctx.getImageData(0, 0, CW, CH).data;
+    const base = new Float32Array(N), mask = new Uint8Array(N);
+    for (let i = 0; i < N; i++) { const al = px[i * 4 + 3] / 255; base[i] = (px[i * 4] / 255) * al; mask[i] = al > 0.3 ? 1 : 0; }
+    for (let k = 0; k < 3; k++) boxBlur(base, CW, CH, 9);
+    // sırt gürültüsü (değer gürültüsü, 4 oktav)
+    const rnd = mulberry(20231029), octs = [[46, 1], [22, 0.55], [11, 0.3], [5.5, 0.16]];
+    const grids = octs.map(([c]) => { const gw = Math.ceil(CW / c) + 2, gh = Math.ceil(CH / c) + 2, g = new Float32Array(gw * gh); for (let i = 0; i < g.length; i++) g[i] = rnd(); return { c, gw, g }; });
+    const sAmp = octs.reduce((s, o) => s + o[1], 0), e = new Float32Array(N);
+    for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) {
+      const i = y * CW + x, b = base[i];
+      if (b < 0.02) { e[i] = b; continue; }
+      let n = 0;
+      for (let o = 0; o < grids.length; o++) {
+        const { c, gw, g } = grids[o], gx = x / c, gy = y / c, ix = gx | 0, iy = gy | 0;
+        let fx = gx - ix, fy = gy - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        const j = iy * gw + ix, a0 = g[j] + (g[j + 1] - g[j]) * fx, a1 = g[j + gw] + (g[j + gw + 1] - g[j + gw]) * fx;
+        n += (1 - Math.abs(2 * (a0 + (a1 - a0) * fy) - 1)) * octs[o][1];
+      }
+      e[i] = b * (0.35 + 0.9 * (n / sAmp));
+    }
+    const out = ctx.createImageData(CW, CH), od = out.data;
+    for (let y = 1; y < CH - 1; y++) for (let x = 1; x < CW - 1; x++) {
+      const i = y * CW + x;
+      if (!mask[i]) continue;
+      const s = Math.max(-1, Math.min(1, (e[i - CW - 1] - e[i + CW + 1]) * 9 + (e[i - 1] - e[i + 1]) * 3));
+      const q = i * 4;
+      if (s > 0) { od[q] = 255; od[q + 1] = 250; od[q + 2] = 235; od[q + 3] = Math.round(s * 150); }
+      else { od[q] = 18; od[q + 1] = 26; od[q + 2] = 34; od[q + 3] = Math.round(-s * 175); }
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, CW, CH); ctx.putImageData(out, 0, 0);
+    if (cv.toBlob) cv.toBlob((bl) => fin(bl ? URL.createObjectURL(bl) : ""), "image/png");
+    else fin(cv.toDataURL("image/png"));
+  } catch (er) { fin(""); }
 }

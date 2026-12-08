@@ -186,14 +186,29 @@ function ago(ts) {
   const m = Math.round((Date.now() - ts) / 60000);
   return m < 1 ? "az önce" : m < 60 ? `${m} dk önce` : m < 1440 ? `${Math.round(m / 60)} saat önce` : `${Math.round(m / 1440)} gün önce`;
 }
+/* kayıt kartı: bayrak üstünde lider portresi, parti, tarih, anket eğrisi ve kısa karne */
+function slotCardInfo(d) {
+  const P = d.parties[0];
+  const pts = (d.polls || []).slice(-16).map((q) => (q.s && q.s.p) || 0);
+  let spark = "";
+  if (pts.length > 1) {
+    const lo = Math.min(...pts), hi = Math.max(...pts), sp = Math.max(hi - lo, 0.004);
+    const line = pts.map((v, k) => `${k ? "L" : "M"}${((k / (pts.length - 1)) * 80).toFixed(1)},${(22 - ((v - lo) / sp) * 18).toFixed(1)}`).join(" ");
+    spark = `<svg class="sl-spark" viewBox="0 0 80 24" preserveAspectRatio="none"><path d="${line}" fill="none" stroke="${pts[pts.length - 1] >= pts[0] ? "#3ddc97" : "#ff6b6b"}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  const muns = d.prov ? Object.values(d.prov).filter((x) => x.mayor === "p").length : 0;
+  const seats = (d.parliament && d.parliament.p) || 0;
+  const role = d.president === "p" ? "Cumhurbaşkanı" : seats ? `${seats} vekil` : "Muhalefet";
+  return `<span class="sl-card" style="--pc:${P.color}"><span class="sl-flagbg">${renderFlag(P.flag, [P.color, P.c2, P.c3], { round: 0 })}</span><span class="sl-ava">${renderAvatar(P.leader.look, { crop: "head", w: 46, h: 46, bg: P.color })}</span></span>
+  <div class="mp-n"><b>${esc(P.short)} · ${esc(P.leader.name)}</b><small>${fmtDate(d.date.y, d.date.m)}${d.savedAt ? " · " + ago(d.savedAt) : ""}</small>
+  <div class="sl-stats"><span>Anket <b>${fmtPct(pts[pts.length - 1] || 0)}</b></span>${spark}<span><b>${muns}</b> belediye</span><span>${role}</span></div></div>`;
+}
 /* mode: "load" (ana menü), "new" (yeni oyun için yuva seç), "game" (oyun içi) */
 function openSaves(mode = "load", onPick) {
   const slots = SLOT_KEYS.map((_, i) => readSlot(i));
   const cur = mode === "game" ? SAVE.slot : -1;
   const slotRow = (d, i) => {
-    const P = d && d.parties[0];
-    const info = d ? `<span class="sl-flag">${renderFlag(P.flag, [P.color, P.c2, P.c3], { round: 0 })}</span><div class="mp-n"><b>${esc(P.short)} · ${esc(P.leader.name)}</b><small>${fmtDate(d.date.y, d.date.m)} · anket ${fmtPct(d.polls[d.polls.length - 1].s.p || 0)}${d.savedAt ? " · " + ago(d.savedAt) : ""}</small></div>`
-      : `<span class="sl-flag empty">${i + 1}</span><div class="mp-n"><b>Boş yuva</b><small>${i + 1}. kayıt yuvası</small></div>`;
+    const info = d ? slotCardInfo(d) : `<span class="sl-flag empty">${i + 1}</span><div class="mp-n"><b>Boş yuva</b><small>${i + 1}. kayıt yuvası</small></div>`;
     let btns = "";
     if (mode === "load") btns = d ? `<button class="btn small primary" data-load="${i}">Yükle</button><button class="btn small ghost" data-exp="${i}" title="Dosyaya aktar">Dışa aktar</button><button class="btn small ghost" data-del="${i}">Sil</button>` : `<button class="btn small ghost" data-imp="${i}">Dosyadan al</button>`;
     else if (mode === "new") btns = (d ? `<button class="btn small ghost" data-exp="${i}">Dışa aktar</button>` : "") + `<button class="btn small ${d ? "ghost" : "primary"}" data-use="${i}">${d ? "Üzerine yaz" : "Bu yuvayı kullan"}</button>`;

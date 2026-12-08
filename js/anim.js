@@ -84,14 +84,17 @@ function ceremonySVG(pr, lvl, P) {
   <g class="conf">${conf}</g>
   </svg>`;
 }
-function playRibbon(r) {
+function playRibbon(r, back) {
   const pr = projById(r.k), st = PROVS[r.id], P = PL(), anim = sceneAnimOn();
   openModal(`<div class="cer ${anim ? "anim" : ""}">${ceremonySVG(pr, r.lvl, P)}</div>
   <div class="modal-body cer-body"><small class="muted">${fmtDate(S.date.y, S.date.m)} · ${esc(st.name)} · açılış töreni</small><h2>${esc(projName(pr, r.lvl))} hizmette!</h2>
   <p>Kurdele kesildi, kalabalık alkışlıyor. ${esc(st.name)} ve komşu illerde görünürlüğün arttı; tören akşam haberlerinde.</p></div>
-  <div class="modal-foot"><button class="btn primary" data-close>Harika</button></div>`, (root) => {
-    root.querySelector("[data-close]").addEventListener("click", closeModal);
-  });
+  <div class="modal-foot"><button class="btn primary" data-close>${back ? "Özete dön" : "Harika"}</button></div>`, (root) => {
+    root.querySelector("[data-close]").addEventListener("click", () => {
+      closeModal();
+      if (UI.afterCer) { const f = UI.afterCer; UI.afterCer = null; setTimeout(f, 150); }
+    });
+  }, !back);
   if (anim) setTimeout(() => { if (document.querySelector(".cer")) celebrate(); }, 1450);
   else celebrate();
 }

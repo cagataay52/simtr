@@ -373,19 +373,10 @@ function presEligible() { return S.members >= 100000 || S.sigs >= 100000 || (S.p
 function generalEligible() { return officeCount() >= 41; }
 
 /* ---------- Ay sonu ---------- */
-function endTurn() {
-  const report = { built: [], events: [] };
-  const P = PL();
-  // inşaatlar ve teşkilat açılışları
-  for (const id of PLATES) {
-    const ps = S.prov[id];
-    const fin = tickBuilds(id);
-    for (const b of fin) if (b.by === "p") report.built.push({ id, k: b.k });
-    if (ps.offP) { ps.offP = 0; ps.off++; syncPlayerOrg(id); if (ps.off === 1) addNews(`${P.short} ${PROVS[id].name} il başkanlığı açıldı.`, "parti", id); }
-  }
-  // finans
-  const ns = nationalShares();
-  const offLv = PLATES.reduce((t, id) => t + S.prov[id].off, 0);
+/* aylık parti bütçesi; pending: bu ay açılacak il başkanlıklarını da say (ay bitir önizlemesi) */
+function monthFin(pending = false) {
+  const P = PL(), ns = nationalShares();
+  const offLv = PLATES.reduce((t, id) => t + S.prov[id].off + (pending && S.prov[id].offP ? 1 : 0), 0);
   const fin = {
     aidat: S.members * 0.000025,
     bagis: (1.2 + ns.p * 100 * 0.55) * (bgIs("ekonomist") ? 1.2 : 1) * (1 + P.leader.stats.eko * 0.03) * cadreMult("ekonomi", 0.03),
@@ -394,6 +385,23 @@ function endTurn() {
     bakim: partyUpkeep(),
   };
   fin.net = fin.aidat + fin.bagis + fin.hazine - fin.gider - fin.bakim;
+  return fin;
+}
+function endTurn() {
+  const report = { built: [], events: [] };
+  const P = PL();
+  // ay başındaki il destekleri: haritadaki "Değişim" modu ve il kartı için
+  S.prevSh = {};
+  for (const id of PLATES) S.prevSh[id] = +S.prov[id].sh.p.toFixed(4);
+  // inşaatlar ve teşkilat açılışları
+  for (const id of PLATES) {
+    const ps = S.prov[id];
+    const fin = tickBuilds(id);
+    for (const b of fin) if (b.by === "p") report.built.push({ id, k: b.k });
+    if (ps.offP) { ps.offP = 0; ps.off++; syncPlayerOrg(id); if (ps.off === 1) addNews(`${P.short} ${PROVS[id].name} il başkanlığı açıldı.`, "parti", id); }
+  }
+  // finans
+  const fin = monthFin();
   S.money += fin.net; S.fin = fin;
   govTurn();
   adTurn();

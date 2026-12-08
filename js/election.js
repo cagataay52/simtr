@@ -103,7 +103,7 @@ function partialNat(provVotes, revealed) {
 function candCards(ids, nat, winner) {
   return ids.slice().sort((a, b) => (nat[b] || 0) - (nat[a] || 0)).map((k) => {
     const P = party(k);
-    return `<div class="cand ${k === winner ? "win" : ""}"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 64, h: 72 })}</div><div><div class="cn">${esc(P.leader.name)}</div><div class="cp">${esc(P.name)}</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cv">${fmtPct(nat[k] || 0)}</span></div><div class="cb"><i style="width:${((nat[k] || 0) * 100).toFixed(1)}%;background:${P.color}"></i></div></div></div>`;
+    return `<div class="cand ${k === winner ? "win" : ""}"><div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 64, h: 72, mood: winner ? (k === winner ? "mutlu" : k === "p" ? "uzgun" : null) : null })}</div><div><div class="cn">${esc(P.leader.name)}</div><div class="cp">${esc(P.name)}</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cv">${fmtPct(nat[k] || 0)}</span></div><div class="cb"><i style="width:${((nat[k] || 0) * 100).toFixed(1)}%;background:${P.color}"></i></div></div></div>`;
   }).join("");
 }
 
@@ -136,7 +136,7 @@ function runGeneralNight() {
     const final = p2 || p1;
     const w = winnerOf(final.nat), W = party(w);
     banner(W, w === "p" ? "Cumhurbaşkanı oldun!" : `${W.leader.name} kazandı`, `${fmtPct(final.nat[w])} oyla ${p2 ? "ikinci turda" : "ilk turda"} seçildi.`);
-    if (w === "p") { confetti([PL().color, PL().c2, "#ffffff"]); celebrate(); } else SFX.bad();
+    if (w === "p") { confetti([PL().color, PL().c2, "#ffffff"]); celebrate(); buzz([40, 60, 40, 60, 120]); } else { SFX.bad(); buzz(60); }
     elFoot(notes.join(" ") || "Şimdi Meclis sonuçlarına bakalım.", [{ id: "elNext", t: `Meclis sonuçları ${icon("arrowR", 18)}`, cls: "primary", on: showParliament }]);
   };
   const afterR1 = () => {
@@ -181,7 +181,7 @@ function runLocalNight() {
     drawCount(PLATES);
     const n = loc.count.p || 0;
     const big = [...METROS].filter((id) => loc.winners[id] === "p").map((id) => PROVS[id].name);
-    if (n > 0) { banner(PL(), `${n} belediye kazandın!`, big.length ? `Büyükşehirler: ${big.slice(0, 6).join(", ")}${big.length > 6 ? "…" : ""}` : "Belediye bütçeleriyle artık o illerde proje yapabilirsin."); confetti([PL().color, PL().c2, "#fff"]); celebrate(); }
+    if (n > 0) { banner(PL(), `${n} belediye kazandın!`, big.length ? `Büyükşehirler: ${big.slice(0, 6).join(", ")}${big.length > 6 ? "…" : ""}` : "Belediye bütçeleriyle artık o illerde proje yapabilirsin."); confetti([PL().color, PL().c2, "#fff"]); celebrate(); buzz([40, 60, 40, 60, 120]); }
     else { const w = Object.keys(loc.count).sort((a, b) => loc.count[b] - loc.count[a])[0]; banner(party(w), `${party(w).short} ${loc.count[w]} ilde kazandı`, "Bu seçimde belediye kazanamadın. Teşkilatını güçlendir."); SFX.bad(); }
     elFoot("Seçim sonuçları kesinleşti.", [{ id: "elDone", t: `Oyuna dön ${icon("arrowR", 18)}`, cls: "primary", on: () => { applyLocal(loc); finishElection(); } }]);
   }, "yerel");
@@ -191,7 +191,7 @@ function banner(P, title, text) {
   $(".el-banner") && $(".el-banner").remove();
   const d = document.createElement("div");
   d.className = "el-banner";
-  d.innerHTML = `${P ? `<div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 120, h: 138 })}</div>` : ""}<h2>${esc(title)}</h2><p>${esc(text)}</p>`;
+  d.innerHTML = `${P ? `<div class="ava">${renderAvatar(P.leader.look, { bg: P.color, w: 120, h: 138, mood: "mutlu" })}</div>` : ""}<h2>${esc(title)}</h2><p>${esc(text)}</p>`;
   $("#el-map").appendChild(d);
   d.addEventListener("click", () => d.remove());
 }

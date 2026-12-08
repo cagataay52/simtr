@@ -158,8 +158,11 @@ function renderAvatar(look, opts = {}) {
     s += `<path d="M${ex - 7},${top - 3.2} C${ex - 3},${top - 5} ${ex + 3},${top - 5} ${ex + 7},${top - 3.2}" stroke="${skinDD}" stroke-width=".9" fill="none" opacity=".45"/>`;
   }
   // kaşlar
-  const bw = [2.1, 3, 4.3][L.brow ?? 1];
-  s += `<g stroke="${browC}" stroke-width="${bw}" fill="none" stroke-linecap="round"><path d="M73,${L.mouth === "ciddi" ? 97 : 96} C77,92 85,91 92,94"/><path d="M127,${L.mouth === "ciddi" ? 97 : 96} C123,92 115,91 108,94"/></g>`;
+  const bw = [2.1, 3, 4.3][L.brow ?? 1], mood = opts.mood;
+  const BROWS = { mutlu: "M73,93 C77,88 85,87 92,90.5", uzgun: "M73,97.5 C78,96 86,92.5 92,89.5", kizgin: "M73,91.5 C79,92 86,94.5 92,98.5", saskin: "M73,91 C77,85.5 85,84.5 92,88", dusunceli: "M73,95 C77,93 85,93.5 92,96" };
+  const brL = BROWS[mood] || `M73,${L.mouth === "ciddi" ? 97 : 96} C77,92 85,91 92,94`;
+  const brR = brL.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (q, x, y) => `${(200 - +x).toFixed(1)},${y}`);
+  s += `<g stroke="${browC}" stroke-width="${bw}" fill="none" stroke-linecap="round"><path d="${brL}"/><path d="${brR}"/></g>`;
 
   // burun
   const noses = [
@@ -171,8 +174,14 @@ function renderAvatar(look, opts = {}) {
   s += `<ellipse cx="104" cy="121" rx="3" ry="6" fill="${skinL}" opacity=".35"/>`;
 
   // ağız
-  const m = L.mouth;
-  if (m === "genis") {
+  const m = mood === "mutlu" ? "genis" : L.mouth;
+  if (mood === "uzgun" || mood === "kizgin" || mood === "saskin" || mood === "dusunceli") {
+    if (mood === "saskin") s += `<ellipse cx="100" cy="143" rx="5.2" ry="6.4" fill="#5e1c25" stroke="${shade(lip, -0.2)}" stroke-width="1.6"/>`;
+    else {
+      const mp = { uzgun: "M89.5,146 C95,139.5 105,139.5 110.5,146", kizgin: "M90,144 C95,141.8 105,141.8 110,144", dusunceli: "M91,143 C96,143.6 101,143.2 108,140.8" }[mood];
+      s += `<path d="${mp}" stroke="${shade(lip, -0.2)}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    }
+  } else if (m === "genis") {
     s += `<path d="M87,139 C93,151 107,151 113,139 C106,141.5 94,141.5 87,139 Z" fill="#7d2630"/><path d="M89.5,140.2 C95,142 105,142 110.5,140.2 L109.5,143 C104,144.2 96,144.2 90.5,143 Z" fill="#fff"/><path d="M87,139 C94,138 106,138 113,139" stroke="${lip}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
   } else {
     const mp = { gulumseme: "M88.5,140.5 C95,146 105,146 111.5,140.5", ciddi: "M90,142.5 C96,143.3 104,143.3 110,142.5", kendinden: "M89.5,142.5 C96,144.5 104,144 111.5,139" }[m] || "M88.5,140.5 C95,146 105,146 111.5,140.5";
