@@ -195,6 +195,10 @@ function costDoor(id) { return 0.3 + (PROVS[id].pop / 1000) * 0.12; }
 function costAd(id) { return (0.5 + (PROVS[id].pop / 1000) * 0.25) * (bgIs("gazeteci") ? 0.75 : 1); }
 function costOffice(id, lvl) { return (0.5 + (PROVS[id].pop / 1000) * 0.3) * lvl * (2 - cadreMult("sekreter", 0.03)); }
 function costProject(pr, id) { return pr.base + pr.per * (PROVS[id].pop / 1000); }
+/* sıradaki seçim ve beyanname durumu: "open" | "done" | "early" */
+function nextElection() { return monthsTo(S.nextPres) <= monthsTo(S.nextLocal) ? { k: "genel", d: S.nextPres } : { k: "yerel", d: S.nextLocal }; }
+const electionKey = () => { const e = nextElection(); return `${e.k}-${e.d.y}-${e.d.m}`; };
+function manifestoState() { const e = nextElection(), m = monthsTo(e.d); if (S.manifesto === electionKey()) return "done"; return m >= 0 && m <= 6 ? "open" : "early"; }
 function costNational(a) { return a.id === "reklam" || a.id === "sosyal" ? a.cost * (bgIs("gazeteci") ? 0.75 : 1) : a.cost; }
 
 /* ---------- Oyuncu eylemleri ---------- */
@@ -351,6 +355,15 @@ function actNational(aid, extra) {
     const g = (3 + P.leader.stats.eko * 0.55 + nationalShares().p * 45) * dim * (bgIs("ekonomist") ? 1.2 : 1) * cadreMult("ekonomi");
     S.money += g; S.lastBagis = S.turn;
     msg = `Bağış gecesinden ${fmtMoney(g)} toplandı.`;
+  } else if (aid === "beyanname") {
+    const ok = manifestoState();
+    if (ok !== "open") { S.money += c; S.ap += a.ap; return { ok: false, msg: ok === "done" ? "Bu seçim için beyanname zaten dağıtıldı." : "Beyanname seçime 6 ay kala açıklanabilir." }; }
+    S.manifesto = electionKey();
+    gainBrand(0.025 * cadreMult("sozcu"));
+    lgWhere((id, st) => 0.25 + st.issues.filter((k) => P.issues.includes(k)).length * 0.6, 0.03);
+    addNews(`${P.short} seçim beyannamesini açıkladı${P.slogan ? `: “${P.slogan}”` : ""}. Broşürler 81 ilde dağıtılıyor.`, "parti");
+    if (typeof addMemory === "function") addMemory("parti", "Seçim beyannamesi açıklandı");
+    msg = "Beyanname 81 ilde kapı kapı dağıtılıyor.";
   } else if (aid === "imza") {
     const g = Math.round((55000 + rndInt(S, 0, 50000) + officeCount() * 900) * cadreMult("genclik"));
     S.sigs += g;
@@ -405,6 +418,7 @@ function endTurn() {
   S.money += fin.net; S.fin = fin;
   govTurn();
   adTurn();
+  if (typeof recordFinHist === "function") recordFinHist(S.fin.net);
 
   // sönümleme ve memnuniyet
   for (const id of PLATES) {
@@ -466,6 +480,7 @@ function endTurn() {
 /* Yapay zekâ partileri */
 function aiTurn() {
   const camp = isCampaign();
+  S.rr = []; // bu ay rakip liderlerin kendi katıldığı mitingler (haritada görünür)
   for (const P of S.parties) {
     if (!P.ai) continue;
     const pz = persOf(P);
@@ -477,6 +492,7 @@ function aiTurn() {
       S.prov[id].gw[P.id] += e;
       if (P.leader.pers === "agresif" && S.prov[id].sh.p > 0.08) S.prov[id].gw.p -= e * 0.25; // karşı kampanya
       for (const nb of PROVS[id].nb) S.prov[nb].gw[P.id] += e * 0.2;
+      if (i === 0) S.rr.push({ p: P.id, id });
       if (i === 0 && rngNext(S) < 0.35) addNews(`${P.short} lideri ${P.leader.name} ${locSuffix(PROVS[id].name)} miting yaptı.`, "rakip", id);
     }
     if (P.leader.pers === "temkinli") for (const id of PLATES) { const ps = S.prov[id]; if (ps.sh[P.id] > 0.2) ps.org[P.id] = Math.min(0.95, ps.org[P.id] + 0.0015); }

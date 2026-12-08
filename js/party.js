@@ -155,6 +155,9 @@ function leaderFromCadre(c, color) {
 function becomeLeader(c, why) {
   S.successionNow = null;
   const P = PL(), old = P.leader.name;
+  // galeri için giden liderin son hâli
+  const prev = S.leaders[S.leaders.length - 1];
+  if (prev) { prev.look = JSON.parse(JSON.stringify(leaderLook(P))); prev.end = { y: S.date.y, m: S.date.m }; }
   P.leader = leaderFromCadre(c, P.color);
   S.leaders.push({ name: c.name, y: S.date.y, m: S.date.m, why });
   if (c.prov) mayorVacate(c.prov); // kurultayı kazanan belediye başkanı belediyeden ayrılır

@@ -39,6 +39,7 @@ function createMap(host, opts = {}) {
       <path class="coast" d="${G.outline}"/>
       <g class="pvs">${G.provinces.map((p) => `<path class="pv" data-id="${p.id}" d="${p.d}"/>`).join("")}</g>
       <image class="relief" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none" style="display:none"/>
+      <rect class="season" x="0" y="0" width="${W}" height="${H}" clip-path="url(#${id}land)" pointer-events="none"/>
       <g class="pat" pointer-events="none"></g>
       <rect class="shine" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}shine)" clip-path="url(#${id}land)" pointer-events="none"/>
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
@@ -55,6 +56,7 @@ function createMap(host, opts = {}) {
   <svg class="map-svg map-ov map-top" ${vb}>
     <g class="vp">
       <path class="sel" d=""/>
+      <g class="lm" aria-hidden="true"></g>
       <g class="mk"></g>
       <g class="lbl"></g>
       <g class="fx"></g>
@@ -62,6 +64,7 @@ function createMap(host, opts = {}) {
   </svg>`;
   const svg = host.querySelector(".map-base"), vps = [...host.querySelectorAll(".vp")], top = host.querySelector(".map-top");
   const selEl = top.querySelector(".sel"), lblG = top.querySelector(".lbl"), mkG = top.querySelector(".mk"), fxG = top.querySelector(".fx");
+  const lmG = top.querySelector(".lm");
   const snowG = svg.querySelector(".snow"), lightSvg = host.querySelector(".map-lights"), lightG = lightSvg.querySelector(".lights"), railG = svg.querySelector(".rails");
   const trainSvg = host.querySelector(".map-trains"), trainG = trainSvg.querySelector(".trains");
   const cycEls = [...host.querySelectorAll(".map-sky"), lightSvg];
@@ -77,6 +80,7 @@ function createMap(host, opts = {}) {
     const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`;
     for (const v of vps) v.setAttribute("transform", tf);
     drawLabels();
+    drawLandmarks();
     if (lastMarkers.length) setMarkers(lastMarkers);
     selEl.setAttribute("stroke-width", (2.4 / view.k).toFixed(2));
   }
@@ -138,6 +142,19 @@ function createMap(host, opts = {}) {
     lblG.innerHTML = s;
   }
 
+  /* yakınlaşınca büyükşehirlerin küçük silüetleri; öğeler bir kez kurulur, yalnız ölçekleri güncellenir */
+  let lmBuilt = false;
+  function drawLandmarks() {
+    const on = opts.landmarks !== false && view.k >= 1.9 && typeof LANDMARKS !== "undefined";
+    lmG.classList.toggle("on", on);
+    if (!on) return;
+    const sc = (1.15 / Math.pow(view.k, 0.55)).toFixed(3);
+    if (!lmBuilt) {
+      lmBuilt = true;
+      lmG.innerHTML = Object.keys(LANDMARKS).map((id) => geoById[id] ? `<g class="lmk" data-id="${id}"><g transform="translate(-12 4)">${LANDMARKS[id]}</g></g>` : "").join("");
+    }
+    lmG.querySelectorAll(".lmk").forEach((g) => { const p = geoById[g.dataset.id]; g.setAttribute("transform", `translate(${p.x} ${p.y}) scale(${sc})`); });
+  }
   function setFills(map, stroke) {
     for (const k in pathById) {
       const c = map[k];
@@ -171,6 +188,7 @@ function createMap(host, opts = {}) {
   function markerShape(m) {
     if (m.kind === "build") return `<circle r="4.6" fill="#f5c400" stroke="#1b1b1b" stroke-width=".9"/><path d="M-2.4,2.4 L-2.4,-2.6 L2.6,-2.6 M-2.4,-1 L1,-2.6 M1.6,-2.6 L1.6,0" stroke="#1b1b1b" stroke-width=".9" fill="none"/>`;
     if (m.kind === "ad") return `<path d="M0,4.2 L0,0.5" stroke="#1b1b1b" stroke-width=".9"/><rect x="-5" y="-4.6" width="10" height="5.6" rx=".9" fill="${m.color}" stroke="#fff" stroke-width=".8"/><path d="M-3,-2.6 H2.4 M-3,-0.9 H1" stroke="#fff" stroke-width=".7"/>`;
+    if (m.kind === "kriz") return `<g class="mkz"><circle r="9" class="mkz-r"/><circle r="9" class="mkz-r d2"/><path d="M0 -5.6 L5.4 3.8 H-5.4Z" fill="#e5242b" stroke="#fff" stroke-width="1" stroke-linejoin="round"/><rect x="-.6" y="-2.6" width="1.2" height="3.4" rx=".5" fill="#fff"/><circle cy="2.2" r=".7" fill="#fff"/></g>`;
     if (m.kind === "alert") return `<circle r="4.6" fill="${m.color}" stroke="#fff" stroke-width="1.1"/><rect x="-0.65" y="-2.9" width="1.3" height="3.6" rx=".6" fill="#fff"/><circle cy="2.05" r=".8" fill="#fff"/>`;
     if (m.kind === "hq") return `<rect x="-5.5" y="-3.6" width="11" height="8" fill="#f3eee2" stroke="#3a2c20" stroke-width=".6"/><path d="M-6.6 -3.6 L0 -7 L6.6 -3.6z" fill="${m.color}" stroke="#fff" stroke-width=".5"/>${[-3.4, -1.15, 1.15, 3.4].map((x) => `<rect x="${x - 0.45}" y="-2.7" width=".9" height="5.8" fill="#c4b79f"/>`).join("")}<path d="M0 -7 V-12.6" stroke="#3b2a1a" stroke-width=".8"/><path d="M.4 -12.6 h5 v3.1 h-5z" fill="${m.color}" stroke="#fff" stroke-width=".4"/>`;
     if (m.kind === "flag") return `<g class="mfl${m.fresh ? " plant" : ""}" style="${m.fresh ? `animation-delay:${m.d}s` : ""}"><ellipse cx="0" cy="5" rx="2.4" ry=".8" fill="rgba(0,0,0,.35)"/><path d="M0 5 V-8.4" stroke="#3b2a1a" stroke-width="1.1" stroke-linecap="round"/><path d="M.5 -8.4 q3 -1.3 6 0 t6 0 v6.4 q-3 -1.3 -6 0 t-6 0z" fill="${m.color}" stroke="#fff" stroke-width=".6"/><path d="M.5 -5.2 q3 -1.3 6 0 t6 0" stroke="${m.c2 || "#fff"}" stroke-width="1.1" fill="none" opacity=".9"/></g>`;
@@ -181,6 +199,7 @@ function createMap(host, opts = {}) {
       return `<rect x="-3.7" y="${(4 - h).toFixed(2)}" width="7.4" height="${h.toFixed(2)}" fill="#f3eee2" stroke="#3a2c20" stroke-width=".55"/><rect x="-4.3" y="${(3.3 - h).toFixed(2)}" width="8.6" height="1.5" fill="${m.color}" stroke="#3a2c20" stroke-width=".35"/>${w}<rect x="-.9" y="1.9" width="1.8" height="2.1" fill="#3a2c20"/>`;
     }
     if (m.kind === "bus") return busShape(m.color);
+    if (m.kind === "rival") return `<g class="mrv" transform="scale(1.25)"><rect x="-6.4" y="-6.6" width="12.8" height="10.4" rx="3.2" fill="#0d1b26" opacity=".72"/><g transform="translate(0 1.4) scale(.62)">${busShape(m.color)}</g>${[-3.6, -1.2, 1.2, 3.6].map((x, i) => `<path d="M${x - 1.1} -1.4 v-1.1 q1.1 -1.4 2.2 0 v1.1z" fill="${i % 2 ? m.color : shade(m.color, -0.35)}"/><circle cx="${x}" cy="-3.8" r=".85" fill="#e2b48c"/>`).join("")}<path d="M4.6 -5.2 v-4.4" stroke="#ddd" stroke-width=".45"/><path d="M4.8 -9.6 h3 v1.9 h-3z" fill="${m.color}" stroke="#fff" stroke-width=".25"/></g>`;
     return "";
   }
   function pulse(pid, color = "#fff") {

@@ -123,9 +123,10 @@ function watchOffscreen(root) {
 /* ---------- Ay geçişi: duvar takviminden eski ayın yaprağı koparılır ---------- */
 function calPage(y, m, cls) {
   const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  const sd = typeof specialDays === "function" ? specialDays(y, m) : [], hd = new Set(sd.map((x) => x.d));
   let g = "";
-  for (let i = 0; i < 42; i++) { const d = i - first + 1; g += d >= 1 && d <= days ? `<i class="d${i % 7 === 6 ? " su" : ""}"></i>` : "<i></i>"; }
-  return `<div class="mf-page ${cls}"><b>${MONTHS[m]}</b><span>${y}</span><div class="mf-grid">${g}</div></div>`;
+  for (let i = 0; i < 42; i++) { const d = i - first + 1; g += d >= 1 && d <= days ? `<i class="d${i % 7 === 6 ? " su" : ""}${hd.has(d) ? " hd" : ""}"></i>` : "<i></i>"; }
+  return `<div class="mf-page ${cls}"><b>${MONTHS[m]}</b><span>${y}</span><div class="mf-grid">${g}</div>${sd.length ? `<em>${sd.map((x) => `${x.d} ${MONTHS[m]} · ${esc(x.short === x.name ? x.name : x.name.replace(/^\d+ \S+ /, ""))}`).join("<br>")}</em>` : ""}</div>`;
 }
 function ripSound() {
   if (!SFX.on) return; SFX.init(); const c = SFX.ctx; if (!c) return;

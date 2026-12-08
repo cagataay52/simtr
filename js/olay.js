@@ -298,6 +298,7 @@ function natArt(id) {
     kongre: ["miting", { rc: P.color, txt: "BÜYÜK KONGRE" }],
     bagis: ["bagis"],
     imza: ["imza", { n: S.sigs / 100000, txt: `${fmtInt(Math.min(S.sigs, 100000))} / 100.000 İMZA` }],
+    beyanname: ["kapi"],
   }[id] || ["sehir"];
   return sceneArt(m[0], m[1]);
 }
