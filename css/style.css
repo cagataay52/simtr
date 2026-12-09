@@ -1,9 +1,9 @@
-/* VOICE   Seçim gecesi yayını ve kampanya karargâhı: ciddi, canlı, gösterişli
-   IDEA    Ege'nin koyu denizi üzerinde yükselen kabartma bir Türkiye haritası; etrafında yayın stüdyosu panelleri
-   PICTURE 81 ilin gerçek sınırlarıyla çizilmiş, kaydırılıp yakınlaştırılabilen 3B harita; parti renkleriyle dolar
-   COLOUR  Gece denizi #0b2a3c zemin, sıcak beyaz metin, bayrak kırmızısı #e30a17 ana vurgu, oyuncunun parti rengi ikinci vurgu
-   TYPE    Barlow Condensed (başlık ve rakamlar) + Barlow (metin)
-   LAYOUT  Masaüstü: üstte gösterge şeridi, solda harita, sağda 400px komuta paneli. Telefon: şerit, harita, alt panel */
+/* VOICE   Büyük strateji oyunu: harita masası ve kampanya karargâhı; ciddi, sakin, modern
+   IDEA    Atlas gibi çizilmiş bir Türkiye haritası; üstünde yüzen yarı saydam cam kapsüller
+   PICTURE 81 ilin gerçek sınırlarıyla çizilmiş, kaydırılıp yakınlaştırılabilen harita; koyu deniz, sığ su şeridi, bej komşular
+   COLOUR  Deniz #1e3747, kömür rengi cam yüzeyler, sıcak beyaz metin, bayrak kırmızısı #e30a17, oyuncunun parti rengi ana vurgu
+   TYPE    Barlow Condensed (başlık ve harita adları) + Manrope (metin ve rakamlar)
+   LAYOUT  Harita ekranı kaplar. Masaüstü: üstte yüzen kapsüller, sağda cam panel. Telefon: kapsüller, harita, alt cam sayfa */
 
 :root {
   color-scheme: dark;
@@ -173,16 +173,19 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .map-host { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .map-host.dragging { cursor: grabbing; }
 .map-svg { width: 100%; height: 100%; display: block; }
-.map-svg .nb path { fill: #1e4659; stroke: #2c5a6e; stroke-width: 0.6; }
-.map-svg .slab3 { fill: #061923; }
-.map-svg .slab2 { fill: #3a3326; }
-.map-svg .coast { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 2.2; }
-.map-svg .pv { fill: var(--land); stroke: rgba(20, 30, 38, 0.55); stroke-width: 0.55; stroke-linejoin: round; transition: fill 0.45s ease; cursor: pointer; vector-effect: non-scaling-stroke; }
+.map-svg .wvl { stroke: #2c4b5c; }
+.map-svg .shoal path { fill: #2a4d60; stroke: #2a4d60; stroke-width: 8; stroke-linejoin: round; }
+.map-svg .nb path { fill: #86826f; stroke: #5c5849; stroke-width: 0.7; stroke-linejoin: round; }
+.map-svg .slab3 { display: none; }
+.map-svg .slab2 { fill: #0d1418; opacity: 0.5; }
+.map-svg .coast { fill: none; stroke: #14130f; stroke-width: 3; stroke-linejoin: round; }
+.map-svg .pv { fill: var(--land); stroke: rgba(38, 35, 29, 0.62); stroke-width: 0.6; stroke-linejoin: round; transition: fill 0.45s ease; cursor: pointer; vector-effect: non-scaling-stroke; }
 .map-svg .pv:hover { filter: brightness(1.12) saturate(1.08); }
-.map-svg .sel { fill: none; stroke: #fff; stroke-linejoin: round; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8)); }
-.map-svg .lbl text { fill: #13212b; stroke: rgba(255, 255, 255, 0.72); paint-order: stroke; font-family: var(--disp); font-weight: 700; text-anchor: middle; stroke-linejoin: round; }
-.map-svg .lbl text.on { fill: #000; stroke: #fff; }
-.map-host.dark-labels .lbl text { fill: #fff; stroke: rgba(0, 0, 0, 0.6); }
+.map-svg .sel { fill: rgba(255, 244, 207, 0.18); stroke: #f3dc8f; stroke-linejoin: round; pointer-events: none; filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.7)); }
+.map-svg .lbl text { fill: #f2ead6; stroke: rgba(21, 19, 15, 0.86); paint-order: stroke; font-family: var(--disp); font-weight: 600; text-anchor: middle; stroke-linejoin: round; text-transform: uppercase; letter-spacing: 0.06em; pointer-events: none; }
+.map-svg .lbl text.on { fill: #ffe9a8; stroke: #15130f; font-weight: 700; }
+.map-svg .lbl text.geo { fill: #3f3b30; stroke: rgba(150, 145, 124, 0.55); font-weight: 600; letter-spacing: 0.22em; }
+.map-svg .lbl text.sea { fill: #7fa2b4; stroke: rgba(22, 42, 54, 0.7); font-style: italic; font-weight: 500; letter-spacing: 0.32em; }
 .map-svg .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out forwards; }
 .map-svg .pulse.d2 { animation-delay: 0.25s; opacity: 0; }
 @keyframes pulse { from { transform: scale(0.4); opacity: 1; } to { transform: scale(4.2); opacity: 0; } }
@@ -1292,7 +1295,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .ts-lead figure { margin: 0; text-align: center; }
 .ts-lead figure svg { display: block; border-radius: 8px; filter: grayscale(0.35) contrast(1.05); border: 2px solid #16140f; }
 .ts-lead figcaption { font-size: 11px; color: #5b554a; margin-top: 3px; max-width: 80px; line-height: 1.1; }
-.map-svg .relief { opacity: 0.72; }
+.map-svg .relief { opacity: 0.32; }
+.map-svg .shine { opacity: 0.45; }
 
 /* ---------- Hareketli açılış ekranı ---------- */
 #scr-title .map-host { animation: title-drift 46s ease-in-out infinite alternate; transform-origin: 60% 50%; }
@@ -1365,6 +1369,11 @@ button { -webkit-tap-highlight-color: transparent; }
 [data-theme="acik"] #scr-game .map-svg .nb path { fill: #d9d4c8; stroke: #c3bdb0; }
 [data-theme="acik"] #scr-game .map-svg .slab3 { fill: #6f8796; }
 [data-theme="acik"] #scr-game .map-svg rect[fill*="wv"] { opacity: 0.6; }
+[data-theme="acik"] .map-svg .wvl { stroke: rgba(255, 255, 255, 0.55); }
+[data-theme="acik"] .map-svg .shoal path { fill: #bcd7e5; stroke: #bcd7e5; }
+[data-theme="acik"] .map-svg .coast { stroke: #3a3a34; }
+[data-theme="acik"] .map-svg .lbl text.geo { fill: #6b6556; stroke: rgba(255, 255, 255, 0.55); }
+[data-theme="acik"] .map-svg .lbl text.sea { fill: #3f6a80; stroke: rgba(255, 255, 255, 0.55); }
 [data-theme="acik"] .dtabs button.on { background: var(--party); color: var(--party-ink); border-color: rgba(16, 38, 54, 0.15); }
 [data-theme="acik"] .dtabs button em { background: rgba(16, 38, 54, 0.1); }
 [data-theme="acik"] .dtabs button.on em { background: rgba(255, 255, 255, 0.28); }
@@ -2083,9 +2092,9 @@ html.idle .sd-line, html.idle .sd-line::after, html.idle .kite, html.idle .kite 
 
 /* ---------- Mevsimler: kara ve komşu ülkelerin rengi ---------- */
 .map-svg .season { fill: var(--ss-c, #fff); opacity: var(--ss-o, 0); transition: fill 1.6s ease, opacity 1.6s ease; }
-html.ss-on #scr-game .map-svg .nb path { fill: color-mix(in srgb, var(--ss-c) 24%, #1e4659); stroke: color-mix(in srgb, var(--ss-c) 18%, #2c5a6e); transition: fill 1.6s ease; }
+html.ss-on #scr-game .map-svg .nb path { fill: color-mix(in srgb, var(--ss-c) 22%, #86826f); stroke: color-mix(in srgb, var(--ss-c) 16%, #5c5849); transition: fill 1.6s ease; }
 html.ss-on[data-theme="acik"] #scr-game .map-svg .nb path { fill: color-mix(in srgb, var(--ss-c) 34%, #d9d4c8); stroke: color-mix(in srgb, var(--ss-c) 24%, #c3bdb0); }
-html.ss-kis #scr-game .map-svg .nb path { fill: color-mix(in srgb, var(--ss-c) 34%, #1e4659); }
+html.ss-kis #scr-game .map-svg .nb path { fill: color-mix(in srgb, var(--ss-c) 34%, #86826f); }
 
 /* ---------- Sosyal medya (kurgusal Meydan uygulaması) ---------- */
 .phone { width: min(330px, 100%); margin: 4px auto 2px; padding: 9px; border-radius: 42px; background: linear-gradient(145deg, #2a3138, #0e1216); box-shadow: inset 0 0 0 1.5px #4a535c, 0 16px 34px rgba(0, 0, 0, 0.4); }
@@ -2855,3 +2864,161 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .panel .kv .k { font-size: 12px; }
   .panel .kv .v { font-size: 19px; }
 }
+
+/* ---------- Büyük strateji teması: modern cam arayüz ----------
+   Harita ekranı kaplar; üst çubuk, harita düğmeleri ve paneller haritanın üstünde yüzen yarı saydam kapsüllerdir.
+   Efektler kapalıyken (html.nofx) bulanıklık kapanır, yüzeyler yine okunur kalır. */
+:root {
+  --text: "Manrope", "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --glass: rgba(15, 18, 22, 0.8);
+  --glass-2: rgba(15, 18, 22, 0.9);
+  --glass-b: rgba(255, 255, 255, 0.09);
+  --glass-sh: 0 6px 18px rgba(0, 0, 0, 0.3);
+  --glass-blur: blur(14px) saturate(1.2);
+  --hud-h: 64px;
+}
+html:not([data-theme="acik"]) {
+  --sea: #1e3747; --sea2: #15232c;
+  --panel: #14181d; --panel2: #1b2026; --panel3: #242a31;
+  --muted: #a9b2ba; --dim: #78838d;
+  --line: rgba(255, 255, 255, 0.08); --line2: rgba(255, 255, 255, 0.14);
+}
+:root[data-theme="acik"] {
+  --glass: rgba(255, 255, 255, 0.82);
+  --glass-2: rgba(250, 252, 253, 0.93);
+  --glass-b: rgba(16, 38, 54, 0.1);
+  --glass-sh: 0 6px 18px rgba(16, 38, 54, 0.14);
+}
+html.nofx { --glass: rgba(15, 18, 22, 0.93); --glass-2: rgba(15, 18, 22, 0.97); --glass-blur: none; }
+html.nofx[data-theme="acik"] { --glass: rgba(255, 255, 255, 0.95); --glass-2: rgba(250, 252, 253, 0.98); }
+.glass, #scr-game.screen .hud-party, #scr-game.screen .hud-stats, #scr-game.screen .hud .iconbtn, #scr-game.screen .zoomctl .iconbtn, #scr-game.screen .legend, #scr-game.screen .tip, #scr-game.screen .tut, #scr-game.screen .search .inp, #scr-game.screen .mapmodes .mm-cur, #scr-game.screen .mapmodes .mm-list {
+  background: var(--glass); border: 1px solid var(--glass-b); box-shadow: var(--glass-sh);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+}
+
+/* harita tüm ekranı kaplar, üst çubuk üstünde yüzer */
+#scr-game.screen { background: var(--sea); }
+#scr-game.screen > .stage { grid-row: 1 / -1; background: var(--sea); }
+#scr-game.screen > .hud { background: none; border: 0; box-shadow: none; pointer-events: none; align-items: center; gap: 8px; padding: 10px 12px 2px; padding-top: max(10px, env(safe-area-inset-top)); }
+#scr-game.screen > .hud > * { pointer-events: auto; }
+#scr-game.screen .hud-party { margin: 0; padding: 4px 16px 4px 4px; border-radius: 999px; min-height: 0; gap: 10px; }
+#scr-game.screen .hud-party .ava { width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 2px color-mix(in srgb, var(--party) 70%, transparent); }
+#scr-game.screen .hud-party b { font-family: var(--text); font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+#scr-game.screen .hud-party small { font-size: 12px; }
+#scr-game.screen .hud-stats { flex: 0 1 auto; align-items: center; gap: 0; padding: 3px 6px; border-radius: 999px; }
+#scr-game.screen .hud-stats .stat { background: none; border: 0; border-radius: 999px; padding: 5px 12px; gap: 8px; position: relative; }
+#scr-game.screen .hud-stats .stat + .stat::before { content: ""; position: absolute; left: 0; top: 24%; bottom: 24%; width: 1px; background: var(--glass-b); }
+#scr-game.screen .hud-stats .stat.s-next.hot { background: color-mix(in srgb, var(--acc, var(--party)) 24%, transparent); }
+#scr-game.screen .hud .stat .v { font-family: var(--text); font-weight: 800; font-size: 15px; letter-spacing: -0.01em; }
+#scr-game.screen .hud .stat .l { font-size: 11px; font-weight: 600; }
+#scr-game.screen .hud .s-date .ic { color: #9fc0d6; }
+#scr-game.screen .hud .s-money .ic { color: #f2c94c; }
+#scr-game.screen .hud .s-ap .ic { color: color-mix(in srgb, var(--party) 58%, #fff); }
+#scr-game.screen .hud .s-poll .ic { color: #7cc4ff; }
+#scr-game.screen .hud .s-mem .ic { color: #c9a7ff; }
+#scr-game.screen .hud .s-next .ic { color: #ffb38a; }
+#scr-game.screen .hud .s-bud .ic { color: #5fd38d; }
+#scr-game.screen .hud-right { margin-left: auto; }
+#scr-game.screen .hud .iconbtn { border-radius: 50%; }
+[data-theme="acik"] #scr-game.screen .hud .s-money .ic { color: #b7860b; }
+[data-theme="acik"] #scr-game.screen .hud .s-poll .ic { color: #1f7fc4; }
+[data-theme="acik"] #scr-game.screen .hud .s-mem .ic { color: #7a4fc4; }
+[data-theme="acik"] #scr-game.screen .hud .s-next .ic { color: #c7642c; }
+[data-theme="acik"] #scr-game.screen .hud .s-date .ic { color: #3f7193; }
+[data-theme="acik"] #scr-game.screen .hud .s-bud .ic { color: #10875a; }
+[data-theme="acik"] #scr-game.screen .hud .s-ap .ic { color: var(--acc-l, var(--party)); }
+
+/* harita üstündeki düğmeler: üst çubuğun altından başlar */
+#scr-game.screen .bunting { top: var(--hud-h); }
+#scr-game.screen .search { top: calc(var(--hud-h) + 6px); }
+#scr-game.screen .search .inp { border-radius: 999px; }
+#scr-game.screen .search-res { border-radius: 16px; background: var(--glass-2); border-color: var(--glass-b); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+#scr-game.screen .zoomctl .iconbtn { border-radius: 50%; }
+#scr-game.screen .legend { border-radius: 16px; }
+#scr-game.screen .tip { border-radius: 14px; background: var(--glass-2); }
+#scr-game.screen .tut { border-radius: 18px; border-left: 4px solid var(--party); background: var(--glass-2); }
+
+/* ayı bitir: parti renginde kapsül */
+#scr-game.screen #endTurn { background: var(--party); color: var(--party-ink); border: 0; border-radius: 999px; box-shadow: 0 8px 22px color-mix(in srgb, var(--party) 38%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.22); }
+#scr-game.screen #endTurn:hover { filter: brightness(1.08); }
+#scr-game.screen #endTurn .ic { box-sizing: content-box; padding: 4px; margin-right: -8px; border-radius: 50%; background: rgba(255, 255, 255, 0.18); }
+
+/* sekmeler: seçili simge parti renginde kapsülde */
+#scr-game.screen .tabs button { border-bottom: 0; }
+#scr-game.screen .tabs button .ic { box-sizing: content-box; padding: 3px 14px; border-radius: 99px; transition: background 0.2s, color 0.2s; }
+#scr-game.screen .tabs button.on { background: none; color: var(--ink); }
+#scr-game.screen .tabs button.on .ic { background: color-mix(in srgb, var(--party) 42%, transparent); color: #fff; }
+[data-theme="acik"] #scr-game.screen .tabs button.on .ic { background: color-mix(in srgb, var(--party) 22%, transparent); color: var(--ink); }
+
+/* masaüstü: sağda yüzen cam panel */
+@media (min-width: 861px) and (min-height: 521px), (min-width: 1001px) {
+  #scr-game.screen { --hud-h: 66px; }
+  #scr-game.screen .side { margin: 6px 12px 12px 0; border: 1px solid var(--glass-b); border-radius: 22px; overflow: hidden; background: var(--glass-2); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  #scr-game.screen .tabs { background: none; border-bottom: 1px solid var(--line); padding: 4px 6px 2px; }
+  #scr-game.screen .tabs button { min-height: 56px; gap: 4px; font-size: 12px; }
+  #scr-game.screen .turnbar { background: none; box-shadow: none; border-top: 1px solid var(--line); padding: 12px 14px 14px 18px; }
+  #scr-game.screen .turnbar .tb-info b { font-family: var(--text); font-weight: 800; font-size: 16px; }
+  #scr-game.screen #endTurn { min-height: 50px; padding: 8px 14px 8px 24px; font-family: var(--text); font-weight: 800; font-size: 17px; letter-spacing: 0; }
+  #scr-game.screen .mapmodes { top: calc(var(--hud-h) + 6px); padding: 4px; gap: 2px; border-radius: 24px; background: var(--glass); border: 1px solid var(--glass-b); box-shadow: var(--glass-sh); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  #scr-game.screen .mapmodes button { border-radius: 999px; font-size: 13px; padding: 6px 12px; min-height: 36px; }
+  #scr-game.screen .mapmodes button.on { background: #f5f7f8; color: #14171b; }
+  [data-theme="acik"] #scr-game.screen .mapmodes button.on { background: var(--ink); color: #fff; }
+  #scr-game.screen .tut { top: calc(var(--hud-h) + 58px); }
+}
+
+/* telefon: çubuk ince kapsüller, harita kaplar */
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) {
+  #scr-game.screen { --hud-h: 52px; }
+  #scr-game.screen > .hud { padding: 6px 8px 2px; padding-top: max(6px, env(safe-area-inset-top)); gap: 6px; }
+  #scr-game.screen .hud-party { padding: 3px; }
+  #scr-game.screen .hud-party .ava { width: 36px; height: 36px; }
+  #scr-game.screen .hud-stats { flex: 0 1 auto; justify-content: flex-start; padding: 2px 4px; overflow: hidden; }
+  #scr-game.screen .hud-stats .stat { padding: 3px 9px; gap: 6px; }
+  #scr-game.screen .hud .stat .v { font-size: 14.5px; }
+  #scr-game.screen .hud .stat .l { font-size: 10.5px; }
+  #scr-game.screen .hud .iconbtn { width: 42px; height: 42px; }
+  #scr-game.screen .mapmodes { top: calc(var(--hud-h) + 6px); }
+  #scr-game.screen .mapmodes.open { bottom: 8px; }
+  #scr-game.screen .mapmodes .mm-cur { border-radius: 999px; }
+  #scr-game.screen .mapmodes .mm-list { border-radius: 18px; background: var(--glass-2); }
+  #scr-game.screen .mapmodes .mm-list button { border-radius: 12px; }
+  #scr-game.screen .mapmodes .mm-list button.on { background: #f5f7f8; color: #14171b; }
+  [data-theme="acik"] #scr-game.screen .mapmodes .mm-list button.on { background: var(--ink); color: #fff; }
+  #scr-game.screen .zoomctl { gap: 6px; border: 0; border-radius: 0; overflow: visible; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #scr-game.screen .zoomctl .iconbtn { width: 40px; height: 40px; border: 1px solid var(--glass-b); border-radius: 50%; background: var(--glass); }
+  #scr-game.screen .zoomctl .iconbtn + .iconbtn { border-top: 1px solid var(--glass-b); }
+}
+@media (max-width: 860px) and (max-height: 760px) and (min-height: 521px) { #scr-game.screen .zoomctl .iconbtn { width: 38px; height: 38px; } }
+
+/* dikey telefon: alt sayfa cam */
+@media (max-width: 860px) and (min-height: 521px) {
+  #scr-game.screen > .stage { grid-row: 1 / 3; }
+  #scr-game.screen .side { border-radius: 24px 24px 0 0; border-top: 1px solid var(--glass-b); background: var(--glass-2); box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+  #scr-game.screen .grab i { width: 40px; height: 4px; background: rgba(255, 255, 255, 0.28); }
+  [data-theme="acik"] #scr-game.screen .grab i { background: rgba(16, 38, 54, 0.22); }
+  #scr-game.screen .turnbar { background: none; box-shadow: none; }
+  #scr-game.screen .tabs { background: none; }
+  #scr-game.screen #endTurn { padding: 6px 10px 6px 18px; font-family: var(--text); font-weight: 800; font-size: 15px; letter-spacing: 0; }
+  #scr-game.screen .turnbar .tb-info b { font-family: var(--text); font-weight: 800; font-size: 14.5px; }
+}
+
+/* yatay telefon: sağdaki şerit yüzen cam dok, kitap yuvarlak köşeli */
+@media (max-width: 1000px) and (max-height: 520px) {
+  #scr-game.screen .tabs { margin: 2px 6px 0 0; border: 1px solid var(--glass-b); border-bottom: 0; border-radius: 20px 20px 0 0; background: var(--glass-2); }
+  #scr-game.screen .turnbar { margin: 0 6px 8px 0; border: 1px solid var(--glass-b); border-top: 0; border-radius: 0 0 20px 20px; background: var(--glass-2); box-shadow: none; }
+  #scr-game.screen .tabs button.on { background: none; }
+  #scr-game.screen[data-book="shut"] .tabs button.on .ic { background: none; color: var(--dim); }
+  #scr-game.screen #endTurn { border-radius: 16px; font-family: var(--text); font-weight: 800; font-size: 11.5px; }
+  #scr-game.screen #endTurn .ic { margin: 0; padding: 2px; }
+  #scr-game.screen .panel { border-radius: 20px; }
+  #scr-game.screen .book-bar { border-radius: 19px 19px 0 0; }
+}
+/* hava, özel gün süsleri ve kriz şeridi üst çubuğun altından başlar */
+#scr-game.screen .sky { top: var(--hud-h); }
+#scr-game.screen > .hud::after { display: none; }
+#scr-game.screen .sd-decor { top: var(--hud-h); }
+html.kb-on #scr-game.screen .sd-decor { top: calc(var(--hud-h) + 32px); }
+#scr-game.screen .sd-tag { top: 60px; }
+#scr-game.screen .kriz-band { top: var(--hud-h); }
+html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top: calc(var(--hud-h) + 42px); }
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) { html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top: calc(var(--hud-h) + 34px); } html.kb-on #scr-game.screen .sd-decor { top: calc(var(--hud-h) + 28px); } }

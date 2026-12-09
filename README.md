@@ -54,6 +54,11 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   duruma göre yüz ifadesi takınır (anket yükselince gülümser, seçim kaybında üzülür, gündemde düşünceli).
   Gündem olayları haber kanalı çerçevesinde, canlı yayın etiketi ve kayan haber bandıyla gelir. Açılış ekranı
   hareketlidir; kayıt yuvaları bayrak, lider, anket eğrisi ve makamla birer kart olarak görünür.
+- **Büyük strateji görünümü:** harita bir atlas gibi çizilir: koyu deniz üzerinde ince dalgalar, kıyı
+  boyunca sığ su şeridi, bej-gri komşu ülkeler, koyu kıyı çizgisi, büyük harfli il adları, komşu ülke ve deniz
+  adları; seçili il altın renkli bir çizgiyle belirir. Arayüz haritanın üstünde yüzen yarı saydam cam
+  kapsüllerden oluşur: üst çubukta parti ve kaynaklar, sağda (telefonda altta) cam panel, parti renginde
+  "Ayı bitir" düğmesi. Menüden hava ve gece efektleri kapatılınca cam bulanıklığı da kapanır.
 - **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
   boyutu ve koyu / açık / sistem teması seçilir.
 - **Telefon:** panelde sola-sağa kaydırınca sekme değişir; ile basılı tutunca il kartı açılır; ekranın çift
@@ -150,7 +155,7 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   genel merkez balkonunda kollarını kaldırmış lider, bayraklı kalabalık, havai fişek ve konfeti; kaybedince
   zafer gecesi için hazırlanmış ama boş kalan salon: devrik sandalyeler, sönmüş balonlar, camda yağmur ve
   televizyonda kazanan. Yarışmadığın seçimde kazananın balkonu görünür.
-- **Parti rengi:** ana düğmeler, seçili sekme, üst çubuğun alt çizgisi ve kart başlıklarındaki simgeler parti
+- **Parti rengi:** ana düğmeler, seçili sekme, "Ayı bitir" düğmesi ve kart başlıklarındaki simgeler parti
   renginde (çok koyu ya da çok açık renkler temaya göre okunur hâle getirilir). Seçime üç ay ve daha az
   kala haritanın üstünde parti rengi, beyaz ve al flamalar sallanır; üst çubukta geri sayım rozeti yanar.
 - **Ay geçişi:** ay bitince duvar takviminden eski ayın yaprağı koparılıp düşer, altından yeni ay çıkar.

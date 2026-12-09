@@ -12,6 +12,12 @@ const MAP_PATTERNS = [
   { w: 5, d: `<line x1="2.5" y1="0" x2="2.5" y2="5" ${PAT_INK} stroke-width="1.3"/>` },
   { w: 7, d: `<rect x="1.5" y="1.5" width="4" height="4" fill="none" ${PAT_INK} stroke-width="1"/>` },
 ];
+/* harita birimiyle komşu ülke ve deniz adları: [ad, x, y, tür, boy] */
+const GEO_NAMES = [
+  ["Karadeniz", 470, 22, "sea", 1.25], ["Akdeniz", 330, 425, "sea", 1.25], ["Ege Denizi", 30, 236, "sea", 1.05],
+  ["Bulgaristan", 62, 14, "geo"], ["Gürcistan", 878, 30, "geo"], ["Ermenistan", 962, 150, "geo", 0.85],
+  ["İran", 982, 292, "geo"], ["Irak", 850, 425, "geo"], ["Suriye", 630, 420, "geo"],
+];
 function createMap(host, opts = {}) {
   const G = TR_GEO, W = G.w, H = G.h, NS = "http://www.w3.org/2000/svg";
   const id = uid("map");
@@ -23,8 +29,8 @@ function createMap(host, opts = {}) {
   host.innerHTML = `
   <svg class="map-svg map-base" ${vb}>
     <defs>
-      <radialGradient id="${id}sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#17506b"/><stop offset=".6" stop-color="#0f3a52"/><stop offset="1" stop-color="#0a2639"/></radialGradient>
-      <pattern id="${id}wv" width="38" height="18" patternUnits="userSpaceOnUse"><path d="M0,9 C6,5 13,5 19,9 S32,13 38,9" stroke="#ffffff" stroke-opacity=".045" fill="none" stroke-width="1"/></pattern>
+      <radialGradient id="${id}sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#213f4f"/><stop offset=".6" stop-color="#1e3747"/><stop offset="1" stop-color="#192f3d"/></radialGradient>
+      <pattern id="${id}wv" width="22" height="12.5" patternUnits="userSpaceOnUse"><path class="wvl" d="M1.7 7.6q3.4 -3.4 6.8 0t6.8 0" fill="none" stroke-width=".75" stroke-linecap="round"/></pattern>
       <linearGradient id="${id}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb3"/><stop offset="1" stop-color="#23688a"/></linearGradient>
       <linearGradient id="${id}shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
       <clipPath id="${id}land"><path d="${G.outline}"/></clipPath>
@@ -33,6 +39,7 @@ function createMap(host, opts = {}) {
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}sea)"/>
     <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}wv)"/>
     <g class="vp">
+      <g class="shoal" aria-hidden="true">${G.neighbors.map((n) => `<path d="${n.d}"/>`).join("")}<path d="${G.outline}"/></g>
       <g class="nb">${G.neighbors.map((n) => `<path d="${n.d}"/>`).join("")}</g>
       <path class="slab3" d="${G.outline}" transform="translate(1.2 6.5)"/>
       <path class="slab2" d="${G.outline}" transform="translate(.6 3.4)"/>
@@ -138,6 +145,11 @@ function createMap(host, opts = {}) {
       const isSel = selected === p.id;
       const f = big || isSel ? fs * 1.12 : fs;
       s += `<text x="${p.x}" y="${p.y + f * 0.35}" font-size="${f.toFixed(2)}" stroke-width="${(f * 0.32).toFixed(2)}"${isSel ? ' class="on"' : ""}>${esc(p.name)}</text>`;
+    }
+    /* komşu ülke ve deniz adları: haritayı bir atlas gibi okutur, il adlarından sönük durur */
+    for (const [name, x, y, kind, sz] of GEO_NAMES) {
+      const f = fs * (sz || 1);
+      s += `<text class="${kind}" x="${x}" y="${y}" font-size="${f.toFixed(2)}" stroke-width="${(f * 0.3).toFixed(2)}">${name}</text>`;
     }
     lblG.innerHTML = s;
   }
