@@ -212,7 +212,7 @@ function socialHTML() {
   return `<div class="card sm-card"><h3>${icon("phone")} Sosyal medya</h3>
   <div class="phone"><div class="ph-scr">
     <div class="ph-bar"><b>${clock}</b><span class="ph-isl"></span><span class="ph-st"><i></i><i></i><i></i><i></i><em></em></span></div>
-    <div class="sm-app"><b class="sm-logo"><i></i>meydan</b><span class="on">Gündem</span><span>Takip</span></div>
+    <div class="sm-app"><b class="sm-logo"><i></i>meydan</b><span class="on">Gündem</span><span>Takip</span><em class="sm-sim">Simülasyon</em></div>
     <div class="sm-trend"><small>Türkiye gündemi</small>${F.trend.map(([t, n], i) => `<div><em>${i + 1}</em><b>${esc(t)}</b><small>${smK(n)} gönderi</small></div>`).join("")}</div>
     <div class="sm-mood"><small>${esc(P.short)} hakkında konuşulanlar</small><div class="sm-bar"><i style="width:${(F.pos * 100).toFixed(0)}%"></i></div><div class="sm-lg"><span class="up">Olumlu %${Math.round(F.pos * 100)}</span><span class="down">Olumsuz %${100 - Math.round(F.pos * 100)}</span></div></div>
     ${F.posts.map(post).join("")}
