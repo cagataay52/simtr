@@ -60,6 +60,12 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   kapsüllerden oluşur: üst çubukta parti ve kaynaklar, sağda (telefonda altta) cam panel, parti renginde
   "Ayı bitir" düğmesi. Yatay telefonda sekmeler haritanın üstünde yüzen bir cam dokta durur, harita dokun
   altından ekranın kenarına kadar uzanır. Menüden hava ve gece efektleri kapatılınca cam bulanıklığı da kapanır.
+- **Kaydırmasız arayüz:** oyunda hiçbir panel, pencere ya da liste kaydırılmaz. İçerik biraz taşıyorsa yazılar
+  ve çizimler orantılı olarak küçülür; çok taşıyorsa içerik sayfalara bölünür ve altta "‹ • • • ›" sayfa çubuğu
+  belirir. Sayfa düğmeyle, fare tekerleğiyle ya da parmakla yukarı-aşağı kaydırma hareketiyle değişir. Başlıklar
+  ve alt sekmeler her sayfada kalır, bir bölümün başlığı sayfa dibinde yalnız kalmaz, onay düğmeleri her zaman
+  görünür. Ekran boyutu değişince, panel büyüyünce ya da içerik yenilenince sayfalar yeniden hesaplanır;
+  öğretici bir düğmeyi gösterirken o düğmenin sayfası kendiliğinden açılır.
 - **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
   boyutu ve koyu / açık / sistem teması seçilir.
 - **Telefon:** panelde sola-sağa kaydırınca sekme değişir; ile basılı tutunca il kartı açılır; ekranın çift
@@ -208,7 +214,8 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   açılıp kapanan panel, en altta sekmeler; harita modları açılır menüde, pencereler alttan açılır.
   Çift dokunmayla ya da iki parmakla sayfa büyümez (haritanın kendi yakınlaştırması çalışır).
   Ay çubuğu, sekmeler, Meclis, kanun masası, ay sonu özeti, kariyer ve tutumlar telefonda sıkılaşır;
-  kanun masası ve ay sonu özeti kaydırmadan sığar.
+  kanun masası ve ay sonu özeti kaydırmadan sığar. Kısa telefonlarda seçim gecesi ve parti kurma ekranında
+  önizleme kısalır, sonuçlara ve forma yer açılır.
   Yatay telefonda harita bütün ekranı kaplar, sekmeler sağda dikey bir şeritte durur; bir sekmeye ya da ile
   dokununca panel haritanın ortasında iki sayfalı bir kitap gibi açılır (il dosyasında sahne ve özet sol
   sayfada, alt sekmeler sağ sayfada; oklarla ya da kaydırarak sayfa çevrilir, dışına dokununca kapanır).
@@ -256,6 +263,7 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `js/meta.js` | Rakip lider kişilikleri, kariyer özeti, başarımlar vitrini, kayıt yuvaları ve dosyaya aktarma |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Kurulabilir uygulama ve çevrimdışı önbellek |
 | `js/ui.js` | Oyun arayüzü ve paneller, münazara stüdyosu, gazete ve gündem akışı |
+| `js/sayfa.js` | Kaydırmasız arayüz: taşan panel ve pencereleri küçültür ya da sayfalara böler, sayfa çubuğu ve hareketleri |
 | `js/creator.js` | Karakter ve parti oluşturma |
 | `js/election.js` | Seçim gecesi ekranları, sandık sayacı, zafer balkonu ve boş salon sahneleri |
 | `js/avatar.js`, `js/flag.js`, `js/scene.js`, `js/map.js` | Çizim katmanları |
