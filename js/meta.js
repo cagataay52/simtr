@@ -118,7 +118,7 @@ function careerHTML(final, reason = "") {
   <div class="kv career-kv">${row("Zirve anket", fmtPct(c.peakPoll))}${row("En çok vekil", c.peakSeats)}${row("En çok belediye", c.peakMayors)}${row("Cumhurbaşkanlığı", c.wins ? c.wins + " dönem" : "—")}${row("Yasalaşan teklif", c.laws)}${row("Başlatılan proje", c.projects)}${row("Miting", c.rallies)}${row("Başarım", c.ach + "/" + ACHIEVEMENTS.length)}${row("Zirve üye", fmtInt(c.peakMembers))}</div>
   <h4>Anketteki yolculuğun</h4>${careerChart()}
   <h4>Önemli anlar</h4><div class="timeline">${tl.length ? tl.slice(-40).map((x) => `<div class="tl ${x.hi ? "hi" : ""}"><span class="ti">${icon(x.ic, 16)}</span><div><small>${fmtDate(x.y, x.m)}</small>${esc(x.t)}</div></div>`).join("") : `<div class="empty">Henüz kayda değer bir an yok.</div>`}</div></div>
-  <div class="modal-foot"><button class="btn" data-album>${icon("star", 16)} Anı albümü</button><button class="btn" data-card>${icon("arrowR", 16)} Paylaşım kartı</button><button class="btn" data-copy>${icon("news", 16)} Özeti kopyala</button>${final ? `<button class="btn primary" data-end>Ana menüye dön</button>` : `<button class="btn primary" data-close>Kapat</button>`}</div>`;
+  <div class="modal-foot career-foot"><button class="btn" data-album>${icon("star", 16)} Anı albümü</button><button class="btn" data-card>${icon("arrowR", 16)} Paylaşım kartı</button><button class="btn" data-copy>${icon("news", 16)} Özeti kopyala</button>${final ? `<button class="btn primary" data-end>Ana menüye dön</button>` : `<button class="btn primary" data-close>Kapat</button>`}</div>`;
 }
 function openCareer(final = false, reason = "") {
   ensureParty(); trackCareer();

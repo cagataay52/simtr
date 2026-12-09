@@ -890,7 +890,7 @@ function openDebate() {
 /* ---------- Menü ---------- */
 function openMenu() {
   openModal(`<div class="modal-hero"><div class="mi">${icon("gear", 34)}</div><div><small>${esc(PL().name)}</small><h2>Menü</h2></div></div>
-  <div class="modal-body"><div class="choices">
+  <div class="modal-body"><div class="choices menu-list">
     <button class="choice" data-m="save"><b>Oyunu kaydet</b><small>Her ay sonunda ${SAVE.slot + 1}. yuvaya otomatik kaydedilir.</small></button>
     <button class="choice" data-m="saves"><b>Kayıtlar</b><small>Başka yuvaya kaydet ya da dosyaya aktar.</small></button>
     <button class="choice" data-m="career"><b>Kariyer özeti</b><small>Anket grafiğin, önemli anlar ve istatistikler.</small></button>
@@ -920,19 +920,23 @@ function openMenu() {
     }));
   });
 }
+/* Nasıl oynanır: başlık başlık (telefonda kapalı gelir, dokununca açılır) */
+const HELP_SECTIONS = [
+  ["Amaç", "Partini büyüt, belediyeleri ve Meclis'i kazan, Cumhurbaşkanlığına yürü. Gerçek bir partinin başında da başlayabilir, sıfırdan kendi partini de kurabilirsin."],
+  ["Bir ay nasıl geçer?", "Her ay eylem puanların ve hazinenle hamle yaparsın. Ayı bitirince rakipler de kampanya yapar, ekonomi değişir, gündem olayları çıkar."],
+  ["Teşkilat ve miting", "<b>Teşkilat</b> bir ildeki örgüt gücündür; oyları kalıcı biçimde artırır. Genel seçime girmek için en az 41 ilde teşkilat gerekir. <b>Miting</b> o ilde ve komşu illerde hızlı ama geçici destek sağlar; aynı ile üst üste gitmek etkiyi düşürür. Seçimden önceki son 3 ay mitingler daha etkilidir."],
+  ["Yatırımlar", "Yatırımlar kalıcı itibar kazandırır. Halkın önceliklerine uyan projeler daha etkilidir. Belediyeyi kazandığında o ilin bütçesiyle belediye projeleri, Cumhurbaşkanı olduğunda devlet bütçesiyle büyük yatırımlar yaparsın."],
+  ["Seçimler", "Genel seçim Mayıs 2028, yerel seçim Mart 2029, sonra beş yılda bir. Cumhurbaşkanlığında ilk turda %50'yi geçen kazanır; geçemezse en yüksek iki aday ikinci tura kalır. Meclis'e girmek için %7 barajı vardır."],
+  ["Meclis", "20 vekille kanun teklifi verebilir, partileri ikna edip oylamaya sunabilirsin. İttifak ve koalisyonlar da Meclis sekmesinde."],
+  ["Parti yönetimi", "Parti sekmesindeki kadrolar eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar parti içi huzuru bozar; huzur çok düşerse olağanüstü kurultay toplanır."],
+];
+const HELP_NOTE = "Gerçek partiler ve genel başkanları oyunda yer alır; gündem olayları, sözler ve sonuçlar kurgusaldır.";
 function helpHTML() {
+  const sec = (t, body, open) => `<details class="hp"${open ? " open" : ""}><summary>${t}</summary><div>${body}</div></details>`;
   return `<div class="modal-hero"><div class="mi">${icon("info", 34)}</div><div><small>SANDIK</small><h2>Nasıl oynanır?</h2></div></div>
-  <div class="modal-body">
-  <p><b>Amaç:</b> Sıfırdan kurduğun partiyi büyüt, belediyeleri kazan, Meclis'e gir ve Cumhurbaşkanı ol.</p>
-  <p><b>Her ay</b> eylem puanların ve hazinenle hamle yaparsın. Ayı bitirince rakipler de kampanya yapar, ekonomi değişir, gündem olayları çıkar.</p>
-  <p><b>Teşkilat</b> bir ildeki örgüt gücündür; oyları kalıcı biçimde artırır. Genel seçime girmek için en az 41 ilde teşkilat gerekir. Yerel seçimde sadece teşkilatın olan illerde aday çıkarırsın.</p>
-  <p><b>Miting</b> o ilde ve komşu illerde hızlı ama geçici destek sağlar; aynı ile üst üste gitmek etkiyi düşürür. Seçimden önceki son 3 ay mitingler daha etkilidir.</p>
-  <p><b>Yatırımlar</b> kalıcı itibar kazandırır. Halkın önceliklerine uyan projeler daha etkilidir. Belediyeyi kazandığında o ilin bütçesiyle belediye projeleri, Cumhurbaşkanı olduğunda devlet bütçesiyle büyük yatırımlar yaparsın.</p>
-  <p><b>İdeoloji</b> her ilde farklı karşılık bulur: haritadaki Desteğim modu nerede güçlü olduğunu gösterir.</p>
-  <p><b>Seçimler:</b> Genel seçim Haziran 2028, yerel seçim Mart 2029, sonra beş yılda bir. Cumhurbaşkanlığında ilk turda %50'yi geçen kazanır; geçemezse en yüksek iki aday ikinci tura kalır. Meclis'e girmek için %7 barajı vardır.</p>
-  <p><b>Meclis:</b> 20 vekille kanun teklifi verebilir, partileri ikna edip oylamaya sunabilirsin. İttifak ve koalisyonlar da Meclis sekmesinde.</p>
-  <p><b>Parti yönetimi:</b> Parti sekmesindeki kadroların eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar parti içi huzuru bozar; huzur çok düşerse olağanüstü kurultay toplanır. Liderin yaşlandıkça sağlığı zayıflar; genel başkanlığı bir kadrona devredip onunla devam edebilirsin.</p>
-  <p class="muted">Oyundaki tüm partiler, kişiler ve olaylar kurgusaldır.</p>
+  <div class="modal-body help-body">
+  ${HELP_SECTIONS.map(([t, b], i) => sec(t, b, i === 0)).join("")}
+  <p class="muted help-note">${HELP_NOTE}</p>
   </div><div class="modal-foot"><button class="btn primary" data-close>Anladım</button></div>`;
 }
 function openHelp() { openModal(helpHTML(), (root) => root.querySelector("[data-close]").addEventListener("click", closeModal)); }
