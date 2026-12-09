@@ -189,7 +189,21 @@ function applySeason() {
    Oyuna girerken perde açılır; diğer ekranlar yumuşakça belirir; sekmeler gidilen yönden kayar. */
 function panelEnter(dir, px = 18) {
   const pn = $("#panel"); if (!pn || !dir || !sceneAnimOn()) return;
+  if (typeof bookMode === "function" && bookMode() && UI.book) { bookFlip(pn, dir); return; }
   pn.animate([{ transform: `translateX(${dir > 0 ? px : -px}px)`, opacity: 0.35 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+/* kitapta sekme değişince boş bir yaprak sırttan öbür yana döner */
+function bookFlip(pn, dir) {
+  pn.querySelector(".bk-flap")?.remove();
+  const f = document.createElement("i"), one = !!pn.querySelector(".bk-cols.one");
+  f.className = "bk-flap" + (dir > 0 ? " fw" : " bw") + (one ? " one" : "");
+  pn.appendChild(f);
+  const a = f.animate(one
+    ? [{ transform: `perspective(1400px) rotateY(0deg)`, opacity: 1 }, { transform: `perspective(1400px) rotateY(${dir > 0 ? -90 : 90}deg)`, opacity: 0.6 }]
+    : [{ transform: "perspective(1600px) rotateY(0deg)", filter: "brightness(1)" }, { transform: `perspective(1600px) rotateY(${dir > 0 ? -90 : 90}deg)`, filter: "brightness(1.25)", offset: 0.5 }, { transform: `perspective(1600px) rotateY(${dir > 0 ? -180 : 180}deg)`, filter: "brightness(0.85)", opacity: 1, offset: 0.92 }, { transform: `perspective(1600px) rotateY(${dir > 0 ? -180 : 180}deg)`, opacity: 0 }],
+    { duration: one ? 260 : 480, easing: "cubic-bezier(.35,.1,.25,1)" });
+  a.onfinish = a.oncancel = () => f.remove();
+  pn.querySelectorAll(".bk-pg").forEach((g) => g.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: one ? 260 : 420, easing: "ease-out" }));
 }
 function screenEnter(id) {
   if (fxReduced()) return;

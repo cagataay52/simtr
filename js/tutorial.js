@@ -40,6 +40,9 @@ function renderTut() {
     // telefonda: kapalı harita modu menüsü ya da kapalı alt sayfa
     if (el && el.closest("#mapmodes") && !document.getElementById("mapmodes").classList.contains("open") && getComputedStyle(el.parentNode).display === "none") el = document.querySelector("#mapmodes .mm-cur");
     if (el && el.closest("#panel") && typeof openSheet === "function") openSheet();
+    // yatay telefonda yeni adım haritayı gösteriyorsa açık kitap kapanır
+    if (el && el.closest(".stage") && typeof bookMode === "function" && bookMode() && UI.book && S.tut.bk !== i) setBook(false);
+    S.tut.bk = i;
     if (el) {
       el.classList.add("tut-hl");
       if (!S.tut.scrolled && el.closest("#panel")) { S.tut.scrolled = true; setTimeout(() => el.isConnected && el.scrollIntoView({ block: "center", behavior: "smooth" }), 80); }

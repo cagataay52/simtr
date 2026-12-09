@@ -201,7 +201,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Telefon için ayrı düzen:** sade üst çubuk (hazine, eylem, anket), haritanın altında sürüklenerek
   açılıp kapanan panel, en altta sekmeler; harita modları açılır menüde, pencereler alttan açılır.
   Çift dokunmayla ya da iki parmakla sayfa büyümez (haritanın kendi yakınlaştırması çalışır).
-  Yatay telefonda harita ve panel yan yana durur; pencereler iki sütuna geçer: kanun masasında Meclis ve
+  Yatay telefonda harita bütün ekranı kaplar, sekmeler sağda dikey bir şeritte durur; bir sekmeye ya da ile
+  dokununca panel haritanın ortasında iki sayfalı bir kitap gibi açılır (il dosyasında sahne ve özet sol
+  sayfada, alt sekmeler sağ sayfada; oklarla ya da kaydırarak sayfa çevrilir, dışına dokununca kapanır).
+  Dar ekranlarda kitap tek sayfa açılır. Pencereler iki sütuna geçer: kanun masasında Meclis ve
   teklif metni yan yana, olaylarda ve kürsüde çizim solda, seçenekler sağda; Genel Kurul, ay sonu özeti, yeni oyun
   ve seçim gecesi ekranları da yatay ekrana göre dizilir. Onay ve imza düğmeleri her zaman görünür.
 - 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
