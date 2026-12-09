@@ -58,7 +58,8 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   boyunca sığ su şeridi, bej-gri komşu ülkeler, koyu kıyı çizgisi, büyük harfli il adları, komşu ülke ve deniz
   adları; seçili il altın renkli bir çizgiyle belirir. Arayüz haritanın üstünde yüzen yarı saydam cam
   kapsüllerden oluşur: üst çubukta parti ve kaynaklar, sağda (telefonda altta) cam panel, parti renginde
-  "Ayı bitir" düğmesi. Menüden hava ve gece efektleri kapatılınca cam bulanıklığı da kapanır.
+  "Ayı bitir" düğmesi. Yatay telefonda sekmeler haritanın üstünde yüzen bir cam dokta durur, harita dokun
+  altından ekranın kenarına kadar uzanır. Menüden hava ve gece efektleri kapatılınca cam bulanıklığı da kapanır.
 - **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
   boyutu ve koyu / açık / sistem teması seçilir.
 - **Telefon:** panelde sola-sağa kaydırınca sekme değişir; ile basılı tutunca il kartı açılır; ekranın çift
