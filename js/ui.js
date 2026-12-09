@@ -96,6 +96,12 @@ function startGameUI() {
     UI.map.on("press", onPress);
   }
   if (!UI.bound) bindGameUI();
+  /* üst çubuk haritanın üstünde yüzer: yüksekliği harita düğmelerinin konumunu belirler */
+  if (!UI.hudRO && window.ResizeObserver) {
+    const hud = $("#scr-game .hud"), scr = $("#scr-game");
+    UI.hudRO = new ResizeObserver(() => { if (hud.offsetHeight) scr.style.setProperty("--hud-h", hud.offsetHeight + "px"); });
+    UI.hudRO.observe(hud);
+  }
   UI.tab = "il"; UI.sel = null; setSheet("half"); setBook(false);
   UI.map.select(null);
   UI.map.reset();
@@ -288,7 +294,7 @@ function provFill(id) {
     case "kalkinma": return mix("#f3e6c8", "#14735a", clamp((ps.dev - 28) / 70, 0, 1));
     default: {
       const L = leaderOf(id);
-      return mix(LAND, party(L.id).color, clamp(0.42 + L.margin * 2.4, 0.42, 1));
+      return mix(LAND, party(L.id).color, clamp(0.62 + L.margin * 2, 0.62, 1));
     }
   }
 }

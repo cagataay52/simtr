@@ -3,7 +3,9 @@
 const FX = { key: "", cycle: 240 };
 const fxEnabled = () => { try { return localStorage.getItem("sandik_fx") !== "0"; } catch (e) { return true; } };
 const fxReduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-function setFxEnabled(on) { try { localStorage.setItem("sandik_fx", on ? "1" : "0"); } catch (e) {} FX.key = ""; applyAmbient(true); }
+/* efektler kapalıyken cam bulanıklığı da kapanır: zayıf cihazda kaydırma akıcı kalsın */
+document.documentElement.classList.toggle("nofx", !fxEnabled());
+function setFxEnabled(on) { try { localStorage.setItem("sandik_fx", on ? "1" : "0"); } catch (e) {} document.documentElement.classList.toggle("nofx", !on); FX.key = ""; applyAmbient(true); }
 
 /* ---------- Miting ---------- */
 const CROWD_SKIN = ["#f1c9a5", "#e0ac83", "#c68a5e", "#9c6640", "#7a4a2c"];
