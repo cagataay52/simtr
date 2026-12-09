@@ -198,9 +198,11 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
   dışa aktarma ve başka cihazda içe alma.
-- **Telefon için ayrı düzen:** sade üst çubuk (hazine, eylem, anket), haritanın altında sürüklenerek
+- **Telefon için ayrı düzen:** ince üst çubuk (hazine, eylem, anket), haritanın altında sürüklenerek
   açılıp kapanan panel, en altta sekmeler; harita modları açılır menüde, pencereler alttan açılır.
   Çift dokunmayla ya da iki parmakla sayfa büyümez (haritanın kendi yakınlaştırması çalışır).
+  Ay çubuğu, sekmeler, Meclis, kanun masası, ay sonu özeti, kariyer ve tutumlar telefonda sıkılaşır;
+  kanun masası ve ay sonu özeti kaydırmadan sığar.
   Yatay telefonda harita bütün ekranı kaplar, sekmeler sağda dikey bir şeritte durur; bir sekmeye ya da ile
   dokununca panel haritanın ortasında iki sayfalı bir kitap gibi açılır (il dosyasında sahne ve özet sol
   sayfada, alt sekmeler sağ sayfada; oklarla ya da kaydırarak sayfa çevrilir, dışına dokununca kapanır).
