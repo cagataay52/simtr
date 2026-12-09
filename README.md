@@ -201,7 +201,9 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
 - **Telefon için ayrı düzen:** sade üst çubuk (hazine, eylem, anket), haritanın altında sürüklenerek
   açılıp kapanan panel, en altta sekmeler; harita modları açılır menüde, pencereler alttan açılır.
   Çift dokunmayla ya da iki parmakla sayfa büyümez (haritanın kendi yakınlaştırması çalışır).
-  Yatay telefonda harita ve panel yan yana durur.
+  Yatay telefonda harita ve panel yan yana durur; pencereler iki sütuna geçer: kanun masasında Meclis ve
+  teklif metni yan yana, olaylarda ve kürsüde çizim solda, seçenekler sağda; Genel Kurul, ay sonu özeti, yeni oyun
+  ve seçim gecesi ekranları da yatay ekrana göre dizilir. Onay ve imza düğmeleri her zaman görünür.
 - 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
 
 Partiler, genel başkanlar, sandalye sayıları, belediyeler ve anketler kamuya açık kaynaklardan Aralık 2026
