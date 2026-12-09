@@ -8,15 +8,19 @@ const DIFFICULTY = {
   zor: { name: "Zor", money: 0.7, brand: 0.24, ai: 1.2 },
 };
 
-/* Meclis sandalyelerinin illere dağılımı (en büyük kalan, en az 1) */
+/* ---------- Para ölçeği ----------
+   Bütün tutarlar milyon TL (cari fiyatlarla). Oyun Ocak 2027 fiyatlarıyla başlar; S.px aylık enflasyonla büyür.
+   Sabitler üç ölçekte yazılır: parti (TL), belediye (TLB) ve merkezi bütçe (TLD). */
+const PXv = () => (S && S.px) || 1;
+const TL = (x) => x * 4 * PXv();
+const TLB = (x) => x * 60 * PXv();
+const TLD = (x) => x * 500 * PXv();
+
+/* Meclis sandalyelerinin illere dağılımı: YSK'nın 2023 dağılımı (toplam 600).
+   İstanbul, Ankara, İzmir ve Bursa'nın seçim bölgeleri il düzeyinde birleştirilmiştir. */
 const SEATS = (function () {
-  const total = 600, out = {};
-  let rest = total - PLATES.length;
-  const quotas = PLATES.map((id) => ({ id, q: (PROVS[id].pop / TOTAL_POP) * rest }));
-  let used = 0;
-  for (const x of quotas) { out[x.id] = 1 + Math.floor(x.q); used += Math.floor(x.q); }
-  quotas.sort((a, b) => (b.q % 1) - (a.q % 1));
-  for (let i = 0; i < rest - used; i++) out[quotas[i].id]++;
+  const out = {};
+  for (const id of PLATES) out[id] = R23[id][7];
   return out;
 })();
 
@@ -24,84 +28,118 @@ const party = (pid) => S.parties.find((p) => p.id === pid);
 const PL = () => party("p");
 const allIds = () => S.parties.map((p) => p.id);
 
-/* ---------- Kurulum ---------- */
+/* ---------- Kurulum ----------
+   setup.real: gerçek bir partiyi yönet ("akp", "yeni"...); yoksa yeni parti kurulur.
+   Her iki durumda da rakipler, Meclis, belediyeler ve cumhurbaşkanı Aralık 2026'daki gerçek durumdan başlar. */
 function newGame(setup) {
   const diff = DIFFICULTY[setup.difficulty] || DIFFICULTY.normal;
-  const bg = BACKGROUNDS.find((b) => b.id === setup.leader.bg) || BACKGROUNDS[0];
+  const R = setup.real ? realDef(setup.real) : null;
+  const bg = BACKGROUNDS.find((b) => b.id === (R ? R.leader.bg : setup.leader.bg)) || BACKGROUNDS[0];
   S = {
-    v: 1, rng: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
-    date: { y: 2027, m: 0 }, turn: 0, difficulty: setup.difficulty, diffAI: diff.ai,
+    v: 2, rng: (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0,
+    date: { y: 2027, m: 0 }, turn: 0, difficulty: setup.difficulty, diffAI: diff.ai, px: 1, hz: { pool: HAZINE_POOL_2027, y: 2027 },
     parties: [], prov: {},
-    money: 42 * diff.money * bg.money, ap: 0, apMax: 0, members: 1800, sigs: 0,
-    stateBud: 0, president: "yp", presName: "", presSince: { y: 2023, m: 5 }, presTerms: 0,
+    money: 0, ap: 0, apMax: 0, members: 1800, sigs: 0,
+    stateBud: 0, president: "akp", presName: "", presSince: { y: 2023, m: 5 }, presTerms: 2,
     parliament: {}, lastGeneral: {}, lastLocal: {},
-    eco: { g: 3.1, inf: 36, un: 8.8, policy: "denge", appr: 0.5, boost: 0 },
-    nextPres: { y: 2028, m: 5 }, nextLocal: { y: 2029, m: 2 },
+    eco: { g: 3.4, inf: 30.1, un: 8.6, policy: "denge", appr: 0.5, boost: 0 },
+    nextPres: { y: 2028, m: 4 }, nextLocal: { y: 2029, m: 2 },
     polls: [], news: [], history: [], ach: {}, cd: {}, fin: null, pendingEvent: null,
-    stats: { rallies: 0, projects: 0 }, lastBagis: -9, scandalRisk: 0, alliance: null,
+    stats: { rallies: 0, projects: 0 }, lastBagis: -9, scandalRisk: 0, alliance: null, blocs: [],
     tut: setup.tutorial ? { s: 0 } : null, chain: [], evLog: {},
     budget: { yatirim: 40, sosyal: 25, hizmet: 25, borc: 10 }, cabinet: null,
   };
   // oyuncu partisi
-  const pp = setup.party;
-  S.parties.push({
-    id: "p", ai: false, name: pp.name, short: pp.short, color: pp.color, c2: pp.c2, c3: pp.c3,
-    flag: pp.flag, ideo: pp.ideo.slice(), issues: pp.issues.slice(), brand: diff.brand, base: diff.brand, hq: pp.hq,
-    slogan: pp.slogan || "",
-    leader: { name: setup.leader.name, gender: setup.leader.gender, age: setup.leader.age, birth: setup.leader.birth, bg: setup.leader.bg, stats: { ...setup.leader.stats }, look: { ...setup.leader.look } },
-  });
-  // rakipler — renkleri oyuncununkinden uzak tut
-  const used = [pp.color], origs = AI_PARTIES.map((a) => a.color);
-  for (const a of AI_PARTIES) {
+  if (R) {
+    S.parties.push({
+      id: "p", ai: false, real: R.id, name: R.name, short: R.short, color: R.color, c2: R.c2, c3: R.c3,
+      flag: { ...R.flag }, ideo: R.ideo.slice(), issues: R.issues.slice(), brand: R.brand, base: R.brand, hq: 6, slogan: "",
+      leader: { ...R.leader, real: true, stats: { ...R.leader.stats }, look: { ...R.leader.look, gender: R.leader.gender, age: R.leader.age, tie: R.color } },
+    });
+  } else {
+    const pp = setup.party;
+    S.parties.push({
+      id: "p", ai: false, name: pp.name, short: pp.short, color: pp.color, c2: pp.c2, c3: pp.c3,
+      flag: pp.flag, ideo: pp.ideo.slice(), issues: pp.issues.slice(), brand: diff.brand, base: diff.brand, hq: pp.hq,
+      slogan: pp.slogan || "",
+      leader: { name: setup.leader.name, gender: setup.leader.gender, age: setup.leader.age, birth: setup.leader.birth, bg: setup.leader.bg, stats: { ...setup.leader.stats }, look: { ...setup.leader.look } },
+    });
+  }
+  const pc = PL().color;
+  // rakipler — yeni partinin rengine çok yakın olanlar yedek renge geçer
+  const used = [pc], origs = REAL_PARTIES.map((a) => a.color);
+  for (const a of REAL_PARTIES) {
+    if (R && a.id === R.id) continue;
     let col = a.color;
-    if (colorDist(pp.color, col) < 120) {
-      col = RIVAL_COLOR_POOL.find((c) => colorDist(c, pp.color) >= 140 && used.every((u) => colorDist(u, c) >= 110) && origs.every((o) => o === a.color || colorDist(o, c) >= 110)) || col;
+    if (!R && colorDist(pc, col) < 120) {
+      col = RIVAL_COLOR_POOL.find((c) => colorDist(c, pc) >= 140 && used.every((u) => colorDist(u, c) >= 110) && origs.every((o) => o === a.color || colorDist(o, c) >= 110)) || col;
     }
     used.push(col);
     S.parties.push({
-      id: a.id, ai: true, name: a.name, short: a.short, color: col, c2: a.c2, c3: a.c3, flag: { ...a.flag },
+      id: a.id, ai: true, real: a.id, name: a.name, short: a.short, color: col, c2: a.c2, c3: a.c3, flag: { ...a.flag },
       ideo: a.ideo.slice(), issues: a.issues.slice(), brand: a.brand, base: a.brand, org: a.org,
-      leader: { ...a.leader, look: { ...a.leader.look, tie: col }, birth: null },
+      leader: { ...a.leader, real: true, stats: { ...a.leader.stats }, look: { ...a.leader.look, gender: a.leader.gender, age: a.leader.age, tie: col } },
     });
   }
+  S.money = TL(42) * diff.money * bg.money;
   S.ap = S.apMax = apMaxFor();
   // il durumları
+  const tg = realTargets();
   for (const id of PLATES) {
     const st = PROVS[id];
-    const ps = { dev: st.dev0, hap: 48 + rnd(S, -8, 12), mayor: null, org: {}, gw: {}, lg: {}, sh: {}, off: 0, offP: 0, orgB: 0, builds: [], done: {}, ral: [], ad: -9, bud: 0 };
+    const ps = { dev: st.dev0, hap: 48 + rnd(S, -8, 12), mayor: null, org: {}, gw: {}, lg: {}, sh: {}, off: 0, offP: 0, orgB: 0, builds: [], done: {}, ral: [], ad: -9, bud: 0, cal: {} };
     for (const P of S.parties) {
       ps.gw[P.id] = 0; ps.lg[P.id] = 0;
       if (P.ai) {
-        const aff = affinity(P, st);
-        ps.org[P.id] = clamp(P.org * (0.55 + 0.75 * aff) * rnd(S, 0.85, 1.15), 0.04, 0.95);
+        const aff = affinity(P, st), w = tg[id][P.id] || 0;
+        ps.org[P.id] = clamp(P.org * (0.45 + 0.55 * aff + 1.2 * w) * rnd(S, 0.9, 1.1), 0.04, 0.95);
       } else ps.org[P.id] = 0;
     }
     S.prov[id] = ps;
+    // gerçek parti: 81 ilde teşkilat, güçlü olduğu yerde daha büyük
+    if (R) { ps.off = clamp(1 + Math.round((tg[id][R.id] || 0) / 0.07), 1, 5); syncPlayerOrg(id); }
   }
-  // genel merkez ve memleket
-  const hq = S.prov[pp.hq];
-  hq.off = 1; syncPlayerOrg(pp.hq);
-  S.prov[setup.leader.birth].gw.p += 0.35;
-  hq.gw.p += 0.2;
-
-  updateSupport();
-  // geçmiş seçimler (2023 genel, 2024 yerel) — sadece rakipler
-  const ai = S.parties.filter((p) => p.ai).map((p) => p.id);
-  const gen = simulateGeneral(ai, true);
-  S.parliament = gen.seats; S.lastGeneral = gen.nat;
-  const loc = simulateLocal(ai, true);
-  for (const id of PLATES) S.prov[id].mayor = loc.winners[id];
-  S.lastLocal = loc.count;
-  S.presName = party("yp").leader.name;
+  if (R) {
+    S.members = R.members;
+    S.memLegacy = R.members; // üyelik tabanı yavaş yavaş anketteki güce yaklaşır
+  } else {
+    const hq = S.prov[setup.party.hq];
+    hq.off = 1; syncPlayerOrg(setup.party.hq);
+    S.prov[setup.leader.birth].gw.p += 0.35;
+    hq.gw.p += 0.2;
+  }
+  setupRealWorld(R ? R.id : null);
+  ensureVoterGroups();
+  // il il 2023 sonuçları ve güncel anketle uyumlu başlangıç desteği
+  calibrateSupport(tg, !R);
+  if (!R) {
+    // yeni parti ülke genelinde yaklaşık %3 ile başlar (zorluğa göre); diğer partiler kalan paya göre yeniden ayarlanır
+    const want = (0.03 * diff.brand) / DIFFICULTY.normal.brand;
+    for (let it = 0; it < 3; it++) {
+      updateSupport();
+      const f = Math.pow(want / Math.max(1e-4, nationalShares().p), 1 / 1.3);
+      for (const id of PLATES) S.prov[id].cal.p = (S.prov[id].cal.p || 1) * f;
+      calibrateSupport(tg, true);
+    }
+  }
   updateEco(true);
   updateSupport();
   recordPoll();
   initPolitics(S);
-  formCoalitionAI(true);
+  if (S.president === "p") { S.cabinet = newCabinet(); S.coalition = { gov: "p", partners: ["mhp"] }; S.stateBud = TLD(60); }
+  else S.coalition = { gov: S.president, partners: [R && R.id === "mhp" ? "p" : "mhp"] };
   ensureParty();
+  if (R) {
+    S.money = hazineYearly("p", 2027) + R.reserve;
+    S.fin = null;
+    S.hz.paid = 2027;
+  }
   S.news = [];
-  addNews(`${pp.name} kuruldu. Genel merkez ${PROVS[pp.hq].name}, genel başkan ${setup.leader.name}.`, "parti");
-  addNews(`Anketlere göre iktidardaki ${party("yp").short} önde, ${party("ocp").short} ikinci sırada.`, "anket");
+  const ns = nationalShares(), top = Object.keys(ns).sort((a, b) => ns[b] - ns[a]);
+  if (R) addNews(`${R.leader.name} liderliğindeki ${R.short} için yeni dönem başlıyor. Mecliste ${R.seats} milletvekili, ${mayorCount()} il belediyesi.`, "parti");
+  else addNews(`${PL().name} kuruldu. Genel merkez ${PROVS[PL().hq].name}, genel başkan ${PL().leader.name}.`, "parti");
+  addNews(`Kasım anket ortalaması: ${top.slice(0, 3).map((k) => `${party(k).short} ${fmtPct(ns[k])}`).join(", ")}. Genel seçim Mayıs 2028'de.`, "anket");
+  addNews(`Meclis aritmetiği: Cumhur İttifakı ${seatsOf(gameId("akp")) + seatsOf(gameId("mhp"))} sandalye. Erken seçim kararı için 360 oy gerekiyor.`, "meclis");
   return S;
 }
 
@@ -118,41 +156,52 @@ function affinity(P, st) {
   for (let i = 0; i < 3; i++) d2 += w[i] * (P.ideo[i] - L[i]) ** 2;
   return Math.exp(-d2 / 0.8);
 }
-function leaderFactor(P) {
-  const s = P.leader.stats;
-  return 0.86 + ((s.kar * 0.6 + s.hit * 0.4) / 10) * 0.28;
-}
+function leaderFactor(P) { return statFactor(P.leader.stats); }
+function statFactor(s) { return 0.86 + ((s.kar * 0.6 + s.hit * 0.4) / 10) * 0.28; }
 function appeal(P, id, opt = {}) {
   const ps = S.prov[id], st = PROVS[id];
+  const sub = opt.pres && S.presSub ? S.presSub[P.id] : null; // görev süresi dolan cumhurbaşkanının yerine aday
   let a = affinity(P, st);
   a *= Math.pow(0.12 + (ps.org[P.id] || 0), 0.75);
   a *= Math.exp(clamp((ps.gw[P.id] || 0) + (ps.lg[P.id] || 0), -1.2, 2.4));
   a *= P.brand;
+  if (ps.cal && ps.cal[P.id]) a *= ps.cal[P.id];
+  a *= groupBoost(P, id);
   let im = 1;
   for (const is of st.issues) if (P.issues.includes(is)) im += 0.07;
   a *= im;
-  if (P.leader.birth === id) a *= 1.35;
-  else if (P.leader.birth && st.nb.includes(P.leader.birth)) a *= 1.08;
+  const birth = sub ? null : P.leader.birth;
+  if (birth === id) a *= 1.35;
+  else if (birth && st.nb.includes(birth)) a *= 1.08;
   if (P.hq === id) a *= 1.1;
   if (ps.mayor === P.id) a *= 0.8 + (ps.hap / 100) * 0.45;
   if (P.id === "p" && ps.cand && !opt.pres && !opt.gen) a *= candVote(ps.cand, id);
   if (P.id === "p" && opt.gen && ps.mayor === "p" && ps.may && ps.may.mp) a *= mpBoost(ps.may); // milletvekili adayı başkan
   if (S.president === P.id) a *= 0.72 + S.eco.appr * 0.56;
   if (P.id === "p" && inCoalition("p")) a *= 0.86 + S.eco.appr * 0.28;
-  if (P.leader.age > 72) a *= 1 - Math.min(0.12, (P.leader.age - 72) * 0.01);
-  const lf = leaderFactor(P);
+  const age = sub ? sub.age : P.leader.age;
+  if (age > 72) a *= 1 - Math.min(0.12, (age - 72) * 0.01);
+  const lf = sub ? statFactor(sub.stats) : leaderFactor(P);
   a *= opt.pres ? lf * lf * lf : lf;
   return a;
 }
+/* ittifaklar: oyuncunun ittifakı ve yapay zekâ blokları tek listede */
+function blocsAll() {
+  const out = (S.blocs || []).filter((b) => b.mem.every((m) => party(m)));
+  if (S.alliance) out.push({ name: S.alliance.name || "İttifak", lead: allianceLead(), mem: ["p", S.alliance.with], mine: true });
+  return out;
+}
+const blocOf = (pid) => blocsAll().find((b) => b.mem.includes(pid)) || null;
 function sharesIn(id, ids, opt = {}) {
-  // cumhurbaşkanlığında ittifakın destekçi partisi aday çıkarmaz; seçmeninin çoğu ortak adaya gider
-  const sup = opt.pres ? allianceSupporter() : null, cand = opt.pres ? allianceLead() : null;
-  const list = sup && ids.includes(cand) && !ids.includes(sup) ? ids.concat([sup]) : ids;
+  // cumhurbaşkanlığında ittifakın destekçi partileri aday çıkarmaz; seçmenlerinin çoğu ortak adaya gider
+  const moves = [];
+  if (opt.pres) for (const b of blocsAll()) if (ids.includes(b.lead)) for (const m of b.mem) if (m !== b.lead && !ids.includes(m)) moves.push([m, b.lead]);
+  const list = moves.length ? ids.concat(moves.map((x) => x[0])) : ids;
   const vals = list.map((pid) => Math.pow(Math.max(1e-6, appeal(party(pid), id, opt)), 1.3));
   const tot = vals.reduce((a, b) => a + b, 0);
   const out = {};
   list.forEach((pid, i) => (out[pid] = vals[i] / tot));
-  if (list !== ids) {
+  for (const [sup, cand] of moves) {
     const t = out[sup]; delete out[sup];
     out[cand] += t * 0.75;
     const rest = ids.filter((k) => k !== cand), rs = rest.reduce((a, k) => a + out[k], 0) || 1;
@@ -190,16 +239,17 @@ function monthsTo(d) { return monthsBetween(S.date, d); }
 
 /* ---------- Maliyetler ---------- */
 const bgIs = (id) => PL().leader.bg === id;
-function costRally(id) { return (0.8 + (PROVS[id].pop / 1000) * 0.35) * busDiscount(id); }
-function costDoor(id) { return 0.3 + (PROVS[id].pop / 1000) * 0.12; }
-function costAd(id) { return (0.5 + (PROVS[id].pop / 1000) * 0.25) * (bgIs("gazeteci") ? 0.75 : 1); }
-function costOffice(id, lvl) { return (0.5 + (PROVS[id].pop / 1000) * 0.3) * lvl * (2 - cadreMult("sekreter", 0.03)); }
-function costProject(pr, id) { return pr.base + pr.per * (PROVS[id].pop / 1000); }
+function costRally(id) { return TL(0.8 + (PROVS[id].pop / 1000) * 0.35) * busDiscount(id); }
+function costDoor(id) { return TL(0.3 + (PROVS[id].pop / 1000) * 0.12); }
+function costAd(id) { return TL(0.5 + (PROVS[id].pop / 1000) * 0.25) * (bgIs("gazeteci") ? 0.75 : 1); }
+function costOffice(id, lvl) { return TL(0.5 + (PROVS[id].pop / 1000) * 0.3) * lvl * (2 - cadreMult("sekreter", 0.03)); }
+const TIER_SCALE = { parti: TL, bel: TLB, dev: TLD };
+function costProject(pr, id) { return (TIER_SCALE[pr.tier] || TL)(pr.base + pr.per * (PROVS[id].pop / 1000)); }
 /* sıradaki seçim ve beyanname durumu: "open" | "done" | "early" */
 function nextElection() { return monthsTo(S.nextPres) <= monthsTo(S.nextLocal) ? { k: "genel", d: S.nextPres } : { k: "yerel", d: S.nextLocal }; }
 const electionKey = () => { const e = nextElection(); return `${e.k}-${e.d.y}-${e.d.m}`; };
 function manifestoState() { const e = nextElection(), m = monthsTo(e.d); if (S.manifesto === electionKey()) return "done"; return m >= 0 && m <= 6 ? "open" : "early"; }
-function costNational(a) { return a.id === "reklam" || a.id === "sosyal" ? a.cost * (bgIs("gazeteci") ? 0.75 : 1) : a.cost; }
+function costNational(a) { return TL(a.cost) * (a.id === "reklam" || a.id === "sosyal" ? (bgIs("gazeteci") ? 0.75 : 1) : 1); }
 
 /* ---------- Oyuncu eylemleri ---------- */
 function canPay(cost, ap = 0) { return S.money >= cost - 1e-9 && S.ap >= ap; }
@@ -298,7 +348,9 @@ function completeProject(id, b) {
   const lvl = ps.done[pr.id] || 0;
   const m = (b.by === "p" ? projectMult(pr) : 1) * (pr.repeat ? 1 : lvMult(lvl));
   const issueHit = st.issues.includes(pr.issue) ? 1.35 : 1;
-  ps.lg[b.by] = (ps.lg[b.by] || 0) + pr.lg * m * issueHit;
+  // belediye projeleri sık açılır: her biri daha küçük itibar getirir; aynı ilde biriken itibar doyar
+  const cur = ps.lg[b.by] || 0, sat = cur > 0 ? Math.exp(-cur / 0.6) : 1;
+  ps.lg[b.by] = cur + pr.lg * m * issueHit * (pr.tier === "bel" ? 0.35 : 1) * sat;
   if (pr.gw) ps.gw[b.by] += pr.gw * m;
   ps.hap = clamp(ps.hap + (pr.hap || 0) * m, 0, 100);
   ps.dev = clamp(ps.dev + (pr.dev || 0), 0, 100);
@@ -352,7 +404,7 @@ function actNational(aid, extra) {
   } else if (aid === "bagis") {
     const since = S.turn - S.lastBagis;
     const dim = since < 3 ? 0.6 : 1;
-    const g = (3 + P.leader.stats.eko * 0.55 + nationalShares().p * 45) * dim * (bgIs("ekonomist") ? 1.2 : 1) * cadreMult("ekonomi");
+    const g = TL(3 + P.leader.stats.eko * 0.55 + nationalShares().p * 45) * dim * (bgIs("ekonomist") ? 1.2 : 1) * cadreMult("ekonomi");
     S.money += g; S.lastBagis = S.turn;
     msg = `Bağış gecesinden ${fmtMoney(g)} toplandı.`;
   } else if (aid === "beyanname") {
@@ -382,7 +434,12 @@ function gainBrand(x, P = PL()) {
 function setEcoPolicy(id) { if (S.president === "p") S.eco.policy = id; }
 
 /* ---------- Adaylık ve seçime giriş koşulları ---------- */
-function presEligible() { return S.members >= 100000 || S.sigs >= 100000 || (S.parliament.p || 0) >= 20; }
+/* Anayasa md. 101: Meclis grubu (20 milletvekili), son genel seçimde tek başına ya da birlikte %5, veya 100 bin seçmen imzası.
+   İki dönem görev yapan cumhurbaşkanı yeniden aday olamaz; ikinci döneminde Meclis erken seçim kararı alırsa olabilir. */
+/* Anayasa md. 101: Meclis grubu olan parti, son seçimde %5 alan parti ya da 100.000 seçmen imzası (üyeler de imza verebilir) */
+function presEligible() { return Math.max(S.sigs, S.members) >= 100000 || (S.parliament.p || 0) >= 20 || (S.lastGeneral.p || 0) >= 0.05; }
+function aiPresEligible(k) { return seatsOf(k) >= 20 || (S.lastGeneral[k] || 0) >= 0.05 || (S.polls.length && (S.polls[S.polls.length - 1].s[k] || 0) >= 0.03); }
+const termLimited = (pid) => pid === S.president && S.presTerms >= 2 && !S.earlyParl && (!S.presLeader || party(pid).leader.name === S.presLeader);
 function generalEligible() { return officeCount() >= 41; }
 
 /* ---------- Ay sonu ---------- */
@@ -390,15 +447,31 @@ function generalEligible() { return officeCount() >= 41; }
 function monthFin(pending = false) {
   const P = PL(), ns = nationalShares();
   const offLv = PLATES.reduce((t, id) => t + S.prov[id].off + (pending && S.prov[id].offP ? 1 : 0), 0);
+  // üye aidatı: üye sayısı büyüdükçe düzenli ödeyenlerin oranı düşer
+  const coll = 1 / (1 + S.members / 200000);
   const fin = {
-    aidat: S.members * 0.000025,
-    bagis: (1.2 + ns.p * 100 * 0.55) * (bgIs("ekonomist") ? 1.2 : 1) * (1 + P.leader.stats.eko * 0.03) * cadreMult("ekonomi", 0.03),
-    hazine: (S.lastGeneral.p || 0) >= 0.03 ? S.lastGeneral.p * 100 * 0.9 : 0,
-    gider: 0.3 + offLv * 0.025 + S.members * 0.000004,
+    aidat: S.members * 0.0001 * coll * PXv(),
+    bagis: TL((1.2 + ns.p * 100 * 0.55) * (bgIs("ekonomist") ? 1.2 : 1) * (1 + P.leader.stats.eko * 0.03) * cadreMult("ekonomi", 0.03)),
+    hazine: 0, // ocak ayında tek seferde ödenir (endTurn)
+    gider: TL(0.3 + offLv * 0.025 + (S.parliament.p || 0) * 0.02) + (S.members * 0.000016 * PXv()) / (1 + S.members / 500000),
     bakim: partyUpkeep(),
   };
   fin.net = fin.aidat + fin.bagis + fin.hazine - fin.gider - fin.bakim;
   return fin;
+}
+/* yeni yıl: Hazine yardımı havuzu bütçe gelirleriyle (enflasyon + büyüme) büyür, partilere ocakta ödenir */
+function newYearMoney() {
+  const hz = S.hz || (S.hz = { pool: HAZINE_POOL_2027, y: 2027 });
+  if (hz.y < S.date.y) { hz.pool *= (1 + S.eco.inf / 100) * (1 + Math.max(0, S.eco.g) / 100); hz.y = S.date.y; }
+  if (hz.paid === S.date.y) return 0;
+  hz.paid = S.date.y;
+  const h = hazineYearly("p", S.date.y);
+  if (h > 0) {
+    S.money += h;
+    const m = hazineMult(S.date.y);
+    addNews(`Hazine yardımı hesaba geçti: ${fmtMoney(h)}${m > 1 ? ` (seçim yılı, ${m} kat)` : ""}.`, "parti");
+  }
+  return h;
 }
 function endTurn() {
   const report = { built: [], events: [] };
@@ -424,6 +497,8 @@ function endTurn() {
   for (const id of PLATES) {
     const ps = S.prov[id];
     for (const k in ps.gw) ps.gw[k] *= 0.92;
+    // kalıcı itibar da yıllar içinde söner (yarı ömür ~3 yıl); belediye ve hükümet hizmeti sürdükçe yenilenir
+    for (const k in ps.lg) ps.lg[k] *= 0.975;
     if (ps.mayor !== "p") ps.hap = clamp(ps.hap + (58 - ps.hap) * 0.03 + rnd(S, -1.4, 1.6), 10, 92);
     if (ps.off === 0 && ps.orgB > 0) { ps.orgB = Math.max(0, ps.orgB - 0.004); syncPlayerOrg(id); }
     ps.ral = ps.ral.filter((t) => S.turn - t < 6);
@@ -432,18 +507,24 @@ function endTurn() {
   P.base = clamp(P.base + (P.brand - P.base) * 0.012, 0.2, 1.2);
 
   aiTurn();
+  rivalTurn();
+  gstDecay();
   const pol = politicsTurn();
   if (pol.bill) report.bill = pol.bill;
   updateEco();
   // üyeler
-  const tgt = PLATES.reduce((t, id) => t + PROVS[id].pop * 1000 * S.prov[id].sh.p * 0.035 * (0.35 + S.prov[id].org.p), 0) * (bgIs("sendikaci") ? 1.3 : 1) * cadreMult("sekreter", 0.03);
-  S.members = Math.max(500, S.members + (tgt - S.members) * 0.12);
+  // gerçek partilerin kayıtlı üye tabanı (memLegacy) yavaş yavaş anketteki güce göre şekillenir
+  if (S.memLegacy) S.memLegacy *= 0.997;
+  const tgt = PLATES.reduce((t, id) => t + PROVS[id].pop * 1000 * S.prov[id].sh.p * 0.035 * (0.35 + S.prov[id].org.p), 0) * (bgIs("sendikaci") ? 1.3 : 1) * cadreMult("sekreter", 0.03) + (S.memLegacy || 0);
+  S.members = Math.max(500, S.members + (tgt - S.members) * (S.memLegacy ? 0.04 : 0.12));
+  // fiyatlar
+  S.px = PXv() * Math.pow(1 + S.eco.inf / 100, 1 / 12);
 
   // takvim
   S.turn++;
   S.date.m++;
   const newYear = S.date.m > 11;
-  if (newYear) { S.date.m = 0; S.date.y++; P.leader.age++; S.parties.forEach((x) => x.ai && x.leader.age++); }
+  if (newYear) { S.date.m = 0; S.date.y++; P.leader.age++; S.parties.forEach((x) => x.ai && x.leader.age++); const h = newYearMoney(); if (h) { fin.hazine = h; fin.net += h; } }
   partyTurn(newYear);
   mayorTurn();
   S.apMax = apMaxFor();
@@ -499,8 +580,9 @@ function aiTurn() {
     // belediye hizmetleri
     for (const id of PLATES) {
       const ps = S.prov[id];
-      if (ps.mayor === P.id && rngNext(S) < 0.06) {
-        ps.lg[P.id] += 0.03; ps.hap = clamp(ps.hap + 3, 0, 95);
+      if (ps.mayor === P.id) {
+        ps.lg[P.id] += 0.006 * (0.4 + ps.hap / 100); // belediye hizmeti: oyuncunun belediyeleriyle benzer ölçekte
+        if (rngNext(S) < 0.06) ps.hap = clamp(ps.hap + 3, 0, 95);
       }
     }
   }
@@ -580,9 +662,9 @@ function simulateGeneral(ids, quiet) {
   }
   const nat = {};
   for (const k in votes) nat[k] = votes[k] / total;
-  // ittifak ortakları barajı birlikte aşar
-  const A = S.alliance, aTot = A && ids.includes("p") && ids.includes(A.with) ? nat.p + nat[A.with] : 0;
-  const pass = ids.filter((k) => nat[k] >= 0.07 || (aTot >= 0.07 && (k === "p" || k === A.with)));
+  // %7 barajı: ittifaktaki partiler barajı ittifakın toplam oyuyla aşar; sandalyeler partilere kendi oylarıyla dağılır
+  const bl = blocsAll(), allyTot = (k) => { const b = bl.find((x) => x.mem.includes(k)); return b ? b.mem.reduce((t, m) => t + (ids.includes(m) ? nat[m] || 0 : 0), 0) : nat[k]; };
+  const pass = ids.filter((k) => nat[k] >= 0.07 || allyTot(k) >= 0.07);
   const seats = {};
   ids.forEach((k) => (seats[k] = 0));
   const seatsBy = {};
@@ -600,13 +682,34 @@ function simulateGeneral(ids, quiet) {
 
 function presCandidates() {
   const ns = nationalShares();
-  const sup = allianceSupporter(), lead = allianceLead();
-  const ai = S.parties.filter((p) => p.ai && p.id !== sup).sort((a, b) => ns[b.id] - ns[a.id]);
-  const list = ai.filter((p) => ns[p.id] >= 0.05).slice(0, 4).map((p) => p.id);
-  if (lead && lead !== "p" && !list.includes(lead)) list.push(lead);
+  const sup = new Set();
+  for (const b of blocsAll()) for (const m of b.mem) if (m !== b.lead) sup.add(m);
+  const ai = S.parties.filter((p) => p.ai && !p.gone && !sup.has(p.id) && aiPresEligible(p.id)).sort((a, b) => ns[b.id] - ns[a.id]);
+  const list = ai.filter((p) => ns[p.id] >= 0.025).slice(0, 4).map((p) => p.id);
+  for (const b of blocsAll()) if (b.lead !== "p" && !list.includes(b.lead) && party(b.lead)) list.push(b.lead);
   if (list.length < 2) list.push(...ai.slice(0, 2).map((p) => p.id).filter((x) => !list.includes(x)));
-  if (presEligible() && sup !== "p") list.unshift("p");
+  if (presEligible() && !sup.has("p")) list.unshift("p");
+  preparePresSubs(list);
   return list;
+}
+/* aday ismi ve görünüşü (görev süresi dolan cumhurbaşkanının partisi başka bir adayla girer) */
+const candOf = (k) => (S.presSub && S.presSub[k]) || null;
+const candName = (k) => (candOf(k) ? candOf(k).name : party(k).leader.name);
+const candLook = (k) => (candOf(k) ? { ...candOf(k).look } : leaderLook(party(k)));
+function preparePresSubs(list) {
+  S.presSub = S.presSub || {};
+  for (const k of Object.keys(S.presSub)) if (!termLimited(k)) delete S.presSub[k];
+  for (const k of list) {
+    if (!termLimited(k) || S.presSub[k]) continue;
+    if (k === "p") {
+      const c = S.cadres && Object.values(S.cadres).sort((a, b) => b.skill + b.amb - (a.skill + a.amb))[0];
+      if (c) S.presSub.p = { name: c.name, gender: c.g, age: c.age, look: { ...c.look }, stats: { kar: clamp(c.skill, 4, 8), hit: clamp(c.skill - 1, 4, 8), eko: 5, org: 6 } };
+    } else {
+      const g = rngNext(S) < 0.3 ? "k" : "e", look = randomLook(g, () => rngNext(S)), age = rndInt(S, 50, 64);
+      look.age = age; look.tie = party(k).color;
+      S.presSub[k] = { name: personName(g), gender: g, age, look, stats: { kar: rndInt(S, 6, 8), hit: rndInt(S, 6, 8), eko: 5, org: 7 } };
+    }
+  }
 }
 
 function simulatePres(ids) {
@@ -648,14 +751,18 @@ function applyGeneral(gen, pres1, pres2) {
   S.lastGeneral = gen.nat;
   const final = pres2 || pres1;
   const win = Object.keys(final.nat).sort((a, b) => final.nat[b] - final.nat[a])[0];
-  const prev = S.president;
+  const prev = S.president, subWin = candOf(win);
   S.president = win;
-  S.presName = party(win).leader.name;
+  S.presName = candName(win);
   S.presSince = { ...S.date };
+  // aynı kişi yeniden seçilirse dönem sayısı artar; yeni bir isim (aday ya da yeni lider) ilk dönemine başlar
+  S.presTerms = prev === win && !subWin && S.presLeader === party(win).leader.name ? S.presTerms + 1 : 1;
+  S.presLeader = subWin ? subWin.name : party(win).leader.name;
+  S.earlyParl = false;
+  S.presSub = {};
   if (win === "p") {
-    S.presTerms = prev === "p" ? S.presTerms + 1 : 1;
     gainBrand(0.1); PL().base = Math.max(PL().base, 0.6);
-    S.stateBud += 60;
+    S.stateBud += TLD(60);
   } else if (prev === "p") {
     gainBrand(-(0.05));
   }
@@ -667,9 +774,10 @@ function applyGeneral(gen, pres1, pres2) {
   if (wasPartner && !inCoalition("p") && !(S.pendingEvent && S.pendingEvent.id === "koalisyon_teklif")) S.minBud = 0;
   S.history.push({ type: "genel", y: S.date.y, m: S.date.m, nat: gen.nat, seats: gen.seats, pres1: pres1.nat, pres2: pres2 ? pres2.nat : null, win });
   for (const P of S.parties) if (P.ai) P.base = clamp(P.base * 0.85 + P.brand * 0.15, 0.3, 1.4);
-  addNews(`${S.date.y} seçimlerinin galibi ${party(win).leader.name} (${party(win).short}). Mecliste ${party(win).short} ${gen.seats[win] || 0} sandalye.`, "secim");
+  addNews(`${S.date.y} seçimlerinin galibi ${S.presName} (${party(win).short}). Mecliste ${party(win).short} ${gen.seats[win] || 0} sandalye.`, "secim");
+  if (subWin) addNews(`${party(win).short} genel başkanı ${party(win).leader.name} partinin başında kalıyor; Cumhurbaşkanı ${subWin.name}.`, "secim");
   // iki dönem sınırı
-  if (S.president === "p" && S.presTerms >= 2) addNews(`Anayasa gereği ${PL().leader.name} bir sonraki seçimde aday olamayacak.`, "uyari");
+  if (S.president === "p" && S.presTerms >= 2) addNews(`Anayasa gereği ${S.presName} bir sonraki olağan seçimde aday olamayacak. Meclis erken seçim kararı alırsa olabilir.`, "uyari");
   mayorsAfterGeneral();
   partyAfterGeneral(prevShare, prevSeats, gen, win);
 }
@@ -677,7 +785,8 @@ function applyLocal(loc) {
   const prevMay = mayorCount();
   for (const id of PLATES) {
     const ps = S.prov[id], w = loc.winners[id];
-    if (ps.mayor !== w) { ps.mayor = w; ps.hap = clamp(ps.hap * 0.6 + 50 * 0.4, 0, 100); if (w === "p") { ps.bud = 0.5 + PROVS[id].pop / 1000; ps.pol = "dengeli"; } }
+    ps.mayX = null;
+    if (ps.mayor !== w) { ps.mayor = w; ps.hap = clamp(ps.hap * 0.6 + 50 * 0.4, 0, 100); if (w === "p") { ps.bud = TLB(0.5 + PROVS[id].pop / 1000); ps.pol = "dengeli"; } }
   }
   installMayors(loc.winners);
   S.lastLocal = loc.count;
@@ -723,7 +832,7 @@ function checkAchievements() {
 const EVENTS = [
   {
     id: "bagisci", w: 1, cond: () => true,
-    make: () => ({ amt: Math.round(rnd(S, 8, 22)) }),
+    make: () => ({ amt: Math.round(TL(rnd(S, 8, 22))) }),
     view: (d) => ({ icon: "coin", title: "Cömert bir bağışçı", text: `Tanınmış bir iş insanı partine ${fmtMoney(d.amt)} bağış yapmak istiyor. Karşılığında bazı ihalelerde "anlayış" beklediğini ima ediyor.`,
       choices: [{ t: "Kabul et", sub: `+${fmtMoney(d.amt)}, ileride skandal riski` }, { t: "Şeffaf şartlarla kabul et", sub: `+${fmtMoney(d.amt / 2)}, marka +` }, { t: "Reddet", sub: "Marka ++" }] }),
     apply: (d, i) => {
@@ -736,10 +845,10 @@ const EVENTS = [
     id: "sel", w: 1, cond: () => true,
     make: () => ({ id: pick(S, PLATES.filter((id) => PROVS[id].tags.includes("S") || PROVS[id].reg === 4)) }),
     view: (d) => ({ icon: "drop", title: `${PROVS[d.id].name}: sel felaketi`, text: `Şiddetli yağışlar ${locSuffix(PROVS[d.id].name)} sele yol açtı. Yüzlerce aile evsiz kaldı.`,
-      choices: [{ t: "Yardım tırları gönder", sub: `-${fmtMoney(1 + PROVS[d.id].pop / 1000)}, ilde büyük destek` }, { t: "Bölgeye git", sub: "1 eylem puanı, ilde destek" }, { t: "Taziye mesajı yayınla", sub: "Küçük etki" }] }),
+      choices: [{ t: "Yardım tırları gönder", sub: `-${fmtTL(1 + PROVS[d.id].pop / 1000)}, ilde büyük destek` }, { t: "Bölgeye git", sub: "1 eylem puanı, ilde destek" }, { t: "Taziye mesajı yayınla", sub: "Küçük etki" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { const c = 1 + PROVS[d.id].pop / 1000; if (S.money < c) return "Hazine yetmedi; yalnızca mesaj yayınlandı."; S.money -= c; ps.gw.p += 0.45; ps.lg.p += 0.05; gainBrand(0.015); return "Yardım tırları bölgeye ulaştı."; }
+      if (i === 0) { const c = TL(1 + PROVS[d.id].pop / 1000); if (S.money < c) return "Hazine yetmedi; yalnızca mesaj yayınlandı."; S.money -= c; ps.gw.p += 0.45; ps.lg.p += 0.05; gainBrand(0.015); return "Yardım tırları bölgeye ulaştı."; }
       if (i === 1) { if (S.ap < 1) { ps.gw.p += 0.05; return "Programın dolu olduğu için gidemedin."; } S.ap -= 1; ps.gw.p += 0.3; return "Afetzedelerle birlikteydin."; }
       ps.gw.p += 0.04; return "Mesajın paylaşıldı.";
     },
@@ -798,10 +907,10 @@ const EVENTS = [
     id: "ogrenci", w: 0.7, cond: () => true,
     make: () => ({}),
     view: () => ({ icon: "cap", title: "Barınma eylemi", text: `Büyükşehirlerde üniversite öğrencileri yüksek kiralar ve yurt yetersizliği nedeniyle parklarda sabahlıyor.`,
-      choices: [{ t: "Eyleme destek ver", sub: "Gençlerde destek, muhafazakâr illerde tepki" }, { t: "Yurt kampanyası başlat", sub: `-${fmtMoney(2.5)}, kalıcı itibar` }, { t: "Uzak dur", sub: "Etkisiz" }] }),
+      choices: [{ t: "Eyleme destek ver", sub: "Gençlerde destek, muhafazakâr illerde tepki" }, { t: "Yurt kampanyası başlat", sub: `-${fmtTL(2.5)}, kalıcı itibar` }, { t: "Uzak dur", sub: "Etkisiz" }] }),
     apply: (d, i) => {
       if (i === 0) { for (const id of PLATES) { const st = PROVS[id]; if (st.tags.includes("E") || st.metro) S.prov[id].gw.p += st.lean[1] < 0.3 ? 0.14 : -0.04; } return "Gençler sana sahip çıktı."; }
-      if (i === 1) { if (S.money < 2.5) return "Hazine yetmedi."; S.money -= 2.5; for (const id of PLATES) if (PROVS[id].tags.includes("E")) S.prov[id].lg.p += 0.06; return "Kampanya 3.000 öğrenciye yatak sağladı."; }
+      if (i === 1) { if (S.money < TL(2.5)) return "Hazine yetmedi."; S.money -= TL(2.5); for (const id of PLATES) if (PROVS[id].tags.includes("E")) S.prov[id].lg.p += 0.06; return "Kampanya 3.000 öğrenciye yatak sağladı."; }
       return "Gündem değişti.";
     },
   },
@@ -821,11 +930,11 @@ const EVENTS = [
     id: "yangin", w: 0.6, cond: () => S.date.m >= 5 && S.date.m <= 8,
     make: () => ({ id: pick(S, PLATES.filter((id) => PROVS[id].tags.includes("U") || [7, 48, 9, 35, 33].includes(id))) }),
     view: (d) => ({ icon: "tree", title: `${PROVS[d.id].name}: orman yangını`, text: `${locSuffix(PROVS[d.id].name)} çıkan orman yangını üç gündür sürüyor.`,
-      choices: [{ t: "Gönüllü ekip gönder", sub: `-${fmtMoney(1.5)}, ilde destek` }, { t: "Fidan kampanyası", sub: `-${fmtMoney(3)}, kalıcı itibar` }, { t: "Dayanışma mesajı", sub: "Küçük etki" }] }),
+      choices: [{ t: "Gönüllü ekip gönder", sub: `-${fmtTL(1.5)}, ilde destek` }, { t: "Fidan kampanyası", sub: `-${fmtTL(3)}, kalıcı itibar` }, { t: "Dayanışma mesajı", sub: "Küçük etki" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { if (S.money < 1.5) return "Hazine yetmedi."; S.money -= 1.5; ps.gw.p += 0.35; return "Gönüllülerin söndürme çalışmalarına katıldı."; }
-      if (i === 1) { if (S.money < 3) return "Hazine yetmedi."; S.money -= 3; ps.lg.p += 0.16; gainBrand(0.01); return "Bir milyon fidan sözü verildi."; }
+      if (i === 0) { if (S.money < TL(1.5)) return "Hazine yetmedi."; S.money -= TL(1.5); ps.gw.p += 0.35; return "Gönüllülerin söndürme çalışmalarına katıldı."; }
+      if (i === 1) { if (S.money < TL(3)) return "Hazine yetmedi."; S.money -= TL(3); ps.lg.p += 0.16; gainBrand(0.01); return "Bir milyon fidan sözü verildi."; }
       ps.gw.p += 0.03; return "Mesajın paylaşıldı.";
     },
   },
@@ -834,14 +943,14 @@ const EVENTS = [
     make: () => ({}),
     view: () => S.president === "p"
       ? ({ icon: "chart", title: "Kur şoku", text: "Döviz kuru bir haftada %12 yükseldi. Piyasalar hükümetin adımını bekliyor.",
-        choices: [{ t: "Faizi artır", sub: "Enflasyon düşer, büyüme yavaşlar" }, { t: "Rezerv sat", sub: `-${fmtMoney(20)} devlet bütçesi` }, { t: "Müdahale etme", sub: "Enflasyon artar" }] })
+        choices: [{ t: "Faizi artır", sub: "Enflasyon düşer, büyüme yavaşlar" }, { t: "Rezerv sat", sub: `-${fmtMoney(TLD(20))} devlet bütçesi` }, { t: "Müdahale etme", sub: "Enflasyon artar" }] })
       : ({ icon: "chart", title: "Kur şoku", text: "Döviz kuru bir haftada %12 yükseldi. Muhalefet olarak ne yapacaksın?",
         choices: [{ t: "Hükümeti sert eleştir", sub: "Marka +" }, { t: "Çözüm paketi açıkla", sub: "Ekonomi becerine bağlı" }] }),
     apply: (d, i) => {
       const e = S.eco;
       if (S.president === "p") {
         if (i === 0) { e.inf += 1; e.g -= 0.6; return "Piyasalar sakinleşti, büyüme yavaşladı."; }
-        if (i === 1) { if (S.stateBud >= 20) { S.stateBud -= 20; e.inf += 1.5; return "Rezervler eridi ama kur dengelendi."; } e.inf += 4; return "Bütçe yetmedi, kur tırmanıyor."; }
+        if (i === 1) { if (S.stateBud >= TLD(20)) { S.stateBud -= TLD(20); e.inf += 1.5; return "Rezervler eridi ama kur dengelendi."; } e.inf += 4; return "Bütçe yetmedi, kur tırmanıyor."; }
         e.inf += 4.5; e.g -= 0.3; return "Fiyatlar hızla yükseliyor.";
       }
       e.inf += 3; e.g -= 0.4;
@@ -877,11 +986,11 @@ const EVENTS = [
     id: "borc", w: 1, cond: () => mayorCount() > 0,
     make: () => ({ id: pick(S, PLATES.filter((id) => S.prov[id].mayor === "p")) }),
     view: (d) => ({ icon: "office", title: `${PROVS[d.id].name} Belediyesi'nde borç krizi`, text: `Önceki yönetimden kalan borçlar nedeniyle ${PROVS[d.id].name} Belediyesi'nde maaşlar gecikebilir.`,
-      choices: [{ t: "Parti kasasından destek", sub: `-${fmtMoney(1 + PROVS[d.id].pop / 2000)}, memnuniyet +` }, { t: "Kemer sık", sub: "Memnuniyet -" }, { t: "Eski yönetimi suçla", sub: "Marka +, memnuniyet -" }] }),
+      choices: [{ t: "Parti kasasından destek", sub: `-${fmtTL(1 + PROVS[d.id].pop / 2000)}, memnuniyet +` }, { t: "Kemer sık", sub: "Memnuniyet -" }, { t: "Eski yönetimi suçla", sub: "Marka +, memnuniyet -" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { const c = 1 + PROVS[d.id].pop / 2000; if (S.money < c) { ps.hap -= 4; return "Hazine yetmedi."; } S.money -= c; ps.hap = clamp(ps.hap + 4, 0, 100); return "Maaşlar zamanında ödendi."; }
-      if (i === 1) { ps.hap -= 6; ps.bud += 1; return "Harcamalar kısıldı."; }
+      if (i === 0) { const c = TL(1 + PROVS[d.id].pop / 2000); if (S.money < c) { ps.hap -= 4; return "Hazine yetmedi."; } S.money -= c; ps.hap = clamp(ps.hap + 4, 0, 100); return "Maaşlar zamanında ödendi."; }
+      if (i === 1) { ps.hap -= 6; ps.bud += TLB(1); return "Harcamalar kısıldı."; }
       gainBrand(0.01); ps.hap -= 3; return "Tartışma büyüdü.";
     },
   },
@@ -922,7 +1031,7 @@ const SLOT_KEYS = [SAVE_KEY, SAVE_KEY + "_2", SAVE_KEY + "_3"];
 const SAVE = { slot: 0 };
 function saveGame() { try { S.savedAt = Date.now(); S.slot = SAVE.slot; localStorage.setItem(SLOT_KEYS[SAVE.slot], JSON.stringify(S)); return true; } catch (e) { return false; } }
 function readSlot(i) {
-  try { const t = localStorage.getItem(SLOT_KEYS[i]); if (!t) return null; const d = JSON.parse(t); if (d && d.v === 1 && Array.isArray(d.parties)) return d; } catch (e) {}
+  try { const t = localStorage.getItem(SLOT_KEYS[i]); if (!t) return null; const d = JSON.parse(t); if (d && (d.v === 1 || d.v === 2) && Array.isArray(d.parties)) return d; } catch (e) {}
   return null;
 }
 function latestSlot() { let best = -1, t = -1; for (let i = 0; i < SLOT_KEYS.length; i++) { const d = readSlot(i); if (d && (d.savedAt || 1) > t) { t = d.savedAt || 1; best = i; } } return best; }
@@ -942,6 +1051,29 @@ function migrateSave(d) {
   if (!d.budget) d.budget = { yatirim: 40, sosyal: 25, hizmet: 25, borc: 10 };
   if (d.cabinet === undefined) d.cabinet = null;
   for (const P of d.parties) if (P.ai && !P.leader.pers) { const a = AI_PARTIES.find((x) => x.id === P.id); P.leader.pers = a ? a.leader.pers : "temkinli"; }
+  // 2. sürüm: paralar milyon TL'ye (Ocak 2027 fiyatı) taşındı; seçim takvimi ve ittifak blokları
+  if (!d.px) {
+    d.px = 1;
+    d.money *= 4; d.stateBud = (d.stateBud || 0) * 500; d.minBud = (d.minBud || 0) * 500;
+    for (const id in d.prov) d.prov[id].bud = (d.prov[id].bud || 0) * 60;
+    if (d.fin) for (const k in d.fin) if (typeof d.fin[k] === "number") d.fin[k] *= 4;
+  }
+  if (!d.hz) d.hz = { pool: HAZINE_POOL_2027, y: d.date.y, paid: d.date.y };
+  if (!d.blocs) d.blocs = [];
+  if (d.presLeader === undefined) { const P = d.parties.find((x) => x.id === d.president); d.presLeader = P ? P.leader.name : ""; }
+  if (d.parliament && d.parliament.x === undefined) d.parliament.x = 0;
+  // seçmen grupları: tutumlar eklenince il desteği kaymasın diye mevcut oy oranlarına göre ayarla
+  if (d.parties.some((P) => !P.stance)) {
+    const old = S; S = d;
+    try {
+      const ids = allIds(), tg = {};
+      for (const id of PLATES) tg[id] = sharesIn(id, ids);
+      ensureVoterGroups();
+      calibrateSupport(tg, false);
+    } finally { S = old; }
+  }
+  if (!d.rmoves) d.rmoves = [];
+  d.v = 2;
   return d;
 }
 function hasSave() { return latestSlot() >= 0; }

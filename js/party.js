@@ -29,7 +29,7 @@ function ensureParty() {
   for (const r of CADRE_ROLES) if (!S.cadres[r.id]) S.cadres[r.id] = makeCadre(r.id);
   if (S.dissent === undefined) S.dissent = 12;
   if (!S.nextKurultay) S.nextKurultay = { y: S.date.y + 3, m: 9 };
-  if (!S.leaders) S.leaders = [{ name: PL().leader.name, y: S.date.y, m: S.date.m, why: "kurucu" }];
+  if (!S.leaders) S.leaders = [{ name: PL().leader.name, y: S.date.y, m: S.date.m, why: PL().real ? "gercek" : "kurucu" }];
   if (!S.kurLog) S.kurLog = [];
   if (PL().leader.hp === undefined) PL().leader.hp = 100;
   if (!S.peak) S.peak = { poll: 0, seats: 0, mayors: 0, members: 0, start: { y: S.date.y, m: S.date.m } };
@@ -42,7 +42,7 @@ function pollTrend(n) {
   return ((a.s.p || 0) - (b.s.p || 0)) * 100;
 }
 function dissentLabel(v = S.dissent) { return v < 25 ? "Sakin" : v < 45 ? "Kıpırdanma var" : v < 62 ? "Huzursuz" : "İsyan eşiğinde"; }
-function hpLabel(hp) { return hp >= 75 ? "İyi" : hp >= 50 ? "Yorgun" : hp >= 30 ? "Rahatsız" : "Ağır"; }
+function hpLabel(hp) { return hp >= 75 ? "Dinç" : hp >= 50 ? "Yorgun" : hp >= 30 ? "Yıpranmış" : "Tükenmiş"; }
 function pickChallenger() {
   const list = Object.values(S.cadres).filter((c) => c.amb >= 5 && c.loy <= 6.5);
   if (!list.length) return null;
@@ -57,7 +57,9 @@ function aiLeaderTurnover() {
   for (const P of S.parties) {
     if (!P.ai) continue;
     P.leader.look.age = P.leader.age;
-    if (P.leader.age >= 71 && rngNext(S) < (P.leader.age - 69) * 0.07) {
+    // gerçek liderler oyunun ilk yıllarında görevde kalır; kurgusal halefler daha erken değişebilir
+    const p0 = P.leader.real ? (P.leader.age - 75) * 0.05 : (P.leader.age - 69) * 0.07;
+    if (P.leader.age >= 71 && rngNext(S) < p0) {
       const old = P.leader.name, g = rngNext(S) < 0.4 ? "k" : "e";
       const look = randomLook(g, () => rngNext(S)); look.tie = P.color;
       const age = rndInt(S, 44, 60); look.age = age;
@@ -220,12 +222,12 @@ function careerStats() {
   ensureParty();
   const pk = S.peak, st = pk.start;
   const months = (S.date.y - st.y) * 12 + (S.date.m - st.m);
-  const gens = S.history.filter((h) => h.type === "genel");
+  const gens = S.history.filter((h) => h.type === "genel" && !h.real);
   return {
     years: Math.floor(months / 12), months: months % 12,
     peakPoll: pk.poll, peakSeats: pk.seats, peakMayors: pk.mayors, peakMembers: pk.members,
     wins: gens.filter((h) => h.win === "p").length, generals: gens.length,
-    locals: S.history.filter((h) => h.type === "yerel").length,
+    locals: S.history.filter((h) => h.type === "yerel" && !h.real).length,
     laws: (S.laws || []).filter((x) => x.by === "p").length,
     projects: S.stats.projects || 0, rallies: S.stats.rallies || 0,
     ach: Object.keys(S.ach).length, leaders: S.leaders.length, splits: S.splits || 0,
@@ -281,7 +283,7 @@ function openKurultay(d) {
   const estTxt = () => { const e = est(); return e >= 0.58 ? "Delegelerin çoğu arkanda" : e >= 0.5 ? "Başa baş, hafif öndesin" : e >= 0.42 ? "Başa baş, hafif geridesin" : "Rakibin önde"; };
   const tactics = [
     { id: "ara", t: "Delegeleri tek tek ara", sub: "2 eylem puanı · güçlü etki", ok: () => S.ap >= 2, run: () => { S.ap -= 2; st.bonus += 0.06; return "Gece boyunca il il delegelerle konuştun."; } },
-    { id: "soz", t: "İl başkanlarına kaynak sözü", sub: `${fmtMoney(5)} · orta etki`, ok: () => S.money >= 5, run: () => { S.money -= 5; st.bonus += 0.05; return "İl başkanlıklarına seçim sonrası destek sözü verdin."; } },
+    { id: "soz", t: "İl başkanlarına kaynak sözü", sub: `${fmtTL(5)} · orta etki`, ok: () => S.money >= TL(5), run: () => { S.money -= TL(5); st.bonus += 0.05; return "İl başkanlıklarına seçim sonrası destek sözü verdin."; } },
     { id: "nutuk", t: "Kürsüye çık", sub: "Hitabetine bağlı, riskli", ok: () => true, run: () => { const b = (L.stats.hit - 5) * 0.012 + rnd(S, -0.02, 0.05); st.bonus += b; return b > 0.03 ? "Salon ayağa kalktı, konuşman alkışlarla kesildi." : b > 0 ? "Konuşman beğenildi." : "Konuşman salonu ısıtmadı."; } },
   ];
   const cb = kurRivalColor(P.color);
@@ -462,7 +464,7 @@ function openCadreModal(role) {
   });
 }
 function rewardCadre(role) {
-  const c = S.cadres[role], cost = 1.5;
+  const c = S.cadres[role], cost = TL(1.5);
   if (S.turn - c.rew < 6) { toast(`Tekrar ödüllendirmek için ${6 - (S.turn - c.rew)} ay bekle.`, "bad"); return; }
   if (S.money < cost) { toast("Hazinede yeterli para yok.", "bad"); SFX.bad(); return; }
   S.money -= cost; c.rew = S.turn; c.loy = Math.min(10, c.loy + 2);
@@ -545,13 +547,13 @@ function partyMgmtHTML() {
   const P = PL(), L = P.leader, dv = Math.round(S.dissent);
   const huzur = 100 - dv, col = huzur >= 60 ? "var(--up)" : huzur >= 40 ? "var(--warn)" : "var(--down)";
   let h = `<div class="card"><h3>${icon("users")} Parti yönetimi</h3>
-  <div class="kv"><div><div class="k">Parti içi huzur</div><div class="v" style="color:${col}">%${huzur}</div><div class="k">${dissentLabel()}</div></div><div><div class="k">Olağan kurultay</div><div class="v sm">${fmtDate(S.nextKurultay.y, S.nextKurultay.m)}</div></div><div><div class="k">Lider sağlığı</div><div class="v sm" style="color:${L.hp >= 60 ? "var(--up)" : L.hp >= 35 ? "var(--warn)" : "var(--down)"}">${hpLabel(L.hp)}</div></div></div>
+  <div class="kv"><div><div class="k">Parti içi huzur</div><div class="v" style="color:${col}">%${huzur}</div><div class="k">${dissentLabel()}</div></div><div><div class="k">Olağan kurultay</div><div class="v sm">${fmtDate(S.nextKurultay.y, S.nextKurultay.m)}</div></div><div><div class="k">Liderin enerjisi</div><div class="v sm" style="color:${L.hp >= 60 ? "var(--up)" : L.hp >= 35 ? "var(--warn)" : "var(--down)"}">${hpLabel(L.hp)}</div></div></div>
   <div class="huzur"><i style="width:${huzur}%;background:${col}"></i></div>
   ${hqHTML()}
   <p class="muted" style="font-size:14px;margin:8px 0 6px">Yetenekli kadrolar eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar huzuru bozar; huzur çok düşerse olağanüstü kurultay kapıya dayanır.</p>
   <div class="cadres">${CADRE_ROLES.map((R) => { const c = S.cadres[R.id], loy = Math.round(c.loy); const cool = S.turn - c.rew < 6;
     return `<div class="cadre" id="cd-${R.id}"><span class="mava">${renderAvatar(c.look, { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><small>${R.name}</small><b>${esc(c.name)}${c.amb >= 7 ? ` <span class="tag-amb">Hırslı</span>` : ""}</b><small>Yetenek ${pips(c.skill)} Sadakat <span class="loyb"><i style="width:${loy * 10}%;background:${loy >= 6 ? "var(--up)" : loy >= 4 ? "var(--warn)" : "var(--down)"}"></i></span></small></div>
-    <div class="cd-act"><button class="btn small ${cool || S.money < 1.5 ? "off" : ""}" data-a="cdRew" data-r="${R.id}" title="${fmtMoney(1.5)}, sadakat +2">Ödüllendir</button><button class="btn small ghost ${S.ap >= 1 ? "" : "off"}" data-a="cdChg" data-r="${R.id}">Değiştir</button></div></div>`; }).join("")}</div>
+    <div class="cd-act"><button class="btn small ${cool || S.money < TL(1.5) ? "off" : ""}" data-a="cdRew" data-r="${R.id}" title="${fmtTL(1.5)}, sadakat +2">Ödüllendir</button><button class="btn small ghost ${S.ap >= 1 ? "" : "off"}" data-a="cdChg" data-r="${R.id}">Değiştir</button></div></div>`; }).join("")}</div>
   <button class="btn ghost wide" data-a="handover" style="margin-top:10px">${icon("crown", 16)} Genel başkanlığı devret</button></div>`;
   return h;
 }
@@ -571,10 +573,10 @@ EVENTS.push(
   {
     id: "kadro_kriz", chain: true, w: 0, cond: (d) => !!(S.cadres && S.cadres[d.role]), make: () => ({}),
     view: (d) => { const c = S.cadres[d.role], R = cadreRole(d.role); return { icon: "users", title: `${R.name} istifanın eşiğinde`, text: `${c.name}, parti yönetiminin gidişatından rahatsız. Yakın çevresine "Ya yetkim artar ya giderim" dediği konuşuluyor.`,
-      choices: [{ t: "Yetki ve makam ver", sub: `-${fmtMoney(2)}, sadakat ++, hırsı büyür` }, { t: "Gitmesine izin ver", sub: "Yerine yeni biri gelir, kısa süreli huzursuzluk" }, { t: "Görevden al, otoriteni göster", sub: "Marka +, parti içi huzur -" }] }; },
+      choices: [{ t: "Yetki ve makam ver", sub: `-${fmtTL(2)}, sadakat ++, hırsı büyür` }, { t: "Gitmesine izin ver", sub: "Yerine yeni biri gelir, kısa süreli huzursuzluk" }, { t: "Görevden al, otoriteni göster", sub: "Marka +, parti içi huzur -" }] }; },
     apply: (d, i) => {
       const c = S.cadres[d.role];
-      if (i === 0) { if (S.money >= 2) S.money -= 2; c.loy = Math.min(10, c.loy + 3.5); c.amb = Math.min(10, c.amb + 1); S.dissent = Math.max(0, S.dissent - 3); return `${c.name} yeni yetkileriyle görevine devam ediyor.`; }
+      if (i === 0) { if (S.money >= TL(2)) S.money -= TL(2); c.loy = Math.min(10, c.loy + 3.5); c.amb = Math.min(10, c.amb + 1); S.dissent = Math.max(0, S.dissent - 3); return `${c.name} yeni yetkileriyle görevine devam ediyor.`; }
       S.cadres[d.role] = makeCadre(d.role, i === 1 ? "orta" : "zayif");
       if (i === 1) {
         S.dissent = clamp(S.dissent + 4, 0, 100); gainBrand(-0.008);
@@ -588,11 +590,11 @@ EVENTS.push(
   {
     id: "kurultay_cagri", chain: true, w: 0, cond: (d) => !!(S.cadres && S.cadres[d.role]), make: () => ({}),
     view: (d) => { const c = S.cadres[d.role]; return { icon: "users", title: "Olağanüstü kurultay çağrısı", text: `${c.name} (${cadreRole(d.role).name}) delegelerden imza topluyor: "Parti bu yönetimle iktidara yürüyemez." İmzalar çoğunluğa ulaşmak üzere.`,
-      choices: [{ t: "Meydan okumayı kabul et", sub: "Bir iki ay içinde kurultay toplanır" }, { t: "Uzlaş: yönetime ortak et", sub: `-${fmtMoney(3)}, huzur ++, ama sorun kökten çözülmez` }, { t: "Partiden ihraç et", sub: "Kumar: ya muhalefet söner ya vekiller ayrılır" }] }; },
+      choices: [{ t: "Meydan okumayı kabul et", sub: "Bir iki ay içinde kurultay toplanır" }, { t: "Uzlaş: yönetime ortak et", sub: `-${fmtTL(3)}, huzur ++, ama sorun kökten çözülmez` }, { t: "Partiden ihraç et", sub: "Kumar: ya muhalefet söner ya vekiller ayrılır" }] }; },
     apply: (d, i) => {
       const c = S.cadres[d.role];
       if (i === 0) { schedule("kurultay", { role: d.role, regular: false }, 1, 2); return "Kurultay tarihi belirlendi. Delegelerin kalbini kazanmak için hazırlan."; }
-      if (i === 1) { if (S.money >= 3) S.money -= 3; c.loy = Math.min(10, c.loy + 3); S.dissent = Math.max(0, S.dissent - 22); gainBrand(-0.008); return `${c.name} yönetimde daha çok söz sahibi oldu. Kriz şimdilik atlatıldı.`; }
+      if (i === 1) { if (S.money >= TL(3)) S.money -= TL(3); c.loy = Math.min(10, c.loy + 3); S.dissent = Math.max(0, S.dissent - 22); gainBrand(-0.008); return `${c.name} yönetimde daha çok söz sahibi oldu. Kriz şimdilik atlatıldı.`; }
       S.cadres[d.role] = makeCadre(d.role, "sadik");
       if (chance(0.5)) { S.dissent = Math.max(0, S.dissent - 25); gainBrand(-0.01); addNews(`${PL().short}, ${ek(c.name, "i")} ihraç etti.`, "parti"); return "İhraç kararı muhalefeti dağıttı."; }
       const out = Math.max(0, Math.round((S.parliament.p || 0) * 0.18));
@@ -611,18 +613,18 @@ EVENTS.push(
   },
   {
     id: "lider_saglik", chain: true, w: 0, cond: () => PL().leader.hp < 75, make: () => ({}),
-    view: () => { const L = PL().leader; return { icon: "cross", title: "Genel başkanın sağlığı", text: `${L.name} (${L.age}) yoğun program sonrası hastaneye kaldırıldı. Doktorlar bir süre dinlenmesini öneriyor; basın sağlık durumunu sorguluyor.`,
+    view: () => { const L = PL().leader; return { icon: "cross", title: L.real ? "Yoğun tempo" : "Genel başkanın sağlığı", text: L.real ? `Aylardır süren miting ve toplantı temposu ${L.name} için yorucu olmaya başladı. Ekibi programın bir süre hafifletilmesini öneriyor; basın takvimdeki boşlukları soruyor.` : `${L.name} (${L.age}) yoğun program sonrası hastaneye kaldırıldı. Doktorlar bir süre dinlenmesini öneriyor; basın sağlık durumunu sorguluyor.`,
       choices: [{ t: "Bir süre dinlen", sub: "Bu ay 2 eylem puanı eksik, sağlık +" }, { t: "Çalışmaya devam", sub: "Kararlılık mesajı, sağlık -" }, { t: "Halefini belirle", sub: "Genel başkanlığı bir kadrona devret" }] }; },
     apply: (d, i) => {
       const L = PL().leader;
-      if (i === 0) { S.ap = Math.max(0, S.ap - 2); L.hp = Math.min(100, L.hp + 14); return "Birkaç hafta dinlendin; doktorlar memnun."; }
+      if (i === 0) { S.ap = Math.max(0, S.ap - 2); L.hp = Math.min(100, L.hp + 14); return L.real ? "Birkaç hafta programı hafiflettin; enerjin yerine geldi." : "Birkaç hafta dinlendin; doktorlar memnun."; }
       if (i === 1) { L.hp = Math.max(0, L.hp - 6); gainBrand(0.006); return "Ertesi gün mitingdeydin. Taraftarların coştu."; }
       S.successionNow = "istek"; return "Halefini belirlemek için kadronla görüşüyorsun.";
     },
   },
   {
     id: "lider_veda", chain: true, w: 0, cond: () => true, make: () => ({}),
-    view: () => { const L = PL().leader; return { icon: "cross", title: "Veda zamanı", text: `Doktorlar ${L.name} için kesin konuştu: görevi sürdürmesi artık mümkün değil. Parti yeni bir genel başkan bekliyor.`,
+    view: () => { const L = PL().leader; return { icon: "cross", title: "Veda zamanı", text: L.real ? `Uzun ve yorucu yılların ardından ${L.name}, genel başkanlığı devretme vaktinin geldiğini düşünüyor. Parti yeni bir genel başkan bekliyor.` : `Doktorlar ${L.name} için kesin konuştu: görevi sürdürmesi artık mümkün değil. Parti yeni bir genel başkan bekliyor.`,
       choices: S.lastStand ? [{ t: "Halefini belirle", sub: "Oyuna seçtiğin kişiyle devam edersin" }] : [{ t: "Halefini belirle", sub: "Oyuna seçtiğin kişiyle devam edersin" }, { t: "Son bir dönem daha", sub: "Bir kez ertelenebilir; sağlık biraz toparlanır" }] }; },
     apply: (d, i) => {
       if (i === 1 && !S.lastStand) { S.lastStand = 1; PL().leader.hp = 35; return "Son bir kez sahadasın. Ama vakit daralıyor."; }

@@ -30,7 +30,7 @@ function showTitle() {
   if (h1 && !h1.dataset.split) { h1.dataset.split = "1"; h1.innerHTML = [..."SANDIK"].map((c, i) => `<i style="--i:${i}">${c}</i>`).join("") + `<span style="--i:6">.</span>`; }
   $("#scr-title").classList.remove("in"); void $("#scr-title").offsetWidth; $("#scr-title").classList.add("in");
   TITLE.map.setRelief(fxEnabled());
-  const cols = AI_PARTIES.map((p) => p.color).concat(["#C8102E", "#0B4F9C"]);
+  const cols = REAL_PARTIES.map((p) => p.color);
   const fills = {};
   PLATES.forEach((id) => (fills[id] = mix("#efe8da", cols[(id * 7) % cols.length], 0.25 + ((id * 13) % 10) / 20)));
   TITLE.map.setFills(fills);
@@ -102,7 +102,7 @@ function boot(hotData) {
   $("#btnHelp").addEventListener("click", () => { SFX.init(); openHelp(); });
   setupPWA();
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => (S ? { S } : {})); } catch (e) {}
-  if (hotData && hotData.S && hotData.S.v === 1) { S = hotData.S; if (S.slot >= 0 && S.slot < SLOT_KEYS.length) SAVE.slot = S.slot; startGameUI(); return; }
+  if (hotData && hotData.S && (hotData.S.v === 1 || hotData.S.v === 2)) { S = hotData.S; if (S.slot >= 0 && S.slot < SLOT_KEYS.length) SAVE.slot = S.slot; startGameUI(); return; }
   showTitle();
 }
 

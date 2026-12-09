@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#08202f">
-  <meta name="description" content="Türkiye'nin 81 ilinde parti kur, yatırım yap, yerel ve genel seçimleri kazan.">
+  <meta name="description" content="Gerçek bir partinin başına geç ya da kendi partini kur; Türkiye'nin 81 ilinde kampanya yap, ittifak kur, yerel ve genel seçimleri kazan.">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -32,7 +32,7 @@
     <div class="title-box">
       <div class="brand"><span id="title-mark"></span></div>
       <h1>SANDIK<span>.</span></h1>
-      <p class="sub">Partini kur, 81 ili gez, belediyeleri kazan, Cumhurbaşkanlığına yürü.</p>
+      <p class="sub">Gerçek bir partinin başına geç ya da kendi partini kur. 81 ili gez, ittifak kur, Cumhurbaşkanlığına yürü.</p>
       <div class="title-actions">
         <button class="btn primary big" id="btnNew">Yeni oyun</button>
         <button class="btn big hidden" id="btnContinue" style="flex-direction:column;gap:0;line-height:1.05">Devam et<small style="font-family:var(--text);font-size:13px;font-weight:600;color:var(--muted)"></small></button>
@@ -44,7 +44,7 @@
         <span>81 il, gerçek sınırlar</span><span>Yerel ve genel seçimler</span><span>Kendi bayrağın, kendi liderin</span>
       </div>
     </div>
-    <div class="title-foot">Oyundaki partiler, kişiler ve olaylar kurgusaldır.</div>
+    <div class="title-foot">Bir simülasyondur: olaylar, sözler ve sonuçlar kurgudur.</div>
   </section>
 
   <!-- Lider ve parti oluşturma -->
@@ -55,7 +55,7 @@
       <div class="cr-plate" id="cr-plate"></div>
     </div>
     <div class="cr-side">
-      <div class="cr-head"><h2>Partini kur</h2><nav class="steps" id="cr-steps"></nav></div>
+      <div class="cr-head"><h2 id="cr-title">Yeni oyun</h2><nav class="steps" id="cr-steps"></nav></div>
       <div class="cr-body" id="cr-body"></div>
       <div class="cr-foot"><button class="btn" id="cr-back">Geri</button><button class="btn primary" id="cr-next">İleri</button></div>
     </div>
@@ -108,16 +108,19 @@
 
   <script src="js/geo.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/gercek.js"></script>
   <script src="js/util.js"></script>
   <script src="js/avatar.js"></script>
   <script src="js/flag.js"></script>
   <script src="js/map.js"></script>
   <script src="js/sim.js"></script>
+  <script src="js/secmen.js"></script>
   <script src="js/events.js"></script>
   <script src="js/politics.js"></script>
   <script src="js/gov.js"></script>
   <script src="js/party.js"></script>
   <script src="js/mayor.js"></script>
+  <script src="js/strateji.js"></script>
   <script src="js/media.js"></script>
   <script src="js/invest.js"></script>
   <script src="js/anim.js"></script>

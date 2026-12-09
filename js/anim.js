@@ -35,7 +35,7 @@ function adTurnFX() {
   const R = S.adRep;
   if (!R || R.t !== S.turn - 1 || !R.spend || !UI.map || !sceneAnimOn()) return;
   const P = PL();
-  if ((R.ch.sosyal || 0) > 0.05) {
+  if ((R.ch.sosyal || 0) > TL(0.05)) {
     const ids = PLATES.filter((id) => PROVS[id].metro || PROVS[id].tags.includes("E")).sort((a, b) => PROVS[b].pop - PROVS[a].pop).slice(0, 8);
     ids.forEach((id, i) => setTimeout(() => UI.map.fx(id, rippleSVG("#ff5fa2"), 2600, 1.2), 300 + i * 170));
   }

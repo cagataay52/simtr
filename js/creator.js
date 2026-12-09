@@ -1,6 +1,9 @@
 /* SANDIK — lider ve parti oluşturma sihirbazı */
 
-const CR_STEPS = [["kimlik", "Kimlik"], ["gorunum", "Görünüm"], ["parti", "Parti"], ["bayrak", "Bayrak"], ["ideoloji", "İdeoloji"], ["basla", "Başla"]];
+/* adımlar başlangıç seçimine göre değişir: gerçek bir parti ya da yeni kurulan parti */
+const CR_NEW_STEPS = [["kimlik", "Kimlik", crKimlik], ["gorunum", "Görünüm", crGorunum], ["parti", "Parti", crParti], ["bayrak", "Bayrak", crBayrak], ["ideoloji", "İdeoloji", crIdeoloji], ["basla", "Başla", crBasla]];
+const CR_REAL_STEPS = [["gercek", "Parti", crGercek], ["basla", "Başla", crBaslaReal]];
+const crSteps = () => [["mod", "Başlangıç", crMod]].concat(CR && CR.mode === "real" ? CR_REAL_STEPS : CR_NEW_STEPS);
 const NAMES_M = ["Murat", "Emre", "Kerem", "Can", "Barış", "Tolga", "Serkan", "Hakan", "Levent", "Mert", "Onur", "Cem", "Burak", "Volkan", "Oktay", "Ercan", "Tuncay", "Kaan", "Selçuk", "Umut", "Erdal", "Sinan", "Koray", "İlker", "Doğukan", "Halil", "Orhan", "Recep", "Taner", "Yiğit"];
 const NAMES_F = ["Elif", "Zeynep", "Selin", "Defne", "Aylin", "Ece", "Pelin", "Ayşe", "Gizem", "Melis", "Nazlı", "Derya", "Esra", "Burcu", "Sevgi", "Tülay", "Gülşen", "Canan", "Hande", "Merve", "Özlem", "Sibel", "Filiz", "Damla", "İpek", "Nurcan", "Seda", "Yasemin", "Banu", "Leyla"];
 const SURNAMES = ["Aksoy", "Kaya", "Şahin", "Çelik", "Öztürk", "Arslan", "Doğan", "Aydın", "Korkmaz", "Erdem", "Tekin", "Güneş", "Polat", "Karaca", "Uysal", "Tuna", "Yalın", "Akın", "Ergin", "Sarıkaya", "Bozkurt", "Yazıcı", "Kılıç", "Demirtaş", "Ateş", "Coşkun", "Özkan", "Kurt", "Başaran", "Tosun", "Uçar", "Aslan", "Turan", "Keskin", "Durmaz", "Akbaş", "Sezer", "Gündoğdu", "Altun", "Bilgin"];
@@ -10,7 +13,7 @@ const STAT_BASE = 3, STAT_POINTS = 8;
 let CR = null;
 
 function rpick(a) { return a[Math.floor(Math.random() * a.length)]; }
-const takenShort = (s) => AI_PARTIES.some((a) => a.short.toLocaleUpperCase("tr") === s.toLocaleUpperCase("tr"));
+const takenShort = (s) => REAL_PARTIES.some((a) => a.short.toLocaleUpperCase("tr") === s.toLocaleUpperCase("tr"));
 function initials(name) {
   const words = name.split(/\s+/).filter((w) => w && !/^(ve|ile)$/i.test(w));
   let s = words.map((w) => w[0].toLocaleUpperCase("tr")).join("").slice(0, 5);
@@ -30,7 +33,7 @@ function newCreator() {
     step: 0,
     leader: { name: `${rpick(g === "e" ? NAMES_M : NAMES_F)} ${rpick(SURNAMES)}`, gender: g, age: 46, birth: rpick([6, 34, 35, 16, 42, 61, 21, 27, 7, 38, 55, 44]), bg: rpick(BACKGROUNDS).id, alloc: { kar: 2, hit: 2, eko: 2, org: 2 }, look },
     party: { name: pname, short: initials(pname), slogan: "", hq: 6, color: pal[0], c2: pal[1], c3: pal[2], flag: { pattern: rpick(["duz", "yatay2", "kanton", "dalga", "capraz", "ucgen"]), emblem: rpick(["yildiz", "gunes", "lale", "zeytin", "kus", "agac", "mesale"]), emPos: "merkez", emSize: 1 }, ideo: [0, 0, 0], issues: ["ekonomi", "egitim", "adalet"] },
-    difficulty: "normal", tutorial: "on",
+    difficulty: "normal", tutorial: "on", mode: "real", real: "yeni",
   };
 }
 function crStats() {
@@ -56,8 +59,8 @@ function bindCreator() {
   $("#cr-steps").addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (!b) return; CR.step = +b.dataset.step; SFX.click(); renderCreator(); });
   $("#cr-back").addEventListener("click", () => { if (CR.step === 0) { showTitle(); return; } CR.step--; renderCreator(); });
   $("#cr-next").addEventListener("click", () => {
-    if (CR.step < CR_STEPS.length - 1) { CR.step++; SFX.click(); renderCreator(); return; }
-    startNewGame();
+    if (CR.step < crSteps().length - 1) { CR.step++; SFX.click(); renderCreator(); return; }
+    if (CR.mode === "real") startRealGame(); else startNewGame();
   });
   side.addEventListener("click", (e) => {
     const b = e.target.closest("[data-k]"); if (!b) return;
@@ -75,6 +78,8 @@ function bindCreator() {
       case "emPos": P.flag.emPos = v; break;
       case "issue": { const i = P.issues.indexOf(v); if (i >= 0) { if (P.issues.length > 1) P.issues.splice(i, 1); } else { P.issues.push(v); if (P.issues.length > 3) P.issues.shift(); } break; }
       case "diff": CR.difficulty = v; break;
+      case "mode": CR.mode = v; break;
+      case "real": CR.real = v; break;
       case "tut": CR.tutorial = v; break;
       case "pname": P.name = rpick(PARTY_IDEAS); P.short = initials(P.name); break;
       case "lname": L.name = `${rpick(L.gender === "e" ? NAMES_M : NAMES_F)} ${rpick(SURNAMES)}`; break;
@@ -112,6 +117,14 @@ function bindCreator() {
 }
 
 function renderPreview() {
+  if (CR.mode === "real" && CR.step > 0) {
+    const R = realDef(CR.real);
+    document.documentElement.style.setProperty("--party", R.color);
+    $("#cr-flag").innerHTML = renderFlag(R.flag, [R.color, R.c2, R.c3], { wave: true });
+    $("#cr-portrait").innerHTML = renderAvatar({ ...R.leader.look, gender: R.leader.gender, age: R.leader.age, tie: R.color, gray: (R.leader.look.hairC ?? 1) < 6 && R.leader.age > 52 ? Math.round(clamp((R.leader.age - 52) / 24, 0, 0.9) * 20) / 20 : 0 }, { pin: { c1: R.color, c2: R.c2, emblem: R.flag.emblem }, w: 400, h: 460 });
+    $("#cr-plate").innerHTML = `${renderLogo(R, 48)}<div><b>${esc(R.name)}</b><small>${esc(R.leader.name)} · ${esc(R.leader.title)}</small></div>`;
+    return;
+  }
   const P = CR.party, L = CR.leader;
   document.documentElement.style.setProperty("--party", P.color);
   $("#cr-flag").innerHTML = renderFlag(P.flag, [P.color, P.c2, P.c3], { wave: true });
@@ -120,12 +133,15 @@ function renderPreview() {
 }
 
 function renderCreator() {
-  $("#cr-steps").innerHTML = CR_STEPS.map(([k, n], i) => `<button data-step="${i}" class="${i === CR.step ? "on" : ""}">${n}</button>`).join("");
-  $("#cr-next").innerHTML = CR.step === CR_STEPS.length - 1 ? `Partiyi kur ${icon("arrowR", 20)}` : `İleri ${icon("arrowR", 20)}`;
+  const steps = crSteps();
+  CR.step = Math.min(CR.step, steps.length - 1);
+  const ttl = $("#cr-title"); if (ttl) ttl.textContent = CR.step === 0 ? "Yeni oyun" : CR.mode === "real" ? "Partini seç" : "Partini kur";
+  $("#cr-steps").innerHTML = steps.map(([k, n], i) => `<button data-step="${i}" class="${i === CR.step ? "on" : ""}">${n}</button>`).join("");
+  $("#cr-next").innerHTML = CR.step === steps.length - 1 ? `${CR.mode === "real" ? "Göreve başla" : "Partiyi kur"} ${icon("arrowR", 20)}` : `İleri ${icon("arrowR", 20)}`;
   $("#cr-back").textContent = CR.step === 0 ? "Ana menü" : "Geri";
   const b = $("#cr-body");
-  b.innerHTML = [crKimlik, crGorunum, crParti, crBayrak, crIdeoloji, crBasla][CR.step]();
-  if (CR.step === 4) updateIdeoInfo();
+  b.innerHTML = steps[CR.step][2]();
+  if (steps[CR.step][0] === "ideoloji") updateIdeoInfo();
   renderPreview();
 }
 
@@ -204,7 +220,7 @@ function updateIdeoInfo() {
   const P = CR.party;
   const me = { ideo: P.ideo };
   const dist = (q) => Math.hypot(q.ideo[0] - P.ideo[0], q.ideo[1] - P.ideo[1], q.ideo[2] - P.ideo[2]);
-  const near = AI_PARTIES.slice().sort((a, b) => dist(a) - dist(b))[0];
+  const near = REAL_PARTIES.slice().sort((a, b) => dist(a) - dist(b))[0];
   const regAff = REGIONS.map((r, ri) => {
     const ids = PLATES.filter((id) => PROVS[id].reg === ri);
     const v = ids.reduce((t, id) => t + affinity(me, PROVS[id]) * PROVS[id].pop, 0) / ids.reduce((t, id) => t + PROVS[id].pop, 0);
@@ -217,7 +233,7 @@ function updateIdeoInfo() {
     const X = (v) => 50 + v * 42, Y = (v) => 50 + v * 42;
     c.innerHTML = `<svg class="compass" viewBox="-6 -9 112 126" role="img" aria-label="Siyasi pusula"><rect x="4" y="4" width="92" height="92" rx="8" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.15)"/><path d="M50,6 L50,94 M6,50 L94,50" stroke="rgba(255,255,255,.18)"/>
     <text x="50" y="0" text-anchor="middle" font-size="5.5" fill="#a7b8c3">Özgürlükçü</text><text x="50" y="104" text-anchor="middle" font-size="5.5" fill="#a7b8c3">Muhafazakâr</text><text x="4" y="113" font-size="5.5" fill="#a7b8c3">◀ Devletçi</text><text x="96" y="113" text-anchor="end" font-size="5.5" fill="#a7b8c3">Piyasa ▶</text>
-    ${AI_PARTIES.map((a) => `<circle cx="${X(a.ideo[0])}" cy="${Y(a.ideo[1])}" r="3.6" fill="${a.color}" stroke="#0b1a24" stroke-width=".8"/><text x="${X(a.ideo[0])}" y="${Y(a.ideo[1]) - 5}" text-anchor="middle" font-size="5" fill="#dfe8ec">${a.short}</text>`).join("")}
+    ${REAL_PARTIES.map((a) => `<circle cx="${X(a.ideo[0])}" cy="${Y(a.ideo[1])}" r="3.6" fill="${a.color}" stroke="#0b1a24" stroke-width=".8"/><text x="${X(a.ideo[0])}" y="${Y(a.ideo[1]) - 5}" text-anchor="middle" font-size="5" fill="#dfe8ec">${a.short}</text>`).join("")}
     <circle cx="${X(P.ideo[0])}" cy="${Y(P.ideo[1])}" r="5.5" fill="${P.color}" stroke="#fff" stroke-width="1.6"/></svg>`;
   }
 }
@@ -242,8 +258,80 @@ function crBasla() {
   </div>
   <div class="field" style="margin-top:18px"><span class="lab">Zorluk</span>${chipRow("diff", Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name]), CR.difficulty)}</div>
   <div class="field"><span class="lab">Öğretici</span>${chipRow("tut", [["on", "İlk aylarda yol göster"], ["off", "Kapalı"]], CR.tutorial || "on")}</div>
-  <p class="muted" style="font-size:15px">Oyun Ocak 2027'de başlar. İlk genel seçim Haziran 2028, ilk yerel seçim Mart 2029.</p>
+  <p class="muted" style="font-size:15px">Oyun Ocak 2027'de, Aralık 2026'daki gerçek siyasi tabloyla başlar. Genel seçim ve cumhurbaşkanlığı seçimi Mayıs 2028, yerel seçim Mart 2029.</p>
   ${errs.length ? `<div class="lockline" style="color:var(--warn)">${icon("info", 16)}${errs.join(" ")}</div>` : ""}`;
+}
+
+/* ---------- Başlangıç seçimi ve gerçek partiler ---------- */
+function crMod() {
+  const logos = REAL_PARTIES.map((r) => `<span class="mc-logo">${renderLogo(r, 30)}</span>`).join("");
+  return `
+  <div class="mode-cards">
+    <button class="mode-card ${CR.mode === "real" ? "on" : ""}" data-k="mode" data-v="real"><span class="mc-art">${logos}</span><b>Gerçek bir partinin başına geç</b><small>${REAL_AS_OF} tablosuyla başla: Meclis sandalyeleri, anketler, belediyeler, üye sayıları ve Hazine yardımı gerçek verilere dayanır.</small></button>
+    <button class="mode-card ${CR.mode === "new" ? "on" : ""}" data-k="mode" data-v="new"><span class="mc-art">${renderFlag(CR.party.flag, [CR.party.color, CR.party.c2, CR.party.c3], { round: 4 })}</span><b>Kendi partini kur</b><small>Liderini ve partini tasarla. Sıfırdan teşkilat kur, 41 ilde örgütlen ve %7 barajını aş.</small></button>
+  </div>
+  <p class="muted cr-note">Gerçek siyasetçiler oyunda temsilî çizimlerle yer alır. Başlangıçtan sonraki olaylar, açıklamalar ve sonuçlar kurgudur; gerçek kişilerin görüşlerini yansıtmaz.</p>`;
+}
+const crMayors = (k) => Object.values(MAY_NOW).filter((v) => v === k).length;
+function crHazine(k) {
+  const pass = Object.values(REAL_2023).filter((v) => v >= 0.07).reduce((a, b) => a + b, 0);
+  const v = REAL_2023[k] || 0;
+  return v >= 0.03 ? (v / pass) * HAZINE_POOL_2027 : 0;
+}
+function crRealHint(r) {
+  if (r.id === "akp") return "İktidar · Erdoğan iki dönemini doldurdu";
+  if (r.poll >= 0.15) return "Ana muhalefet adayı";
+  if (r.poll >= 0.07) return "Baraj sınırında";
+  return "Zor · barajın altında";
+}
+function crGercek() {
+  const R = realDef(CR.real);
+  const card = (r) => `<button class="rp-card ${CR.real === r.id ? "on" : ""}" data-k="real" data-v="${r.id}" style="--pc:${r.color}">
+    <span class="rp-top">${renderLogo(r, 36)}<span><b>${esc(r.short)}</b><small>${esc(r.leader.name)}</small></span></span>
+    <span class="rp-kv"><span><em>Anket</em>${fmtPct(r.poll)}</span><span><em>Vekil</em>${r.seats}</span><span><em>Belediye</em>${crMayors(r.mayKey)}</span></span>
+    <small class="rp-hint">${crRealHint(r)}</small></button>`;
+  const hz = crHazine(R.id);
+  return `
+  <div class="rp-grid">${REAL_PARTIES.map(card).join("")}</div>
+  <div class="rp-detail" style="--pc:${R.color}">
+    <div class="rp-dh"><b>${esc(R.name)}</b><small>${esc(R.leader.title)}: ${esc(R.leader.name)}${R.leader.co ? ` ve ${esc(R.leader.co)}` : ""}</small></div>
+    <p>${esc(R.blurb)}</p>
+    <div class="kv k3 rp-dkv"><div><div class="k">Kayıtlı üye</div><div class="v sm">${fmtInt(R.members)}</div></div><div><div class="k">Hazine yardımı (2027)</div><div class="v sm">${hz ? fmtMoney(hz) : "Yok"}</div></div><div><div class="k">Kasadaki birikim</div><div class="v sm">${fmtMoney(R.reserve)}</div></div></div>
+    ${hz ? "" : `<p class="muted rp-warn">${R.id === "yeni" ? "Son genel seçime girmediği için Hazine yardımı alamaz; bağış ve aidatla yaşar." : "Son genel seçimde %3'e ulaşamadığı için Hazine yardımı alamaz."}</p>`}
+  </div>`;
+}
+function crBaslaReal() {
+  const R = realDef(CR.real);
+  return `
+  <div class="summary">
+    <div class="line"><span>Parti</span><b>${esc(R.name)}</b></div>
+    <div class="line"><span>${esc(R.leader.title)}</span><b>${esc(R.leader.name)}${R.leader.co ? ` · ${esc(R.leader.co)}` : ""}</b></div>
+    <div class="line"><span>Meclis</span><b>${R.seats} milletvekili / 600</b></div>
+    <div class="line"><span>Anket ortalaması</span><b>${fmtPct(R.poll)}</b></div>
+    <div class="line"><span>Belediyeler</span><b>${crMayors(R.mayKey)} il</b></div>
+    <div class="line"><span>Program</span><b>${R.issues.map((k) => ISSUES[k]).join(", ")}</b></div>
+  </div>
+  <div class="field" style="margin-top:18px"><span class="lab">Zorluk <span class="hint">· rakiplerin ne kadar sert oynadığı</span></span>${chipRow("diff", Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name]), CR.difficulty)}</div>
+  <div class="field"><span class="lab">Öğretici</span>${chipRow("tut", [["on", "İlk aylarda yol göster"], ["off", "Kapalı"]], CR.tutorial || "on")}</div>
+  <p class="muted" style="font-size:15px">Oyun Ocak 2027'de başlar. Cumhurbaşkanlığı ve milletvekili seçimi Mayıs 2028, yerel seçim Mart 2029. Meclis 360 oyla erken seçim kararı alabilir.</p>`;
+}
+function startRealGame() {
+  newGame({ real: CR.real, difficulty: CR.difficulty, tutorial: CR.tutorial !== "off" });
+  saveGame();
+  SFX.fanfare();
+  startGameUI();
+  const P = PL(), G = party(S.president), ns = nationalShares();
+  const goal = S.president === "p"
+    ? `Cumhurbaşkanı ${esc(S.presLeader)} iki dönemini doldurdu. Olağan seçimde yeniden aday olamaz: ya Meclis'ten 360 oyla erken seçim kararı çıkarırsın ya da seçim yaklaşırken partiden bir aday belirlersin. Ekonomi ve enflasyon da senin sorumluluğunda.`
+    : ns.p >= 0.15
+    ? `Hedefin iktidar: ${esc(ek(G.short, "i"))} Mayıs 2028'de geçmek. Seçmen gruplarına tutumlarını belirle, ittifak kur ve cumhurbaşkanlığı ikinci turuna kal.`
+    : `Hedefin %7 barajını aşmak: tek başına ya da bir ittifakla. Güçlü olduğun illere yatırım yap, seçmen gruplarına tutumlarını belirle.`;
+  setTimeout(() => openModal(`<div class="modal-hero"><div class="mi">${renderLogo(P, 56)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · ${esc(P.leader.title || "Genel Başkan")}</small><h2>${esc(P.leader.name)}</h2></div></div>
+  <div class="modal-body"><p>${esc(P.name)} Meclis'te <b>${S.parliament.p || 0}</b> milletvekiliyle, anketlerde <b>${fmtPct(ns.p)}</b> ile. Kasada ${fmtMoney(S.money)} var${hazineYearly("p", 2028) ? `; seçim yılı olan 2028'de Hazine yardımı üç katına çıkacak` : ""}.</p><p>${goal}</p></div>
+  <div class="modal-foot"><button class="btn" data-help>Nasıl oynanır?</button><button class="btn primary" data-close>Başla</button></div>`, (root) => {
+    root.querySelector("[data-close]").addEventListener("click", closeModal);
+    root.querySelector("[data-help]").addEventListener("click", () => { closeModal(); openHelp(); });
+  }), 350);
 }
 
 function startNewGame() {
@@ -261,7 +349,7 @@ function startNewGame() {
   SFX.fanfare();
   startGameUI();
   setTimeout(() => openModal(`<div class="modal-hero"><div class="mi">${renderLogo(PL(), 56)}</div><div><small>${fmtDate(S.date.y, S.date.m)}</small><h2>${esc(PL().name)} kuruldu</h2></div></div>
-  <div class="modal-body"><p>Genel merkezin ${PROVS[PL().hq].name}. Anketlerde ${fmtPct(nationalShares().p)} ile başlıyorsun. İktidarda ${esc(party("yp").name)} var.</p><p>İlk hedefin: <b>41 ilde teşkilat</b> kurarak genel seçime girme hakkı kazanmak. Haritadan bir il seç ve başla.</p></div>
+  <div class="modal-body"><p>Genel merkezin ${PROVS[PL().hq].name}. Anketlerde ${fmtPct(nationalShares().p)} ile başlıyorsun. İktidarda ${esc(party(S.president).name)} var.</p><p>İlk hedefin: <b>41 ilde teşkilat</b> kurarak genel seçime girme hakkı kazanmak. Seçimde %7 barajını tek başına ya da bir ittifakla aşman gerekir. Haritadan bir il seç ve başla.</p></div>
   <div class="modal-foot"><button class="btn" data-help>Nasıl oynanır?</button><button class="btn primary" data-close>Başla</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
     root.querySelector("[data-help]").addEventListener("click", () => { closeModal(); openHelp(); });

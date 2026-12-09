@@ -17,7 +17,7 @@ const MUN_DOCS = [
 ];
 const NOM_MONTHS = 8, DIR_MONTHS = 6;
 const mayorType = (M) => MAYOR_TYPES[M.type] || MAYOR_TYPES.sadik;
-const munIncome = (id) => 0.25 + (PROVS[id].pop / 1000) * 1.0;
+const munIncome = (id) => TLB(0.25 + (PROVS[id].pop / 1000) * 1.0);
 /* başkanın yönetim etkisi ve belediyenin bu ayki geliri */
 const munEff = (M) => (M ? 0.9 + M.st.yon * 0.02 + (M.type === "isinsani" ? 0.05 : 0) : 1);
 const munMonthly = (id) => munIncome(id) * munPol(S.prov[id]).bud * munEff(S.prov[id].may);
@@ -615,7 +615,7 @@ EVENTS.push(
     id: "ihale_skandali", w: 0.6, cond: () => mayEligible((ps, M) => M.st.dur <= 4 && S.turn - M.t0 >= 4).length > 0,
     make: () => { const id = mayEligible((ps, M) => M.st.dur <= 4 && S.turn - M.t0 >= 4).sort((a, b) => S.prov[a].may.st.dur - S.prov[b].may.st.dur)[0]; return id ? { id, uid: S.prov[id].may.uid, k: pick(S, IHALE) } : null; },
     view: (d) => { const M = S.prov[d.id].may || { name: "başkan" }; return { icon: "office", title: `${locSuffix(PROVS[d.id].name)} ihale skandalı`, text: `${PROVS[d.id].name} Belediyesi'nin ${d.k} ihalesini Başkan ${ek(M.name, "in")} yakın akrabasının şirketi aldı. Muhalefet belgeleri belediye meclisine taşıdı, savcılık inceleme başlattı.`,
-      choices: [{ t: "Başkanı istifaya zorla", sub: "Marka +, ilde kısa süreli tepki" }, { t: "Müfettiş gönder", sub: `-${fmtMoney(0.5)}, gerçek ortaya çıkar` }, { t: "Başkanının arkasında dur", sub: "Sadakat +, riskli" }] }; },
+      choices: [{ t: "Başkanı istifaya zorla", sub: "Marka +, ilde kısa süreli tepki" }, { t: "Müfettiş gönder", sub: `-${fmtTL(0.5)}, gerçek ortaya çıkar` }, { t: "Başkanının arkasında dur", sub: "Sadakat +, riskli" }] }; },
     apply: (d, i) => {
       if (!mayOk(d)) return "Gündem değişti.";
       const ps = S.prov[d.id], M = ps.may; M.evT = S.turn;
@@ -638,7 +638,7 @@ EVENTS.push(
     apply: (d, i) => {
       if (!mayOk(d)) return "Gündem değişti.";
       const ps = S.prov[d.id], M = ps.may; M.evT = S.turn;
-      if (i === 0) { if (!evPay(d.c)) i = 2; else { ps.bud += d.c * 0.6; M.st.sad = Math.min(10, M.st.sad + 3); return `${M.name} geri adım attı: "Partimle yola devam."`; } }
+      if (i === 0) { if (!evPay(d.c)) i = 2; else { ps.bud += TL(d.c) * 0.6; M.st.sad = Math.min(10, M.st.sad + 3); return `${M.name} geri adım attı: "Partimle yola devam."`; } }
       if (i === 1) { M.st.sad = Math.min(10, M.st.sad + 2); M.promise = S.turn; S.dissent = clamp(S.dissent + 2, 0, 100); return "Başkan ikna oldu. Bir yıl içinde ona görev vermezsen küsecek (başkan kartından terfi ettirebilirsin)."; }
       if (chance(0.55 + (4 - M.st.sad) * 0.08)) { const to = mayorDefect(d.id, d.to); return `${M.name} belediyeyle birlikte ${ek(party(to).short, "a")} geçti.`; }
       M.st.sad = Math.max(1, M.st.sad - 1); return `${M.name} blöf yapmış; görevine devam ediyor ama küskün.`;

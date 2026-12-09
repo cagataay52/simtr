@@ -62,6 +62,9 @@ function sumItems(D) {
     else if (D.ad.spend) it.push({ ic: "megaphone", c: "#ff5fa2", t: `Tanıtım ekibi ${fmtMoney(D.ad.spend)} harcadı`, s: `Tahmini erişim ${Math.round(D.ad.reach)} milyon${D.ad.targets.length ? ` · ${D.ad.targets.length} ilde pano` : ""}` });
   }
   if (D.bill) it.push({ ic: "scale", c: D.bill.t.pass ? "#3ddc97" : "#e5484d", t: `Meclis: ${D.bill.law.name} ${D.bill.t.pass ? "kabul edildi" : "reddedildi"}`, s: `${D.bill.t.evet} evet · ${D.bill.t.hayir} hayır` });
+  // rakiplerin bu ayki büyük hamleleri: ittifak, transfer, vaat paketi ve sana yönelik kampanya
+  const rm = (S.rmoves || []).filter((x) => x.t === S.turn - 1 && (x.foe === "p" || ["hand", "users", "office", "coin"].includes(x.ic))).slice(0, 2);
+  for (const x of rm) { const R = party(x.p); if (R) it.push({ ic: x.ic, c: R.color, bad: x.foe === "p", t: x.txt, s: x.foe === "p" ? "Rakip sana yükleniyor" : "Rakip hamlesi" }); }
   for (const a of D.ach) it.push({ ic: "trophy", c: "#ffc857", t: `Başarım: ${a}`, s: "Kariyer özetine eklendi" });
   return it;
 }

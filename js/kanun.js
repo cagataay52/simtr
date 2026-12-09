@@ -85,7 +85,7 @@ function lawImpacts(law, draft) {
   if (Math.abs(du) > 0.001) out.push({ ic: "users", t: "İşsizlik", up: du > 0, good: du < 0, n: _lvl(du, 0.009, 0.014) });
   if (law.appr > 0) out.push({ ic: "star", t: "Halk desteği", up: true, good: true, n: _lvl(law.appr * m, 0.02, 0.03) });
   if (law.appr < 0) out.push({ ic: "star", t: "Halk desteği", up: false, good: false, n: 1 });
-  if (law.stateBud) out.push({ ic: "crown", t: `Bütçeye ${fmtMoney(law.stateBud)}`, up: true, good: true, n: 0 });
+  if (law.stateBud) out.push({ ic: "crown", t: `Bütçeye ${fmtMoney(TLD(law.stateBud))}`, up: true, good: true, n: 0 });
   return out;
 }
 function impactBadges(law, draft, compact) {
@@ -188,7 +188,7 @@ function stanceOf(pid, law, draft, v) {
 const moodOfVote = (v) => (v === "evet" ? "mutlu" : v === "hayir" ? "kizgin" : "dusunceli");
 
 /* ---------- Pazarlık masası ---------- */
-const dealCost = (pid) => +(1 + seatsOf(pid) * 0.02).toFixed(1);
+const dealCost = (pid) => TL(1 + seatsOf(pid) * 0.02);
 const DEALS = [
   { id: "gorus", ic: "users", name: "Yüz yüze görüşme", sub: () => "Liderle baş başa ikna", add: () => 0 },
   { id: "yatirim", ic: "crane", name: "İllerine yatırım sözü", sub: (pid) => `${fmtMoney(dealCost(pid))} · kabul ederlerse ödenir`, add: () => 0.18 },
@@ -243,7 +243,7 @@ function openBillStudio(lawId) {
   const html = () => {
     const t = tal();
     return `<div class="bs-top" style="--ic:${ISSUE_COL[law.issue]}"><div class="bs-art">${lawArtSVG(law)}</div><div class="bs-head"><small>Kanun teklifi · ${esc(P.short)}</small><h2>${esc(law.name)}</h2><div class="bs-fx" id="bsFx">${impactBadges(law, st)}</div></div></div>
-    <div class="modal-body bs-body"><div class="bs-grid">
+    <div class="modal-body bs-body"><div class="bs-seg seg" role="tablist"><button class="${st.view === "doc" ? "" : "on"}" data-bsv="hall">${icon("users", 15)} Meclis ve pazarlık</button><button class="${st.view === "doc" ? "on" : ""}" data-bsv="doc">${icon("pen", 15)} Teklif metni</button></div><div class="bs-grid" data-v="${st.view || "hall"}">
       <section class="bs-hall"><div class="bs-hemi" id="bsHemi">${hemiVoteSVG(t, { pick: true, sel: st.sel })}</div><div id="bsTally">${tallyBar(t)}</div>
         <div class="bp-chips" id="bsChips">${chipsHTML(t)}</div><div id="bsParty">${partyHTML(t)}</div><p class="bill-msg ${st.msg ? "" : "hidden"}" id="bsMsg">${st.msg}</p></section>
       <section class="bs-doc" id="bsDoc">${docHTML()}</section>
@@ -265,6 +265,7 @@ function openBillStudio(lawId) {
   const bind = (r) => {
     root = r; r.classList.add("wide", "bs-modal");
     r.addEventListener("click", (e) => {
+      const bv = e.target.closest("[data-bsv]"); if (bv) { st.view = bv.dataset.bsv; SFX.click(); r.querySelectorAll("[data-bsv]").forEach((x) => x.classList.toggle("on", x === bv)); r.querySelector(".bs-grid").dataset.v = st.view; r.scrollTop = 0; return; }
       const hp = e.target.closest("[data-hp]"); if (hp) { select(hp.dataset.hp); return; }
       const kb = e.target.closest("[data-k]"); if (kb && r.contains(kb) && kb.closest(".dseg")) { st.k = +kb.dataset.k; SFX.click(); refresh(true); return; }
       const fb = e.target.closest("[data-f]"); if (fb && fb.closest(".dseg")) { st.f = fb.dataset.f; SFX.click(); refresh(true); return; }

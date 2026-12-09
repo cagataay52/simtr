@@ -113,7 +113,7 @@ function cartoonHTML() {
       s += ctFigure(R, 64, 150, { d: 48, mood: "kizgin", arms: "front" }) + `<path d="M84 92 l40 -16 v38 z" fill="${R.color}" stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"/>` + [0, 1, 2].map((k) => `<path d="M${132 + k * 9} ${82 - k * 3} q8 13 0 26" stroke="${INK}" stroke-width="1.3" fill="none"/>`).join("");
       s += ctFigure(P, 252, 176, { d: 50, mood: "saskin", arms: "ears" });
       s += ctBalloon(150, 14, 92, "BEN! BEN!\nYİNE BEN!", 112, 74);
-      cap = `${R.short} lideri ${R.leader.name} meydanlarda sesini yükseltiyor.`;
+      cap = `${R.short} meydanlarda sesini yükseltiyor.`;
       break;
     }
     default: {
@@ -133,9 +133,9 @@ function cartoonHTML() {
    Gönderiler her ay aynı tohumdan üretilir; sayfayı yenilemek akışı değiştirmez. */
 const SM_CIT = [["Hasan Amca", "emekli_hasan", "#8d6e63"], ["Zeynep", "ogrenci.zeynep", "#7e57c2"], ["Murat Usta", "esnaf_murat", "#ef6c00"], ["Ayşe", "uc_cocuk_annesi", "#d81b60"],
   ["Kemal", "ciftci_kemal", "#558b2f"], ["Elif", "muh.elif", "#00838f"], ["Ali Reis", "taksici_ali", "#f9a825"], ["Derya", "hemsire.derya", "#3949ab"], ["Kerem", "genc_kalem", "#6d4c41"], ["Selin", "selin_ogretmen", "#c2185b"]];
-const SM_POS = ["{P} mitingine gittim, meydan hıncahınç doluydu. Bu sefer bir şeyler değişecek gibi.", "{L} Bey'in dünkü konuşmasını dinledim. İlk defa biri bizim dilimizden konuşuyor.",
+const SM_POS = ["{P} mitingine gittim, meydan hıncahınç doluydu. Bu sefer bir şeyler değişecek gibi.", "{P} liderinin dünkü konuşmasını dinledim. İlk defa biri bizim dilimizden konuşuyor.",
   "Mahallede {P} standı kurulmuş, çay ikram ettiler, derdimizi dinlediler. Hoşuma gitti.", "Anketlerde {P} yükseliyor diyorlar. Bakalım sandığa nasıl yansıyacak."];
-const SM_NEG = ["{P} seçimden seçime hatırlıyor bizi. Vaatler güzel de icraat nerede?", "{L} yine televizyonda. Biz pazarda fiyatlarla boğuşurken onlar stüdyoda.",
+const SM_NEG = ["{P} seçimden seçime hatırlıyor bizi. Vaatler güzel de icraat nerede?", "{P} lideri yine televizyonda. Biz pazarda fiyatlarla boğuşurken onlar stüdyoda.",
   "{P} teşkilatına üç kez ulaşmaya çalıştım, dönen olmadı.", "Anketlerde düşüş var. {P} rotayı değiştirmezse zor."];
 const SM_ECO_BAD = ["Pazara çıktım, bir file domates için cüzdanı boşalttım. Enflasyon %{I} diyorlar, mutfakta iki katı.", "Maaş günü sevinci bir hafta sürmüyor artık. Kira, fatura, okul… #Enflasyon"];
 const SM_ECO_OK = ["Fiyatlar bu ay biraz durdu gibi. Umarım kalıcı olur.", "Esnaf olarak bu ay biraz nefes aldık, sipariş arttı. Devamını dileriz."];
@@ -158,6 +158,9 @@ function socialFeed() {
   const R = rivals[0], c = typeof crisisNow === "function" ? crisisNow() : null, sd = typeof specialDay === "function" ? specialDay(S.date.y, S.date.m) : null;
   const L = P.leader.name.split(" ")[0], fill = (t) => t.replace(/\{P\}/g, P.short).replace(/\{L\}/g, L).replace(/\{I\}/g, nfTR0.format(S.eco.inf));
   const leaderAva = (X, mood) => renderAvatar(leaderLook(X), { crop: "head", w: 40, h: 40, bg: X.color, mood, img: true });
+  // gerçek siyasetçilerin kişisel hesabı taklit edilmez: parti basın birimi konuşur
+  const acct = (X, mood) => X.leader.real ? { name: `${X.short} Basın Birimi`, handle: `${smHandle(X.short)}_basin`, ava: `<i style="background:${X.color}">${renderLogo(X, 30)}</i>`, ok: false }
+    : { name: X.leader.name, handle: smHandle(X.leader.name), ava: leaderAva(X, mood), ok: true };
   const cit = () => { const [n, h, col] = pick(SM_CIT); return { name: n, handle: h, ava: `<i style="background:${col}">${n.charAt(0)}</i>` }; };
   const hrs = () => `${1 + Math.floor(rnd() * 11)} sa`;
   const posts = [];
@@ -166,7 +169,7 @@ function socialFeed() {
   if (c && c.prov) lt = `${PROVS[c.prov].name} için tüm teşkilatımız sahada. Yardım tırlarımız yola çıktı. Geçmiş olsun ${PROVS[c.prov].name}.`;
   else if (sd) lt = sd.id === "bayram" ? `${sd.name}nız mübarek olsun. Sofralarınız bereketli, gönülleriniz bir olsun.` : sd.id === "yilbasi" ? "Yeni yılın ülkemize huzur, bereket ve adalet getirmesini diliyorum. Mutlu yıllar!" : `${sd.name} kutlu olsun!`;
   else if (dp >= 0.25) lt = `Her geçen ay daha güçlüyüz. Bize inanan herkese teşekkürler! #${smSlug(P.short)}`;
-  posts.push({ name: P.leader.name, handle: smHandle(P.leader.name), ava: leaderAva(P, dp >= 0 ? "mutlu" : "dusunceli"), ok: true, col: P.color, txt: lt, t: hrs(), lk: big(2400), sh: big(520), rp: big(380), mine: true });
+  posts.push({ ...acct(P, dp >= 0 ? "mutlu" : "dusunceli"), col: P.color, txt: lt, t: hrs(), lk: big(2400), sh: big(520), rp: big(380), mine: true });
   // 2) kulis muhabiri: son anket ve küçük çubuklar
   const top = Object.keys(ns).filter((k) => party(k)).sort((a, b) => ns[b] - ns[a]).slice(0, 4);
   if (!top.includes("p")) top[3] = "p";
@@ -179,7 +182,7 @@ function socialFeed() {
   if (R) {
     const rr = (S.rr || []).find((x) => x.p === R.id);
     const rt = rr ? `Bugün ${locSuffix(PROVS[rr.id].name)}${locSuffix(PROVS[rr.id].name).endsWith("e") ? "ydik" : "ydık"}. Meydanlar bizimle! #${smSlug(R.short)}` : (ns[R.id] || 0) > ns.p ? `${P.short} ne yaptı ki? Sadece konuşuyorlar. Biz iş yapıyoruz.` : `Anketlere bakıp heveslenenler sandıkta görecek. #${smSlug(R.short)}`;
-    posts.push({ name: R.leader.name, handle: smHandle(R.leader.name), ava: leaderAva(R, rr ? "mutlu" : "kizgin"), ok: true, col: R.color, txt: rt, t: hrs(), lk: big(1900), sh: big(420), rp: big(500) });
+    posts.push({ ...acct(R, rr ? "mutlu" : "kizgin"), col: R.color, txt: rt, t: hrs(), lk: big(1900), sh: big(420), rp: big(500) });
   }
   // 5) vatandaş: ekonomi ya da kriz
   const v2 = cit();
@@ -209,7 +212,7 @@ function socialHTML() {
   return `<div class="card sm-card"><h3>${icon("phone")} Sosyal medya</h3>
   <div class="phone"><div class="ph-scr">
     <div class="ph-bar"><b>${clock}</b><span class="ph-isl"></span><span class="ph-st"><i></i><i></i><i></i><i></i><em></em></span></div>
-    <div class="sm-app"><b class="sm-logo"><i></i>meydan</b><span class="on">Gündem</span><span>Takip</span></div>
+    <div class="sm-app"><b class="sm-logo"><i></i>meydan</b><span class="on">Gündem</span><span>Takip</span><em class="sm-sim">Simülasyon</em></div>
     <div class="sm-trend"><small>Türkiye gündemi</small>${F.trend.map(([t, n], i) => `<div><em>${i + 1}</em><b>${esc(t)}</b><small>${smK(n)} gönderi</small></div>`).join("")}</div>
     <div class="sm-mood"><small>${esc(P.short)} hakkında konuşulanlar</small><div class="sm-bar"><i style="width:${(F.pos * 100).toFixed(0)}%"></i></div><div class="sm-lg"><span class="up">Olumlu %${Math.round(F.pos * 100)}</span><span class="down">Olumsuz %${100 - Math.round(F.pos * 100)}</span></div></div>
     ${F.posts.map(post).join("")}

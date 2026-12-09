@@ -91,10 +91,10 @@ function studioComment(rev, fresh, res, kind) {
   const nat = partialNat(res, rev), ks = Object.keys(nat).sort((a, b) => nat[b] - nat[a]);
   const L = party(ks[0]), L2 = party(ks[1]), me = nat.p || 0;
   const pct = (x) => "%" + nfTR1.format(x * 100);
-  if (n >= 18 && n < 40) once("q1", kind === "cb" ? `Cumhurbaşkanlığında ${L.leader.name} ${pct(nat[ks[0]])} ile önde; ${L2.leader.name} ${pct(nat[ks[1]])} ile takipte.` : kind === "yerel" ? `${L.short} şu ana kadar açılan illerin çoğunda önde.` : `${L.short} ${pct(nat[ks[0]])} ile önde gidiyor.`);
+  if (n >= 18 && n < 40) once("q1", kind === "cb" ? `Cumhurbaşkanlığında ${candName(ks[0])} ${pct(nat[ks[0]])} ile önde; ${candName(ks[1])} ${pct(nat[ks[1]])} ile takipte.` : kind === "yerel" ? `${L.short} şu ana kadar açılan illerin çoğunda önde.` : `${L.short} ${pct(nat[ks[0]])} ile önde gidiyor.`);
   else if (n >= 40 && n < 62) {
     if (kind === "yerel") { const c = rev.filter((id) => winnerOf(res[id]) === "p").length; once("q2", c ? `${P.short} şu ana kadar ${c} ilde önde. ${P.leader.name} genel merkezde sonuçları izliyor.` : `${P.short} için zor bir gece: henüz önde olduğu il yok.`); }
-    else if (ks[0] === "p") once("q2", `Sürpriz! ${P.leader.name} şu an ${pct(me)} ile önde. Genel merkezde bayram havası var.`);
+    else if (ks[0] === "p") once("q2", kind === "cb" ? `${candName("p")} şu an ${pct(me)} ile önde. ${P.short} genel merkezinde bayram havası var.` : `${P.short} şu an ${pct(me)} ile önde. Genel merkezde bayram havası var.`);
     else once("q2", me > 0 ? `${P.leader.name} genel merkezde sonuçları izliyor. ${P.short} için şu an ${pct(me)}.` : `${L.short} ile ${L2.short} arasındaki fark açılıyor.`);
   } else if (n >= 62) once("q3", `Sandıkların büyük kısmı açıldı. ${L.short} önde, tablo netleşiyor.`);
 }
@@ -114,7 +114,7 @@ function partialNat(provVotes, revealed) {
 function candCards(ids, nat, winner) {
   return ids.slice().sort((a, b) => (nat[b] || 0) - (nat[a] || 0)).map((k) => {
     const P = party(k);
-    return `<div class="cand ${k === winner ? "win" : ""}"><div class="ava">${renderAvatar(leaderLook(P), { bg: P.color, w: 64, h: 72, mood: winner ? (k === winner ? "mutlu" : k === "p" ? "uzgun" : null) : null })}</div><div><div class="cn">${esc(P.leader.name)}</div><div class="cp">${esc(P.name)}</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cv">${fmtPct(nat[k] || 0)}</span></div><div class="cb"><i style="width:${((nat[k] || 0) * 100).toFixed(1)}%;background:${P.color}"></i></div></div></div>`;
+    return `<div class="cand ${k === winner ? "win" : ""}"><div class="ava">${renderAvatar(candLook(k), { bg: P.color, w: 64, h: 72, mood: winner ? (k === winner ? "mutlu" : k === "p" ? "uzgun" : null) : null })}</div><div><div class="cn">${esc(candName(k))}</div><div class="cp">${esc(P.name)}${blocOf(k) && !blocOf(k).mine ? " · " + esc(blocOf(k).name) : blocOf(k) && blocOf(k).mine && blocOf(k).lead === k ? " · " + esc(blocOf(k).name) : ""}</div><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="cv">${fmtPct(nat[k] || 0)}</span></div><div class="cb"><i style="width:${((nat[k] || 0) * 100).toFixed(1)}%;background:${P.color}"></i></div></div></div>`;
   }).join("");
 }
 
@@ -130,7 +130,7 @@ function runGeneralNight() {
   let p2 = null;
   const playerIn = cands.includes("p");
   const notes = [];
-  if (!playerIn) notes.push(`${esc(PL().short)} cumhurbaşkanlığı adayı çıkaramadı (100.000 üye veya imza gerekir).`);
+  if (!playerIn) notes.push(allianceSupporter() === "p" ? `${esc(PL().short)}, ittifakın ortak adayı ${esc(candName(allianceLead()))}'i destekliyor.` : `${esc(PL().short)} cumhurbaşkanlığı adayı çıkaramadı (Meclis grubu, %5 oy ya da 100.000 imza gerekir).`);
   if (!ids.includes("p")) notes.push(`${esc(PL().short)} milletvekili seçimine giremedi (41 il şartı).`);
 
   const showRound = (res, round, list, done) => {
@@ -146,14 +146,14 @@ function runGeneralNight() {
   const finishPres = () => {
     const final = p2 || p1;
     const w = winnerOf(final.nat), W = party(w);
-    banner(W, w === "p" ? "Cumhurbaşkanı oldun!" : `${W.leader.name} kazandı`, `${fmtPct(final.nat[w])} oyla ${p2 ? "ikinci turda" : "ilk turda"} seçildi.`, playerIn && w !== "p" ? { kind: "lose", P: PL(), W } : { kind: "win", P: W });
+    banner(W, w === "p" ? (candOf("p") ? `${candName("p")} Cumhurbaşkanı!` : "Cumhurbaşkanı oldun!") : `${candName(w)} kazandı`, `${fmtPct(final.nat[w])} oyla ${p2 ? "ikinci turda" : "ilk turda"} seçildi.`, playerIn && w !== "p" ? { kind: "lose", P: PL(), W } : { kind: "win", P: W });
     if (w === "p") { confetti([PL().color, PL().c2, "#ffffff"]); celebrate(); buzz([40, 60, 40, 60, 120]); } else { SFX.bad(); buzz(60); }
     elFoot(notes.join(" ") || "Şimdi Meclis sonuçlarına bakalım.", [{ id: "elNext", t: `Meclis sonuçları ${icon("arrowR", 18)}`, cls: "primary", on: showParliament }]);
   };
   const afterR1 = () => {
     if (!runoff) { finishPres(); return; }
     const a = party(top[0]), b = party(top[1]);
-    banner(null, "İkinci tura kalındı", `${a.leader.name} (${fmtPct(p1.nat[top[0]])}) ile ${b.leader.name} (${fmtPct(p1.nat[top[1]])}) iki hafta sonra yarışacak.`);
+    banner(null, "İkinci tura kalındı", `${candName(a.id)} (${fmtPct(p1.nat[top[0]])}) ile ${candName(b.id)} (${fmtPct(p1.nat[top[1]])}) iki hafta sonra yarışacak.`);
     elFoot(top.slice(0, 2).includes("p") ? "İkinci turdasın! Diğer partilerin seçmenleri ideolojik yakınlığa göre oy verecek." : notes.join(" "), [{ id: "elR2", t: `İkinci tur ${icon("arrowR", 18)}`, cls: "primary", on: () => { p2 = simulatePres(top.slice(0, 2)); showRound(p2, 2, top.slice(0, 2), finishPres); } }]);
   };
   const showParliament = () => {

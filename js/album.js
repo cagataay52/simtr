@@ -9,11 +9,12 @@ function addMemory(th, t, extra = {}) {
 }
 function albumItems() {
   const P = PL(), out = [];
-  const why = { istek: "genel başkanlığı devraldı", saglik: "görevi devraldı", kurultay: "kurultayda genel başkan seçildi" };
+  const why = { gercek: "ile yeni dönem başladı", istek: "genel başkanlığı devraldı", saglik: "görevi devraldı", kurultay: "kurultayda genel başkan seçildi" };
   (S.leaders || []).forEach((L, i) => out.push(i === 0 && L.why === "kurucu"
     ? { y: L.y, m: L.m, th: "parti", t: `${P.name} kuruldu`, ex: { pc: P.color, short: P.short } }
     : { y: L.y, m: L.m, th: "aday", t: `${L.name} ${why[L.why] || "genel başkan oldu"}` }));
   for (const h of S.history || []) {
+    if (h.real) continue; // oyun öncesi gerçek seçim sonuçları albüme girmez
     if (h.type === "genel") out.push({ y: h.y, m: h.m, th: "secim", t: h.win === "p" ? "Cumhurbaşkanlığı kazanıldı!" : `Genel seçim: ${fmtPct(h.nat.p || 0)}, ${h.seats.p || 0} vekil`, win: h.win === "p" });
     else out.push({ y: h.y, m: h.m, th: "belediye", t: `Yerel seçim: ${h.count.p || 0} belediye`, win: (h.count.p || 0) >= 10 });
   }
@@ -107,7 +108,7 @@ function albumCardHTML() {
 function galleryHTML() {
   if (typeof ensureParty === "function") ensureParty();
   const P = PL(), L = S.leaders || [], ym = (x) => x.y * 12 + x.m;
-  const why = { kurucu: "Kurucu", istek: "Devir teslim", saglik: "Sağlık nedeniyle devraldı", kurultay: "Kurultayla geldi" };
+  const why = { kurucu: "Kurucu", gercek: "Oyun başında görevde", istek: "Devir teslim", saglik: "Veda sonrası devraldı", kurultay: "Kurultayla geldi" };
   const sil = `<svg viewBox="0 0 84 98" aria-hidden="true"><circle cx="42" cy="38" r="17" fill="#3a3026"/><path d="M12 98 q0 -34 30 -34 q30 0 30 34z" fill="#3a3026"/><text x="42" y="44" text-anchor="middle" font-size="18" font-weight="800" fill="#6b5a44" font-family="Barlow Condensed">?</text></svg>`;
   const frames = L.map((x, i) => {
     const cur = i === L.length - 1, end = cur ? null : x.end || L[i + 1];
