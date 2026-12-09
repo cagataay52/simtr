@@ -1,16 +1,16 @@
 /* SANDIK — ilk aylar için öğretici (S.tut = { s: adım }) */
 
 const TUT_STEPS = [
-  { t: "Bir il seç", x: () => `Haritada bir ile dokun. Genel merkezin ${PROVS[PL().hq].name} iyi bir başlangıç; il arama kutusunu da kullanabilirsin.`, hl: () => "#map", on: "select" },
+  { t: "Bir il seç", x: () => PL().real ? "Haritada bir ile dokun. Partinin güçlü olduğu illeri korumak kadar kıl payı kaybettiğin illere gitmek de önemli; il arama kutusunu da kullanabilirsin." : `Haritada bir ile dokun. Genel merkezin ${PROVS[PL().hq].name} iyi bir başlangıç; il arama kutusunu da kullanabilirsin.`, hl: () => "#map", on: "select" },
   { t: "Miting yap", x: () => "Miting o ilde ve komşu illerde desteğini hızla artırır. Her eylem 1 eylem puanı harcar; ayda " + S.apMax + " puanın var.", hl: () => (UI.sel ? (UI.dtab === "kampanya" ? '[data-a="rally"]' : '[data-k="kampanya"]') : "#map"), on: "rally" },
-  { t: "Teşkilatını büyüt", x: () => "Teşkilat oyları kalıcı biçimde artırır. Genel seçime girmek için 41 ilde teşkilat gerekir. Bir il seç ve teşkilat aç ya da büyüt.", hl: () => (UI.sel ? (UI.dtab === "kampanya" ? '[data-a="office"]' : '[data-k="kampanya"]') : "#map"), on: "office" },
+  { t: "Teşkilatını büyüt", x: () => PL().real ? "Partinin 81 ilde teşkilatı var; zayıf olduğu illerde büyütmek oyları kalıcı biçimde artırır. Bir il seç ve teşkilatı büyüt." : "Teşkilat oyları kalıcı biçimde artırır. Genel seçime girmek için 41 ilde teşkilat gerekir. Bir il seç ve teşkilat aç ya da büyüt.", hl: () => (UI.sel ? (UI.dtab === "kampanya" ? '[data-a="office"]' : '[data-k="kampanya"]') : "#map"), on: "office" },
   { t: "Haritayı oku", x: () => "Harita modları farklı bilgiler gösterir. Desteğim modunda partinin nerede güçlü olduğunu görürsün.", hl: () => '[data-mode="destek"]', on: "mode:destek" },
   { t: "Ülke geneli", x: () => "Ülke sekmesinde TV münazarası, reklam filmi ve bağış gecesi gibi ulusal eylemler var.", hl: () => '[data-tab="ulke"]', on: "tab:ulke" },
   { t: "Ayı bitir", x: () => "Hamlelerin bitince ayı bitir. Rakipler de kampanya yapar, ekonomi değişir, gündem olayları çıkar.", hl: () => "#endTurn", on: "end" },
   { t: "Yatırım yap", x: () => "Parti projeleri kalıcı itibar kazandırır. Bir il seç, Yatırım sekmesine geç ve bir parti projesi başlat. Halkın önceliklerine uyan projeler daha etkilidir.", hl: () => (UI.sel && UI.tab === "il" ? UI.dtab !== "yatirim" ? '[data-k="yatirim"]' : '.tier-parti:not(.off)' : UI.tab === "il" ? "#map" : '[data-tab="il"]'), on: "proj" },
-  { t: "Anketleri izle", x: () => "Anket sekmesinde ulusal oy oranlarını ve Meclis dağılımını takip edersin.", hl: () => '[data-tab="anket"]', on: "tab:anket" },
-  { t: "Bir ay daha", x: () => "Gelirin her ay üye aidatı ve bağışlardan gelir. Parti sekmesinde hesabın ayrıntısı var. Şimdi ayı bitir.", hl: () => "#endTurn", on: "end" },
-  { t: "Artık hazırsın", x: () => "İl sekmesindeki seçim takviminden adaylık şartlarını izle. İlk genel seçim Haziran 2028'de. Bol şans, Genel Başkan!", done: true },
+  { t: "Anketleri izle", x: () => "Anket sekmesinde ulusal oy oranlarını, seçmen gruplarını ve rakiplerin hamlelerini izlersin. Tutumlarını da buradan belirlersin.", hl: () => '[data-tab="anket"]', on: "tab:anket" },
+  { t: "Bir ay daha", x: () => "Gelirin her ay üye aidatı ve bağışlardan, her ocak da Hazine yardımından gelir. Parti sekmesinde hesabın ayrıntısı var. Şimdi ayı bitir.", hl: () => "#endTurn", on: "end" },
+  { t: "Artık hazırsın", x: () => "İl sekmesindeki seçim takviminden adaylık şartlarını izle. Genel seçim Mayıs 2028'de; Meclis erken seçim kararı alırsa öne çekilir. Bol şans, Genel Başkan!", done: true },
 ];
 
 function tutActive() { return S && S.tut && S.tut.s < TUT_STEPS.length; }

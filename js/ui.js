@@ -285,8 +285,8 @@ function renderLegend() {
     h = `<div class="lg-t">Kazanılabilir iller</div><div class="ramp" style="background:linear-gradient(90deg,#f6e7c1,#ff9f1c,#d7263d)"></div><div class="ramp-l"><span>Uzak</span><span>Kıl payı + çok vekil</span></div><div class="lg-items" style="margin-top:5px"><span><i style="background:${mix(LAND, PL().color, 0.5)}"></i>Öndesin</span></div>${top.length ? `<div class="muted" style="margin-top:4px">Öncelik: ${top.map((id) => esc(PROVS[id].name)).join(", ")}</div>` : ""}`;
   } else if (UI.mode === "belediye") {
     const cnt = {};
-    for (const id of PLATES) cnt[S.prov[id].mayor] = (cnt[S.prov[id].mayor] || 0) + 1;
-    h = `<div class="lg-t">İl belediye başkanlıkları</div><div class="lg-items">${Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map((k) => `<span>${patSwatch(k, party(k).color)}${esc(party(k).short)} ${cnt[k]}</span>`).join("")}</div>${mayorCount() ? `<div class="muted" style="margin-top:5px"><span class="lg-al">!</span> Dikkat isteyen belediyelerimiz</div>` : ""}`;
+    for (const id of PLATES) { const k = S.prov[id].mayor && party(S.prov[id].mayor) ? S.prov[id].mayor : "_"; cnt[k] = (cnt[k] || 0) + 1; }
+    h = `<div class="lg-t">İl belediye başkanlıkları</div><div class="lg-items">${Object.keys(cnt).sort((a, b) => (a === "_") - (b === "_") || cnt[b] - cnt[a]).map((k) => k === "_" ? `<span><i style="background:#cfc8bb"></i>Diğer ${cnt[k]}</span>` : `<span>${patSwatch(k, party(k).color)}${esc(party(k).short)} ${cnt[k]}</span>`).join("")}</div>${mayorCount() ? `<div class="muted" style="margin-top:5px"><span class="lg-al">!</span> Dikkat isteyen belediyelerimiz</div>` : ""}`;
   } else if (UI.mode === "memnun") {
     h = `<div class="lg-t">Belediye memnuniyeti</div><div class="ramp" style="background:linear-gradient(90deg,${hapFill(25)},${hapFill(52)},${hapFill(80)})"></div><div class="ramp-l"><span>%25</span><span>%80+</span></div><div class="muted" style="margin-top:5px">Memnuniyeti düşük belediyeler seçimde el değiştirir.${mayorCount() ? ` <span class="lg-al">!</span> dikkat isteyen belediyelerimiz` : ""}</div>`;
   } else if (UI.mode === "teskilat") {
@@ -399,7 +399,8 @@ function calendarCard() {
   const items = [
     { d: S.nextPres, m: mp, t: "Cumhurbaşkanlığı ve milletvekili genel seçimi", reqs: [
       { ok: generalEligible(), t: `Meclis için 41 ilde teşkilat (${officeCount()}/41)` },
-      { ok: presEligible(), t: `Adaylık: 100.000 üye veya imza (${fmtInt(Math.max(S.members, S.sigs))})` },
+      { ok: presEligible(), t: presEligible() ? `Cumhurbaşkanı adayı gösterebilirsin${(S.parliament.p || 0) >= 20 ? " (Meclis grubu)" : (S.lastGeneral.p || 0) >= 0.05 ? " (son seçimde %5)" : " (100.000 imza)"}` : `Adaylık: 20 vekil, son seçimde %5 ya da 100.000 imza (${fmtInt(Math.max(S.sigs, S.members))})` },
+      { ok: nationalShares().p >= 0.07 || !!S.alliance, t: S.alliance ? `%7 barajı: ittifak toplamı sayılır (${esc(S.alliance.name || "İttifak")})` : `%7 barajı (anket: ${fmtPct(nationalShares().p)})` },
     ] },
     { d: S.nextLocal, m: ml, t: "Yerel seçimler (81 il belediyesi)", reqs: [{ ok: officeCount() > 0, t: `Teşkilatın olan illerde aday çıkarırsın (${officeCount()} il)` }, nomOpen() ? { ok: candCount() > 0, t: `Adaylar belirlendi: ${candCount()} il`, btn: `<button class="btn small ghost" data-a="candList">Aday listesi</button>` } : { ok: false, t: `Adaylar seçimden ${NOM_MONTHS} ay önce belirlenir` }] },
   ].sort((a, b) => a.m - b.m);
@@ -442,7 +443,7 @@ function dossierHTML(id) {
   const L = leaderOf(id);
   if (!DTABS.some(([k]) => k === UI.dtab)) UI.dtab = "kampanya";
   let h = `<div class="dossier-head">${renderCityScene(id)}<div class="dossier-title"><div><h2>${esc(st.name)}</h2><small>${REGIONS[st.reg]} Bölgesi · ${fmtPop(st.pop)}${st.metro ? " · Büyükşehir" : ""}</small></div><div class="plate"><i>TR</i><span>${String(id).padStart(2, "0")}</span></div></div></div>`;
-  h += `<div class="kv dkv"><div class="hl"><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Belediye</div><div class="v" style="color:${mayor ? shade(mayor.color, 0.3) : "var(--muted)"}">${mayor ? esc(mayor.short) : "—"}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
+  h += `<div class="kv dkv"><div class="hl"><div class="k">${esc(P.short)} desteği</div><div class="v">${fmtPct(ps.sh.p)}</div></div><div><div class="k">Önde</div><div class="v" style="color:${shade(party(L.id).color, 0.3)}">${esc(party(L.id).short)}</div></div><div><div class="k">Belediye</div><div class="v" style="color:${mayor ? shade(mayor.color, 0.3) : "var(--muted)"}">${mayor ? esc(mayor.short) : ps.mayX && MAY_LABEL[ps.mayX] ? MAY_LABEL[ps.mayX] : "—"}</div></div><div><div class="k">Teşkilat</div><div class="v">${ps.off ? ps.off + ". sv" : ps.offP ? "Açılıyor" : "Yok"}</div></div><div><div class="k">Kalkınma</div><div class="v">${Math.round(ps.dev)}</div></div><div><div class="k">Milletvekili</div><div class="v">${SEATS[id]}</div></div></div>`;
   h += dtabsHTML(id);
   if (UI.dtab === "yatirim") h += dosInvestHTML(id);
   else if (UI.dtab === "belediye") h += dosMunHTML(id);
@@ -486,6 +487,7 @@ function dosMunHTML(id) {
   const ps = S.prov[id], mayor = ps.mayor ? party(ps.mayor) : null, L = leaderOf(id);
   let h = "";
   if (mayor) h += `<div class="mayor-line"><div class="ava">${renderLogo(mayor, 40)}</div><div><b>Belediye: ${esc(mayor.name)}</b><small>Halkın memnuniyeti %${Math.round(ps.hap)}${ps.mayor === "p" ? ` · Bütçe ${fmtMoney(ps.bud)}` : ""}</small></div></div>`;
+  else if (ps.mayX && MAY_LABEL[ps.mayX]) h += `<div class="mayor-line"><div class="ava">${icon("office", 22)}</div><div><b>Belediye: ${ps.mayX === "kay" ? "Kayyum yönetiminde" : MAY_LABEL[ps.mayX]}</b><small>Halkın memnuniyeti %${Math.round(ps.hap)} · Yerel seçimde yeniden belirlenecek</small></div></div>`;
   h += munCardHTML(id);
   h += candCardHTML(id);
   if (ps.mayor !== "p") {
@@ -515,7 +517,7 @@ function countryHTML() {
     return `<button class="nat-card ${ok ? "" : "off"}" data-a="nat" data-n="${a.id}"><span class="nc-art">${natArt(a.id)}${cd ? `<em class="nc-cd">${S.cd[a.id] - S.turn} ay bekle</em>` : ms === "done" ? `<em class="nc-cd">Dağıtıldı</em>` : ms === "early" ? `<em class="nc-cd">Seçime 6 ay kala</em>` : ""}<span class="nc-cost">${cost}</span></span><span class="nc-txt"><b>${a.name}</b><small>${a.desc}</small></span></button>`;
   }).join("")}</div></div>`;
   h += mediaCardHTML();
-  h += `<div class="card"><h3>${icon("crown")} Cumhurbaşkanlığı</h3><div class="mayor-line"><div class="ava" style="background:${pres.color}">${renderAvatar(leaderLook(pres), { crop: "head", w: 40, h: 40, bg: pres.color, img: true })}</div><div><b>${esc(S.presName)}</b><small>${esc(pres.name)} · ${fmtDate(S.presSince.y, S.presSince.m)}'den beri</small></div></div>
+  h += `<div class="card"><h3>${icon("crown")} Cumhurbaşkanlığı</h3><div class="mayor-line"><div class="ava" style="background:${pres.color}">${renderAvatar(leaderLook(pres), { crop: "head", w: 40, h: 40, bg: pres.color, img: true })}</div><div><b>${esc(S.presName)}</b><small>${esc(pres.name)} · ${dateEk(S.presSince.y, S.presSince.m, "dan")} beri</small></div></div>
   <div class="kv"><div><div class="k">Hükümete onay</div><div class="v">%${Math.round(e.appr * 100)}</div></div><div><div class="k">Büyüme</div><div class="v">${nfTR1.format(e.g)}</div></div><div><div class="k">Enflasyon</div><div class="v">${nfTR1.format(e.inf)}</div></div><div><div class="k">İşsizlik</div><div class="v">${nfTR1.format(e.un)}</div></div></div>`;
   if (S.president === "p") {
     h += `<h4>Ekonomi politikası</h4><div class="policy">${ECO_POLICIES.map((p) => `<button class="${e.policy === p.id ? "on" : ""}" data-a="policy" data-p="${p.id}"><b>${p.name}</b><small>${p.desc}</small></button>`).join("")}</div>
@@ -533,7 +535,7 @@ function partyHTML() {
   const fin = S.fin;
   let h = `<div class="party-banner">${renderFlag(P.flag, [P.color, P.c2, P.c3], { wave: true, round: 0 })}<div class="pb-txt"><b>${esc(P.name)}</b><small>${esc(P.short)}${P.slogan ? " · “" + esc(P.slogan) + "”" : ""} · Genel merkez ${PROVS[P.hq].name}</small></div></div>`;
   h += myMunsHTML(); // belediyeler: rapor ve dikkat isteyenler en üstte
-  h += `<div class="card"><div class="leader-card"><div class="ava">${renderAvatar(leaderLook(P), { bg: P.color, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem }, w: 120, h: 138 })}</div><div><h3>${esc(P.leader.name)}</h3><div class="muted">${P.leader.age} yaşında · ${bg.name} · ${PROVS[P.leader.birth].name} doğumlu</div><div class="muted" style="margin:4px 0 8px;font-size:14px">${bg.perk}</div>${lookTags(P)}${STATS.map((s) => `<div class="statrow" style="padding:4px 0;border:0"><span>${s.name}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st[s.id] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div></div></div>`;
+  h += `<div class="card"><div class="leader-card"><div class="ava">${renderAvatar(leaderLook(P), { bg: P.color, pin: { c1: P.color, c2: P.c2, emblem: P.flag.emblem }, w: 120, h: 138 })}</div><div><h3>${esc(P.leader.name)}</h3><div class="muted">${P.leader.title ? `${esc(P.leader.title)} · ` : ""}${P.leader.co ? `Eş Genel Başkan: ${esc(P.leader.co)} · ` : ""}${P.leader.age} yaşında · ${bg.name}${P.leader.birth ? ` · ${PROVS[P.leader.birth].name} doğumlu` : ""}</div><div class="muted" style="margin:4px 0 8px;font-size:14px">${bg.perk}</div>${lookTags(P)}${STATS.map((s) => `<div class="statrow" style="padding:4px 0;border:0"><span>${s.name}</span><span class="pips">${Array.from({ length: 10 }, (_, i) => `<i class="${i < st[s.id] ? "on" : ""}"></i>`).join("")}</span></div>`).join("")}</div></div></div>`;
   h += `<div class="card"><h3>${icon("users")} Örgüt</h3><div class="kv"><div><div class="k">Üye</div><div class="v">${fmtInt(S.members)}</div></div><div><div class="k">Teşkilat</div><div class="v">${officeCount()}/81</div></div><div><div class="k">Belediye</div><div class="v">${mayorCount()}</div></div><div><div class="k">Milletvekili</div><div class="v">${S.parliament.p || 0}</div></div><div><div class="k">Marka</div><div class="v">${Math.round(P.brand * 100)}</div></div><div><div class="k">İmza</div><div class="v">${fmtInt(S.sigs)}</div></div></div>
   <h4>Program başlıkları</h4><div class="issues">${P.issues.map((k) => `<span class="match">${ISSUES[k]}</span>`).join("")}</div></div>`;
   h += partyMgmtHTML();
@@ -557,9 +559,11 @@ function lookTags(P) {
 function pollsHTML() {
   const ns = S.polls[S.polls.length - 1].s;
   let h = `<div class="card"><h3>${icon("chart")} Ulusal anket</h3>${supportBars(ns)}<div class="fig" id="pollFig" style="margin-top:14px"><svg id="pollSvg"></svg></div></div>`;
+  h += groupsCardHTML();
+  h += rivalMovesHTML();
   h += rivalsHTML();
   if (S.history.length) {
-    h += `<div class="card"><h3>${icon("ballot")} Geçmiş seçimler</h3>${S.history.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${fmtDate(x.y, x.m)} · ${x.type === "genel" ? "Genel seçim" : "Yerel seçim"}</b><button class="btn small ghost hs-share" data-a="shareEl" data-i="${i}" title="Paylaşım kartı">${icon("arrowR", 14)} Kart</button><div class="muted" style="font-size:14px">${x.type === "genel" ? `Cumhurbaşkanı: ${esc(party(x.win).leader.name)} (${esc(party(x.win).short)}) · ${esc(PL().short)} ${fmtPct(x.nat.p || 0)}, ${x.seats.p || 0} MV` : Object.keys(x.count).sort((a, b) => x.count[b] - x.count[a]).map((k) => `${esc(party(k).short)} ${x.count[k]}`).join(" · ")}</div></div>`).join("")}</div>`;
+    h += `<div class="card"><h3>${icon("ballot")} Geçmiş seçimler</h3>${S.history.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${fmtDate(x.y, x.m)} · ${x.type === "genel" ? "Genel seçim" : "Yerel seçim"}</b>${x.real ? "" : `<button class="btn small ghost hs-share" data-a="shareEl" data-i="${i}" title="Paylaşım kartı">${icon("arrowR", 14)} Kart</button>`}<div class="muted" style="font-size:14px">${x.real ? `Oyun öncesi gerçek sonuç · Cumhurbaşkanı: ${esc(party(x.win) ? party(x.win).short : "")} adayı, ikinci turda ${fmtPct(x.pres2[x.win] || 0)} · ${Object.keys(x.nat).filter((k) => party(k)).sort((a, b) => x.nat[b] - x.nat[a]).slice(0, 5).map((k) => `${esc(party(k).short)} ${fmtPct(x.nat[k])}`).join(" · ")}` : x.type === "genel" ? `Cumhurbaşkanı: ${esc(party(x.win).leader.name)} (${esc(party(x.win).short)}) · ${esc(PL().short)} ${fmtPct(x.nat.p || 0)}, ${x.seats.p || 0} MV` : Object.keys(x.count).sort((a, b) => x.count[b] - x.count[a]).map((k) => `${esc(party(k).short)} ${x.count[k]}`).join(" · ")}</div></div>`).join("")}</div>`;
   }
   return h;
 }
@@ -606,6 +610,7 @@ function hemicycleSVG(seats) {
   pts.sort((a, b) => b.t - a.t || a.r - b.r);
   const colors = [];
   for (const P of order) for (let i = 0; i < (seats[P.id] || 0); i++) colors.push(P.color);
+  for (let i = 0; i < (seats.x || 0); i++) colors.push("#7b858c"); // bağımsızlar, küçük partiler, boş sandalyeler
   const empty = "rgba(255,255,255,.12)";
   /* 600 ayrı daire yerine renk başına tek yol: aynı görüntü, ~8 öğe */
   const by = new Map();
@@ -926,7 +931,11 @@ const HELP_SECTIONS = [
   ["Bir ay nasıl geçer?", "Her ay eylem puanların ve hazinenle hamle yaparsın. Ayı bitirince rakipler de kampanya yapar, ekonomi değişir, gündem olayları çıkar."],
   ["Teşkilat ve miting", "<b>Teşkilat</b> bir ildeki örgüt gücündür; oyları kalıcı biçimde artırır. Genel seçime girmek için en az 41 ilde teşkilat gerekir. <b>Miting</b> o ilde ve komşu illerde hızlı ama geçici destek sağlar; aynı ile üst üste gitmek etkiyi düşürür. Seçimden önceki son 3 ay mitingler daha etkilidir."],
   ["Yatırımlar", "Yatırımlar kalıcı itibar kazandırır. Halkın önceliklerine uyan projeler daha etkilidir. Belediyeyi kazandığında o ilin bütçesiyle belediye projeleri, Cumhurbaşkanı olduğunda devlet bütçesiyle büyük yatırımlar yaparsın."],
-  ["Seçimler", "Genel seçim Mayıs 2028, yerel seçim Mart 2029, sonra beş yılda bir. Cumhurbaşkanlığında ilk turda %50'yi geçen kazanır; geçemezse en yüksek iki aday ikinci tura kalır. Meclis'e girmek için %7 barajı vardır."],
+  ["Seçimler", "Cumhurbaşkanlığı ve milletvekili seçimi Mayıs 2028, yerel seçim Mart 2029; sonra beş yılda bir. Cumhurbaşkanlığında ilk turda %50'yi geçen kazanır, geçemezse en yüksek iki aday ikinci tura kalır. Aday gösterebilmek için Meclis grubu (20 vekil), son seçimde %5 ya da 100.000 imza gerekir. Vekiller her ilde D'Hondt yöntemiyle dağıtılır; %7 barajı tek başına ya da ittifak toplamıyla aşılır."],
+  ["Erken seçim ve görev süresi", "Cumhurbaşkanı iki dönem görev yapabilir. İkinci dönemindeyken Meclis 360 oyla erken seçim kararı alırsa yeniden aday olabilir. 20 vekilin varsa Meclis sekmesinden erken seçim önergesi verebilirsin."],
+  ["Seçmen grupları ve tutumlar", "Seçmenler sekiz gruptan oluşur: muhafazakârlar, milliyetçiler, laikler, Kürt seçmenler, gençler, emekliler, ücretliler, esnaf ve çiftçiler. Anket sekmesindeki tutumların bazı grupları yaklaştırır, bazılarını uzaklaştırır. Sık fikir değiştirmek güveni sarsar."],
+  ["Rakipler ve ittifaklar", "Rakip partiler her ay bir seçmen grubunu hedefler ve bir rakibe yüklenir. Seçim yaklaşınca küçük partiler ittifak arar, iktidar vaat paketleri açıklar; düşüşteki partilerden milletvekilleri ve belediye başkanları yükselen partilere geçebilir."],
+  ["Para", "Tutarlar gerçek Türk lirasıyla ve enflasyonla birlikte büyür. Barajı geçen ya da %3'ü aşan partiler, son genel seçimdeki oyları oranında her ocak Hazine yardımı alır; genel seçim yılında üç, yerel seçim yılında iki katı. Aidat ve bağışlar da kasaya girer; teşkilat, personel ve kampanyalar para ister."],
   ["Meclis", "20 vekille kanun teklifi verebilir, partileri ikna edip oylamaya sunabilirsin. İttifak ve koalisyonlar da Meclis sekmesinde."],
   ["Parti yönetimi", "Parti sekmesindeki kadrolar eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar parti içi huzuru bozar; huzur çok düşerse olağanüstü kurultay toplanır."],
 ];

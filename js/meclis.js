@@ -39,7 +39,8 @@ function meclisHTML() {
   const ids = allIds().filter((k) => seatsOf(k) > 0).sort((a, b) => seatsOf(b) - seatsOf(a));
   h += `<div class="card"><h3>${icon("scale")} TBMM · 600 sandalye</h3>${hemicycleSVG(S.parliament)}
   <div class="mp-list">${ids.map((k) => { const X = party(k); return `<div class="mp-row ${k === "p" ? "me" : ""}"><span class="mp-logo">${renderLogo(X, 30)}</span><div class="mp-n"><b>${esc(X.short)} ${persTag(X)}</b><small>${roleOf(k)}</small></div>${k === "p" ? `<span></span>` : relBar(S.rel[k] || 0)}<span class="mp-s num">${seatsOf(k)}</span></div>`; }).join("")}</div>
-  <p class="muted" style="margin:8px 0 0;font-size:14px">Hükümetin ${govSeats()} sandalyesi var; çoğunluk 301. Çubuklar partilerin sana bakışını gösterir.</p></div>`;
+  <p class="muted" style="margin:8px 0 0;font-size:14px">Hükümetin ${govSeats()} sandalyesi var; çoğunluk 301. Çubuklar partilerin sana bakışını gösterir.${S.parliament.x ? ` Gri koltuklar: ${S.parliament.x} bağımsız, küçük parti ve boş sandalye.` : ""}</p></div>`;
+  h += earlyCardHTML();
   // kanun teklifleri
   const cp = canPropose();
   h += `<div class="card"><h3>${icon("pen")} Kanun teklifleri</h3>${cp.ok ? `<p class="muted" style="font-size:14px;margin:0 0 10px">Bir yasa seç: maddelerini yaz, partilerle pazarlık et, kürsüye çık. Teklif 2 eylem puanı ister.</p>` : `<div class="lockline">${icon("lock", 16)}${cp.why}</div>`}
@@ -94,6 +95,13 @@ function meclisClick(a, b) {
     SFX.click(); openBillModal(law.id); return true;
   }
   let r = null;
+  if (a === "early") {
+    const av = earlyAvailable(); if (!av.ok) { toast(av.why, "bad"); SFX.bad(); return true; }
+    r = proposeEarly();
+    if (r.ok) SFX.fanfare(); else SFX.bad();
+    toast(r.msg, r.ok ? "ok" : "bad"); renderAll(); saveGame(); return true;
+  }
+  if (a === "stances") { SFX.click(); openStances(); return true; }
   if (a === "allyAsk") r = proposeAlliance(b.dataset.p);
   else if (a === "allyBreak") { breakAlliance("p"); r = { ok: true, msg: "İttifak sona erdi." }; }
   else if (a === "coalAsk") { if (S.ap < 1) r = { ok: false, msg: "Eylem puanın kalmadı." }; else { S.ap -= 1; r = inviteCoalition(b.dataset.p); } }

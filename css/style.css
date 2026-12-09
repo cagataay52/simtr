@@ -249,7 +249,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .mayor-line small { color: var(--muted); font-size: 13.5px; }
 
 .bars { display: grid; gap: 7px; }
-.bar { display: grid; grid-template-columns: 52px minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 14.5px; }
+.bar { display: grid; grid-template-columns: 74px minmax(0, 1fr) 56px; align-items: center; gap: 8px; font-size: 14.5px; }
 .bar .n { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bar .t { height: 14px; border-radius: 7px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
 .bar .t i { display: block; height: 100%; border-radius: 7px; transition: width 0.6s cubic-bezier(.2, .8, .2, 1); }
@@ -2373,4 +2373,78 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .choices .choice small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .karne { padding: 10px; margin-top: 8px; }
   .mstats { gap: 2px 14px; }
+}
+
+/* ---------- Gerçek partiler: başlangıç seçimi ---------- */
+.mode-cards { display: grid; gap: 12px; }
+.mode-card { display: grid; gap: 6px; text-align: left; padding: 16px; border-radius: 16px; background: var(--panel2); border: 2px solid transparent; }
+.mode-card b { font: 700 22px/1.1 var(--disp); }
+.mode-card small { color: var(--muted); font-size: 14.5px; line-height: 1.35; }
+.mode-card.on { border-color: #fff; background: var(--panel3); }
+.mc-art { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-height: 34px; }
+.mc-art svg { display: block; }
+.mode-card .mc-art > svg { width: 64px; height: auto; border-radius: 4px; }
+.cr-note { font-size: 13.5px; margin-top: 14px; line-height: 1.4; }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 8px; }
+.rp-card { display: grid; gap: 8px; text-align: left; padding: 10px; border-radius: 12px; background: var(--panel2); border: 2px solid transparent; border-top: 4px solid var(--pc); min-width: 0; }
+.rp-card.on { border-color: #fff; border-top-color: var(--pc); background: var(--panel3); }
+.rp-top { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.rp-top > span { min-width: 0; }
+.rp-top b { display: block; font: 700 18px/1.1 var(--disp); }
+.rp-top small { display: block; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rp-kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; font: 700 15px var(--disp); }
+.rp-kv em { display: block; font: 400 11.5px var(--text); color: var(--muted); font-style: normal; }
+.rp-hint { color: var(--warn); font-size: 12.5px; line-height: 1.25; }
+.rp-detail { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(0, 0, 0, 0.2); border-left: 4px solid var(--pc); }
+.rp-dh b { display: block; font: 700 19px/1.15 var(--disp); }
+.rp-dh small { color: var(--muted); font-size: 13.5px; }
+.rp-detail p { margin: 8px 0; font-size: 14.5px; line-height: 1.4; }
+.rp-dkv { margin-top: 6px; }
+.rp-warn { font-size: 13px; color: var(--warn) !important; }
+
+/* ---------- Seçmen grupları ve tutumlar ---------- */
+.grp-note { font-size: 13.5px; margin: 0 0 8px; }
+.grp-row { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.grp-row:last-of-type { border-bottom: 0; }
+.grp-ic { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: var(--muted); }
+.grp-main { min-width: 0; }
+.grp-main b { font-size: 14.5px; }
+.grp-main small { color: var(--muted); font-size: 12.5px; }
+.grp-bar { display: flex; gap: 2px; height: 7px; margin: 3px 0 2px; border-radius: 4px; overflow: hidden; background: rgba(255, 255, 255, 0.06); }
+.grp-bar i { display: block; height: 100%; border-radius: 3px; }
+.grp-bar i.gr { opacity: 0.55; }
+.grp-st { font-size: 12px; font-weight: 700; padding: 3px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: var(--muted); white-space: nowrap; }
+.grp-st.up { color: var(--up); background: rgba(61, 220, 151, 0.12); }
+.grp-st.down { color: var(--down); background: rgba(255, 107, 107, 0.12); }
+.st-lead { font-size: 14px; margin: 0 0 10px; }
+.st-item { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.st-item:last-of-type { border-bottom: 0; }
+.st-h { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.st-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.st-opt { display: grid; gap: 4px; align-content: start; text-align: left; padding: 8px; border-radius: 10px; background: var(--panel2); border: 2px solid transparent; min-width: 0; }
+.st-opt b { font-size: 13.5px; line-height: 1.25; }
+.st-opt small { font-size: 11.5px; line-height: 1.3; color: var(--muted); }
+.st-opt small .up { color: var(--up); }
+.st-opt small .down { color: var(--down); }
+.st-opt.on { border-color: var(--party); background: var(--panel3); }
+#stMsg { min-height: 20px; font-size: 14px; margin-top: 8px; }
+
+/* ---------- Rakip hamleleri, erken seçim ---------- */
+.rmv { display: grid; gap: 6px; }
+.rm { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; font-size: 14px; line-height: 1.35; }
+.rm.me { color: var(--ink); font-weight: 600; }
+.rm-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; }
+.rv-plan { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.rv-plan b { color: var(--warn); }
+.early-card .btn small { font-weight: 400; opacity: 0.8; }
+
+@media (max-width: 860px) {
+  .rp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .rp-card { padding: 8px; gap: 6px; }
+  .rp-top b { font-size: 16px; }
+  .rp-kv { font-size: 14px; }
+  .mode-card { padding: 12px; }
+  .mode-card b { font-size: 19px; }
+  .st-opts { grid-template-columns: 1fr; }
+  .st-opt { grid-template-columns: 1fr auto; align-items: center; }
 }

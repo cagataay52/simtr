@@ -1,7 +1,7 @@
 /* SANDIK — ek gündem olayları ve zincirleme olaylar.
    chain: true olan olaylar rastgele çıkmaz; bir karardan birkaç ay sonra schedule() ile gelir. */
 
-const evPay = (c) => { if (S.money < c) return false; S.money -= c; return true; };
+const evPay = (c) => { c = TL(c); if (S.money < c) return false; S.money -= c; return true; };
 const evAP = () => { if (S.ap < 1) return false; S.ap -= 1; return true; };
 const gwWhere = (f, v) => { for (const id of PLATES) { const m = f(id, PROVS[id]); if (m) S.prov[id].gw.p += v * m; } };
 const lgWhere = (f, v) => { for (const id of PLATES) { const m = f(id, PROVS[id]); if (m) S.prov[id].lg.p = (S.prov[id].lg.p || 0) + v * m; } };
@@ -35,13 +35,13 @@ EVENTS.push(
   {
     id: "deprem_sonuc", chain: true, w: 0, cond: () => true, make: () => ({}),
     view: (d) => { const gov = S.president === "p" || S.prov[d.id].mayor === "p"; return { follow: true, icon: "home", title: `${PN(d.id)}: kalıcı konut sözü`, text: `Depremin üzerinden aylar geçti. ${locSuffix(PN(d.id))} konteyner kentlerde yaşayan aileler verdiğin kalıcı konut sözünü hatırlatıyor.`,
-      choices: [gov ? { t: "Konut projesini başlat", sub: `-${fmtMoney(S.president === "p" ? 25 : 6)} ${S.president === "p" ? "devlet bütçesi" : "belediye bütçesi"}, kalıcı itibar` } : { t: "Parti kaynaklarıyla 200 konut yaptır", sub: `-${fmtMoney(7)}, kalıcı itibar` }, { t: "Gecikmeyi açıkla, özür dile", sub: "İlde destek -" }] }; },
+      choices: [gov ? { t: "Konut projesini başlat", sub: `-${fmtMoney(S.president === "p" ? TLD(25) : TLB(6))} ${S.president === "p" ? "devlet bütçesi" : "belediye bütçesi"}, kalıcı itibar` } : { t: "Parti kaynaklarıyla 200 konut yaptır", sub: `-${fmtTL(7)}, kalıcı itibar` }, { t: "Gecikmeyi açıkla, özür dile", sub: "İlde destek -" }] }; },
     apply: (d, i) => {
       const ps = S.prov[d.id];
       if (i === 0) {
         let ok = false;
-        if (S.president === "p" && S.stateBud >= 25) { S.stateBud -= 25; ok = true; }
-        else if (ps.mayor === "p" && ps.bud >= 6) { ps.bud -= 6; ok = true; }
+        if (S.president === "p" && S.stateBud >= TLD(25)) { S.stateBud -= TLD(25); ok = true; }
+        else if (ps.mayor === "p" && ps.bud >= TLB(6)) { ps.bud -= TLB(6); ok = true; }
         else ok = evPay(7);
         if (ok) { ps.lg.p += 0.3; ps.hap = clamp(ps.hap + 8, 0, 100); ps.dev = clamp(ps.dev + 1, 0, 100); gainBrand(0.025); addNews(`${PN(d.id)}: depremzedeler için kalıcı konutların temeli atıldı.`, "yatirim", d.id); return "Temel atma törenine binlerce kişi katıldı."; }
         ps.gw.p -= 0.3; gainBrand(-0.015); return "Kaynak bulunamadı; söz tutulamadı.";
@@ -53,7 +53,7 @@ EVENTS.push(
     id: "kar", w: 0.6, cond: () => [11, 0, 1].includes(S.date.m),
     make: () => ({ id: pick(S, PLATES.filter((id) => PROVS[id].reg === 5 || [58, 25, 36, 75, 4, 13, 65].includes(id))) }),
     view: (d) => ({ icon: "road", title: `${PN(d.id)}: kar ve tipi`, text: `${locSuffix(PN(d.id))} yoğun kar yağışı nedeniyle 300 köy yolu kapandı. Hastaya ulaşamayan ambulanslar gündemde.`,
-      choices: [{ t: "İş makinesi ve yakacak yardımı", sub: `-${fmtMoney(1.2)}, ilde destek` }, { t: "Bölgeye git", sub: "1 eylem, ilde destek" }, { t: "Hükümetin hazırlıksızlığını eleştir", sub: "Marka +" }] }),
+      choices: [{ t: "İş makinesi ve yakacak yardımı", sub: `-${fmtTL(1.2)}, ilde destek` }, { t: "Bölgeye git", sub: "1 eylem, ilde destek" }, { t: "Hükümetin hazırlıksızlığını eleştir", sub: "Marka +" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
       if (i === 0) { if (!evPay(1.2)) return "Hazine yetmedi."; ps.gw.p += 0.32; PROVS[d.id].nb.forEach((n) => (S.prov[n].gw.p += 0.05)); return "Kapanan yollar açıldı, köylere yakacak ulaştı."; }
@@ -99,7 +99,7 @@ EVENTS.push(
     id: "futbol", w: 0.6, cond: () => true,
     make: () => ({ id: weightedPick(S, PLATES, (id) => PROVS[id].pop), up: chance(0.6) }),
     view: (d) => ({ icon: "ball", title: d.up ? `${PN(d.id)}: şampiyonluk sevinci` : `${PN(d.id)}: küme düşme hüznü`, text: d.up ? `Şehrin futbol takımı tarihinde ilk kez şampiyon oldu. Meydanlar dolu, herkes kutlamada.` : `Şehrin köklü futbol takımı küme düştü. Taraftarlar yönetime ve belediyeye öfkeli.`,
-      choices: d.up ? [{ t: "Kutlamalara katıl, forma giy", sub: "1 eylem, ilde destek" }, { t: "Tebrik mesajı", sub: "Küçük etki" }, { t: "Spor siyasete karışmasın", sub: "Etkisiz" }] : [{ t: "Kulübe destek kampanyası", sub: `-${fmtMoney(1)}, ilde destek` }, { t: "Taraftarı teselli eden mesaj", sub: "Küçük etki" }] }),
+      choices: d.up ? [{ t: "Kutlamalara katıl, forma giy", sub: "1 eylem, ilde destek" }, { t: "Tebrik mesajı", sub: "Küçük etki" }, { t: "Spor siyasete karışmasın", sub: "Etkisiz" }] : [{ t: "Kulübe destek kampanyası", sub: `-${fmtTL(1)}, ilde destek` }, { t: "Taraftarı teselli eden mesaj", sub: "Küçük etki" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
       if (d.up) {
@@ -127,14 +127,14 @@ EVENTS.push(
     make: () => ({}),
     view: () => S.president === "p"
       ? ({ icon: "users", title: "Emeklilerden bayram ikramiyesi talebi", text: "Emekli dernekleri bayram öncesi ikramiyenin artırılmasını istiyor. Maliye bütçenin sınırda olduğunu söylüyor.",
-        choices: [{ t: "İkramiyeyi iki katına çıkar", sub: `-${fmtMoney(20)} devlet bütçesi, onay +` }, { t: "Enflasyon kadar artır", sub: "Dengeli" }, { t: "Bütçe disiplini", sub: "Onay -" }] })
+        choices: [{ t: "İkramiyeyi iki katına çıkar", sub: `-${fmtMoney(TLD(20))} devlet bütçesi, onay +` }, { t: "Enflasyon kadar artır", sub: "Dengeli" }, { t: "Bütçe disiplini", sub: "Onay -" }] })
       : ({ icon: "users", title: "Emekliler meydanda", text: "En düşük emekli aylığı açlık sınırının altında kaldı. Emekliler büyükşehirlerde yürüyüş düzenliyor.",
         choices: [{ t: "En düşük aylığa büyük artış sözü ver", sub: "Marka +, ekonomistler eleştirebilir" }, { t: "Gerçekçi bir plan sun", sub: "Ekonomi becerine bağlı" }, { t: "Yürüyüşe katıl", sub: "1 eylem, büyükşehirlerde destek" }] }),
     apply: (d, i) => {
       const e = S.eco;
       if (S.president === "p") {
-        if (i === 0) { if (S.stateBud >= 20) { S.stateBud -= 20; e.boost += 0.035; e.inf += 0.5; return "Emekliler bayrama sevinçle giriyor."; } e.boost -= 0.01; return "Bütçe yetmedi; söz verilemedi."; }
-        if (i === 1) { S.stateBud = Math.max(0, S.stateBud - 6); return "Karar makul bulundu."; }
+        if (i === 0) { if (S.stateBud >= TLD(20)) { S.stateBud -= TLD(20); e.boost += 0.035; e.inf += 0.5; return "Emekliler bayrama sevinçle giriyor."; } e.boost -= 0.01; return "Bütçe yetmedi; söz verilemedi."; }
+        if (i === 1) { S.stateBud = Math.max(0, S.stateBud - TLD(6)); return "Karar makul bulundu."; }
         e.boost -= 0.03; return "Emekliler tepkili.";
       }
       if (i === 0) { gainBrand(0.028); if (statOf("eko") < 5) gainBrand(-0.008); return "Sözün yaşlı seçmenlerde büyük ilgi gördü."; }
@@ -211,11 +211,11 @@ EVENTS.push(
   {
     id: "fabrika_sonuc", chain: true, w: 0, cond: () => true, make: () => ({}),
     view: (d) => ({ follow: true, icon: "factory", title: `${PN(d.id)}: fabrika sözü`, text: `Fabrika işçileri "Söz verdin, ne oldu?" pankartlarıyla genel merkezin önünde. Verdiğin sözün hesabı soruluyor.`,
-      choices: [{ t: S.president === "p" ? "Devlet desteğiyle yaşat" : "Yatırımcı bul", sub: S.president === "p" ? `-${fmtMoney(12)} devlet bütçesi` : "Ekonomi becerine bağlı" }, { t: "Sözünü tutamadığını kabul et", sub: "İlde destek -" }] }),
+      choices: [{ t: S.president === "p" ? "Devlet desteğiyle yaşat" : "Yatırımcı bul", sub: S.president === "p" ? `-${fmtMoney(TLD(12))} devlet bütçesi` : "Ekonomi becerine bağlı" }, { t: "Sözünü tutamadığını kabul et", sub: "İlde destek -" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
       if (i === 0) {
-        const ok = S.president === "p" ? S.stateBud >= 12 && ((S.stateBud -= 12), true) : statOf("eko") >= 7 || chance(0.25 + statOf("eko") * 0.05);
+        const ok = S.president === "p" ? S.stateBud >= TLD(12) && ((S.stateBud -= TLD(12)), true) : statOf("eko") >= 7 || chance(0.25 + statOf("eko") * 0.05);
         if (ok) { ps.lg.p += 0.22; ps.hap = clamp(ps.hap + 5, 0, 100); gainBrand(0.02); addNews(`${PN(d.id)}: kapanan fabrika yeniden üretime başladı.`, "yatirim", d.id); return "Fabrikanın bacası yeniden tütüyor."; }
         ps.gw.p -= 0.32; gainBrand(-0.02); return "Görüşmeler sonuçsuz kaldı. İşçiler hayal kırıklığında.";
       }
@@ -238,7 +238,7 @@ EVENTS.push(
   {
     id: "rakip_gaf", w: 0.7, cond: () => true,
     make: () => ({ r: pick(S, S.parties.filter((p) => p.ai)).id }),
-    view: (d) => ({ icon: "tv", title: "Rakipten büyük gaf", text: `${party(d.r).short} lideri ${party(d.r).leader.name} canlı yayında ekmeğin fiyatını bilemedi. Görüntüler milyonlarca kez izlendi.`,
+    view: (d) => ({ icon: "tv", title: "Rakipten büyük gaf", text: `${leadRef(party(d.r))} canlı yayında ekmeğin fiyatını bilemedi. Görüntüler milyonlarca kez izlendi.`,
       choices: [{ t: "Sert eleştir", sub: "Marka +, rakip zayıflar" }, { t: "Mizahla karşılık ver", sub: "Hitabet becerine bağlı" }, { t: "Kişisel polemiğe girme", sub: "Küçük marka +" }] }),
     apply: (d, i) => {
       const R = party(d.r);
@@ -250,7 +250,7 @@ EVENTS.push(
   {
     id: "rakip_saldiri", w: 0.7, cond: () => nationalShares().p > 0.025,
     make: () => { const ns = nationalShares(); return { r: S.parties.filter((p) => p.ai).sort((a, b) => ns[b.id] - ns[a.id])[rndInt(S, 0, 2)].id }; },
-    view: (d) => ({ icon: "megaphone", title: "Hedef gösterildin", text: `${party(d.r).leader.name} grup toplantısında seni "${pick(S, ["deneyimsiz bir hevesli", "sistemin yedek lastiği", "sosyal medya politikacısı", "vaatlerini hesaplamayan biri"])}" diye eleştirdi.`,
+    view: (d) => ({ icon: "megaphone", title: "Hedef gösterildin", text: `${spokes(party(d.r), "Grup Başkanvekili")} grup toplantısında seni "${pick(S, ["deneyimsiz bir hevesli", "sistemin yedek lastiği", "sosyal medya politikacısı", "vaatlerini hesaplamayan biri"])}" diye eleştirdi.`,
       choices: [{ t: "Sert cevap ver", sub: "Riskli, hitabet becerine bağlı" }, { t: "Rakamlarla yanıt ver", sub: "Ekonomi becerine bağlı" }, { t: "Görmezden gel", sub: "Etkisiz" }] }),
     apply: (d, i) => {
       if (i === 0) { if (chance(0.3 + statOf("hit") * 0.06)) { gainBrand(0.03); return "Cevabın rakibi savunmaya geçirdi."; } gainBrand(-0.015); return "Polemik sana zarar verdi."; }
@@ -262,7 +262,7 @@ EVENTS.push(
     id: "yalan_haber", w: 0.55, cond: () => nationalShares().p > 0.03,
     make: () => ({}),
     view: () => ({ icon: "phone", title: "Sahte ses kaydı", text: "Sosyal medyada sana ait olduğu iddia edilen montajlı bir ses kaydı yayılıyor. Bazı kanallar haberi doğrulamadan verdi.",
-      choices: [{ t: "Dava aç", sub: `-${fmtMoney(1)}, ${bgIs("avukat") ? "avukatlık geçmişin avantaj" : "itibarını korur"}` }, { t: "Teknik analizle yalanla", sub: "Küçük kayıp" }, { t: "Görmezden gel", sub: "Riskli" }] }),
+      choices: [{ t: "Dava aç", sub: `-${fmtTL(1)}, ${bgIs("avukat") ? "avukatlık geçmişin avantaj" : "itibarını korur"}` }, { t: "Teknik analizle yalanla", sub: "Küçük kayıp" }, { t: "Görmezden gel", sub: "Riskli" }] }),
     apply: (d, i) => {
       if (i === 0) { if (!evPay(1)) { gainBrand(-0.015); return "Hazine yetmedi; kayıt yayılmaya devam etti."; } gainBrand(bgIs("avukat") ? 0.025 : 0.008); return "Mahkeme kaydın montaj olduğunu tespit etti."; }
       if (i === 1) { gainBrand(-0.004); return "Analiz kısmen ikna edici bulundu."; }
@@ -273,7 +273,7 @@ EVENTS.push(
     id: "hacker", w: 0.45, cond: () => S.members > 20000,
     make: () => ({}),
     view: () => ({ icon: "phone", title: "Siber saldırı", text: "Partinin internet sitesi hacklendi; üye bilgilerinin bir kısmı sızdırıldı.",
-      choices: [{ t: "Özür dile, güvenliğe yatırım yap", sub: `-${fmtMoney(2)}` }, { t: "Saldırıyı rakiplerine bağla", sub: "Riskli" }, { t: "Sessiz kal", sub: "Üye kaybı" }] }),
+      choices: [{ t: "Özür dile, güvenliğe yatırım yap", sub: `-${fmtTL(2)}` }, { t: "Saldırıyı rakiplerine bağla", sub: "Riskli" }, { t: "Sessiz kal", sub: "Üye kaybı" }] }),
     apply: (d, i) => {
       if (i === 0) { if (!evPay(2)) { S.members *= 0.97; return "Hazine yetmedi; üyeler tedirgin."; } gainBrand(0.004); return "Şeffaf tavrın güven verdi."; }
       if (i === 1) { if (chance(0.45)) { gainBrand(0.012); return "İddian kamuoyunda karşılık buldu."; } gainBrand(-0.03); return "İddian kanıtsız kaldı; sert tepki aldın."; }
@@ -305,9 +305,9 @@ EVENTS.push(
     id: "sanatci", w: 0.5, cond: () => nationalShares().p > 0.03,
     make: () => ({ id: pick(S, [34, 6, 35, 16, 7, 1, 42, 33]) }),
     view: (d) => ({ icon: "music", title: "Ünlü sanatçıdan destek", text: `Sevilen bir türkücü ${locSuffix(PN(d.id))} düzenleyeceğin mitingde konser vermek istiyor.`,
-      choices: [{ t: "Konserli miting düzenle", sub: `-${fmtMoney(3)}, 1 eylem, büyük ilgi` }, { t: "Teşekkür et", sub: "Küçük marka +" }] }),
+      choices: [{ t: "Konserli miting düzenle", sub: `-${fmtTL(3)}, 1 eylem, büyük ilgi` }, { t: "Teşekkür et", sub: "Küçük marka +" }] }),
     apply: (d, i) => {
-      if (i === 0) { if (S.ap < 1 || S.money < 3) { gainBrand(0.005); return "Kaynakların yetmedi; konser ertelendi."; } S.money -= 3; S.ap -= 1; S.prov[d.id].gw.p += 0.42; gainBrand(0.025); return "Meydan hınca hınç doldu."; }
+      if (i === 0) { if (S.ap < 1 || S.money < TL(3)) { gainBrand(0.005); return "Kaynakların yetmedi; konser ertelendi."; } S.money -= TL(3); S.ap -= 1; S.prov[d.id].gw.p += 0.42; gainBrand(0.025); return "Meydan hınca hınç doldu."; }
       gainBrand(0.006); return "Sanatçı destek mesajını sosyal medyadan paylaştı.";
     },
   },
@@ -339,7 +339,7 @@ EVENTS.push(
     id: "yerel_aday", w: 1, cond: () => monthsTo(S.nextLocal) <= 12 && monthsTo(S.nextLocal) > 2 && officeCount() >= 2,
     make: () => { const c = PLATES.filter((id) => S.prov[id].off > 0 && S.prov[id].mayor !== "p"); if (!c.length) return null; return { id: pick(S, c), w: pick(S, ["eski bir belediye başkanı", "sevilen bir başhekim", "tanınmış bir iş insanı", "ilin en popüler gazetecisi", "eski bir milli sporcu"]) }; },
     view: (d) => ({ icon: "office", title: `${PN(d.id)} için güçlü aday`, text: `${PN(d.id)} halkının çok sevdiği ${d.w}, yerel seçimde partinden belediye başkan adayı olmak istiyor.`,
-      choices: [{ t: "Aday olarak açıkla", sub: `-${fmtMoney(1.5)}, ilde büyük destek` }, { t: "Kendi kadromuzdan aday çıkaracağız", sub: "Teşkilat +" }] }),
+      choices: [{ t: "Aday olarak açıkla", sub: `-${fmtTL(1.5)}, ilde büyük destek` }, { t: "Kendi kadromuzdan aday çıkaracağız", sub: "Teşkilat +" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
       if (i === 0) { if (!evPay(1.5)) return "Hazine yetmedi; aday tanıtımı ertelendi."; ps.gw.p += 0.3; ps.lg.p += 0.1;
@@ -400,14 +400,14 @@ EVENTS.push(
     apply: (d, i) => {
       if (d.hit) gainBrand(0.03); else gainBrand(0.006);
       if (i === 0) { if (!evAP()) return "Eylem puanın kalmadı."; gwWhere((id, st) => (st.metro ? 1 : 0), d.hit ? 0.06 : 0.025); return "İmza günlerinde binlerce okurla buluştun."; }
-      gainBrand(0.01); if (d.hit) S.money += 1.5; return d.hit ? "Telif gelirinin bir kısmı burs fonuna, bir kısmı parti kasasına aktarıldı." : "Bağışın takdir topladı.";
+      gainBrand(0.01); if (d.hit) S.money += TL(1.5); return d.hit ? "Telif gelirinin bir kısmı burs fonuna, bir kısmı parti kasasına aktarıldı." : "Bağışın takdir topladı.";
     },
   },
   {
     id: "anket_teklif", w: 0.45, cond: () => S.turn > 4,
     make: () => ({ caught: chance(0.45) }),
     view: () => ({ icon: "chart", title: "Kirli anket teklifi", text: "Bir anket şirketi, ücret karşılığında oy oranını olduğundan yüksek gösteren anketler yayımlamayı teklif ediyor.",
-      choices: [{ t: "Kabul et", sub: `-${fmtMoney(2)}, marka +, ifşa riski` }, { t: "Reddet ve ifşa et", sub: "Marka +" }] }),
+      choices: [{ t: "Kabul et", sub: `-${fmtTL(2)}, marka +, ifşa riski` }, { t: "Reddet ve ifşa et", sub: "Marka +" }] }),
     apply: (d, i) => {
       if (i === 0) { if (!evPay(2)) return "Hazine yetmedi; teklif düştü."; gainBrand(0.035); if (d.caught) schedule("anket_ifsa", {}, 3, 7); return "Anketler bir bir yayımlanıyor."; }
       gainBrand(0.016); return "İfşan gazetelerin birinci sayfasında.";
@@ -452,11 +452,11 @@ EVENTS.push(
   {
     id: "imar", w: 0.7, cond: () => mayorCount() > 0,
     make: () => ({ id: pick(S, PLATES.filter((id) => S.prov[id].mayor === "p")), caught: chance(0.5) }),
-    view: (d) => ({ icon: "crane", title: `${PN(d.id)}: imar değişikliği talebi`, text: `Büyük bir inşaat şirketi, ${PN(d.id)} kıyısındaki yeşil alanın konut alanına çevrilmesini istiyor. Karşılığında belediyeye ${fmtMoney(0.5 + PROVS[d.id].pop / 1000 * 1.2)} kaynak teklif ediyor.`,
-      choices: [{ t: "Kabul et", sub: "Belediye bütçesi +, ifşa riski" }, { t: "Reddet", sub: "Memnuniyet +, marka +" }, { t: "Halk oylamasına sun", sub: `-${fmtMoney(0.5)}, memnuniyet +` }] }),
+    view: (d) => ({ icon: "crane", title: `${PN(d.id)}: imar değişikliği talebi`, text: `Büyük bir inşaat şirketi, ${PN(d.id)} kıyısındaki yeşil alanın konut alanına çevrilmesini istiyor. Karşılığında belediyeye ${fmtMoney(TLB(0.5 + PROVS[d.id].pop / 1000 * 1.2))} kaynak teklif ediyor.`,
+      choices: [{ t: "Kabul et", sub: "Belediye bütçesi +, ifşa riski" }, { t: "Reddet", sub: "Memnuniyet +, marka +" }, { t: "Halk oylamasına sun", sub: `-${fmtTL(0.5)}, memnuniyet +` }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
-      if (i === 0) { ps.bud += 0.5 + PROVS[d.id].pop / 1000 * 1.2; S.scandalRisk += 1; ps.hap = clamp(ps.hap - 2, 0, 100); if (d.caught) schedule("imar_ifsa", { id: d.id }, 4, 8); return "Plan değişikliği meclisten geçti."; }
+      if (i === 0) { ps.bud += TLB(0.5 + PROVS[d.id].pop / 1000 * 1.2); S.scandalRisk += 1; ps.hap = clamp(ps.hap - 2, 0, 100); if (d.caught) schedule("imar_ifsa", { id: d.id }, 4, 8); return "Plan değişikliği meclisten geçti."; }
       if (i === 1) { ps.hap = clamp(ps.hap + 3, 0, 100); gainBrand(0.01); return "Çevreciler kararını alkışladı."; }
       if (!evPay(0.5)) return "Hazine yetmedi."; ps.hap = clamp(ps.hap + 5, 0, 100); lgWhere((id) => (id === d.id ? 1 : 0), 0.05); return "Halk yeşil alanın korunmasını seçti.";
     },
@@ -475,10 +475,10 @@ EVENTS.push(
   {
     id: "belediye_grev", w: 0.6, cond: () => mayorCount() > 0,
     make: () => ({ id: pick(S, PLATES.filter((id) => S.prov[id].mayor === "p")) }),
-    view: (d) => { const c = 0.2 + PROVS[d.id].pop / 1000 * 0.3; return { icon: "users", title: `${PN(d.id)} Belediyesi'nde grev`, text: `Belediye işçileri toplu sözleşme için iş bıraktı. Sokaklarda çöpler birikiyor.`,
+    view: (d) => { const c = TLB(0.2 + PROVS[d.id].pop / 1000 * 0.3); return { icon: "users", title: `${PN(d.id)} Belediyesi'nde grev`, text: `Belediye işçileri toplu sözleşme için iş bıraktı. Sokaklarda çöpler birikiyor.`,
       choices: [{ t: "İstenen zammı ver", sub: `-${fmtMoney(c)} belediye bütçesi, memnuniyet +` }, { t: "Pazarlık masası kur", sub: "Sonuç belirsiz" }, { t: "Sert dur", sub: "Memnuniyet -" }] }; },
     apply: (d, i) => {
-      const ps = S.prov[d.id], c = 0.2 + PROVS[d.id].pop / 1000 * 0.3;
+      const ps = S.prov[d.id], c = TLB(0.2 + PROVS[d.id].pop / 1000 * 0.3);
       if (i === 0) { if (ps.bud < c) { ps.hap = clamp(ps.hap - 4, 0, 100); return "Bütçe yetmedi; grev sürüyor."; } ps.bud -= c; ps.hap = clamp(ps.hap + 3, 0, 100); return "Anlaşma imzalandı, çöpler toplandı."; }
       if (i === 1) { if (chance(0.3 + statOf("org") * 0.05)) { ps.bud = Math.max(0, ps.bud - c * 0.5); ps.hap = clamp(ps.hap + 2, 0, 100); return "Orta yolda buluşuldu."; } ps.hap = clamp(ps.hap - 4, 0, 100); return "Görüşmeler uzadı; kent kokuyor."; }
       ps.hap = clamp(ps.hap - 7, 0, 100); return "Grev kırıldı ama kentte öfke var.";
@@ -498,12 +498,12 @@ EVENTS.push(
     id: "dogalgaz", w: 0.9, cond: () => S.president === "p" && [9, 10].includes(S.date.m),
     make: () => ({}),
     view: () => ({ icon: "bolt", title: "Kış öncesi doğalgaz faturası", text: "Enerji ithalatının maliyeti arttı. Maliye doğalgaza zam yapılmasını öneriyor; kış kapıda.",
-      choices: [{ t: "Zam yap", sub: `+${fmtMoney(15)} devlet bütçesi, onay -` }, { t: "Sübvansiyonu sürdür", sub: `-${fmtMoney(15)} devlet bütçesi, onay +` }, { t: "Kademeli tarife", sub: "Dengeli" }] }),
+      choices: [{ t: "Zam yap", sub: `+${fmtMoney(TLD(15))} devlet bütçesi, onay -` }, { t: "Sübvansiyonu sürdür", sub: `-${fmtMoney(TLD(15))} devlet bütçesi, onay +` }, { t: "Kademeli tarife", sub: "Dengeli" }] }),
     apply: (d, i) => {
       const e = S.eco;
-      if (i === 0) { S.stateBud += 15; e.boost -= 0.04; e.inf += 1; return "Faturalar kabardı; muhalefet sokakta."; }
-      if (i === 1) { if (S.stateBud >= 15) { S.stateBud -= 15; e.boost += 0.025; return "Kış faturaları sabit kaldı."; } e.inf += 1.5; return "Bütçe yetmedi; sübvansiyon borçla finanse edildi."; }
-      S.stateBud += 5; e.boost -= 0.008; return "Az tüketene indirim, çok tüketene zam getirildi.";
+      if (i === 0) { S.stateBud += TLD(15); e.boost -= 0.04; e.inf += 1; return "Faturalar kabardı; muhalefet sokakta."; }
+      if (i === 1) { if (S.stateBud >= TLD(15)) { S.stateBud -= TLD(15); e.boost += 0.025; return "Kış faturaları sabit kaldı."; } e.inf += 1.5; return "Bütçe yetmedi; sübvansiyon borçla finanse edildi."; }
+      S.stateBud += TLD(5); e.boost -= 0.008; return "Az tüketene indirim, çok tüketene zam getirildi.";
     },
   },
 );

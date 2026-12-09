@@ -20,7 +20,8 @@ const AD_THEMES = [
   { id: "ekonomi", name: "Ekonomi", slogan: "Mutfaktaki yangını söndüreceğiz", desc: "Enflasyon yüksekken güçlü." },
   { id: "genclik", name: "Gençlik", slogan: "Gençlerle geleceğe", desc: "Sosyal medyada ve büyükşehirlerde güçlü." },
 ];
-const FILM_COST = 2;
+const FILM_COST_BASE = 2;
+const filmCost = () => TL(FILM_COST_BASE);
 const adStrat = (id) => AD_STRATS.find((x) => x.id === id) || AD_STRATS[0];
 const adTheme = (id) => AD_THEMES.find((x) => x.id === id) || AD_THEMES[0];
 const adChan = (id) => AD_CHANNELS.find((x) => x.id === id);
@@ -42,7 +43,7 @@ const adElectionBoost = () => S.ad.secim && nextElectionIn() <= 4;
 function adBudget(gross = grossIncome(), money = S.money) {
   if (!S.ad || !S.ad.pct) return 0;
   const want = (gross * S.ad.pct) / 100 * (adElectionBoost() ? 2 : 1);
-  return Math.max(0, Math.min(want, money - 2));
+  return Math.max(0, Math.min(want, money - TL(2)));
 }
 /* film eskidikçe etkisi azalır */
 function adFatigue() { const m = S.turn - S.ad.film.t0; return m <= 3 ? 1 : Math.max(0.55, 1 - (m - 3) * 0.05); }
@@ -91,21 +92,23 @@ function adTurn() {
   ensureMedia();
   const spend = adBudget();
   if (S.fin) { S.fin.reklam = spend; S.fin.net -= spend; }
-  if (spend < 0.05) { S.adRep = S.ad.pct ? { t: S.turn, y: S.date.y, m: S.date.m, spend: 0, ch: {}, targets: [], reach: 0, brandD: 0, eff: adEff(), noMoney: true } : null; return; }
+  if (spend < TL(0.05)) { S.adRep = S.ad.pct ? { t: S.turn, y: S.date.y, m: S.date.m, spend: 0, ch: {}, targets: [], reach: 0, brandD: 0, eff: adEff(), noMoney: true } : null; return; }
   S.money -= spend;
   const P = PL(), b0 = P.brand, k = adEff(), mix = adMix(), ch = {};
   for (const c of AD_CHANNELS) ch[c.id] = (spend * mix[c.id]) / 100;
-  // televizyon: ulusal marka ve her ilde biraz görünürlük (6 milyonun üstü yarı verimli)
-  const tv = ch.tv <= 6 ? ch.tv : 6 + (ch.tv - 6) * 0.5;
+  // etkiler Ocak 2027 fiyatıyla çeyrek milyonluk birimlerle ölçülür; enflasyon reklamın gücünü artırmaz
+  const u = TL(1), cu = (c) => ch[c] / u;
+  // televizyon: ulusal marka ve her ilde biraz görünürlük (24 milyon TL'nin üstü yarı verimli)
+  const tv = cu("tv") <= 6 ? cu("tv") : 6 + (cu("tv") - 6) * 0.5;
   gainBrand(0.0055 * tv * k * cadreMult("sozcu", 0.02));
   for (const id of PLATES) S.prov[id].gw.p += 0.004 * tv * k * (PROVS[id].metro ? 0.8 : 1.2);
   // sosyal medya: büyükşehir ve üniversite illeri (2 milyonun üstü doyar)
-  const so = ch.sosyal <= 2 ? ch.sosyal : 2 * Math.sqrt(ch.sosyal / 2);
+  const so = cu("sosyal") <= 2 ? cu("sosyal") : 2 * Math.sqrt(cu("sosyal") / 2);
   gainBrand(0.008 * so * k);
   const young = S.ad.film.theme === "genclik" ? 1.25 : 1;
   for (const id of PLATES) { const st = PROVS[id]; if (st.metro || st.tags.includes("U") || st.tags.includes("E")) S.prov[id].gw.p += 0.03 * so * k * young * cadreMult("genclik", 0.03); }
   // açık hava: pano paketleri, önce bütçeye sığan en öncelikli iller
-  let left = ch.acik; const targets = [], cand = adTargets(14);
+  let left = cu("acik"); const targets = [], cand = adTargets(14);
   for (const id of cand) {
     if (targets.length >= 8 || left < 0.08) break;
     const c = boardCost(id); if (c > left) continue;
@@ -114,11 +117,11 @@ function adTurn() {
   if (!targets.length && cand.length && left >= 0.05) { const id = cand[0], c = boardCost(id); S.prov[id].gw.p += 0.04 * (left / c) * k; targets.push(id); left = 0; }
   if (left > 0.05) { // artan pano bütçesi kırsal gazetelere kayar
     for (const id of PLATES) { const st = PROVS[id]; if (!st.metro && !st.tags.includes("U")) S.prov[id].gw.p += 0.006 * left * k; }
-    ch.radyo += left; ch.acik -= left;
+    ch.radyo += left * u; ch.acik -= left * u;
   }
   // yerel radyo ve gazete: kırsal iller
-  for (const id of PLATES) { const st = PROVS[id]; if (!st.metro && !st.tags.includes("U")) S.prov[id].gw.p += 0.006 * ch.radyo * k; }
-  const reach = Math.min(70, ch.tv * 5.5 + Math.min(30, ch.sosyal * 4) + targets.reduce((t, id) => t + PROVS[id].pop / 1000, 0) * 0.6 + ch.radyo * 3);
+  for (const id of PLATES) { const st = PROVS[id]; if (!st.metro && !st.tags.includes("U")) S.prov[id].gw.p += 0.006 * cu("radyo") * k; }
+  const reach = Math.min(70, cu("tv") * 5.5 + Math.min(30, cu("sosyal") * 4) + targets.reduce((t, id) => t + PROVS[id].pop / 1000, 0) * 0.6 + cu("radyo") * 3);
   S.adRep = { t: S.turn, y: S.date.y, m: S.date.m, spend, ch, targets, reach, brandD: P.brand - b0, eff: k, boost: adElectionBoost() };
   S.stats.adSpend = (S.stats.adSpend || 0) + spend;
 }
@@ -184,14 +187,14 @@ function openAdReport() {
   });
 }
 function openFilmModal() {
-  openModal(`<div class="modal-hero"><div class="mi">${icon("tv", 34)}</div><div><small>Yeni reklam filmi · ${fmtMoney(FILM_COST)}</small><h2>Kampanya teması</h2></div></div>
+  openModal(`<div class="modal-hero"><div class="mi">${icon("tv", 34)}</div><div><small>Yeni reklam filmi · ${fmtMoney(filmCost())}</small><h2>Kampanya teması</h2></div></div>
   <div class="modal-body"><p class="muted">Yeni film seyircinin ilgisini tazeler. Gündeme uyan tema daha etkili olur.</p>
   <div class="choices">${AD_THEMES.map((t) => { const f = themeFit(t.id); return `<button class="choice film-pick" data-t="${t.id}"><span class="film-poster sm" style="--pc:${PL().color}"><span>${t.name}</span></span><span><b>${t.name} · “${esc(adSlogan(t))}”</b><small>${t.desc} Uyum: <b class="${fitCls(f)}">${fitLabel(f)}</b></small></span></button>`; }).join("")}</div></div>
   <div class="modal-foot"><button class="btn" data-close>Vazgeç</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
     root.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => {
-      if (S.money < FILM_COST) { toast("Hazinede yeterli para yok.", "bad"); SFX.bad(); return; }
-      S.money -= FILM_COST; S.ad.film = { theme: b.dataset.t, t0: S.turn };
+      if (S.money < filmCost()) { toast("Hazinede yeterli para yok.", "bad"); SFX.bad(); return; }
+      S.money -= filmCost(); S.ad.film = { theme: b.dataset.t, t0: S.turn };
       const T = adTheme(b.dataset.t);
       addNews(`${PL().short} yeni reklam filmini yayınladı: “${adSlogan(T)}”`, "parti");
       toast(`${T.name} temalı film çekildi.`, "ok"); renderAll(); saveGame();
@@ -213,9 +216,9 @@ function mediaClick(a, b) {
 const adOn = () => !!(S.ad && S.ad.pct && S.adRep && S.adRep.spend > 0);
 EVENTS.push(
   {
-    id: "viral_video", w: 0.5, cond: () => adOn() && (S.adRep.ch.sosyal || 0) > 0.3, make: () => (adOn() ? {} : null),
+    id: "viral_video", w: 0.5, cond: () => adOn() && (S.adRep.ch.sosyal || 0) > TL(0.3), make: () => (adOn() ? {} : null),
     view: () => ({ icon: "phone", title: "Reklam videon viral oldu", text: `${ek(PL().short, "in")} kampanya videosu bir gecede milyonlarca kez izlendi. Gençler videodaki sahneleri taklit ediyor, etiket gündemin ilk sırasında.`,
-      choices: [{ t: "Devam videosunu çek", sub: `-${fmtMoney(1.5)}, büyükşehirlerde destek ++` }, { t: "Teşekkür mesajı yayınla", sub: "Marka +" }, { t: "Lider yeni videoda oynasın", sub: "Hitabetine bağlı" }] }),
+      choices: [{ t: "Devam videosunu çek", sub: `-${fmtTL(1.5)}, büyükşehirlerde destek ++` }, { t: "Teşekkür mesajı yayınla", sub: "Marka +" }, { t: "Lider yeni videoda oynasın", sub: "Hitabetine bağlı" }] }),
     apply: (d, i) => {
       if (i === 0) { if (!evPay(1.5)) return "Hazine yetmedi."; for (const id of PLATES) { const st = PROVS[id]; if (st.metro || st.tags.includes("U")) S.prov[id].gw.p += 0.07; } gainBrand(0.015); return "Devam videosu da tuttu."; }
       if (i === 1) { gainBrand(0.012); return "Mesajın binlerce kez paylaşıldı."; }
@@ -223,7 +226,7 @@ EVENTS.push(
     },
   },
   {
-    id: "yayin_cezasi", w: 0.35, cond: () => adOn() && (S.adRep.ch.tv || 0) > 0.5, make: () => (adOn() ? { c: Math.round((1.5 + grossIncome() * 0.05) * 10) / 10 } : null),
+    id: "yayin_cezasi", w: 0.35, cond: () => adOn() && (S.adRep.ch.tv || 0) > TL(0.5), make: () => (adOn() ? { c: Math.round((TL(1.5) + grossIncome() * 0.05) * 10) / 10 } : null),
     view: (d) => ({ icon: "tv", title: "Yayın Denetim Kurulu'ndan ceza", text: `Yayın Denetim Kurulu, ${ek(PL().short, "in")} televizyon reklamında "rakip partileri küçümseyen ifadeler" bulunduğunu söyleyerek yayını durdurdu ve ${fmtMoney(d.c)} ceza kesti.`,
       choices: [{ t: "Cezayı öde, filmi düzenle", sub: `-${fmtMoney(d.c)}` }, { t: "Mahkemeye itiraz et", sub: "Kazanırsan marka +" }, { t: "Sansür diye kamuoyuna duyur", sub: "Tabanda destek, ortada tepki" }] }),
     apply: (d, i) => {
@@ -235,7 +238,7 @@ EVENTS.push(
   {
     id: "karsi_kampanya", w: 0.4, cond: () => adOn() && S.parties.some((x) => x.ai), make: () => { if (!adOn()) return null; const r = S.parties.filter((x) => x.ai).sort((a, b) => b.brand - a.brand)[0]; return { r: r.id }; },
     view: (d) => ({ icon: "billboard", title: `${ek(party(d.r).short, "dan")} karşı kampanya`, text: `${party(d.r).short}, ${ek(PL().short, "in")} sloganıyla dalga geçen bir reklam filmi yayınladı: "Yarın mı? Önce bugünü kurtarın." Film sosyal medyada hızla yayılıyor.`,
-      choices: [{ t: "Sert bir karşılık filmi çek", sub: `-${fmtMoney(2)}, sonuç belirsiz` }, { t: "Mizahla yanıt ver", sub: "Sosyal medyada risksiz ama küçük etki" }, { t: "Görmezden gel", sub: "Marka biraz düşer" }] }),
+      choices: [{ t: "Sert bir karşılık filmi çek", sub: `-${fmtTL(2)}, sonuç belirsiz` }, { t: "Mizahla yanıt ver", sub: "Sosyal medyada risksiz ama küçük etki" }, { t: "Görmezden gel", sub: "Marka biraz düşer" }] }),
     apply: (d, i) => {
       const R = party(d.r);
       if (i === 0) { if (!evPay(2)) return "Hazine yetmedi."; if (chance(0.55)) { gainBrand(0.02); gainBrand(-0.02, R); return "Karşılık filmin daha çok konuşuldu."; } gainBrand(-0.01); return "Polemik büyüdü, iki parti de yıprandı."; }
@@ -246,7 +249,7 @@ EVENTS.push(
   {
     id: "slogan_tartisma", w: 0.3, cond: () => adOn() && S.turn - S.ad.film.t0 <= 3, make: () => (adOn() ? {} : null),
     view: () => { const T = adTheme(S.ad.film.theme); return { icon: "megaphone", title: "Slogan tartışması", text: `Yeni filmdeki “${adSlogan(T)}” sloganı yanlış anlaşıldı. Bazı yorumcular sloganın bir kesimi dışladığını söylüyor; tartışma televizyonlara taşındı.`,
-      choices: [{ t: "Özür dile, sloganı değiştir", sub: `-${fmtMoney(1)}, film yenilenir` }, { t: "Sloganın arkasında dur", sub: "Tabanda +, ortada -" }, { t: "Tartışmayı fırsata çevir", sub: "Sözcünün becerisine bağlı" }] }; },
+      choices: [{ t: "Özür dile, sloganı değiştir", sub: `-${fmtTL(1)}, film yenilenir` }, { t: "Sloganın arkasında dur", sub: "Tabanda +, ortada -" }, { t: "Tartışmayı fırsata çevir", sub: "Sözcünün becerisine bağlı" }] }; },
     apply: (d, i) => {
       if (i === 0) { if (!evPay(1)) return "Hazine yetmedi."; S.ad.film.t0 = S.turn; gainBrand(0.004); return "Slogan yenilendi; tartışma kapandı."; }
       if (i === 1) { for (const id of PLATES) S.prov[id].gw.p += S.prov[id].sh.p >= 0.2 ? 0.03 : -0.015; return "Seçmenin bölündü."; }
@@ -256,12 +259,12 @@ EVENTS.push(
   {
     id: "ajans_zam", w: 0.3, cond: () => adOn() && S.ad.pct >= 20 && S.turn - (S.ad.since || 0) >= 8, make: () => (adOn() ? {} : null),
     view: () => ({ icon: "coin", title: "Reklam ajansı zam istiyor", text: "Kampanyayı yürüten reklam ajansı maliyetlerin arttığını söyleyerek sözleşmeye zam istedi. Ajans değişirse ekip birkaç ay yeni düzene alışmak zorunda kalacak.",
-      choices: [{ t: "Zammı kabul et", sub: `-${fmtMoney(3)}, ekip aynen sürer` }, { t: "Ajansı değiştir", sub: "Film yenilenir ama verim geçici düşer" }, { t: "Pazarlığı koordinatöre bırak", sub: "Medya koordinatörünün becerisine bağlı" }] }),
+      choices: [{ t: "Zammı kabul et", sub: `-${fmtTL(3)}, ekip aynen sürer` }, { t: "Ajansı değiştir", sub: "Film yenilenir ama verim geçici düşer" }, { t: "Pazarlığı koordinatöre bırak", sub: "Medya koordinatörünün becerisine bağlı" }] }),
     apply: (d, i) => {
       S.ad.since = S.turn;
       if (i === 0) { if (!evPay(3)) return "Hazine yetmedi; ajans işi yavaşlattı."; return "Ajansla anlaşıldı."; }
       if (i === 1) { S.ad.film.t0 = S.turn - 7; return "Yeni ajans işe başladı; ilk aylar alışma dönemi."; }
-      const s = S.cadres && S.cadres.medya ? S.cadres.medya.skill : 5; if (chance(0.2 + s * 0.07)) return "Koordinatörün zammı yarıya indirdi; ajans ikna oldu."; S.money = Math.max(0, S.money - 4); return "Pazarlık kötü gitti; ajans daha yüksek fatura kesti.";
+      const s = S.cadres && S.cadres.medya ? S.cadres.medya.skill : 5; if (chance(0.2 + s * 0.07)) return "Koordinatörün zammı yarıya indirdi; ajans ikna oldu."; S.money = Math.max(0, S.money - TL(4)); return "Pazarlık kötü gitti; ajans daha yüksek fatura kesti.";
     },
   },
 );

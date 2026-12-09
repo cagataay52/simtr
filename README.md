@@ -1,10 +1,35 @@
 # Sandık — Türkiye Siyaset Simülasyonu
 
-Tarayıcıda çalışan, 81 ilin gerçek haritası üzerinde geçen bir siyaset strateji oyunu.
+Tarayıcıda çalışan, 81 ilin gerçek haritası üzerinde geçen bir siyaset strateji oyunu. Oyun Aralık 2026'daki
+gerçek tabloyla başlar: gerçek partiler, genel başkanlar, Meclis sandalyeleri, belediyeler ve anketler.
 Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub Pages ile de yayınlanabilir).
 
 ## Neler var?
 
+- **Gerçek partiyle ya da kendi partinle başla:** AK Parti, CHP, YENİ (Yeni Parti), DEM Parti, MHP, İYİ Parti,
+  Yeniden Refah ve Zafer Partisi gerçek genel başkanları, Meclis'teki sandalyeleri, üye sayıları, 2023 seçiminin
+  il il sonuçları ve 2024 yerel seçiminden bugüne belediyeleriyle gelir (kayyum yönetimindeki ve bağımsız
+  belediyeler dahil). Bir partinin başına geçersen o partinin durumundan başlarsın: iktidar partisi Hazine
+  yardımı, cumhurbaşkanlığı ve Cumhur İttifakı ile; yeni kurulan YENİ ise az parayla ama yüksek anketle.
+  İstersen eskisi gibi karakterini ve partini sıfırdan kurarsın; yeni parti %3 civarında başlar.
+- **Gerçek seçim sistemi:** genel ve cumhurbaşkanlığı seçimi Mayıs 2028'de, yerel seçim Mart 2029'da. %7 ülke
+  barajı, ittifak ortaklarının barajı birlikte aşması, YSK'nın 2023 sandalye dağılımıyla il il D'Hondt
+  (İstanbul, Ankara, İzmir ve Bursa'nın seçim bölgeleri il düzeyinde birleşik). Cumhurbaşkanı adayı olmak
+  için Anayasa'daki yollar: Meclis'te 20 milletvekili, son seçimde %5 ya da 100.000 imza. İki dönemini dolduran
+  cumhurbaşkanı olağan seçimde aday olamaz; Meclis 360 oyla erken seçim kararı alırsa yeniden aday olabilir.
+  Meclis sekmesinden erken seçim önergesi verilebilir, partiler kendi çıkarlarına göre oy verir.
+- **Seçmen grupları ve tutumlar:** dindar muhafazakârlar, milliyetçiler, laik cumhuriyetçiler, Kürt seçmenler,
+  gençler, emekliler, işçi ve memurlar, esnaf ve çiftçiler. Her ilde grupların ağırlığı farklıdır. Partin 8
+  konuda tutum alır (asgari ücret, çözüm süreci, göç, laiklik, ekonomi programı, yargı, tarım, gençlik); her
+  tutum bazı grupları yaklaştırır, bazılarını uzaklaştırır. Tutum değiştirmek eylem puanı ister, sık değiştirmek
+  güvenilirliği düşürür. Anket sekmesinde her grubun içinde senin ve en güçlü partinin payı görünür.
+- **Hamle yapan rakipler:** rakip partiler her ay bir seçmen grubunu hedefler, en çok çakıştıkları partiye
+  yüklenir; seçim yaklaşınca ittifak kurar, iktidar vaat paketleri açıklar. Yükselen partilere milletvekili ve
+  belediye başkanı geçebilir. Rakip hamleleri Anket sekmesinde ve ay sonu özetinde görünür.
+- **Gerçekçi para:** tutarlar Türk lirasıyla ve milyon TL ölçeğinde; fiyatlar her ay enflasyonla artar. Partilerin
+  ana geliri 2820 sayılı kanuna göre Hazine yardımıdır: %3'ü geçen partiler oy oranlarıyla pay alır, seçim
+  yıllarında yardım katlanır, para her ocak ayında yatar. Üye aidatı ve bağışlar ek gelir sağlar. Belediye ve
+  devlet bütçeleri parti kasasından çok daha büyüktür.
 - **Karakter oluşturma:** cinsiyet, ten, yüz şekli, göz, kaş, burun, ağız, saç stili ve rengi (başörtüsü dahil),
   sakal/bıyık, gözlük, kıyafet, takım ve kravat rengi, yaş; 8 meslek geçmişi ve 4 yetenek.
 - **Parti kurma:** ad, kısaltma, slogan, renkler (hazır paletler ya da serbest renk seçici).
@@ -109,8 +134,8 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   çalınır. Şarkı mitinglerde ve seçim zaferlerinde çalar.
 - **Gece-gündüz ve hava:** harita yavaşça akşama döner, geceleri şehir ışıkları yanar; aya göre kar,
   yağmur, bulut ya da yaz sıcağı (menüden kapatılabilir).
-- **Rakip lider kişilikleri:** agresif liderler senin güçlü olduğun illere yüklenip ağır iddialar ortaya atar,
-  temkinliler kalelerini ve teşkilatlarını korur, popülistler yoksul illerde bol vaatle kampanya yapar.
+- **Rakip lider kişilikleri:** sert üsluplu liderler senin güçlü olduğun illere yüklenir, temkinliler
+  kalelerini ve teşkilatlarını korur, kitle odaklılar geniş kesimlere seslenip bol vaatle kampanya yapar.
   Kişilikler Anket sekmesindeki "Rakip liderler" kartında ve Meclis listesinde görünür.
 - **Kariyer özeti:** anketteki yolculuğunun grafiği, önemli anlar zaman çizelgesi (seçimler, kurultaylar,
   başarımlar) ve istatistikler; özet panoya kopyalanabilir. Kariyer bittiğinde de bu ekran açılır.
@@ -179,7 +204,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   Yatay telefonda harita ve panel yan yana durur.
 - 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
 
-Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
+Partiler, genel başkanlar, sandalye sayıları, belediyeler ve anketler kamuya açık kaynaklardan Aralık 2026
+itibarıyla alınmıştır. Oyun bir **simülasyondur**: oyundaki olaylar, sözler, kararlar ve sonuçlar kurgudur;
+gerçek kişilerin görüşlerini ya da gelecekteki davranışlarını yansıtmaz. Rakip partilerin iddiaları ve sosyal
+medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın birimleri adına yazılır.
 
 ## Dosyalar
 
@@ -188,7 +216,10 @@ Oyundaki tüm partiler, kişiler ve olaylar **kurgusaldır**.
 | `index.html` | Ekranlar ve betik sırası |
 | `css/style.css` | Tüm stiller |
 | `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
-| `js/data.js` | İl verileri, partiler, projeler, görünüm seçenekleri |
+| `js/data.js` | İl verileri, kurgusal yedek partiler, projeler, görünüm seçenekleri |
+| `js/gercek.js` | Gerçek başlangıç verileri: partiler ve genel başkanlar, 2023 il sonuçları, belediyeler, anketler, Hazine yardımı |
+| `js/secmen.js` | Seçmen grupları, il il grup ağırlıkları, parti tutumları ve tutum ekranı |
+| `js/strateji.js` | Hamle yapan rakipler, transferler, yapay zekâ ittifakları, erken seçim önergesi |
 | `js/sim.js` | Oyun motoru: destek modeli, tur, ekonomi, seçimler, olaylar, kayıt |
 | `js/events.js` | Ek gündem olayları ve zincirleme olaylar |
 | `js/tutorial.js` | İlk aylar için öğretici |

@@ -85,7 +85,7 @@ function lawImpacts(law, draft) {
   if (Math.abs(du) > 0.001) out.push({ ic: "users", t: "İşsizlik", up: du > 0, good: du < 0, n: _lvl(du, 0.009, 0.014) });
   if (law.appr > 0) out.push({ ic: "star", t: "Halk desteği", up: true, good: true, n: _lvl(law.appr * m, 0.02, 0.03) });
   if (law.appr < 0) out.push({ ic: "star", t: "Halk desteği", up: false, good: false, n: 1 });
-  if (law.stateBud) out.push({ ic: "crown", t: `Bütçeye ${fmtMoney(law.stateBud)}`, up: true, good: true, n: 0 });
+  if (law.stateBud) out.push({ ic: "crown", t: `Bütçeye ${fmtMoney(TLD(law.stateBud))}`, up: true, good: true, n: 0 });
   return out;
 }
 function impactBadges(law, draft, compact) {
@@ -188,7 +188,7 @@ function stanceOf(pid, law, draft, v) {
 const moodOfVote = (v) => (v === "evet" ? "mutlu" : v === "hayir" ? "kizgin" : "dusunceli");
 
 /* ---------- Pazarlık masası ---------- */
-const dealCost = (pid) => +(1 + seatsOf(pid) * 0.02).toFixed(1);
+const dealCost = (pid) => TL(1 + seatsOf(pid) * 0.02);
 const DEALS = [
   { id: "gorus", ic: "users", name: "Yüz yüze görüşme", sub: () => "Liderle baş başa ikna", add: () => 0 },
   { id: "yatirim", ic: "crane", name: "İllerine yatırım sözü", sub: (pid) => `${fmtMoney(dealCost(pid))} · kabul ederlerse ödenir`, add: () => 0.18 },

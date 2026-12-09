@@ -68,21 +68,21 @@ function budgetShift(cat, dir) {
     b[cat] -= 10; b[to] += 10;
   }
 }
-function stateIncome() { return 45 * (1 + S.eco.g / 20); }
+function stateIncome() { return TLD(45) * (1 + S.eco.g / 20); }
 
 /* ---------- Aylık yönetim turu (ay sonunda) ---------- */
 function govTurn() {
   if (S.president === "p") {
     const inc = stateIncome(), b = S.budget, e = S.eco;
-    const part = (k) => (inc * b[k]) / 100;
+    const part = (k) => (inc * b[k]) / 100, pu = (k) => part(k) / TLD(1); // etkiler fiyat düzeyinden bağımsız
     S.stateBud = Math.max(0, S.stateBud + part("yatirim") - stateUpkeep());
-    e.boost += part("sosyal") * 0.0004; e.inf += part("sosyal") * 0.01;
-    for (const id of PLATES) S.prov[id].lg.p += part("hizmet") * 0.00012;
-    e.inf -= part("borc") * 0.02; e.g += part("borc") * 0.002;
+    e.boost += pu("sosyal") * 0.0004; e.inf += pu("sosyal") * 0.01;
+    for (const id of PLATES) S.prov[id].lg.p += pu("hizmet") * 0.00012;
+    e.inf -= pu("borc") * 0.02; e.g += pu("borc") * 0.002;
     // bakanların işi illere yansır
     if (S.cabinet) for (const m of MINISTRIES) {
       const x = S.cabinet[m.id]; if (!x) continue;
-      const d = (x.comp - 5) * 0.003;
+      const d = (x.comp - 5) * 0.0015;
       for (const id of PLATES) if (PROVS[id].issues.includes(m.issue)) S.prov[id].lg.p += d;
     }
     // vasat bakan: skandal ihtimali
@@ -101,7 +101,7 @@ function govTurn() {
     ps.hap = clamp(ps.hap - 0.45 + pol.hap + mm.hap + rnd(S, -0.6, 0.6), 5, 100);
     ps.dev = clamp(ps.dev + pol.dev, 0, 100);
     if (pol.lg) ps.lg.p += pol.lg * (pol.id === "kultur" && !(PROVS[id].metro || PROVS[id].tags.includes("E") || PROVS[id].tags.includes("U")) ? 0.4 : 1);
-    if (pol.id === "sosyal" && ps.bud < 0.3) { ps.pol = "dengeli"; ps.dir = null; addNews(`${PROVS[id].name} Belediyesi kasası boşaldı; sosyal programlar dengeli bütçeye döndü.`, "uyari", id); }
+    if (pol.id === "sosyal" && ps.bud < TLB(0.3)) { ps.pol = "dengeli"; ps.dir = null; addNews(`${PROVS[id].name} Belediyesi kasası boşaldı; sosyal programlar dengeli bütçeye döndü.`, "uyari", id); }
     (ps.hapH = ps.hapH || []).push(Math.round(ps.hap * 10) / 10);
     if (ps.hapH.length > 6) ps.hapH.shift();
   }
@@ -125,10 +125,10 @@ EVENTS.push(
     id: "salgin", w: 0.35, cond: () => S.president === "p",
     make: () => ({}),
     view: () => ({ icon: "cross", title: "Salgın alarmı", text: "Yeni bir solunum yolu virüsü hızla yayılıyor. Hastaneler dolmaya başladı; Bilim Kurulu kararını bekliyor.",
-      choices: [{ t: "Sıkı kısıtlama ve destek paketi", sub: `-${fmtMoney(30)} devlet bütçesi, büyüme -, sağlık illerinde itibar` }, { t: "Hedefli önlemler", sub: "Dengeli; Sağlık Bakanının yetkinliği belirleyici" }, { t: "Ekonomi durmasın", sub: "Büyüme korunur, onay riskli" }] }),
+      choices: [{ t: "Sıkı kısıtlama ve destek paketi", sub: `-${fmtMoney(TLD(30))} devlet bütçesi, büyüme -, sağlık illerinde itibar` }, { t: "Hedefli önlemler", sub: "Dengeli; Sağlık Bakanının yetkinliği belirleyici" }, { t: "Ekonomi durmasın", sub: "Büyüme korunur, onay riskli" }] }),
     apply: (d, i) => {
       const e = S.eco, sc = S.cabinet && S.cabinet.saglik ? S.cabinet.saglik.comp : 5;
-      if (i === 0) { S.stateBud = Math.max(0, S.stateBud - 30); e.g -= 1.4; e.boost += 0.04; lgWhere((id, st) => (st.issues.includes("saglik") ? 1 : 0.3), 0.03); return "Sokaklar sessiz ama hastaneler nefes aldı."; }
+      if (i === 0) { S.stateBud = Math.max(0, S.stateBud - TLD(30)); e.g -= 1.4; e.boost += 0.04; lgWhere((id, st) => (st.issues.includes("saglik") ? 1 : 0.3), 0.03); return "Sokaklar sessiz ama hastaneler nefes aldı."; }
       if (i === 1) { if (rngNext(S) < 0.25 + sc * 0.07) { e.boost += 0.035; e.g -= 0.4; return "Salgın kontrol altına alındı; bakanın övgü topluyor."; } e.boost -= 0.02; e.g -= 0.6; return "Önlemler yetersiz kaldı; vaka sayıları arttı."; }
       if (rngNext(S) < 0.4) { e.boost += 0.01; return "Salgın beklenenden hafif seyretti."; } e.boost -= 0.06; e.g -= 0.8; return "Hastaneler çöktü; hükümete öfke büyük.";
     },
@@ -137,10 +137,10 @@ EVENTS.push(
     id: "banka", w: 0.4, cond: () => S.president === "p" && (S.eco.inf > 35 || S.eco.g < 1),
     make: () => ({}),
     view: () => ({ icon: "chart", title: "Bankacılıkta kriz", text: "Orta ölçekli iki bankada mevduat çekilişi başladı. Piyasalar paniğin yayılmasından korkuyor.",
-      choices: [{ t: "Kamu kurtarma paketi", sub: `-${fmtMoney(35)} devlet bütçesi, güven geri gelir` }, { t: "Bankaları kamulaştır", sub: "Piyasacı illerde tepki, devletçi illerde destek" }, { t: "Piyasaya bırak", sub: "Büyüme ve onay riskli" }] }),
+      choices: [{ t: "Kamu kurtarma paketi", sub: `-${fmtMoney(TLD(35))} devlet bütçesi, güven geri gelir` }, { t: "Bankaları kamulaştır", sub: "Piyasacı illerde tepki, devletçi illerde destek" }, { t: "Piyasaya bırak", sub: "Büyüme ve onay riskli" }] }),
     apply: (d, i) => {
       const e = S.eco, hs = hazineSkill();
-      if (i === 0) { if (S.stateBud < 35) { e.inf += 3; e.g -= 0.8; return "Bütçe yetmedi; para basıldı, enflasyon sıçradı."; } S.stateBud -= 35; e.g -= 0.3; e.boost += 0.01; return "Mevduatlar güvence altında; panik dindi."; }
+      if (i === 0) { if (S.stateBud < TLD(35)) { e.inf += 3; e.g -= 0.8; return "Bütçe yetmedi; para basıldı, enflasyon sıçradı."; } S.stateBud -= TLD(35); e.g -= 0.3; e.boost += 0.01; return "Mevduatlar güvence altında; panik dindi."; }
       if (i === 1) { gwWhere((id, st) => (st.lean[0] < 0 ? 1 : -1), 0.05); e.g -= 0.6; e.inf += 1; return "Bankalar devlete geçti; piyasalar tedirgin."; }
       if (rngNext(S) < 0.2 + hs * 0.06) { e.boost += 0.02; return "Piyasa kendini toparladı; Hazine Bakanının sakinliği takdir gördü."; } e.g -= 2; e.un += 1; e.boost -= 0.05; return "Kriz yayıldı; işsizlik arttı.";
     },
@@ -149,11 +149,11 @@ EVENTS.push(
     id: "kamu_grev", w: 0.45, cond: () => S.president === "p",
     make: () => ({}),
     view: () => ({ icon: "users", title: "Kamu çalışanları iş bıraktı", text: "Memur sendikaları enflasyon karşısında eriyen maaşlar için ülke çapında iş bıraktı. Okullar ve hastaneler yarı kapasite çalışıyor.",
-      choices: [{ t: "Ek zam ver", sub: `-${fmtMoney(20)} devlet bütçesi, onay +, enflasyon +` }, { t: "Toplu sözleşmeyi öne çek", sub: "Dengeli" }, { t: "Geri adım atma", sub: "Onay -" }] }),
+      choices: [{ t: "Ek zam ver", sub: `-${fmtMoney(TLD(20))} devlet bütçesi, onay +, enflasyon +` }, { t: "Toplu sözleşmeyi öne çek", sub: "Dengeli" }, { t: "Geri adım atma", sub: "Onay -" }] }),
     apply: (d, i) => {
       const e = S.eco;
-      if (i === 0) { S.stateBud = Math.max(0, S.stateBud - 20); e.boost += 0.03; e.inf += 1; return "Sendikalar anlaşmayı imzaladı."; }
-      if (i === 1) { e.boost += 0.005; S.stateBud = Math.max(0, S.stateBud - 8); return "Masaya oturuldu; grev askıya alındı."; }
+      if (i === 0) { S.stateBud = Math.max(0, S.stateBud - TLD(20)); e.boost += 0.03; e.inf += 1; return "Sendikalar anlaşmayı imzaladı."; }
+      if (i === 1) { e.boost += 0.005; S.stateBud = Math.max(0, S.stateBud - TLD(8)); return "Masaya oturuldu; grev askıya alındı."; }
       e.boost -= 0.04; return "Grev bir hafta sürdü; hükümetin onayı düştü.";
     },
   },
@@ -172,7 +172,7 @@ EVENTS.push(
     id: "belediye_skandal", w: 0.5, cond: () => PLATES.some((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45),
     make: () => { const l = PLATES.filter((id) => S.prov[id].mayor === "p" && S.prov[id].hap < 45); return l.length ? { id: pick(S, l) } : null; },
     view: (d) => ({ icon: "office", title: `${PROVS[d.id].name} Belediyesi'nde yolsuzluk iddiası`, text: `Memnuniyetin düştüğü ${PROVS[d.id].name} Belediyesi'nde ihaleye fesat iddiasıyla gözaltılar var. Belediye başkanın${S.prov[d.id].mName ? " " + S.prov[d.id].mName : ""} suçlamaları reddediyor.`,
-      choices: [{ t: "Başkanı partiden ihraç et", sub: "Marka +, ilde destek -" }, { t: "Bağımsız denetim başlat", sub: `-${fmtMoney(0.5)}, memnuniyet +` }, { t: "Siyasi operasyon de", sub: "Riskli" }] }),
+      choices: [{ t: "Başkanı partiden ihraç et", sub: "Marka +, ilde destek -" }, { t: "Bağımsız denetim başlat", sub: `-${fmtTL(0.5)}, memnuniyet +` }, { t: "Siyasi operasyon de", sub: "Riskli" }] }),
     apply: (d, i) => {
       const ps = S.prov[d.id];
       if (i === 0) { gainBrand(0.015); ps.lg.p -= 0.08; mayorVacate(d.id); return `Başkanvekili ${ps.mName} göreve başladı.`; }

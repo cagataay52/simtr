@@ -128,7 +128,7 @@ function songCardHTML() {
 }
 function openSongStudio() {
   const P = PL(), song = { ...(P.song || defaultSong(P)) };
-  const first = !P.song, cost = first ? 1.5 : 0.5;
+  const first = !P.song, cost = TL(first ? 1.5 : 0.5);
   const words = () => song.lyric.split(/\s+/).filter(Boolean);
   const body = () => `<div class="song-styles">${SONG_STYLES.map((s) => `<button class="choice ${song.style === s.id ? "on" : ""}" data-st="${s.id}"><b>${s.name}</b><small>${s.desc}</small></button>`).join("")}</div>
     <div class="song-ctl"><div class="field"><label for="sgBpm">Tempo: <span id="sgBpmV">${song.bpm}</span> BPM</label><input type="range" id="sgBpm" min="84" max="160" value="${song.bpm}"></div>

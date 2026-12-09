@@ -26,12 +26,23 @@ const nfTR1 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 1, maximum
 const nfTR0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 function fmtPct(x, d = 1) { return "%" + (d === 1 ? nfTR1.format(x * 100) : nfTR0.format(x * 100)); }
 function fmtMoney(mn) {
+  if (Math.abs(mn) >= 1e6) return "₺" + nfTR1.format(mn / 1e6) + " Tn";
   if (Math.abs(mn) >= 1000) return "₺" + nfTR1.format(mn / 1000) + " Mr";
   return "₺" + nfTR1.format(mn) + " Mn";
 }
+/* parti ölçeğindeki sabit tutarlar (Ocak 2027 fiyatı × enflasyon) */
+const fmtTL = (x) => fmtMoney(TL(x));
 function fmtInt(n) { return nfTR0.format(Math.round(n)); }
 function fmtPop(k) { return k >= 1000 ? nfTR1.format(k / 1000) + " milyon" : nfTR0.format(k) + " bin"; }
 function fmtDate(y, m) { return MONTHS[m] + " " + y; }
+// Sayıya ek: numEk(2027,"da") → "2027'de", numEk(2023,"dan") → "2023'ten". Okunuştaki son sözcüğe göre.
+function numEk(n, k) {
+  const U = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"], T = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
+  const a = Math.abs(Math.round(n)), w = a % 10 ? U[a % 10] : a % 100 ? T[Math.floor(a / 10) % 10] : a % 1000 ? "yüz" : a ? "bin" : "sıfır";
+  return n + ek(w, k).slice(w.length);
+}
+// Tarihe ek: dateEk(2027,6,"da") → "Temmuz 2027'de"
+function dateEk(y, m, k) { return MONTHS[m] + " " + numEk(y, k); }
 function monthsBetween(a, b) { return (b.y - a.y) * 12 + (b.m - a.m); }
 
 function esc(s) {
@@ -53,7 +64,7 @@ function ek(w, k) {
   else { const m = w.match(/[aeıioöuüAEIİOÖUÜ](?=[^aeıioöuüAEIİOÖUÜ]*$)/); v = m ? m[0].toLocaleLowerCase("tr") : "e"; endV = /[aeıioöuü]$/i.test(w); hard = /[fsthçşkp]$/i.test(w); }
   const back = "aıou".includes(v), round = "oöuü".includes(v);
   const a2 = back ? "a" : "e", i4 = back ? (round ? "u" : "ı") : (round ? "ü" : "i");
-  const s = { a: (endV ? "y" : "") + a2, i: (endV ? "y" : "") + i4, in: (endV ? "n" : "") + i4 + "n", da: (hard ? "t" : "d") + a2, dan: (hard ? "t" : "d") + a2 + "n" }[k];
+  const s = { a: (endV ? "y" : "") + a2, i: (endV ? "y" : "") + i4, in: (endV ? "n" : "") + i4 + "n", da: (hard ? "t" : "d") + a2, dan: (hard ? "t" : "d") + a2 + "n", li: "l" + i4 }[k];
   return w + "'" + s;
 }
 

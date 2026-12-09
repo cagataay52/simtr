@@ -2,9 +2,9 @@
 
 /* ---------- Rakip kişilikleri ---------- */
 const PERSONALITIES = {
-  agresif: { name: "Agresif", desc: "Sert söylem; senin güçlü olduğun illere yüklenir, karşı kampanya yapar.", rally: 1.25, noise: 1.3 },
+  agresif: { name: "Sert üslup", desc: "Sert söylem; senin güçlü olduğun illere yüklenir, karşı kampanya yapar.", rally: 1.25, noise: 1.3 },
   temkinli: { name: "Temkinli", desc: "Kalelerini korur, teşkilatını sessizce büyütür; anketlerde istikrarlı.", rally: 0.8, noise: 0.6 },
-  populist: { name: "Popülist", desc: "Bol vaat verir, yoksul illerde kampanya yapar; seçim yaklaştıkça yükselir.", rally: 1.05, noise: 1 },
+  populist: { name: "Kitle odaklı", desc: "Geniş kesimlere vaatlerle seslenir, gelişmekte olan illerde kampanya yapar; seçim yaklaştıkça yükselir.", rally: 1.05, noise: 1 },
 };
 const persOf = (P) => PERSONALITIES[P.leader.pers] || PERSONALITIES.temkinli;
 function persWeight(P, pid) {
@@ -16,7 +16,7 @@ function persWeight(P, pid) {
 const persTag = (P) => P.ai ? `<span class="pers p-${P.leader.pers || "temkinli"}">${persOf(P).name}</span>` : "";
 function rivalsHTML() {
   const list = S.parties.filter((p) => p.ai).sort((a, b) => (S.polls[S.polls.length - 1].s[b.id] || 0) - (S.polls[S.polls.length - 1].s[a.id] || 0));
-  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival"><span class="mava">${renderAvatar(leaderLook(P), { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""}</small><small class="muted">${persOf(P).desc}</small></div></div>`).join("")}</div></div>`;
+  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival"><span class="mava">${renderAvatar(leaderLook(P), { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)}${P.leader.co ? ` · Eş Genel Başkan: ${esc(P.leader.co)}` : ""} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""} · ${seatsOf(P.id)} vekil</small><small class="muted">${persOf(P).desc}</small>${typeof rivalPlanTag === "function" ? rivalPlanTag(P) : ""}</div></div>`).join("")}</div></div>`;
 }
 const pickPers = (k) => { const l = S.parties.filter((p) => p.ai && p.leader.pers === k); return l.length ? l.sort((a, b) => b.brand - a.brand)[0] : null; };
 
@@ -25,8 +25,8 @@ EVENTS.push(
     id: "agresif_iddia", w: 0.6, cond: () => !!pickPers("agresif") && nationalShares().p > 0.03,
     make: () => ({ pid: pickPers("agresif").id, k: rndInt(S, 0, 2) }),
     view: (d) => { const P = party(d.pid), what = ["bağış kayıtlarında usulsüzlük olduğunu", "il başkanlıklarının kirasını belediyelere ödettiğini", "yurt dışından gizli destek aldığını"][d.k];
-      return { icon: "megaphone", title: `${P.leader.name} ağır iddialarla yüklendi`, text: `${P.short} lideri ${P.leader.name}, partinin ${what} öne sürdü ve suç duyurusunda bulunacağını açıkladı. Kameralar senin yanıtını bekliyor.`,
-      choices: [{ t: "Tüm hesapları kamuoyuna aç", sub: "1 eylem puanı · teşkilat düzenine bağlı" }, { t: "Karşı dava aç", sub: `-${fmtMoney(1)}, sonuç belirsiz` }, { t: "Sert yanıt ver", sub: "Hitabetine bağlı; ilişkiler bozulur" }] }; },
+      return { icon: "megaphone", title: `${spokes(P)} ağır iddialarla yüklendi`, text: `${leadRef(P)}, partinin ${what} öne sürdü ve suç duyurusunda bulunacağını açıkladı. Kameralar senin yanıtını bekliyor.`,
+      choices: [{ t: "Tüm hesapları kamuoyuna aç", sub: "1 eylem puanı · teşkilat düzenine bağlı" }, { t: "Karşı dava aç", sub: `-${fmtTL(1)}, sonuç belirsiz` }, { t: "Sert yanıt ver", sub: "Hitabetine bağlı; ilişkiler bozulur" }] }; },
     apply: (d, i) => {
       const P = party(d.pid);
       if (i === 0) { if (!evAP()) { gainBrand(-0.012); return "Hesapları hazırlamaya vakit kalmadı; iddia gündemde kaldı."; } if (statOf("org") >= 6 || chance(0.5)) { gainBrand(0.02); P.brand = clamp(P.brand - 0.012, 0.15, 1.8); return "Şeffaflığın iddiaları boşa çıkardı."; } gainBrand(-0.006); return "Kayıtlardaki küçük eksikler tartışmayı uzattı."; }
@@ -39,7 +39,7 @@ EVENTS.push(
   {
     id: "rakip_vaat", w: 0.6, cond: () => !!pickPers("populist"),
     make: () => ({ pid: pickPers("populist").id }),
-    view: (d) => { const P = party(d.pid); return { icon: "coin", title: `${ek(P.short, "dan")} büyük vaat`, text: `${P.leader.name}, iktidara gelirse emeklilere ikramiye ve ücretsiz doğal gaz sözü verdi. Anketlerde ${P.short} yükselişte.`,
+    view: (d) => { const P = party(d.pid); return { icon: "coin", title: `${ek(P.short, "dan")} büyük vaat`, text: `${P.leader.real ? P.short : P.leader.name}, iktidara gelirse emeklilere ikramiye ve ücretsiz doğal gaz sözü verdi. Anketlerde ${P.short} yükselişte.`,
       choices: [{ t: "Daha büyüğünü vaat et", sub: "Marka şimdi +, hesabı aylar sonra sorulur" }, { t: "Hesabını sor: bu para nereden?", sub: "Ekonomi bilgine bağlı" }, { t: "Sessiz kal", sub: "Rakip güçlenir" }] }; },
     apply: (d, i) => {
       const P = party(d.pid);
@@ -87,9 +87,10 @@ function careerChart() {
 }
 function careerTimeline() {
   const items = [];
-  const why = { kurucu: "partiyi kurdu", istek: "genel başkanlığı devraldı", saglik: "sağlık nedeniyle görevi devraldı", kurultay: "kurultayda genel başkan seçildi" };
+  const why = { kurucu: "partiyi kurdu", gercek: "genel başkanlık görevindeydi", istek: "genel başkanlığı devraldı", saglik: "önceki genel başkanın vedasıyla görevi devraldı", kurultay: "kurultayda genel başkan seçildi" };
   for (const L of S.leaders || []) items.push({ y: L.y, m: L.m, ic: "crown", t: `${L.name} ${why[L.why] || "genel başkan oldu"}.` });
   for (const h of S.history) {
+    if (h.real) continue;
     if (h.type === "genel") items.push({ y: h.y, m: h.m, ic: "ballot", t: `Genel seçim: ${fmtPct(h.nat.p || 0)}, ${h.seats.p || 0} milletvekili${h.win === "p" ? ". Cumhurbaşkanlığını kazandın!" : "."}`, hi: h.win === "p" });
     else items.push({ y: h.y, m: h.m, ic: "office", t: `Yerel seçim: ${h.count.p || 0} belediye.`, hi: (h.count.p || 0) >= 10 });
   }
@@ -150,7 +151,7 @@ function sanitizeSave(d) {
 function validSave(d) {
   const HEX = /^#[0-9a-fA-F]{3,8}$/;
   if (d && Array.isArray(d.parties)) for (const P of d.parties) if (P && typeof P === "object") for (const k of ["color", "c2", "c3"]) if (typeof P[k] !== "string" || !HEX.test(P[k])) P[k] = "#888888";
-  return !!(d && d.v === 1 && Array.isArray(d.parties) && d.parties.some((p) => p && p.id === "p" && p.leader) && d.prov && PLATES.every((id) => d.prov[id] && d.prov[id].sh) && d.date && Number.isFinite(d.date.y) && Array.isArray(d.polls) && d.polls.length);
+  return !!(d && (d.v === 1 || d.v === 2) && Array.isArray(d.parties) && d.parties.some((p) => p && p.id === "p" && p.leader) && d.prov && PLATES.every((id) => d.prov[id] && d.prov[id].sh) && d.date && Number.isFinite(d.date.y) && Array.isArray(d.polls) && d.polls.length);
 }
 function exportSave(d) {
   try {

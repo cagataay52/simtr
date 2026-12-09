@@ -105,7 +105,7 @@ function enactLaw(law, by, soft) {
   S.laws.push({ id: law.id, by, y: S.date.y, m: S.date.m, soft: d.k === 0, k: d.k, f: d.f });
   for (const id of PLATES) if (PROVS[id].issues.includes(law.issue)) S.prov[id].lg[by] = (S.prov[id].lg[by] || 0) + 0.05 * m;
   if (isGov(by) && law.appr) S.eco.boost += law.appr * m;
-  if (law.stateBud) S.stateBud += S.president === "p" ? law.stateBud : 0;
+  if (law.stateBud) S.stateBud += S.president === "p" ? TLD(law.stateBud) : 0;
   if (by === "p") gainBrand(0.035 * m);
   else party(by).brand = clamp(party(by).brand + 0.02 * m, 0.15, 1.8);
 }
@@ -277,7 +277,7 @@ function politicsTurn() {
     }
   }
   // küçük ortak olarak bakanlık bütçesi
-  if (inCoalition("p")) S.minBud += 4 + seatsOf("p") * 0.04;
+  if (inCoalition("p")) S.minBud += TLD(4 + seatsOf("p") * 0.04);
   // hükümet tasarısı: önce oylama, sonra yenisi
   if (S.govBill && S.turn >= S.govBill.at) out.bill = resolveGovBill();
   if (!S.govBill && S.president !== "p" && S.turn >= S.nextGovBill && !isCampaign()) {

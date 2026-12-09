@@ -3,7 +3,8 @@
    e = ekonomi (devletçi − / serbest piyasa +)
    s = toplum (özgürlükçü − / muhafazakâr +)
    g = yönetim (yerelci − / merkeziyetçi +)
-   Bütün partiler ve kişiler kurgusaldır. */
+   Parti ve lider tanımları (AI_PARTIES) kendi partisini kuran oyuncu için kurgusal yedek olarak ve
+   eski kayıtlar için durur; yeni oyunlar gerçek partilerle (js/gercek.js, REAL_PARTIES) başlar. */
 
 const REGIONS = ["Marmara", "Ege", "Akdeniz", "İç Anadolu", "Karadeniz", "Doğu Anadolu", "Güneydoğu Anadolu"];
 
