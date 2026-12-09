@@ -2707,3 +2707,151 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   #scr-game #endTurn { min-height: 48px; padding: 4px 2px; font-size: 12.5px; }
 }
 @media (max-width: 1000px) and (max-height: 350px) { #scr-game .tabs button span { display: none; } }
+
+/* ---------- Telefon: daha sıkı arayüz ----------
+   Üst çubuk, ay çubuğu, sekmeler, Meclis, kanun masası ve tutumlar küçülür; ekrana daha çok şey sığar. */
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) {
+  /* üst çubuk: para, eylem, anket */
+  .hud { padding: 4px 6px 4px 8px; padding-top: max(4px, env(safe-area-inset-top)); gap: 4px; }
+  .hud-party { min-height: 34px; }
+  .hud-party .ava { width: 32px; height: 32px; border-radius: 10px; }
+  .hud .stat { gap: 5px; padding: 1px 3px; }
+  .hud .stat .ic { width: 14px; height: 14px; }
+  .hud .stat .v { font-size: 16.5px; }
+  .hud .stat .l { font-size: 10.5px; margin-top: 1px; }
+  .hud .ap-dots { gap: 3px; }
+  .hud .ap-dots i { width: 9px; height: 9px; }
+  .hud .iconbtn { width: 36px; height: 36px; }
+  .hud .iconbtn .ic { width: 20px; height: 20px; }
+
+  /* Meclis sekmesi */
+  .panel .hemi, .bk-pg .hemi { max-width: 290px; margin: 0 auto; }
+  .mp-row { gap: 8px; padding: 5px 2px; }
+  .mp-logo, .mp-logo svg { width: 26px; height: 26px; }
+  .mp-n > b { font-size: 14px; }
+  .mp-n small { font-size: 11.5px; }
+  .mp-s { font-size: 18px; }
+  .lcards { gap: 8px; }
+  .lc-art { aspect-ratio: 2 / 1; }
+  .lc-body { gap: 4px; padding: 7px 8px 8px; }
+  .lc-body > b { font-size: 13.5px; }
+  .lc-tag { top: 6px; right: 6px; font-size: 10.5px; padding: 1px 7px; }
+  .gb-top { gap: 10px; }
+
+  /* kanun masası */
+  .bs-top { padding: 8px 14px 8px; }
+  .bs-head small { font-size: 11px; }
+  .bs-head h2 { font-size: 20px; margin: 1px 0 5px; }
+  .bs-fx { gap: 4px; }
+  .fxb { font-size: 11.5px; padding: 1px 6px 1px 4px; }
+  .bs-body { padding-top: 10px; }
+  .bs-seg { margin-bottom: 8px; top: -10px; }
+  .bs-seg button { min-height: 34px; font-size: 13.5px; }
+  .bs-hemi .hv { max-width: min(280px, 76vw); }
+  .bp-chips { gap: 4px; margin: 8px 0; }
+  .bp-chip { min-height: 30px; padding: 2px 9px 2px 7px; font-size: 13px; gap: 5px; }
+  .bp-chip em { font-size: 11.5px; }
+  .bp-hint { padding: 8px 10px; font-size: 13px; gap: 8px; }
+  .bp-card { padding: 10px; }
+  .bp-who { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+  .bp-ava { width: 48px; height: 48px; }
+  .bp-say { margin: 8px 0 2px; padding: 8px 10px; font-size: 13.5px; }
+  .doc-paper { padding: 14px 14px 12px; }
+  .madde { margin-bottom: 8px; font-size: 13px; }
+  .dseg button { min-height: 32px; padding: 4px 8px; font-size: 12.5px; }
+  .bs-modal .modal-foot .btn { min-height: 46px; }
+
+  /* tutumlar: üç seçenek yan yana */
+  .st-item { padding: 7px 0; }
+  .st-h { margin-bottom: 4px; font-size: 14px; }
+  .st-opts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .st-opt { grid-template-columns: none; align-items: start; padding: 6px 7px; gap: 2px; border-radius: 9px; }
+  .st-opt b { font-size: 12.5px; line-height: 1.2; }
+  .st-opt small { font-size: 10.5px; line-height: 1.25; }
+  .st-lead { font-size: 13px; margin-bottom: 6px; }
+
+  /* pencere başlıkları */
+  .modal-hero { padding: 12px 16px 10px; gap: 10px; }
+  .modal-hero .mi { width: 42px; height: 42px; border-radius: 12px; }
+  .modal-hero .mi .ic { width: 24px; height: 24px; }
+  .modal-hero h2 { font-size: 23px; }
+  .modal-hero small { font-size: 12px; }
+  .modal-body { padding: 12px 16px; }
+  .modal-foot { padding: 8px 16px 12px; }
+}
+/* dikey telefon: ay çubuğu ve alt sekmeler incelir */
+@media (max-width: 860px) and (min-height: 521px) {
+  .turnbar { padding: 6px 10px 6px 14px; gap: 8px; }
+  .turnbar .tb-info { line-height: 1.2; }
+  .turnbar .tb-info b { font-size: 15.5px; }
+  .turnbar .tb-info span { display: inline; font-size: 12px; }
+  .turnbar .tb-info .tb-next { margin-left: 6px; }
+  .turnbar .tb-info .tb-next:not(.hot)::before { content: "· "; }
+  .turnbar .tb-next.hot { margin-top: 0; padding: 0 7px; font-size: 11.5px; }
+  .turnbar .btn.big { min-height: 40px; font-size: 16.5px; padding: 6px 16px; border-radius: 12px; }
+  .tabs button { min-height: 50px; padding: 5px 2px 4px; font-size: 11px; }
+  .tabs button .ic { padding: 2px 13px; }
+}
+/* yatay telefon: kanun masasında yarım daire ile parti düğmeleri yan yana, başlık tek satır */
+@media (orientation: landscape) and (max-height: 520px) {
+  .bs-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .bs-head h2 { flex: 0 1 auto; min-width: 0; max-width: 46%; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bs-head .bs-fx { min-width: 0; }
+  .bs-modal .bs-grid[data-v] .bs-hall { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); grid-template-areas: "hemi chips" "tally chips" "party party" "msg msg"; column-gap: 12px; align-content: start; }
+  .bs-hall > .bs-hemi { grid-area: hemi; }
+  .bs-hall > .bs-hemi .hv { max-width: 100%; }
+  .bs-hall > #bsTally { grid-area: tally; }
+  .bs-hall > #bsTally .tally-l { font-size: 11.5px; }
+  .bs-hall > .bp-chips { grid-area: chips; align-content: start; margin: 0; }
+  .bs-hall > #bsParty { grid-area: party; margin-top: 8px; }
+  .bs-hall > .bill-msg { grid-area: msg; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
+  /* dar yatay ekranda kanun masası */
+  .bs-hall .bp-chip { white-space: nowrap; font-size: 12px; min-height: 28px; padding: 1px 8px 1px 6px; }
+  .bs-hall > #bsTally .tally-l { flex-wrap: wrap; gap: 0 8px; font-size: 11px; }
+  .bs-hall .bp-hint { font-size: 12px; padding: 6px 8px; }
+  .bs-grid { gap: 10px; }
+}
+@media (max-width: 600px) {
+  /* ay sonu özeti: üç sayı tek sırada, gazete inceltilir */
+  .ts-paper { padding: 9px 12px 11px; }
+  .ts-paper .mast { padding-bottom: 4px; margin-bottom: 6px; }
+  .ts-paper .mast b { font-size: 16px; }
+  .ts-paper .mast span { font-size: 11.5px; }
+  .ts-paper h2 { font-size: 18px; }
+  .ts-lead figure .avatar, .ts-lead figure svg { width: 56px; height: 56px; }
+  .ts-lead figure figcaption { font-size: 10.5px; }
+  .ts-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 8px 0 2px; }
+  .ts-stats .ts-stat:first-child { grid-column: auto; }
+  .ts-stat { min-height: 0; padding: 7px 8px 6px; border-radius: 10px; }
+  .ts-stat small { font-size: 10px; letter-spacing: 0.03em; }
+  .ts-stat .v { font-size: 18px; }
+  .ts-stat .v em { font-size: 11px; vertical-align: 2px; }
+  .ts-stat .ts-sub { font-size: 10.5px; line-height: 1.2; }
+  .ts-spark { height: 20px; margin-top: 2px; }
+  .ts h4 { margin: 10px 0 6px; font-size: 17px; }
+  .ts-item { padding: 6px 8px; gap: 8px; }
+  /* başkan kartı: nitelikler iki sütun, karne sık */
+  .mstats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; font-size: 12px; margin: 8px 0 8px; }
+  .karne { padding: 9px 10px; }
+  .kn-head { margin-bottom: 4px; }
+  .kn-row { gap: 0 8px; padding: 1px 0; font-size: 13px; }
+  .kn-row small { font-size: 11.5px; }
+  .karne p.kn-note { font-size: 12.5px; margin-top: 6px; }
+}
+@media (max-width: 600px) {
+  /* kariyer özeti */
+  .career-top { gap: 10px; margin-bottom: 8px; }
+  .career-top .mava.big { width: 58px; height: 58px; }
+  .career-top .mava.big svg { width: 100%; height: 100%; }
+  .career-chart { height: 104px; margin: 2px 0 4px; }
+  .career-foot .btn { min-height: 38px; }
+}
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) {
+  /* panel içindeki sayı kutuları */
+  .panel .kv { gap: 6px; }
+  .panel .kv > div { padding: 6px 9px; border-radius: 9px; }
+  .panel .kv .k { font-size: 12px; }
+  .panel .kv .v { font-size: 19px; }
+}
