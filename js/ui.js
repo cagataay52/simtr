@@ -6,6 +6,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const SHEET_MQ = "(max-width: 860px) and (min-height: 521px)";
 const sheetMode = () => !!(window.matchMedia && matchMedia(SHEET_MQ).matches);
 function setSheet(s) {
+  if (s === "full" && typeof syncSheetFull === "function") syncSheetFull();
   UI.sheet = s;
   const side = document.querySelector("#scr-game .side");
   if (side) side.dataset.sheet = s;
@@ -14,6 +15,16 @@ function setSheet(s) {
   if (g) g.setAttribute("aria-label", s === "full" ? "Paneli küçült" : "Paneli büyüt");
 }
 const openSheet = () => { if (sheetMode() && UI.sheet === "min") setSheet("half"); else if (bookMode() && !UI.book) setBook(true); };
+/* tam açık panel üst çubuğun hemen altına kadar uzanır (harita gizlenir, bölümler tam ekran görünür) */
+function sheetFullH() {
+  const hud = document.querySelector("#scr-game .hud"), side = document.querySelector("#scr-game .side"), panel = document.getElementById("panel");
+  if (!hud || !side || !panel || !side.offsetHeight) return Math.max(0, window.innerHeight - 290);
+  const other = side.getBoundingClientRect().height - panel.getBoundingClientRect().height;
+  return Math.round(Math.max(window.innerHeight * 0.42, window.innerHeight - hud.getBoundingClientRect().bottom - 8 - other));
+}
+function syncSheetFull() { const gs = document.getElementById("scr-game"); if (gs && sheetMode()) gs.style.setProperty("--sheet-full", sheetFullH() + "px"); }
+/* telefonda bilgi sekmeleri (Ülke, Meclis, Parti, Anket, Haber) tam ekran, il dosyası haritayla birlikte yarım açılır */
+const sheetForTab = () => { if (sheetMode()) setSheet(UI.tab === "il" ? "half" : "full"); else openSheet(); };
 /* Yatay telefon: harita bütün ekranı kaplar, sekmeler sağda dizilir; panel ortada iki sayfalı bir kitap gibi açılır */
 const BOOK_MQ = "(max-width: 1000px) and (max-height: 520px)";
 const bookMode = () => !!(window.matchMedia && matchMedia(BOOK_MQ).matches);
@@ -26,12 +37,23 @@ function bookBarSync() {
   const b = document.getElementById("bookBar"); if (!b) return;
   const i = Math.max(0, TABS.findIndex(([k]) => k === UI.tab)), [, n, ic] = TABS[i];
   b.querySelector(".bb-t").innerHTML = `${icon(ic, 18)}<b>${UI.tab === "il" && UI.sel ? esc(PROVS[UI.sel].name) : n}</b><small>${i + 1} / ${TABS.length}</small>`;
+  /* kitap üst çubuğun yerini alır: hazine ve eylem puanı başlıkta kalır */
+  const stt = b.querySelector(".bb-st");
+  if (stt && typeof S !== "undefined" && S) stt.innerHTML = `<span title="Parti hazinesi">${icon("coin", 14)}${fmtMoney(S.money)}</span><span title="Eylem puanı">${icon("bolt", 14)}${S.ap}/${S.apMax}</span>`;
   b.querySelector('[data-bk="prev"]').disabled = i <= 0;
   b.querySelector('[data-bk="next"]').disabled = i >= TABS.length - 1;
 }
 /* panelin içeriği iki sayfaya bölünür: il dosyasında alt sekmeler sağ sayfayı açar, diğerlerinde yükseklik eşitlenir */
 function bookify(el) {
   const kids = [...el.children]; if (!kids.length) return;
+  if (el.clientWidth >= 620 && !kids.some((k) => k.classList.contains("dtabs"))) {
+    /* gerçek kitap gibi akış: içerik sol sayfadan sağ sayfaya, oradan sonraki iki sayfaya akar;
+       bir bölüm sayfaya sığmazsa karşı sayfada sürer, böylece iki sayfada birlikte görünür */
+    const cols = document.createElement("div"), F = document.createElement("div");
+    cols.className = "bk-cols flow"; F.className = "bk-pg bk-flow";
+    F.append(...kids); cols.append(F); el.append(cols);
+    return;
+  }
   const cols = document.createElement("div"), L = document.createElement("div"), R = document.createElement("div");
   cols.className = "bk-cols"; L.className = "bk-pg bk-l"; R.className = "bk-pg bk-r";
   L.append(...kids); cols.append(L, R); el.append(cols);
@@ -99,7 +121,8 @@ function startGameUI() {
   /* üst çubuk haritanın üstünde yüzer: yüksekliği harita düğmelerinin konumunu belirler */
   if (!UI.hudRO && window.ResizeObserver) {
     const hud = $("#scr-game .hud"), scr = $("#scr-game");
-    UI.hudRO = new ResizeObserver(() => { if (hud.offsetHeight) scr.style.setProperty("--hud-h", hud.offsetHeight + "px"); });
+    UI.hudRO = new ResizeObserver(() => { if (hud.offsetHeight) scr.style.setProperty("--hud-h", hud.offsetHeight + "px"); if (UI.sheet === "full") syncSheetFull(); });
+    window.addEventListener("resize", () => { if (UI.sheet === "full") syncSheetFull(); });
     UI.hudRO.observe(hud);
   }
   UI.tab = "il"; UI.sel = null; setSheet("half"); setBook(false);
@@ -132,7 +155,7 @@ function bindGameUI() {
     if (sheetMode() && b.dataset.tab === UI.tab && UI.sheet !== "min") { SFX.click(); setSheet("min"); return; }
     if (bookMode() && UI.book && b.dataset.tab === UI.tab) { SFX.click(); setBook(false); return; }
     const from = TABS.findIndex(([k]) => k === UI.tab), to = TABS.findIndex(([k]) => k === b.dataset.tab), was = UI.book;
-    UI.tab = b.dataset.tab; openSheet(); SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
+    UI.tab = b.dataset.tab; sheetForTab(); SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
     if (from !== to && (was || !bookMode())) panelEnter(to - from);
   });
   bindSheet();
@@ -145,7 +168,7 @@ function bindGameUI() {
   $("#panel").addEventListener("click", onPanelClick);
   $("#panel").addEventListener("scroll", dtabStuck, { passive: true });
   bindSwipe();
-  $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; openSheet(); renderPanel(); });
+  $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; sheetForTab(); renderPanel(); });
   $("#menuBtn").addEventListener("click", openMenu);
   bindTut();
   // arama
@@ -179,7 +202,7 @@ function bindBook() {
   const gs = $("#scr-game"), bar = document.createElement("div"), back = document.createElement("div");
   back.id = "bookBack"; back.className = "book-back";
   bar.id = "bookBar"; bar.className = "book-bar";
-  bar.innerHTML = `<i class="bb-rib" aria-hidden="true"></i><span class="bb-t"></span><button class="iconbtn" data-bk="prev" aria-label="Önceki sayfa">${icon("arrowL", 18)}</button><button class="iconbtn" data-bk="next" aria-label="Sonraki sayfa">${icon("arrowR", 18)}</button><button class="iconbtn" data-bk="close" aria-label="Kitabı kapat">${icon("close", 18)}</button>`;
+  bar.innerHTML = `<i class="bb-rib" aria-hidden="true"></i><span class="bb-t"></span><span class="bb-st"></span><button class="iconbtn" data-bk="prev" aria-label="Önceki sayfa">${icon("arrowL", 18)}</button><button class="iconbtn" data-bk="next" aria-label="Sonraki sayfa">${icon("arrowR", 18)}</button><button class="iconbtn" data-bk="close" aria-label="Kitabı kapat">${icon("close", 18)}</button>`;
   gs.append(back, bar);
   back.addEventListener("click", () => { SFX.click(); setBook(false); });
   bar.addEventListener("click", (e) => {
@@ -198,7 +221,7 @@ function bindSheet() {
   const side = $("#scr-game .side"), grab = $("#grab"), panel = $("#panel");
   if (!grab) return;
   let st = null;
-  const maxH = () => Math.max(0, window.innerHeight - 290);
+  const maxH = () => sheetFullH();
   grab.addEventListener("pointerdown", (e) => {
     if (!sheetMode()) return;
     st = { y: e.clientY, h: panel.getBoundingClientRect().height, moved: false };
@@ -224,7 +247,7 @@ function bindSheet() {
 }
 
 function selectProvince(id, zoom) {
-  UI.sel = id; UI.tab = "il"; openSheet();
+  UI.sel = id; UI.tab = "il"; if (sheetMode() && UI.sheet === "full") setSheet("half"); else openSheet();
   UI.map.select(id);
   if (zoom) UI.map.focus(id);
   SFX.click();
@@ -775,7 +798,7 @@ function bindSwipe() {
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 650) return;
     const i = TABS.findIndex(([k]) => k === UI.tab), j = i + (dx < 0 ? 1 : -1);
     if (i < 0 || j < 0 || j >= TABS.length) { pn.animate([{ transform: `translateX(${dx < 0 ? -10 : 10}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" }); return; }
-    UI.tab = TABS[j][0]; SFX.click(); buzz(8); renderPanel(); pn.scrollTop = 0; tutEvent("tab:" + UI.tab);
+    UI.tab = TABS[j][0]; if (sheetMode()) sheetForTab(); SFX.click(); buzz(8); renderPanel(); pn.scrollTop = 0; tutEvent("tab:" + UI.tab);
     panelEnter(dx < 0 ? 1 : -1, 36);
   }, { passive: true });
   pn.addEventListener("touchcancel", () => (t0 = null), { passive: true });

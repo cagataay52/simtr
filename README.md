@@ -65,7 +65,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   belirir. Sayfa düğmeyle, fare tekerleğiyle ya da parmakla yukarı-aşağı kaydırma hareketiyle değişir. Başlıklar
   ve alt sekmeler her sayfada kalır, bir bölümün başlığı sayfa dibinde yalnız kalmaz, onay düğmeleri her zaman
   görünür. Ekran boyutu değişince, panel büyüyünce ya da içerik yenilenince sayfalar yeniden hesaplanır;
-  öğretici bir düğmeyi gösterirken o düğmenin sayfası kendiliğinden açılır.
+  öğretici bir düğmeyi gösterirken o düğmenin sayfası kendiliğinden açılır. Sayfalar bölüm bölüm kurulur:
+  bir kart (ör. Meclis dağılımı ve partilerin listesi) sayfa ortasında ikiye bölünmez; gerekirse yeni sayfaya
+  geçer ve yazıları biraz küçülerek tek sayfaya sığar. Yalnızca hiçbir sayfaya sığmayacak kadar uzun listeler
+  bölünür.
 - **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
   boyutu ve koyu / açık / sistem teması seçilir.
 - **Telefon:** panelde sola-sağa kaydırınca sekme değişir; ile basılı tutunca il kartı açılır; ekranın çift
@@ -219,6 +222,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   Yatay telefonda harita bütün ekranı kaplar, sekmeler sağda dikey bir şeritte durur; bir sekmeye ya da ile
   dokununca panel haritanın ortasında iki sayfalı bir kitap gibi açılır (il dosyasında sahne ve özet sol
   sayfada, alt sekmeler sağ sayfada; oklarla ya da kaydırarak sayfa çevrilir, dışına dokununca kapanır).
+  Kitap ekranın bütün yüksekliğini kullanır; para ve eylem puanı kitabın üst çubuğunda görünür. Ülke, Meclis,
+  Parti, Anket ve Haber sekmelerinde içerik gerçek bir kitap gibi soldan sağa akar: bir kart iki sayfalık
+  açılıma sığıyorsa açılımın başından başlar (ör. solda Meclis yarım dairesi, sağda bütün partiler).
+  Dikey telefonda bu bilgi sekmeleri neredeyse tam ekran açılır; İl sekmesi haritayla birlikte yarım açılır.
   Dar ekranlarda kitap tek sayfa açılır. Pencereler iki sütuna geçer: kanun masasında Meclis ve
   teklif metni yan yana, olaylarda ve kürsüde çizim solda, seçenekler sağda; Genel Kurul, ay sonu özeti, yeni oyun
   ve seçim gecesi ekranları da yatay ekrana göre dizilir. Onay ve imza düğmeleri her zaman görünür.

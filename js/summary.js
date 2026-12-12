@@ -119,7 +119,7 @@ function openTurnSummary(D) {
     }));
     root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => {
       UI.tab = b.dataset.go; UI.sel = null; UI.map.select(null);
-      if (sheetMode()) setSheet("full"); else if (bookMode()) setBook(true);
+      if (sheetMode()) sheetForTab(); else if (bookMode()) setBook(true);
       renderAll(); sumContinue();
     }));
   }, false);

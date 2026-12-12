@@ -6,13 +6,15 @@
 
 const PG = {
   /* kaydırılabilen her kutu */
-  BOX: ".panel, .bk-pg, .modal, .modal-body, .cr-body, .el-res, .eot-pre, .bs-hall, .bs-doc, .mm-list, .search-res, .ph-scr, .st-body, .ts-r",
+  BOX: ".panel, .bk-pg:not(.bk-flow), .bk-cols.flow, .modal, .modal-body, .cr-body, .el-res, .eot-pre, .bs-hall, .bs-doc, .mm-list, .search-res, .ph-scr, .st-body, .ts-r",
   /* her sayfada görünen parçalar: başlık, alt sekmeler, alt düğmeler */
   PIN: ".modal-hero, .modal-foot, .dtabs, .bs-seg, .bs-top, .ph-bar, .sm-app, .ph-home, .pg-bar, .pg-pin",
   /* bölünmeyen parçalar */
   ATOM: "svg, canvas, img, video, button, input, select, textarea, label, figure, table, a, .scene, .avatar, .pg-atom",
   /* yalnız küçültme ile sığdırılacak en düşük oran; daha fazlası gerekirse sayfalara bölünür */
-  MINZ: 0.8,
+  MINZ: 0.76,
+  /* bir bölümün bölünmeden tek sayfada gösterilmesi için inilebilecek en düşük oran */
+  SECZ: 0.66,
   state: new WeakMap(), mem: new Map(), wmem: new WeakMap(), seen: new WeakSet(), zoom: new WeakMap(), parOf: new WeakMap(), psz: new WeakMap(), lt: new WeakMap(), rck: new WeakMap(),
   q: new Set(), roQ: new Set(), roT: 0,
 };
@@ -56,6 +58,8 @@ function pgReset(box) {
 function pgFreeze(box) {
   let list = [];
   try { list = box.getAnimations ? box.getAnimations({ subtree: true }) : []; } catch (e) {}
+  /* kabın kendisi de açılırken eğilip büyüyor olabilir (kitap açılışı, pencere girişi) */
+  try { for (let a = box.parentElement; a && a !== document.documentElement; a = a.parentElement) if (a.getAnimations) list = list.concat(a.getAnimations()); } catch (e) {}
   const saved = [];
   for (const a of list) {
     const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
@@ -85,7 +89,107 @@ function pgLater(box) {
     pgFit(box);
   }, 900));
 }
+/* kitap akışı: sütunlara akan içerik iki sayfalık açılımlara bölünür */
+function pgFlowFit(cols) {
+  const F = cols.querySelector(":scope > .bk-flow"); if (!F) return;
+  const prev = PG.state.get(cols), keep = prev ? prev.i : pgRecall(cols);
+  if (prev) for (const el of prev.zoomed) pgClearZoom(el);
+  PG.state.delete(cols);
+  F.querySelectorAll(":scope > .pg-sp").forEach((x) => x.remove());
+  F.querySelectorAll(":scope > .pg-brk").forEach((x) => x.classList.remove("pg-brk"));
+  cols.querySelectorAll(":scope > .pg-bar").forEach((b) => b.remove());
+  cols.classList.remove("pg-on", "pg-box");
+  if (!PG.seen.has(cols)) { PG.seen.add(cols); PG.ro && PG.ro.observe(cols); }
+  if (!F.clientWidth || F.clientHeight < 40) return;
+  /* çubuğun yerini baştan ayır: sayfa sayısı ona göre hesaplanır */
+  const bar = pgMakeBar();
+  cols.append(bar);
+  const st = { flow: F, zoomed: [], n: 1, i: 0, bar, acc: 0, t: 0 };
+  const cs = getComputedStyle(F), gap = parseFloat(cs.columnGap) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
+  const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+  F.scrollLeft = 0;
+  /* sütundan uzun bölünmez parçalar (resim, sahne) sütuna sığacak kadar küçülür */
+  const colH = F.clientHeight - pt - pb, top = F.getBoundingClientRect().top + pt;
+  for (const k of [...F.children]) {
+    const r = k.getBoundingClientRect();
+    if (r.height > colH + 1 && (k.matches(PG.ATOM) || !k.children.length || k.matches(".dossier-head, .party-banner, .scene, .hemi"))) {
+      const f = Math.max(0.35, Math.floor((colH - 2) / r.height * 1000) / 1000);
+      pgSetZoom(k, f, f); st.zoomed.push(k);
+    }
+  }
+  const W = F.clientWidth - pl - pr, stride = (W - gap) / 2 + gap;
+  const left = F.getBoundingClientRect().left + pl;
+  /* bir bölüm (kart) iki açılıma taşıyorsa ve bir açılıma sığabiliyorsa: açılımın başına alınır, gerekirse yazıları biraz küçülür */
+  const colOf = (x) => Math.floor((x - left + 2) / stride);
+  /* bölümün sütunlara dağılımı ve bölünmeden önceki gerçek yüksekliği (parçaların sütun dibine uzayan boşlukları sayılmaz) */
+  const span = (k) => {
+    let c0 = Infinity, c1 = -1;
+    for (const r of k.getClientRects()) { if (!r.width || !r.height) continue; const c = colOf(r.left); c0 = Math.min(c0, c); c1 = Math.max(c1, c); }
+    const kcs = getComputedStyle(k);
+    let h = (parseFloat(kcs.paddingTop) || 0) + (parseFloat(kcs.paddingBottom) || 0);
+    for (const c of k.children) { const ccs = getComputedStyle(c); if (ccs.position === "absolute" || ccs.display === "none") continue; for (const r of c.getClientRects()) h += r.height; h += (parseFloat(ccs.marginTop) || 0) + (parseFloat(ccs.marginBottom) || 0); }
+    if (!k.children.length) h = k.getBoundingClientRect().height;
+    return { c0, c1, h };
+  };
+  const toSpreadStart = (k) => {
+    k.classList.add("pg-brk");
+    for (let t = 0; t < 2; t++) {
+      const sp = span(k); if (sp.c1 < 0 || sp.c0 % 2 === 0) return;
+      const sp0 = document.createElement("div"); sp0.className = "pg-sp"; sp0.setAttribute("aria-hidden", "true");
+      F.insertBefore(sp0, k);
+    }
+  };
+  for (const k of [...F.children]) {
+    if (k.classList.contains("pg-sp")) continue;
+    let sp = span(k);
+    if (sp.c1 < 0 || Math.floor(sp.c0 / 2) === Math.floor(sp.c1 / 2)) continue;
+    if (sp.h * PG.SECZ > 2 * colH) {
+      /* tek açılıma sığmayan uzun bölüm: yazılar biraz küçülünce belirgin şekilde daha az sayfa tutuyorsa küçülür (ızgaranın sütuna iki sırası girer) */
+      const base = sp.c1 - sp.c0 + 1;
+      if (base < 4) continue;
+      let best = 1, bestN = base;
+      for (const z of [0.88, 0.8, PG.MINZ, 0.7]) {
+        pgSetZoom(k, z); const s2 = span(k), n = s2.c1 - s2.c0 + 1;
+        if (n <= bestN - Math.max(2, Math.ceil(bestN * 0.2))) { best = z; bestN = n; }
+      }
+      if (best < 1) { pgSetZoom(k, best); st.zoomed.push(k); } else pgClearZoom(k);
+      continue;
+    }
+    toSpreadStart(k);
+    let z = 1;
+    for (let t = 0; t < 5; t++) {
+      sp = span(k);
+      if (Math.floor(sp.c0 / 2) === Math.floor(sp.c1 / 2)) break;
+      z = Math.floor(z * Math.min(0.96, (2 * colH * 0.93) / Math.max(1, sp.h)) * 1000) / 1000;
+      if (z < PG.SECZ) { pgSetZoom(k, PG.SECZ); if (!st.zoomed.includes(k)) st.zoomed.push(k); break; }
+      pgSetZoom(k, z); if (!st.zoomed.includes(k)) st.zoomed.push(k);
+    }
+  }
+  let maxR = 0;
+  for (const k of F.querySelectorAll(":scope > *, :scope > * > *")) for (const r of k.getClientRects()) if (r.width > 0 && r.height > 0) maxR = Math.max(maxR, r.left - left);
+  const nCol = Math.floor((maxR + 1) / stride) + 1;
+  st.n = Math.max(1, Math.ceil(nCol / 2)); st.spread = W + gap; st.top = top;
+  PG.state.set(cols, st);
+  if (st.n < 2) { bar.remove(); st.bar = null; pgMeasured(cols, st); return; }
+  cols.classList.add("pg-on", "pg-box");
+  pgShow(cols, Math.min(keep, st.n - 1));
+}
+function pgMakeBar() {
+  const bar = document.createElement("div");
+  bar.className = "pg-bar"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Sayfalar");
+  bar.innerHTML = `<button type="button" class="pg-b" data-pgd="-1" aria-label="Önceki sayfa"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span class="pg-n" aria-live="polite"></span><button type="button" class="pg-b" data-pgd="1" aria-label="Sonraki sayfa"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  return bar;
+}
+function pgBarState(st, i) {
+  const n = st.n;
+  st.bar.querySelector(".pg-n").innerHTML = (n <= 7 ? Array.from({ length: n }, (_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("") : "") + `<b>${i + 1}</b><span>/ ${n}</span>`;
+  st.bar.querySelector('[data-pgd="-1"]').disabled = i === 0;
+  st.bar.querySelector('[data-pgd="1"]').disabled = i === n - 1;
+  st.bar.classList.toggle("last", i === n - 1);
+}
+
 function pgFit0(box) {
+  if (box.matches(".bk-cols.flow")) { pgFlowFit(box); return; }
   pgReset(box);
   if (!box.getClientRects().length || box.clientHeight < 40 || box.closest(".pg-off")) return;
   if (!PG.seen.has(box)) { PG.seen.add(box); PG.ro && PG.ro.observe(box); }
@@ -133,9 +237,7 @@ function pgFit0(box) {
   st.zoomed = [];
 
   /* 2) sayfalara böl */
-  const bar = document.createElement("div");
-  bar.className = "pg-bar"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Sayfalar");
-  bar.innerHTML = `<button type="button" class="pg-b" data-pgd="-1" aria-label="Önceki sayfa"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><span class="pg-n" aria-live="polite"></span><button type="button" class="pg-b" data-pgd="1" aria-label="Sonraki sayfa"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>`;
+  const bar = pgMakeBar();
   const foot = [...box.children].find((c) => c.matches(".modal-foot, .ph-home"));
   box.insertBefore(bar, foot || null);
   st.bar = bar;
@@ -197,10 +299,14 @@ function pgFit0(box) {
     const sameRow = last && Math.abs(a.rt - last.rt) < 2;
     if (sameRow || a.bot - start <= H) { put(a); return; }
     const sp = splittable(el, cs);
-    if (sp && H - (a.top - start) > 56) { for (const c of [...el.children]) place(c); return; }
-    if (last) { page++; start = a.top; }
-    if (sp && a.bot - start > H) { for (const c of [...el.children]) place(c); return; }
-    put(a);
+    /* bir bölüm (kart, liste) biraz küçülerek tek sayfaya sığıyorsa bölünmez: yeni sayfaya geçer */
+    if (!sp || (a.bot - a.top) * PG.SECZ <= H * (st.pz || 1)) {
+      if (last && last.pg === page) { page++; start = a.top; }
+      put(a); return;
+    }
+    /* çok uzun bölüm: sayfanın kalan boşluğundan başlayarak parça parça dizilir */
+    if (H - (a.top - start) <= 56 && last) { page++; start = a.top; }
+    for (const c of [...el.children]) place(c);
   };
   /* sabit parçalar (alt sekmeler, başlık) ölçerken akıştan çıkarılır; yükseklikleri zaten ayrıldı */
   const pins = [...box.children].filter((c) => c.matches(PG.PIN));
@@ -271,6 +377,16 @@ function pgShrink(box, st, kids, H0, fixed) {
   const vis = kids.filter((c) => !c.classList.contains("pg-off") && c !== st.bar);
   if (!vis.length) return;
   const pz = st.pz || 1;
+  /* önce yalnız yazılar küçülür (genişlik korunur, satırlar yeniden dizilir) */
+  let z = 1;
+  for (let k = 0; k < 4 && box.scrollHeight > H0 + 1; k++) {
+    z = Math.floor(z * (Math.max(1, H0 - fixed - 3) / Math.max(1, box.scrollHeight - fixed)) * 1000) / 1000;
+    if (z * pz < PG.SECZ) break;
+    for (const c of vis) { pgSetZoom(c, pz * z); if (!st.zoomed.includes(c)) st.zoomed.push(c); }
+  }
+  if (box.scrollHeight <= H0 + 1) return;
+  for (const c of vis) pgSetZoom(c, pz);
+  /* resimli içerik yazıyla kısalmaz: sayfa bütünüyle orantılı küçülür */
   let f = 1;
   for (let k = 0; k < 5 && box.scrollHeight > H0 + 1; k++) {
     f = Math.max(0.35 / pz, Math.floor(f * (Math.max(1, H0 - fixed) / Math.max(1, box.scrollHeight - fixed)) * 1000) / 1000);
@@ -284,6 +400,12 @@ function pgShow(box, i, dir) {
   const st = PG.state.get(box); if (!st || !st.bar) return;
   i = Math.max(0, Math.min(st.n - 1, i));
   st.i = i; pgRemember(box, i);
+  if (st.flow) {
+    st.flow.scrollLeft = Math.round(i * st.spread);
+    pgBarState(st, i); pgMeasured(box, st);
+    if (dir && !(typeof fxReduced === "function" && fxReduced()) && st.flow.animate) st.flow.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
+    return;
+  }
   for (const el of st.zoomed) pgClearZoom(el);
   st.zoomed = [];
   if (st.pz < 1) for (const c of pgKids(box)) if (c !== st.bar) { pgSetZoom(c, st.pz); st.zoomed.push(c); }
@@ -291,11 +413,7 @@ function pgShow(box, i, dir) {
   /* güvenlik: sayfa yine de taşarsa o sayfayı biraz küçült */
   { const thaw = pgFreeze(box);
     try { if (box.scrollHeight > box.clientHeight + 1) pgShrink(box, st, pgKids(box), box.clientHeight, pgFixed(box)); } finally { thaw(); } }
-  const n = st.n;
-  st.bar.querySelector(".pg-n").innerHTML = (n <= 7 ? Array.from({ length: n }, (_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("") : "") + `<b>${i + 1}</b><span>/ ${n}</span>`;
-  st.bar.querySelector('[data-pgd="-1"]').disabled = i === 0;
-  st.bar.querySelector('[data-pgd="1"]').disabled = i === n - 1;
-  st.bar.classList.toggle("last", i === n - 1);
+  pgBarState(st, i);
   pgMeasured(box, st);
   if (dir && !(typeof fxReduced === "function" && fxReduced())) {
     for (const k of pgKids(box)) if (!k.classList.contains("pg-off") && k.animate) k.animate([{ opacity: 0.25, transform: `translateY(${dir > 0 ? 10 : -10}px)` }, { opacity: 1, transform: "none" }], { duration: 200, easing: "ease-out" });
@@ -313,6 +431,13 @@ function pgGo(box, d) {
 function pgReveal(el) {
   for (let box = el.closest(".pg-on"); box; box = box.parentElement && box.parentElement.closest(".pg-on")) {
     const st = PG.state.get(box); if (!st) continue;
+    if (st.flow) {
+      const r = el.getBoundingClientRect(), cs = getComputedStyle(st.flow);
+      const x = r.left - st.flow.getBoundingClientRect().left - (parseFloat(cs.paddingLeft) || 0) + st.flow.scrollLeft;
+      const sp = Math.floor((x + 2) / st.spread);
+      if (sp >= 0 && sp < st.n && sp !== st.i) pgShow(box, sp);
+      continue;
+    }
     let p = -1;
     for (let n = el; n && n !== box; n = n.parentElement) { const v = st.atomOf.get(n); if (v != null) { p = v; break; } }
     if (p < 0) for (const a of st.atoms) if (el.contains(a.el)) { p = a.pg; break; }
@@ -363,8 +488,8 @@ PG.mo = new MutationObserver((recs) => {
     }
     const hb = t.closest(PG.HBOX); if (hb && !PG.hq) { PG.hq = true; queueMicrotask(() => { PG.hq = false; pgHFit(hb); }); }
     let rel = false;
-    for (const n of r.addedNodes) if (n.nodeType === 1 && !n.classList.contains("pg-bar")) { rel = true; if (n.matches(PG.BOX)) PG.q.add(n); n.querySelectorAll(PG.BOX).forEach((b) => PG.q.add(b)); }
-    for (const n of r.removedNodes) if (n.nodeType === 1 && !n.classList.contains("pg-bar")) rel = true;
+    for (const n of r.addedNodes) if (n.nodeType === 1 && !n.classList.contains("pg-bar") && !n.classList.contains("pg-sp")) { rel = true; if (n.matches(PG.BOX)) PG.q.add(n); n.querySelectorAll(PG.BOX).forEach((b) => PG.q.add(b)); }
+    for (const n of r.removedNodes) if (n.nodeType === 1 && !n.classList.contains("pg-bar") && !n.classList.contains("pg-sp")) rel = true;
     if (rel) pgQueueUp(t);
   }
   if (PG.q.size) pgFlush(PG.q);
