@@ -3188,6 +3188,22 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 .wmap-svg .w-edge-o { stroke: #0a1319; stroke-width: 5px; }
 .wmap-svg .w-edge-i { stroke: #c8b088; stroke-width: 1.4px; }
 .wmap-svg .sel { stroke-width: 2.4px; vector-effect: non-scaling-stroke; }
+/* eyalet ve iller */
+.wmap-svg .w-rgb { pointer-events: none; }
+.wmap-svg .w-rg-b { fill: none; stroke: rgba(58, 42, 28, 0.58); stroke-width: 0.7px; stroke-dasharray: 3 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wmap-svg[data-mv] .w-rg-b { stroke-dasharray: none; }
+.wmap-svg .w-rsel { fill: rgba(255, 233, 168, 0.32); stroke: #ffe9a8; stroke-width: 1.6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .lbl .w-rg { fill: rgba(44, 30, 16, 0.82); stroke: rgba(246, 238, 220, 0.55); font-family: var(--atlas); font-style: italic; font-weight: 600; text-transform: none; letter-spacing: 0.05em; }
+.wmap-svg .lbl .w-rg.on { fill: #2a1a08; stroke: #ffe9a8; }
+html.g-noanim .wmap-svg .w-rg-b, html[data-gfx="cokdusuk"] .wmap-svg .w-rg-b { stroke-dasharray: none; }
+.w-reg-h { display: flex; align-items: center; gap: 10px; }
+.w-reg-h > div { flex: 1; min-width: 0; }
+.w-reg-ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: color-mix(in srgb, var(--party) 18%, transparent); color: var(--party); flex: none; }
+.w-reg-st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; }
+.w-reg-st > div { background: rgba(127, 127, 127, 0.1); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; }
+.w-reg-st b { font-size: 15px; }
+.w-reg-st small { font-size: 11.5px; color: var(--muted); }
+.w-adm h3 small { font-weight: 500; font-size: 12.5px; margin-left: 4px; }
 /* süsler */
 .wmap-svg .w-rose, .wmap-svg .w-cart { pointer-events: none; }
 .wmap-svg .w-rose .rc1 { fill: rgba(10, 24, 32, 0.35); stroke: #c8b088; stroke-width: 0.6; }
