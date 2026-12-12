@@ -29,6 +29,7 @@
   --tier-bel: #1f9e7a;
   --tier-dev: #c8414f;
   --disp: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --atlas: "EB Garamond", Georgia, "Noto Serif", "Times New Roman", serif;
   --text: "Barlow", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
 :root[data-theme="light"], :root[data-theme="dark"] { color-scheme: dark; }
@@ -3129,20 +3130,102 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 #wmap[hidden] { display: none; }
 #scr-game[data-world="on"] #map, #scr-game[data-world="on"] #sky { visibility: hidden; pointer-events: none; }
 #scr-game[data-world="on"] #map * { visibility: hidden !important; }
-.wmap-svg .w-void { fill: #0f1f29; }
-.wmap-svg .w-grat { fill: none; stroke: rgba(170, 205, 222, 0.12); stroke-width: 0.6; vector-effect: non-scaling-stroke; pointer-events: none; }
-.wmap-svg .w-edge { fill: none; stroke: rgba(170, 205, 222, 0.38); stroke-width: 1.2; vector-effect: non-scaling-stroke; pointer-events: none; }
-.wmap-svg .wc { fill: #cfc8b8; stroke: rgba(22, 26, 26, 0.6); stroke-width: 0.55; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 0.45s ease; }
-.wmap-svg .wc:hover { filter: brightness(1.1) saturate(1.06); }
-.wmap-svg .wc.tr { stroke: #fff7e0; stroke-width: 1.1; cursor: default; }
-.wmap-svg .lbl text { letter-spacing: 0.04em; }
-.wmap-svg .lbl text.tr { fill: #fff; stroke: #5a0a14; font-weight: 700; }
+/* Atlas görünümü: soluk siyasi renkler, kıyı boyunca su halkaları, şeritli sınırlar, italik deniz adları */
+.wmap-svg { --w-ink: #2c2116; --w-sea-t: #a7cbd4; }
+.wmap-svg .w-void { fill: #0e1d26; }
+.wmap-svg .w-sea0 { stop-color: #23495a; }
+.wmap-svg .w-sea1 { stop-color: #1b3a49; }
+.wmap-svg .w-sea2 { stop-color: #142c38; }
+.wmap-svg .w-grat { fill: none; stroke: rgba(176, 210, 222, 0.13); stroke-width: 0.6; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .w-rings { pointer-events: none; transition: opacity 0.3s; }
+.wmap-svg .w-ring { fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wmap-svg .w-ring1 { stroke: rgba(150, 200, 214, 0.2); stroke-width: 2.4px; }
+.wmap-svg .w-ring2 { stroke: rgba(150, 200, 214, 0.1); stroke-width: 6px; }
+.wmap-svg .w-ring3 { stroke: rgba(150, 200, 214, 0.05); stroke-width: 11px; }
+.wmap-svg .w-shal { fill: none; stroke: rgba(150, 205, 220, 0.2); stroke-width: 3.2px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .wc { fill: #cbbd9d; stroke: #cbbd9d; stroke-width: 0.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 0.45s ease, stroke 0.45s ease; }
+.wmap-svg .wc:hover { filter: brightness(1.08) saturate(1.08); }
+.wmap-svg .wc.tr { cursor: default; }
+.wmap-svg .wdot { stroke: var(--w-ink) !important; stroke-width: 0.6px; }
+.wmap-svg .wtp { fill-opacity: 0; stroke-width: 0.4px; vector-effect: non-scaling-stroke; cursor: pointer; transition: fill 0.45s ease, fill-opacity 0.3s; }
+.wmap-svg .w-trb { fill: none; stroke: rgba(60, 22, 12, 0.55); stroke-width: 0.5px; vector-effect: non-scaling-stroke; pointer-events: none; display: none; }
+.wmap-host[data-wmode="siyasi"] .wtp { fill-opacity: 1; }
+.wmap-host[data-wmode="siyasi"] .wtp:hover { filter: brightness(1.12); }
+.wmap-host[data-wmode="siyasi"] .w-trb { display: inline; }
+.wmap-svg .w-lakes { fill: #2b5566; stroke: rgba(28, 46, 54, 0.8); stroke-width: 0.5px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .w-riv { fill: none; stroke: #5d90a3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .w-riv1 { stroke-width: 0.9px; opacity: 0.85; }
+.wmap-svg .w-riv2 { stroke-width: 0.6px; opacity: 0; transition: opacity 0.3s; }
+.wmap-svg[data-z="2"] .w-riv2, .wmap-svg[data-z="3"] .w-riv2 { opacity: 0.75; }
+.wmap-svg[data-z="2"] .w-riv1 { stroke-width: 1.2px; }
+.wmap-svg[data-z="3"] .w-riv1 { stroke-width: 1.6px; }
+.wmap-svg .w-bord-c { fill: none; stroke: rgba(255, 246, 224, 0.32); stroke-width: 2.6px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .w-bord { fill: none; stroke: rgba(58, 42, 28, 0.85); stroke-width: 0.75px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg[data-z="3"] .w-bord { stroke-width: 1px; stroke-dasharray: 5 2 1.2 2; }
+.wmap-svg[data-mv] .w-shal, .wmap-svg[data-mv] .w-bord-c { display: none; }
+.wmap-svg .w-shal, .wmap-svg .w-bord-c { animation: wDecoIn 0.28s ease-out; }
+@keyframes wDecoIn { from { opacity: 0; } }
+.wmap-svg .w-coast { fill: none; stroke: #1a2c35; stroke-width: 0.85px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .w-trl { fill: none; stroke: #6e130d; stroke-width: 1.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .w-edge { fill: none; vector-effect: non-scaling-stroke; pointer-events: none; }
+.wmap-svg .w-edge-o { stroke: #0a1319; stroke-width: 5px; }
+.wmap-svg .w-edge-i { stroke: #c8b088; stroke-width: 1.4px; }
+.wmap-svg .sel { stroke-width: 2.4px; vector-effect: non-scaling-stroke; }
+/* süsler */
+.wmap-svg .w-rose, .wmap-svg .w-cart { pointer-events: none; }
+.wmap-svg .w-rose .rc1 { fill: rgba(10, 24, 32, 0.35); stroke: #c8b088; stroke-width: 0.6; }
+.wmap-svg .w-rose .rc2 { fill: none; stroke: #c8b088; stroke-width: 0.25; stroke-dasharray: 0.6 0.9; }
+.wmap-svg .w-rose .rc3 { fill: none; stroke: rgba(200, 176, 136, 0.6); stroke-width: 0.3; }
+.wmap-svg .w-rose .rc4 { fill: #c8b088; }
+.wmap-svg .w-rose .rla, .wmap-svg .w-rose .rma { fill: #e8d8b4; }
+.wmap-svg .w-rose .rlb, .wmap-svg .w-rose .rmb { fill: #9a7f55; }
+.wmap-svg .w-rose .rsa { fill: #c8b088; }
+.wmap-svg .w-rose .rsb { fill: #6e5a3c; }
+.wmap-svg .w-rose text { fill: #e8d8b4; font-family: var(--atlas); font-size: 5.2px; font-weight: 600; text-anchor: middle; }
+.wmap-svg .w-cart .cb { fill: rgba(236, 224, 196, 0.93); stroke: #3a2c1c; stroke-width: 0.7; }
+.wmap-svg .w-cart .ci { fill: none; stroke: #6b5638; stroke-width: 0.35; }
+.wmap-svg .w-cart .cc { fill: rgba(236, 224, 196, 1); stroke: #6b5638; stroke-width: 0.35; }
+.wmap-svg .w-cart .cd { fill: #6b5638; }
+.wmap-svg .w-cart .cl { stroke: #8a7350; stroke-width: 0.3; }
+.wmap-svg .w-cart text { fill: #2c2116; font-family: var(--atlas); text-anchor: middle; }
+.wmap-svg .w-cart .ct { font-size: 6.4px; font-weight: 600; letter-spacing: 0.16em; }
+.wmap-svg .w-cart .cs { font-size: 3.6px; font-style: italic; letter-spacing: 0.04em; }
+/* adlar */
+.wmap-svg .lbl text { fill: var(--w-ink); stroke: rgba(246, 238, 220, 0.62); }
+.wmap-svg .lbl text.on { fill: #2a1a08; stroke: #ffe9a8; }
+.wmap-svg .lbl text.tr { fill: #fff8ec; stroke: #5a0a14; font-weight: 700; }
+.wmap-svg .lbl .w-sea { fill: var(--w-sea-t); stroke: none; font-family: var(--atlas); font-style: italic; font-weight: 500; text-transform: none; }
+.wmap-svg .lbl .w-sea1 { fill: rgba(167, 203, 212, 0.62); font-weight: 600; }
+.wmap-svg .lbl .w-lake { fill: #b8d6dd; }
+.wmap-svg .lbl .w-cap { fill: #24190f; stroke: rgba(246, 238, 220, 0.7); text-anchor: start; text-transform: none; font-family: var(--disp); font-weight: 600; letter-spacing: 0.02em; }
+.wmap-svg .lbl .w-cap.tr { fill: #fff8ec; stroke: #5a0a14; font-weight: 700; }
+.wmap-svg .lbl .w-capdot { fill: #fbf4e4; stroke: #24190f; }
+.wmap-svg .lbl .w-capstar { fill: #ffd23f; stroke: #5a0a14; stroke-width: 1.6; }
 .wmap-svg .w-mk, .wmap-svg .w-arc { pointer-events: none; }
 .wmap-svg .wm-gurbet circle { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
-@media (prefers-reduced-motion: reduce) { .wmap-svg .wc { transition: none; } }
-[data-theme="acik"] .wmap-svg .w-void { fill: #c6dbe6; }
-[data-theme="acik"] .wmap-svg .w-grat { stroke: rgba(30, 70, 90, 0.12); }
-[data-theme="acik"] .wmap-svg .w-edge { stroke: rgba(30, 70, 90, 0.3); }
+@media (prefers-reduced-motion: reduce) { .wmap-svg .wc, .wmap-svg .wtp { transition: none; } .wmap-svg .w-shal, .wmap-svg .w-bord-c { animation: none; } }
+/* açık tema: eski atlas kâğıdı */
+[data-theme="acik"] .wmap-svg { --w-sea-t: #3c6b7c; }
+[data-theme="acik"] .wmap-svg .w-void { fill: #d9cfb8; }
+[data-theme="acik"] .wmap-svg .w-sea0 { stop-color: #c4dcda; }
+[data-theme="acik"] .wmap-svg .w-sea1 { stop-color: #b5d0cf; }
+[data-theme="acik"] .wmap-svg .w-sea2 { stop-color: #a6c3c4; }
+[data-theme="acik"] .wmap-svg .w-grat { stroke: rgba(40, 80, 96, 0.14); }
+[data-theme="acik"] .wmap-svg .w-ring1 { stroke: rgba(40, 90, 108, 0.22); }
+[data-theme="acik"] .wmap-svg .w-ring2 { stroke: rgba(40, 90, 108, 0.12); }
+[data-theme="acik"] .wmap-svg .w-ring3 { stroke: rgba(40, 90, 108, 0.06); }
+[data-theme="acik"] .wmap-svg .w-shal { stroke: rgba(255, 255, 255, 0.35); }
+[data-theme="acik"] .wmap-svg .w-lakes { fill: #a9c8cb; }
+[data-theme="acik"] .wmap-svg .w-riv { stroke: #4f8597; }
+[data-theme="acik"] .wmap-svg .w-edge-o { stroke: #3a2c1c; stroke-width: 4px; }
+[data-theme="acik"] .wmap-svg .w-edge-i { stroke: #efe5cc; }
+[data-theme="acik"] .wmap-svg .lbl .w-sea1 { fill: rgba(60, 107, 124, 0.6); }
+[data-theme="acik"] .wmap-svg .lbl .w-lake { fill: #3c6b7c; }
+[data-theme="acik"] .wmap-svg .w-rose .rc1 { fill: rgba(239, 229, 204, 0.6); stroke: #6b5638; }
+[data-theme="acik"] .wmap-svg .w-rose .rc2, [data-theme="acik"] .wmap-svg .w-rose .rc3 { stroke: #6b5638; }
+[data-theme="acik"] .wmap-svg .w-rose .rla, [data-theme="acik"] .wmap-svg .w-rose .rma { fill: #f3ead6; }
+[data-theme="acik"] .wmap-svg .w-rose .rlb, [data-theme="acik"] .wmap-svg .w-rose .rmb { fill: #6b5638; }
+[data-theme="acik"] .wmap-svg .w-rose text { fill: #3a2c1c; }
 
 /* Dünya paneli */
 .w-head p { font-size: 14.5px; line-height: 1.45; }

@@ -41,10 +41,14 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   oyun ve son ayki değişimi, teşkilat, belediye, öncelik uyumu, süren inşaat ve bekleyen tören. İl dosyası üç alt sekmeye ayrılır (Kampanya · Yatırım ·
   Belediye); aşağı kaydırınca sekme çubuğu il adıyla birlikte üstte sabit kalır, dikkat isteyen sekmeler
   noktayla işaretlenir. Geniş ekranlarda yan panel genişler.
-- **Dünya haritası:** Dünya sekmesi haritayı 175 ülkelik bir dünya haritasına çevirir (Natural Earth verisi,
-  Türkçe ülke adları; kaydırma, yakınlaştırma, ülke arama). Üç görünüm var: Türkiye ile **ilişkiler**
-  (gergin → çok yakın), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve partinin oradaki desteği) ve
-  **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye dokununca ülke dosyası açılır:
+- **Dünya haritası:** Dünya sekmesi haritayı atlas tarzı bir dünya siyasi haritasına çevirir: Winkel Tripel
+  izdüşümü, Natural Earth 1:10m verisi (Türkiye bakış açısıyla: KKTC ayrı gösterilir), 237 ülke ve bölge,
+  Türkçe ülke ve başkent adları, büyük nehirler ve göller, okyanus ve deniz adları, kıyılarda su çizgileri,
+  pusula gülü ve başlık kartuşu. Adlar yakınlığa göre büyür, küçülür ve üst üste binmez; kaydırma,
+  yakınlaştırma ve ülke arama vardır. Dört görünüm var: **siyasi** (atlas renkleri; Türkiye'nin 81 ili o ilde
+  önde olan partinin rengiyle boyanır, bir ile dokununca Türkiye haritasında il dosyası açılır), Türkiye ile
+  **ilişkiler** (gergin → çok yakın), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve partinin oradaki
+  desteği) ve **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye dokununca ülke dosyası açılır:
   ilişki çubuğu, bloklar, ticaret ağırlığı, gurbetçi seçmenin parti tercihleri ve eylemler.
   - **Yurt dışı seçmeni:** yaklaşık 3,4 milyon kayıtlı seçmen (Almanya, Fransa ve Hollanda YSK'nın 2023
     sayılarıyla, diğer ülkeler yaklaşık). Her ülkedeki gurbetçi eğilimi farklıdır; oylar genel seçimde
@@ -259,7 +263,7 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `index.html` | Ekranlar ve betik sırası |
 | `css/style.css` | Tüm stiller |
 | `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
-| `js/dunya-geo.js` | 175 ülkenin SVG sınırları, Natural Earth I izdüşümü (`tools/build_world.py` ile Natural Earth 1:110m verisinden üretildi) |
+| `js/dunya-geo.js` | Dünya atlası: ülkeler, sınırlar, kıyılar, göller, nehirler, başkentler, deniz adları ve Türkiye'nin illeri; Winkel Tripel izdüşümü (`tools/build_world.js` ile Natural Earth 1:10m/1:50m verisinden üretildi) |
 | `js/dunya.js` | Dünya haritası, dış ilişkiler, gurbetçi seçmen, yurt dışı eylemleri ve dünya gündemi |
 | `js/data.js` | İl verileri, kurgusal yedek partiler, projeler, görünüm seçenekleri |
 | `js/gercek.js` | Gerçek başlangıç verileri: partiler ve genel başkanlar, 2023 il sonuçları, belediyeler, anketler, Hazine yardımı |
