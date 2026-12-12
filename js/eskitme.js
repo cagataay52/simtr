@@ -25,9 +25,9 @@ function agedGrainURL() {
   for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(40,28,14,${(0.12 + r() * 0.22).toFixed(2)})`; g.beginPath(); g.arc(r() * N, r() * N, 0.4 + r() * 0.9, 0, Math.PI * 2); g.fill(); }
   // lifler
   g.lineCap = "round";
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 12; i++) {
     const x = r() * N, y = r() * N, a = r() * Math.PI * 2, L = 6 + r() * 16;
-    g.strokeStyle = r() < 0.5 ? `rgba(60,42,20,${(0.06 + r() * 0.08).toFixed(2)})` : `rgba(255,248,230,${(0.08 + r() * 0.1).toFixed(2)})`;
+    g.strokeStyle = r() < 0.6 ? `rgba(60,42,20,${(0.05 + r() * 0.05).toFixed(2)})` : `rgba(255,248,230,${(0.03 + r() * 0.04).toFixed(2)})`;
     g.lineWidth = 0.5 + r() * 0.5;
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.6) * L * 0.5, y + Math.sin(a + 0.6) * L * 0.5, x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke();
   }

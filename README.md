@@ -58,6 +58,15 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   oyun ve son ayki değişimi, teşkilat, belediye, öncelik uyumu, süren inşaat ve bekleyen tören. İl dosyası üç alt sekmeye ayrılır (Kampanya · Yatırım ·
   Belediye); aşağı kaydırınca sekme çubuğu il adıyla birlikte üstte sabit kalır, dikkat isteyen sekmeler
   noktayla işaretlenir. Geniş ekranlarda yan panel genişler.
+- **Tek harita: dünyadan ile:** dünya haritası ile Türkiye haritası birbirine bağlıdır. Türkiye haritasında
+  uzaklaştırınca (fare tekerleği, iki parmak ya da − düğmesi) harita, Türkiye'nin ekrandaki yerini koruyarak
+  dünya haritasına açılır; dünya haritasında Türkiye'ye yaklaşınca, Türkiye'ye ya da bir ile dokununca ya da
+  aramada bir il seçince Türkiye haritasına iner ve il dosyası açılır. Yakınlaştırma düğmelerinin altındaki
+  dünya ve Türkiye düğmeleri de iki harita arasında geçer. Geçişler kayarak yapılır, hareket azaltma
+  açıksa hemen olur.
+- **Bayraklar:** 237 ülke ve bölgenin bayrağı (KKTC ve AB dahil) dünya haritasında ülke adının üstünde,
+  ülke dosyasında, ülke arama sonuçlarında, ilişki ve gurbetçi listelerinde, dünya gündemi haberlerinde ve
+  diplomasi haber çizimlerinde görünür.
 - **Dünya haritası:** Dünya sekmesi haritayı atlas tarzı bir dünya siyasi haritasına çevirir: Winkel Tripel
   izdüşümü, Natural Earth 1:10m verisi (Türkiye bakış açısıyla: KKTC ayrı gösterilir), 237 ülke ve bölge,
   Türkçe ülke ve başkent adları, büyük nehirler ve göller, okyanus ve deniz adları, kıyılarda su çizgileri,
@@ -285,7 +294,8 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `css/style.css` | Tüm stiller |
 | `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
 | `js/dunya-geo.js` | Dünya atlası: ülkeler, sınırlar, kıyılar, göller, nehirler, başkentler, deniz adları ve Türkiye'nin illeri; Winkel Tripel izdüşümü (`tools/build_world.js` ile Natural Earth 1:10m/1:50m verisinden üretildi) |
-| `js/dunya.js` | Dünya haritası, dış ilişkiler, gurbetçi seçmen, yurt dışı eylemleri ve dünya gündemi |
+| `js/bayrak-veri.js` | 237 ülke ve bölgenin bayrağı, 3:2 SVG (`tools/build_flags.js` ile [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) paketinden üretildi; MIT lisansı `LICENSES/country-flag-icons.txt` içinde) |
+| `js/dunya.js` | Dünya haritası, dünya ile Türkiye haritası arasındaki geçişler, bayraklar, dış ilişkiler, gurbetçi seçmen, yurt dışı eylemleri ve dünya gündemi |
 | `js/hedef.js` | Yol haritası: dört aşama, adımlar, üst çubuk düğmesi, kart, pencere ve kutlamalar |
 | `js/eskitme.js` | Eskitme efekti: kâğıt dokusu, köşe kararması, haritalarda leke ve katlanma izleri |
 | `js/data.js` | İl verileri, kurgusal yedek partiler, projeler, görünüm seçenekleri |

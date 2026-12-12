@@ -361,6 +361,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .choice:hover { background: #24506a; }
 .choice b { display: block; font-size: 16px; }
 .choice small { color: var(--muted); font-size: 14px; }
+/* menü: geniş ekranda iki sütun, açıklamalarla birlikte tek sayfaya sığar */
+.modal:has(.menu-list) { width: min(720px, 100%); }
+.menu-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.menu-list .choice small { display: block; line-height: 1.35; margin-top: 2px; }
 .modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 22px 20px; flex-wrap: wrap; position: sticky; bottom: 0; background: linear-gradient(180deg, rgba(15, 31, 43, 0.85), var(--panel) 30%); }
 .x { position: absolute; top: 12px; right: 12px; }
 
@@ -2241,12 +2245,13 @@ html.ss-kis #scr-game .map-svg .nb path { fill: color-mix(in srgb, var(--ss-c) 3
 .br-p { position: relative; padding: 16px 14px 18px; min-height: 380px; }
 .br-p + .br-p { border-left: 1px dashed rgba(0, 0, 0, 0.16); box-shadow: inset 8px 0 10px -10px rgba(0, 0, 0, 0.35); }
 .br-cover { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--pk); background: linear-gradient(165deg, var(--pc), color-mix(in srgb, var(--pc) 70%, #000)); overflow: hidden; border-radius: 4px 0 0 4px; }
-.br-cover::before { content: ""; position: absolute; right: -40px; bottom: 70px; width: 180px; height: 180px; border-radius: 50%; background: color-mix(in srgb, var(--pc2) 30%, transparent); }
+/* liderin arkasındaki daire portreye bağlı: kapak kısalınca başlığın üstüne kaymaz */
+.br-ldr::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 180px; height: 180px; transform: translate(-22%, -56%); border-radius: 50%; background: color-mix(in srgb, var(--pc2) 30%, transparent); }
 .br-flag { position: relative; width: 56px; height: 38px; border-radius: 4px; overflow: hidden; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); }
 .br-flag svg { width: 100%; height: 100%; display: block; }
 .br-cover small { position: relative; margin-top: 10px; font: 700 11px var(--text); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.85; }
 .br-cover h2 { position: relative; margin: 4px 0 0; font: 800 26px/1.02 var(--disp); text-transform: uppercase; letter-spacing: 0.01em; text-wrap: balance; }
-.br-ldr { position: relative; margin-top: auto; width: 140px; height: 160px; }
+.br-ldr { position: relative; isolation: isolate; margin-top: auto; width: 140px; height: 160px; }
 .br-ldr img { width: 100%; height: 100%; display: block; border-radius: 50% 50% 8px 8px; }
 .br-name { position: relative; display: block; margin-top: 6px; font: 800 17px var(--disp); }
 .br-party { position: relative; font-size: 12px; opacity: 0.85; }
@@ -2383,7 +2388,7 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .kur-hall .kur-vs { margin-top: 58px; }
   .kur-hall .kur-ava { width: 62px; height: 72px; }
   /* aday listeleri ve film temaları: tek satır açıklama */
-  .choices .choice small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .choices:not(.menu-list) .choice small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .karne { padding: 10px; margin-top: 8px; }
   .mstats { gap: 2px 14px; }
 }
@@ -3130,6 +3135,12 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 #wmap[hidden] { display: none; }
 #scr-game[data-world="on"] #map, #scr-game[data-world="on"] #sky { visibility: hidden; pointer-events: none; }
 #scr-game[data-world="on"] #map * { visibility: hidden !important; }
+/* haritalar arası geçiş: iki katman birlikte görünür, dokunma geçiş bitene kadar beklenir */
+#scr-game[data-mx] #map, #scr-game[data-mx] #wmap { pointer-events: none; }
+#scr-game[data-mx] #sky { visibility: hidden; }
+#scr-game[data-mx] #wmap { will-change: opacity; }
+/* bulunulan harita katmanının düğmesi vurgulanır */
+#scr-game .zoomctl .iconbtn.on { color: var(--acc, var(--party)); }
 /* Atlas görünümü: soluk siyasi renkler, kıyı boyunca su halkaları, şeritli sınırlar, italik deniz adları */
 .wmap-svg { --w-ink: #2c2116; --w-sea-t: #a7cbd4; }
 .wmap-svg .w-void { fill: #0e1d26; }
@@ -3201,7 +3212,7 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 .wmap-svg .lbl .w-cap.tr { fill: #fff8ec; stroke: #5a0a14; font-weight: 700; }
 .wmap-svg .lbl .w-capdot { fill: #fbf4e4; stroke: #24190f; }
 .wmap-svg .lbl .w-capstar { fill: #ffd23f; stroke: #5a0a14; stroke-width: 1.6; }
-.wmap-svg .w-mk, .wmap-svg .w-arc { pointer-events: none; }
+.wmap-svg .w-mk, .wmap-svg .w-arc, .wmap-svg .lbl { pointer-events: none; }
 .wmap-svg .wm-gurbet circle { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
 @media (prefers-reduced-motion: reduce) { .wmap-svg .wc, .wmap-svg .wtp { transition: none; } .wmap-svg .w-shal, .wmap-svg .w-bord-c { animation: none; } }
 /* açık tema: eski atlas kâğıdı */
@@ -3229,6 +3240,9 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 
 /* Dünya paneli */
 .w-head p { font-size: 14.5px; line-height: 1.45; }
+.w-head .w-short { display: none; }
+/* telefonda giriş tek satıra iner: ilk bölümle aynı sayfaya sığar */
+@media (max-width: 860px) and (min-height: 521px) { .w-head .w-long { display: none; } .w-head .w-short { display: block; font-size: 13px; } .w-head h3 { margin-bottom: 2px; } }
 .w-list { display: grid; gap: 2px; }
 .w-row { display: grid; grid-template-columns: minmax(0, 1fr) 58px 70px 40px; align-items: center; gap: 8px; min-height: 40px; padding: 6px 8px; border-radius: 10px; text-align: left; color: inherit; font: inherit; }
 .w-row:hover, .w-row:focus-visible { background: var(--panel2); }
@@ -3244,6 +3258,14 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 .w-chips .chip em { font-style: normal; color: var(--muted); font-size: 12.5px; }
 .w-chips .chip.on { background: var(--panel2); color: inherit; border-color: var(--acc, var(--party)); }
 .w-dh { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+/* bayraklar: ince koyu çerçeve ve hafif yuvarlak köşe */
+.cflag { display: inline-block; flex: none; vertical-align: -2px; margin-right: 6px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.25); }
+.w-chips .chip .cflag, .w-row b .cflag { margin-right: 0; }
+.w-dh .w-dflag { margin: 0; border-radius: 3px; }
+.tip .pc-h .pc-fl { margin: 0; border-radius: 3px; }
+.news-item .ni .ni-fl, .ts-news .ni .cflag { margin: 0; }
+.search-res button .cflag { vertical-align: -1px; }
+.wmap-svg .w-flb { fill: none; stroke: rgba(24, 16, 8, 0.6); stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
 .w-dh small { display: block; margin-top: 2px; font-size: 13.5px; }
 .w-rel { margin: 4px 0 10px; }
 .w-rel-t { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; color: var(--muted); margin-bottom: 6px; }

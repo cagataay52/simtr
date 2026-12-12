@@ -83,7 +83,12 @@ function createMap(host, opts = {}) {
   G.provinces.forEach((p) => (geoById[p.id] = p));
 
   let view = { k: 1, x: 0, y: 0 }, selected = null, labelMode = opts.labels || "auto";
-  const listeners = { select: [], hover: [], press: [] };
+  const listeners = { select: [], hover: [], press: [], out: [] };
+  /* "out" dinleyicisi varsa harita tüm Türkiye'den biraz daha uzaklaşabilir: eşik geçilince dünya haritasına geçilir */
+  const outOn = () => listeners.out.length > 0;
+  const OUT_K = 0.84;
+  let springT = 0;
+  function fireOut() { clearTimeout(springT); listeners.out.forEach((f) => f()); }
 
   function apply() {
     const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`;
@@ -93,11 +98,15 @@ function createMap(host, opts = {}) {
     if (lastMarkers.length) setMarkers(lastMarkers);
     selEl.setAttribute("stroke-width", (2.4 / view.k).toFixed(2));
   }
-  function clampView() {
-    const k = view.k;
-    view.x = clamp(view.x, W - W * k - W * 0.15 * k, W * 0.15);
-    view.y = clamp(view.y, H - H * k - H * 0.2 * k, H * 0.2);
+  function clampV(v) {
+    const k = v.k;
+    // tüm Türkiye'den uzaklaşırken harita ortada küçülür
+    if (k < 1) { v.x = (W - W * k) / 2; v.y = (H - H * k) / 2; return v; }
+    v.x = clamp(v.x, W - W * k - W * 0.15 * k, W * 0.15);
+    v.y = clamp(v.y, H - H * k - H * 0.2 * k, H * 0.2);
+    return v;
   }
+  function clampView() { clampV(view); }
   function toSvg(cx, cy) {
     const m = svg.getScreenCTM();
     if (!m) return { x: 0, y: 0 };
@@ -106,32 +115,47 @@ function createMap(host, opts = {}) {
     return { x: r.x, y: r.y };
   }
   function zoomAt(px, py, factor) {
-    const nk = clamp(view.k * factor, 1, 7);
+    cancelAnimationFrame(anim); animTarget = null; clearTimeout(springT);
+    // önce tüm Türkiye görünümünde durur; oradan bir adım daha uzaklaşınca dünya haritasına geçilir
+    const nk = clamp(view.k * factor, outOn() && view.k <= 1.001 ? 0.6 : 1, 7);
     const f = nk / view.k;
     view.x = px - (px - view.x) * f;
     view.y = py - (py - view.y) * f;
     view.k = nk;
     clampView();
     apply();
+    if (view.k < OUT_K && outOn()) fireOut();
+    else if (view.k < 1) springT = setTimeout(() => animateTo({ k: 1, x: 0, y: 0 }, 240), 260);
   }
-  let anim = null;
+  let anim = null, animTarget = null;
   function animateTo(target, ms = 450) {
     cancelAnimationFrame(anim);
+    animTarget = { ...target };
     const from = { ...view }, t0 = performance.now();
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) { view = target; clampView(); apply(); return; }
+    if (reduce) { view = { ...target }; animTarget = null; clampView(); apply(); return; }
     const step = (t) => {
       const u = clamp((t - t0) / ms, 0, 1), e = 1 - Math.pow(1 - u, 3);
       view = { k: lerp(from.k, target.k, e), x: lerp(from.x, target.x, e), y: lerp(from.y, target.y, e) };
       apply();
-      if (u < 1) anim = requestAnimationFrame(step); else { clampView(); apply(); }
+      if (u < 1) anim = requestAnimationFrame(step); else { animTarget = null; clampView(); apply(); }
     };
     anim = requestAnimationFrame(step);
   }
-  function focus(pid, k = 3) {
-    const p = geoById[pid]; if (!p) return;
-    const nk = Math.max(view.k, Math.min(k, 2.2 + 3000 / (p.a + 400)));
-    animateTo({ k: nk, x: W / 2 - p.x * nk, y: H / 2 - p.y * nk });
+  function focusView(pid, k = 3) {
+    const p = geoById[pid]; if (!p) return { ...view };
+    const nk = Math.max(view.k, 1, Math.min(k, 2.2 + 3000 / (p.a + 400)));
+    return clampV({ k: nk, x: W / 2 - p.x * nk, y: H / 2 - p.y * nk });
+  }
+  function focus(pid, k = 3) { if (geoById[pid]) animateTo(focusView(pid, k)); }
+  /* görünümü anında ayarlar (haritalar arası geçişte) */
+  function setView(v) { cancelAnimationFrame(anim); animTarget = null; clearTimeout(springT); view = clampV({ k: v.k, x: v.x, y: v.y }); apply(); }
+  /* Türkiye'nin kıyı çizgisinin kutusu (harita biriminde) ve verilen görünümde ekrandaki yeri */
+  let trBB = null;
+  function trBox() { if (!trBB || !trBB.width) { try { trBB = svg.querySelector(".coast").getBBox(); } catch (e) { trBB = null; } } return trBB && trBB.width ? trBB : null; }
+  function screenRect(v = view) {
+    const m = svg.getScreenCTM(), b = trBox(); if (!m || !b || !m.a) return null;
+    return { x: m.e + m.a * (v.x + v.k * b.x), y: m.f + m.d * (v.y + v.k * b.y), w: m.a * v.k * b.width, h: m.d * v.k * b.height };
   }
   function reset() { animateTo({ k: 1, x: 0, y: 0 }); }
 
@@ -329,6 +353,7 @@ function createMap(host, opts = {}) {
       svg.setPointerCapture && svg.setPointerCapture(e.pointerId);
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) {
+        if (animTarget) { cancelAnimationFrame(anim); animTarget = null; }
         down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, target: e.target }; moved = false; pressed = false;
         // dokunmatikte basılı tutma: il kartı
         if (e.pointerType !== "mouse" && listeners.press.length) {
@@ -360,7 +385,7 @@ function createMap(host, opts = {}) {
       if (pts.size === 2 && pinch0) {
         const [a, b] = [...pts.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        const nk = clamp(pinch0.k * (d / pinch0.d), 1, 7), f = nk / pinch0.k;
+        const nk = clamp(pinch0.k * (d / pinch0.d), outOn() ? 0.6 : 1, 7), f = nk / pinch0.k;
         view.k = nk; view.x = pinch0.mid.x - (pinch0.mid.x - pinch0.vx) * f; view.y = pinch0.mid.y - (pinch0.mid.y - pinch0.vy) * f;
         clampView(); apply(); moved = true;
         return;
@@ -379,7 +404,7 @@ function createMap(host, opts = {}) {
     const end = (e) => {
       const wasDown = down && pts.size === 1;
       pts.delete(e.pointerId);
-      if (pts.size < 2) pinch0 = null;
+      if (pts.size < 2 && pinch0) { pinch0 = null; if (view.k < 0.9 && outOn()) fireOut(); else if (view.k < 1) animateTo({ k: 1, x: 0, y: 0 }, 240); }
       host.classList.remove("dragging");
       if (pressed || pressT) { const was = pressed; cancelPress(); if (was) { if (pts.size === 0) down = null; return; } }
       if (wasDown && !moved && e.type === "pointerup") {
@@ -401,10 +426,12 @@ function createMap(host, opts = {}) {
 
   apply();
   return {
-    svg, host, setFills, select, focus, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief, setPatterns, setCycle, pauseAnim,
+    svg, host, setFills, select, focus, focusView, setView, screenRect, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief, setPatterns, setCycle, pauseAnim,
     zoom(f) { zoomAt(W / 2, H / 2, f); },
     on(ev, f) { listeners[ev].push(f); },
     get view() { return view; },
+    /* süren bir kayma varsa varacağı görünüm */
+    get target() { return animTarget ? { ...animTarget } : { ...view }; },
     path(pid) { return pathById[pid]; },
   };
 }
