@@ -161,6 +161,8 @@ function gurbetVotes(ids, quiet, pres) {
 }
 
 /* ---------- Ekonomiye etki: ticaret anlaşmaları ve iyi ilişkiler ---------- */
+/* aylık büyüme itmesinin kalıcı etkisi: büyüme her ay farkın %8'i kadar dengesine döner (sim.js updateEco) */
+const ecoShiftTxt = (b) => `${b >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(b / 0.08))} puan`;
 function worldEcoBonus() {
   if (!S.world) return 0;
   const b = typeof agEcoBonus === "function" ? agEcoBonus() : 0;
@@ -973,7 +975,7 @@ function worldHTML() {
   if (typeof mktCardHTML === "function") h += mktCardHTML() + wxCardHTML();
   h += `<div class="card"><h3>${icon("users")} Yurt dışı seçmeni</h3>${wShareBars(gn)}<p class="muted" style="margin:8px 0 0;font-size:13.5px">Katılım genelde %${Math.round(W_TURNOUT * 100)} civarı: yaklaşık ${nfTR1.format(gurbetTotal() * W_TURNOUT / 1000)} milyon oy. ${reps.length ? `Temsilciliklerin: ${reps.map((id) => esc(wName(id))).join(", ")}.` : "Henüz yurt dışı temsilciliğin yok."}</p></div>`;
   h += `<div class="card"><h3>${icon("flag")} Gurbetçilerin yoğun olduğu ülkeler</h3><div class="w-list">${wDiaspora().slice(0, 8).map((id) => { const s = gurbetShares(id); return `<button class="w-row" data-a="wsel" data-id="${id}"><b>${flagSVG(id, 14)}${esc(wName(id))}${W.rep[id] ? ` ${icon("office", 13)}` : ""}</b><small class="num">${wKey(id).v >= 1000 ? nfTR1.format(wKey(id).v / 1000) + " Mn" : fmtInt(wKey(id).v) + " bin"}</small><span class="w-me" style="--c:${P.color}"><i style="width:${Math.min(100, (s.p || 0) / 0.6 * 100).toFixed(0)}%"></i></span><em class="num">${fmtPct(s.p || 0, 0)}</em></button>`; }).join("")}</div></div>`;
-  h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div>${S.president === "p" ? `<p class="muted" style="margin:8px 0 0;font-size:13.5px">Ticaret anlaşmaları ve iyi ilişkiler büyümeye katkı yapar (şu an ${worldEcoBonus() >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(worldEcoBonus()))} puan/ay eğilim).</p>` : ""}</div>`;
+  h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13.5px">Ticaret ve ilişkilerin büyümeye etkisi: <b class="num">${ecoShiftTxt(worldEcoBonus())}</b></p></div>`;
   if (typeof agOverviewHTML === "function") h += agOverviewHTML();
   const wn = S.news.filter((n) => n.kind === "dunya").slice(0, 4);
   if (wn.length) h += `<div class="card"><h3>${icon("news")} Dünya gündemi</h3><div class="ts-news">${wn.map((n) => { const nc = newsCountry(n.txt); return `<div><span class="ni">${nc ? flagSVG(nc, 12) : icon("globe", 15)}</span><span>${esc(n.txt)}</span></div>`; }).join("")}</div></div>`;

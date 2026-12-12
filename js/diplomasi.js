@@ -242,7 +242,7 @@ function agOverviewHTML() {
   const by = {}; for (const a of live) by[a.k] = (by[a.k] || 0) + 1;
   const en = S.mkt && typeof trEnergy === "function" ? trEnergy() : null;
   return `<div class="card ag-ov"><h3>${icon("handshake")} Anlaşmalar <small class="muted">${live.length} yürürlükte</small></h3><div class="ag-types">${AG_ORDER.filter((k) => by[k]).map((k) => `<span class="chip"><i style="background:${AG_TYPES[k].c}"></i>${AG_TYPES[k].s}<em class="num">${by[k]}</em></span>`).join("")}</div>
-  <div class="mk-tr"><div><small>Büyümeye katkı</small><b class="num">+${nfTR1.format(agEcoBonus() * 12)}</b><small>puan/yıl eğilim</small></div>${en ? `<div><small>Kontratlı enerji</small><b class="num">%${Math.round(en.cov.gaz * 100)} gaz · %${Math.round(en.cov.petrol * 100)} petrol</b></div>` : ""}<div><small>Swap hatları</small><b class="num">$${nfTR1.format(agSwapTotal())} milyar</b></div></div>
+  <div class="mk-tr"><div><small>Büyüme etkisi</small><b class="num">${ecoShiftTxt(clamp(agEcoBonus(), 0, 0.12))}</b></div>${en ? `<div><small>Kontratlı enerji</small><b class="num">%${Math.round(en.cov.gaz * 100)} gaz · %${Math.round(en.cov.petrol * 100)} petrol</b></div>` : ""}<div><small>Swap hatları</small><b class="num">$${nfTR1.format(agSwapTotal())} milyar</b></div></div>
   ${mine.length ? "" : `<p class="muted" style="margin:6px 0 0;font-size:13px">${S.president === "p" ? "Bir ülke seç ve müzakere masasını aç. Haritada “Anlaşmalar” görünümü kimlerle anlaşman olduğunu gösterir." : "Hükümet yeni anlaşmalar imzaladıkça burada görünür."}</p>`}</div>`;
 }
 
