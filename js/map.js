@@ -60,7 +60,7 @@ function createMap(host, opts = {}) {
     <defs><radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient></defs>
     <g class="vp"><g class="lights"></g></g>
   </svg>
-  <svg class="map-svg map-ov map-trains" ${vb} aria-hidden="true"><g class="vp"><g class="trains"></g></g></svg>
+  <div class="map-ov map-trains" aria-hidden="true"><div class="tr-vp"></div></div>
   <svg class="map-svg map-ov map-top" ${vb}>
     <g class="vp">
       <path class="sel" d=""/>
@@ -75,7 +75,7 @@ function createMap(host, opts = {}) {
   const selEl = top.querySelector(".sel"), lblG = top.querySelector(".lbl"), mkG = top.querySelector(".mk"), fxG = top.querySelector(".fx");
   const lmG = top.querySelector(".lm");
   const snowG = svg.querySelector(".snow"), lightSvg = host.querySelector(".map-lights"), lightG = lightSvg.querySelector(".lights"), railG = svg.querySelector(".rails");
-  const trainSvg = host.querySelector(".map-trains"), trainG = trainSvg.querySelector(".trains");
+  const trainSvg = host.querySelector(".map-trains"), trainG = trainSvg.querySelector(".tr-vp");
   const cycEls = [...host.querySelectorAll(".map-sky"), lightSvg];
   const pathById = {};
   svg.querySelectorAll(".pv").forEach((el) => (pathById[el.dataset.id] = el));
@@ -90,13 +90,32 @@ function createMap(host, opts = {}) {
   let springT = 0;
   function fireOut() { clearTimeout(springT); listeners.out.forEach((f) => f()); }
 
-  function apply() {
-    const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`;
-    for (const v of vps) v.setAttribute("transform", tf);
+  /* Kaydırırken yalnızca katmanların dönüşümü değişir. Adlar, simgeler ve işaretler harita biriminde durduğu için
+     yalnız yakınlık değişince yeniden boyutlanır; yakınlaştırma sürerken de en fazla 90 ms'de bir (son kare her zaman). */
+  let scK = 0, scT = 0, scLast = 0;
+  function rescale() {
+    clearTimeout(scT); scT = 0; scLast = performance.now(); scK = view.k;
     drawLabels();
     drawLandmarks();
     if (lastMarkers.length) setMarkers(lastMarkers);
     selEl.setAttribute("stroke-width", (2.4 / view.k).toFixed(2));
+  }
+  /* trenler HTML katmanında: harita birimini ekrana çeviren dönüşüm (svg'nin "meet" yerleşimiyle aynı) */
+  let hostW = 0, hostH = 0;
+  function trainTf() {
+    if (!trains.length) return;
+    if (!hostW) { hostW = host.clientWidth; hostH = host.clientHeight; }
+    const a = Math.min(hostW / W, hostH / H) || 1, ox = (hostW - W * a) / 2, oy = (hostH - H * a) / 2;
+    trainG.style.transform = `translate(${(ox + a * view.x).toFixed(1)}px,${(oy + a * view.y).toFixed(1)}px) scale(${(a * view.k).toFixed(4)})`;
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => { hostW = 0; trainTf(); }).observe(host);
+  function apply(now) {
+    const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`;
+    for (const v of vps) v.setAttribute("transform", tf);
+    trainTf();
+    if (Math.abs(view.k - scK) <= scK * 0.002) return;
+    if (now || performance.now() - scLast > 90) rescale();
+    else if (!scT) scT = setTimeout(rescale, 90);
   }
   function clampV(v) {
     const k = v.k;
@@ -138,7 +157,7 @@ function createMap(host, opts = {}) {
       const u = clamp((t - t0) / ms, 0, 1), e = 1 - Math.pow(1 - u, 3);
       view = { k: lerp(from.k, target.k, e), x: lerp(from.x, target.x, e), y: lerp(from.y, target.y, e) };
       apply();
-      if (u < 1) anim = requestAnimationFrame(step); else { animTarget = null; clampView(); apply(); }
+      if (u < 1) anim = requestAnimationFrame(step); else { animTarget = null; clampView(); apply(true); }
     };
     anim = requestAnimationFrame(step);
   }
@@ -149,7 +168,7 @@ function createMap(host, opts = {}) {
   }
   function focus(pid, k = 3) { if (geoById[pid]) animateTo(focusView(pid, k)); }
   /* görünümü anında ayarlar (haritalar arası geçişte) */
-  function setView(v) { cancelAnimationFrame(anim); animTarget = null; clearTimeout(springT); view = clampV({ k: v.k, x: v.x, y: v.y }); apply(); }
+  function setView(v) { cancelAnimationFrame(anim); animTarget = null; clearTimeout(springT); view = clampV({ k: v.k, x: v.x, y: v.y }); apply(true); }
   /* Türkiye'nin kıyı çizgisinin kutusu (harita biriminde) ve verilen görünümde ekrandaki yeri */
   let trBB = null;
   function trBox() { if (!trBB || !trBB.width) { try { trBB = svg.querySelector(".coast").getBBox(); } catch (e) { trBB = null; } } return trBB && trBB.width ? trBB : null; }
@@ -293,10 +312,15 @@ function createMap(host, opts = {}) {
       const len = Math.hypot(B.x - A.x, B.y - A.y), dur = 3 + len / 14;
       trains.push({ A, B, dur, off: (i * 1.7) % dur, ang: (Math.atan2(B.y - A.y, B.x - A.x) * 180 / Math.PI).toFixed(1) });
     });
-    trainG.innerHTML = trains.map(() => `<g class="rl-train"><rect x="-3.2" y="-.9" width="6.4" height="1.8" rx=".9"/></g>`).join("");
-    trains.forEach((tr, i) => (tr.el = trainG.children[i]));
+    trainG.innerHTML = trains.map(() => `<i class="rl-train"></i>`).join("");
+    trains.forEach((tr, i) => {
+      tr.el = trainG.children[i];
+      /* gidip gelen vagon: ekran kartında çalışan animasyon, ana iş parçacığını hiç yormaz */
+      const at = (P) => `translate(${P.x.toFixed(2)}px,${P.y.toFixed(2)}px) rotate(${tr.ang}deg)`;
+      tr.an = tr.el.animate([{ transform: at(tr.A) }, { transform: at(tr.B) }], { duration: tr.dur * 500, iterations: Infinity, direction: "alternate", delay: -tr.off * 1000, easing: "linear" });
+    });
     trainSvg.style.display = trains.length ? "" : "none";
-    trainRun();
+    trainTf(); trainRun();
   }
   /* Gece şehir ışıkları ve kışın karlı iller */
   const patG = svg.querySelector(".pat");
@@ -319,22 +343,11 @@ function createMap(host, opts = {}) {
   }
   /* Gece-gündüz döngüsü: yalnızca saydamlık oynar, ekran kartı halleder */
   function setCycle(on, delay) { for (const el of cycEls) { el.style.animationDelay = delay; el.classList.toggle("cyc", !!on); } }
-  /* Boştayken ya da sekme gizliyken trenleri durdur */
-  /* Trenler saniyede 20 kare: haritadaki küçük bir vagon için yeterince akıcı, işlemciyi üç kat az yorar */
-  let trains = [], trainT = 0, trainHold = false;
-  function trainFrame() {
-    if (!host.isConnected) { clearInterval(trainT); trainT = 0; return; }
-    const now = performance.now() / 1000;
-    for (const tr of trains) {
-      let u = ((now + tr.off) % tr.dur) / tr.dur;
-      u = u < 0.5 ? u * 2 : 2 - u * 2;
-      tr.el.setAttribute("transform", `translate(${(tr.A.x + (tr.B.x - tr.A.x) * u).toFixed(2)} ${(tr.A.y + (tr.B.y - tr.A.y) * u).toFixed(2)}) rotate(${tr.ang})`);
-    }
-  }
+  /* Boştayken, sekme gizliyken ya da grafik ayarı düşükken trenler durur */
+  let trains = [], trainHold = false;
   function trainRun() {
-    const want = trains.length && !trainHold;
-    if (want && !trainT) { trainFrame(); trainT = setInterval(trainFrame, 50); }
-    else if (!want && trainT) { clearInterval(trainT); trainT = 0; }
+    const go = !trainHold && !(typeof gfxOn === "function" && !gfxOn("trains"));
+    for (const tr of trains) if (tr.an) { if (go) tr.an.play(); else tr.an.pause(); }
   }
   function pauseAnim(p) { trainHold = !!p; trainRun(); }
   function setLights(list) { lightG.innerHTML = list.map((l) => { const p = geoById[l.id]; return p ? `<circle cx="${p.x}" cy="${p.y}" r="${l.r}" fill="url(#${id}glow)"/>` : ""; }).join(""); }
@@ -354,7 +367,8 @@ function createMap(host, opts = {}) {
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pts.size === 1) {
         if (animTarget) { cancelAnimationFrame(anim); animTarget = null; }
-        down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, target: e.target }; moved = false; pressed = false;
+        const m0 = svg.getScreenCTM();
+        down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, target: e.target, s: m0 && m0.a ? 1 / m0.a : 1 }; moved = false; pressed = false;
         // dokunmatikte basılı tutma: il kartı
         if (e.pointerType !== "mouse" && listeners.press.length) {
           clearTimeout(pressT);
@@ -395,16 +409,15 @@ function createMap(host, opts = {}) {
       if (!moved && Math.hypot(dx, dy) < 6) return;
       if (pressed) return;
       moved = true; clearTimeout(pressT);
-      const m = svg.getScreenCTM();
-      const s = m ? 1 / m.a : 1;
-      view.x = down.vx + dx * s; view.y = down.vy + dy * s;
+      /* ölçek basışta bir kez ölçülür: her karede düzen zorlanmaz */
+      view.x = down.vx + dx * down.s; view.y = down.vy + dy * down.s;
       clampView(); apply();
       host.classList.add("dragging");
     });
     const end = (e) => {
       const wasDown = down && pts.size === 1;
       pts.delete(e.pointerId);
-      if (pts.size < 2 && pinch0) { pinch0 = null; if (view.k < 0.9 && outOn()) fireOut(); else if (view.k < 1) animateTo({ k: 1, x: 0, y: 0 }, 240); }
+      if (pts.size < 2 && pinch0) { pinch0 = null; if (view.k < 0.9 && outOn()) fireOut(); else if (view.k < 1) animateTo({ k: 1, x: 0, y: 0 }, 240); else apply(true); }
       host.classList.remove("dragging");
       if (pressed || pressT) { const was = pressed; cancelPress(); if (was) { if (pts.size === 0) down = null; return; } }
       if (wasDown && !moved && e.type === "pointerup") {

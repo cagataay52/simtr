@@ -4,7 +4,7 @@
    Dünya haritası Türkiye haritasıyla tek harita gibi çalışır: uzaklaşınca dünyaya, Türkiye'ye yaklaşınca ile geçilir.
    İlişki değerleri oyun için yaklaşık başlangıçlardır, ölçüm değildir. */
 
-const WORLD_MODES = [["siyasi", "Siyasi"], ["iliski", "İlişkiler"], ["gurbet", "Gurbetçi seçmen"], ["blok", "Bloklar"]];
+const WORLD_MODES = [["siyasi", "Siyasi"], ["iliski", "İlişkiler"], ["kaynak", "Kaynaklar"], ["ticaret", "Anlaşmalar"], ["gurbet", "Gurbetçi seçmen"], ["blok", "Bloklar"]];
 const W_TR = "TUR";
 
 /* Bloklar (2026 sonu üyelikleri). TDT: Türk Devletleri Teşkilatı (üyeler ve gözlemciler). */
@@ -161,10 +161,11 @@ function gurbetVotes(ids, quiet, pres) {
 }
 
 /* ---------- Ekonomiye etki: ticaret anlaşmaları ve iyi ilişkiler ---------- */
+/* aylık büyüme itmesinin kalıcı etkisi: büyüme her ay farkın %8'i kadar dengesine döner (sim.js updateEco) */
+const ecoShiftTxt = (b) => `${b >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(b / 0.08))} puan`;
 function worldEcoBonus() {
   if (!S.world) return 0;
-  let b = 0;
-  for (const id in S.world.deals) if (S.turn - S.world.deals[id] < 24) b += 0.012 * (wKey(id).tr || 1);
+  const b = typeof agEcoBonus === "function" ? agEcoBonus() : 0;
   const tr = Object.keys(W_KEY).filter((id) => W_KEY[id].tr >= 2);
   const avg = tr.reduce((t, id) => t + wRel(id), 0) / tr.length;
   return clamp(b, 0, 0.12) + (avg - 30) * 0.0006;
@@ -180,7 +181,6 @@ const W_ACTS = [
   { id: "temsil", n: "Temsilcilik aç", ic: "office", ap: 1, d: "Partinin o ülkede kalıcı bir bürosu olur: desteğin sönmez, aylık gideri vardır.", ok: (id) => !!wKey(id).v && !(S.world.rep[id]), cost: (id) => TL(3 + wKey(id).v / 1000 * 4) },
   { id: "temas", n: "Yurt dışı temasları", ic: "plane", ap: 2, d: "Hükümet dışındayken yetkililer ve iş dünyasıyla görüş. Uluslararası tanınırlığın artar.", ok: (id) => S.president !== "p" && (wKey(id).tr || 0) >= 1, cost: () => TL(2), cd: 6 },
   { id: "ziyaret", n: "Resmî ziyaret", ic: "plane", ap: 2, d: "Cumhurbaşkanı olarak ziyaret et: ilişki belirgin şekilde iyileşir.", ok: () => S.president === "p", cost: () => 0, cd: 6 },
-  { id: "anlasma", n: "Ticaret anlaşması", ic: "hand", ap: 3, d: "İlişki iyiyse (30+) iki yıllık ticaret anlaşması imzala: büyümeye katkı yapar.", ok: (id) => S.president === "p" && (wKey(id).tr || 0) >= 1 && wRel(id) >= 30, cost: () => 0, cd: 24 },
   { id: "sert", n: "Sert açıklama", ic: "news", ap: 1, d: "Hükümet olarak sert bir diplomatik tepki ver: içeride ses getirir, ilişki bozulur.", ok: () => S.president === "p", cost: () => 0, cd: 3 },
 ];
 function wCd(a, id) { const t = S.world.vis[a.id + ":" + id]; return a.cd && t !== undefined && S.turn - t < a.cd ? a.cd - (S.turn - t) : 0; }
@@ -226,13 +226,6 @@ function worldAct(aid, id) {
     addNews(`Türkiye ile ${nm} arasında üst düzey resmî ziyaret: ilişkilerde yeni sayfa.`, "dunya");
     return { ok: true, msg: `${nm} ile ilişki ${Math.round(up)} puan iyileşti.`, fx: "fly" };
   }
-  if (aid === "anlasma") {
-    W.deals[id] = S.turn;
-    W.rel[id] = clamp(wRel(id) + 5, -100, 100);
-    S.eco.boost += 0.01;
-    addNews(`Türkiye ile ${nm} arasında ticaret anlaşması imzalandı.`, "dunya");
-    return { ok: true, msg: "Anlaşma iki yıl boyunca büyümeye katkı yapacak.", fx: "fly" };
-  }
   if (aid === "sert") {
     W.rel[id] = clamp(wRel(id) - 15, -100, 100);
     gainBrand(wRel(id) < 0 ? 0.008 : 0.003);
@@ -243,13 +236,10 @@ function worldAct(aid, id) {
 }
 
 /* ---------- Aylık dünya ---------- */
+/* petrol, faiz, durgunluk ve çatışma gibi piyasa şokları js/ekonomi.js'te; burada Türkiye'ye özgü gelişmeler */
 const WORLD_EVENTS = [
-  { t: "Küresel petrol fiyatları yükseldi; enerji faturası ağırlaşıyor.", f: () => { S.eco.inf += 1.2; } },
-  { t: "Avrupa'da durgunluk: ihracat siparişleri azaldı.", f: () => { S.eco.g -= 0.25; } },
   { t: "Körfez ülkelerinden Türkiye'ye yatırım ilgisi arttı.", f: () => { S.eco.g += 0.2; for (const id of W_BLOCS.korfez.set) if (S.world.rel[id] !== undefined) S.world.rel[id] += 2; } },
   { t: "Turizm sezonu rekorla kapandı.", f: () => { S.eco.g += 0.15; S.eco.boost += 0.005; } },
-  { t: "Küresel faiz artışı: gelişen piyasalardan para çıkışı var.", f: () => { S.eco.inf += 0.8; S.eco.g -= 0.15; } },
-  { t: "Bölgede çatışma: göç ve güvenlik tartışması yeniden gündemde.", f: () => { S.eco.boost -= 0.004; } },
   { t: "Türk Devletleri Teşkilatı zirvesinde ortak ulaşım koridoru kararı alındı.", f: () => { for (const id of W_BLOCS.tdt.set) if (S.world.rel[id] !== undefined) S.world.rel[id] += 3; } },
   { t: "AB ile gümrük birliğinin güncellenmesi görüşmeleri yeniden başladı.", f: () => { for (const id of W_BLOCS.ab.set) if (S.world.rel[id] !== undefined) S.world.rel[id] += 2; } },
 ];
@@ -283,7 +273,7 @@ function worldTurn() {
     const ev = WORLD_EVENTS[Math.floor(rngNext(S) * WORLD_EVENTS.length)];
     ev.f(); addNews(ev.t, "dunya");
   }
-  for (const id in W.deals) if (S.turn - W.deals[id] === 24) addNews(`${wName(id)} ile ticaret anlaşmasının süresi doldu.`, "dunya");
+  if (typeof diploTurn === "function") diploTurn();
 }
 
 /* ---------- Harita ---------- */
@@ -292,7 +282,7 @@ const W_PAL = ["#d6a596", "#dcc58c", "#a9c191", "#bfa9c7", "#e0b48e", "#9cc1b6",
 const W_TR_FILL = "#c8443c";
 /* Yazı genişliği ölçümü (1px yazı boyunda); yazı tipi yüklenince ölçüler yenilenir */
 const W_LBLW = new Map();
-const W_FONTS = { cty: ["600", "--disp", true], sea: ["italic 500", "--atlas", false], cap: ["600", "--disp", false] };
+const W_FONTS = { cty: ["600", "--disp", true], sea: ["italic 500", "--atlas", false], cap: ["600", "--disp", false], rg: ["italic 600", "--atlas", false] };
 let wLblCtx = null;
 function lblWidth(name, kind = "cty", ls = 0.04) {
   const key = kind + "|" + ls + "|" + name;
@@ -353,6 +343,7 @@ function createWorldMap(host) {
       </g>
       <g class="w-cs">${G.countries.filter((c) => c.d).map((c) => `<path class="wc${c.id === W_TR ? " tr" : ""}" data-id="${c.id}" d="${c.d}"/>`).join("")}</g>
       <g class="w-trp" clip-path="url(#${id}trc)">${G.tr.provs.map((p) => `<path class="wtp" data-p="${p.id}" d="${p.d}"/>`).join("")}<path class="w-trb" d="${G.tr.borders}"/></g>
+      <g class="w-rgb"></g>
       ${tp("w-lakes", G.lakes)}
       ${tp("w-riv w-riv2", G.rivers[1])}
       ${tp("w-riv w-riv1", G.rivers[0])}
@@ -365,6 +356,7 @@ function createWorldMap(host) {
       <path class="w-edge w-edge-o" d="${G.edge}"/>
       <path class="w-edge w-edge-i" d="${G.edge}"/>
       ${G.orn ? wRoseSVG(G.orn.rose[0], G.orn.rose[1]) + wCartSVG(G.orn.cart[0], G.orn.cart[1]) : ""}
+      <path class="w-rsel" d=""/>
       <path class="sel" d=""/>
       <g class="w-arc"></g>
       <g class="w-mk"></g>
@@ -372,6 +364,7 @@ function createWorldMap(host) {
     </g>
   </svg>`;
   const svg = host.querySelector("svg"), vp = svg.querySelector(".vp"), selEl = svg.querySelector(".sel"), lblG = svg.querySelector(".lbl"), mkG = svg.querySelector(".w-mk"), arcG = svg.querySelector(".w-arc");
+  const rgG = svg.querySelector(".w-rgb"), rselEl = svg.querySelector(".w-rsel");
   const ringsEl = svg.querySelector(".w-rings"), dotEls = [...svg.querySelectorAll(".wdot")], flDefs = svg.querySelector(".w-fls");
   /* ülke adlarının üstündeki bayraklar: her bayrak ilk gerektiğinde bir kez tanımlanır, sonra yeniden kullanılır */
   const flDone = new Set();
@@ -394,8 +387,37 @@ function createWorldMap(host) {
   // hareket sürerken pahalı süs katmanları (sığ su bandı, sınır kenarı) gizlenir, durunca yumuşakça geri gelir
   let mvT = 0;
   function moving() { if (!svg.dataset.mv) svg.dataset.mv = "1"; clearTimeout(mvT); mvT = setTimeout(() => delete svg.dataset.mv, 150); }
-  function apply() {
-    moving();
+  /* Parmakla kaydırma ve yakınlaştırma sürerken harita ekran kartında bir resim gibi kayar ve büyür (svg öğesine CSS dönüşümü):
+     binlerce yolun her karede yeniden yerleşip boyanması gerekmez. Görüntü belirgin biçimde kayınca ya da hareket bitince
+     gerçek çizim bir kez yapılır. gV: o anda çizili olan görünüm. */
+  let gV = null, gM = null;
+  function meet() {
+    const hr = host.getBoundingClientRect(), a = Math.min(hr.width / W, hr.height / H) || 1;
+    return { a, ox: (hr.width - W * a) / 2, oy: (hr.height - H * a) / 2, l: hr.left, t: hr.top, w: hr.width, h: hr.height };
+  }
+  function gStart() {
+    if (gV) return;
+    gV = { ...view }; gM = meet();
+    svg.style.transformOrigin = `${gM.ox.toFixed(1)}px ${gM.oy.toFixed(1)}px`;
+  }
+  function gMove() {
+    if (!gV) { apply(); return; }
+    const s = view.k / gV.k, tx = gM.a * (view.x - s * gV.x), ty = gM.a * (view.y - s * gV.y);
+    // kenarda boşluk görünmeye başlamadan (ya da büyütülen resim bulanıklaşmadan) gerçek çizim yapılır
+    const far = Math.abs(tx + (s - 1) * gM.ox) > gM.w * 0.1 || Math.abs(ty + (s - 1) * gM.oy) > gM.h * 0.1 || s < 0.9 || s > 1.45;
+    if (far) { svg.style.transform = ""; gV = { ...view }; apply(true); return; }
+    svg.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  }
+  function gEnd() {
+    if (!gV) return false;
+    gV = null; svg.style.transform = "";
+    apply(true);
+    return true;
+  }
+  /* svg birimi: ekran noktasının görünüm öncesi (kök) koordinatı; CSS dönüşümünden bağımsız */
+  function toSvgL(cx, cy) { const m = gM && gV ? gM : meet(); return { x: (cx - m.l - m.ox) / m.a, y: (cy - m.t - m.oy) / m.a }; }
+  function apply(still) {
+    if (!still) moving();
     // sy: yalnız haritalar arası geçişte; dünya izdüşümündeki Türkiye, il haritasındaki biçimine esnetilir
     const sy = view.sy || 1;
     vp.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)}${sy !== 1 ? " " + (view.k * sy).toFixed(4) : ""})`);
@@ -427,14 +449,17 @@ function createWorldMap(host) {
   }
   function toSvg(cx, cy) { const m = svg.getScreenCTM(); if (!m) return { x: 0, y: 0 }; const p = svg.createSVGPoint(); p.x = cx; p.y = cy; const r = p.matrixTransform(m.inverse()); return { x: r.x, y: r.y }; }
   let wheelT = 0;
-  function zoomAt(px, py, f) {
-    stop();
+  function zoomAt(px, py, f, bmp) {
+    if (anim) stop();
     const nk = clamp(view.k * f, 1, KMAX), r = nk / view.k; view.x = px - (px - view.x) * r; view.y = py - (py - view.y) * r; view.k = nk; clampView();
-    busy = true; apply(); clearTimeout(wheelT); wheelT = setTimeout(() => { busy = false; drawLabels(); }, 90);
+    busy = true;
+    if (bmp) { gStart(); gMove(); } else apply();
+    clearTimeout(wheelT); wheelT = setTimeout(() => { busy = false; gEnd(); drawLabels(); }, bmp ? 140 : 90);
     emitZoom();
   }
   /* süren kayma ya da uçuş durdurulur (kullanıcı haritayı tuttuğunda) */
   function stop() {
+    gEnd();
     if (!anim) return;
     cancelAnimationFrame(anim); anim = 0; busy = false;
     if (view.sy) { delete view.sy; view.k = clamp(view.k, 1, KMAX); clampView(); apply(); }
@@ -443,7 +468,7 @@ function createWorldMap(host) {
   /* Uçuş: yakınlık her eksende üstel değişir, ekranda sabit kalan bir nokta etrafında büyür ya da küçülür.
      Böylece çok büyük yakınlık farklarında da (dünyadan Türkiye'ye) hareket düzgün görünür. */
   function flyTo(t, ms = 600, done) {
-    cancelAnimationFrame(anim);
+    gEnd(); cancelAnimationFrame(anim);
     const sy0 = view.sy || 1, sy1 = t.sy || 1;
     const axis = (p0, p1, k0, k1) => {
       if (Math.abs(k1 - k0) < k0 * 1e-4) return (e) => [k0, lerp(p0, p1, e)];
@@ -464,24 +489,26 @@ function createWorldMap(host) {
     };
     anim = requestAnimationFrame(step);
   }
-  function setView(v) { cancelAnimationFrame(anim); anim = 0; busy = false; view = { k: v.k, x: v.x, y: v.y }; if (v.sy && Math.abs(v.sy - 1) > 1e-3) view.sy = v.sy; apply(); drawLabels(); }
+  function setView(v) { gEnd(); cancelAnimationFrame(anim); anim = 0; busy = false; view = { k: v.k, x: v.x, y: v.y }; if (v.sy && Math.abs(v.sy - 1) > 1e-3) view.sy = v.sy; apply(); drawLabels(); }
   /* Türkiye'nin kutusu (harita biriminde), ekrandaki yeri ve Türkiye'yi verilen ekran dikdörtgenine oturtan görünüm */
   let trBB = null;
   function trBox() { if (!trBB || !trBB.width) { try { trBB = pathById[W_TR].getBBox(); } catch (e) { trBB = null; } } return trBB && trBB.width ? trBB : null; }
+  /* ekran yerleri görünüm hesabından çıkar (DOM'dan okunmaz): kaydırma resim olarak sürerken de doğrudur */
+  const scr = () => { const q = meet(); return { a: q.a, e: q.l + q.ox, f: q.t + q.oy }; };
   function trRect() {
-    const m = svg.getScreenCTM(), b = trBox(); if (!m || !b || !m.a) return null;
+    const m = scr(), b = trBox(); if (!b || !m.a) return null;
     const ky = view.k * (view.sy || 1);
-    return { x: m.e + m.a * (view.x + view.k * b.x), y: m.f + m.d * (view.y + ky * b.y), w: m.a * view.k * b.width, h: m.d * ky * b.height };
+    return { x: m.e + m.a * (view.x + view.k * b.x), y: m.f + m.a * (view.y + ky * b.y), w: m.a * view.k * b.width, h: m.a * ky * b.height };
   }
   function viewFor(r) {
-    const m = svg.getScreenCTM(), b = trBox(); if (!m || !b || !m.a || !r) return null;
-    const kx = r.w / (m.a * b.width), ky = r.h / (m.d * b.height);
-    return { k: kx, x: (r.x - m.e) / m.a - kx * b.x, y: (r.y - m.f) / m.d - ky * b.y, sy: ky / kx };
+    const m = scr(), b = trBox(); if (!b || !m.a || !r) return null;
+    const kx = r.w / (m.a * b.width), ky = r.h / (m.a * b.height);
+    return { k: kx, x: (r.x - m.e) / m.a - kx * b.x, y: (r.y - m.f) / m.a - ky * b.y, sy: ky / kx };
   }
   /* görünen alanın genişliği (harita biriminde) */
-  function visW() { const m = svg.getScreenCTM(), hr = host.getBoundingClientRect(); return m && m.a ? hr.width / m.a : W; }
+  function visW() { const q = meet(); return q.a ? q.w / q.a : W; }
   function animateTo(t, ms = 500) {
-    cancelAnimationFrame(anim);
+    gEnd(); cancelAnimationFrame(anim);
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { view = t; clampView(); apply(); drawLabels(); return; }
     const from = { ...view }, t0 = performance.now();
     busy = true;
@@ -552,6 +579,22 @@ function createWorldMap(host) {
       if (flag && flagSym(c.id)) out += `<use href="#${id}f${c.id}" x="${f2(c.x - fw / 2)}" y="${f2(fy)}" width="${f2(fw)}" height="${f2(fh)}"/><rect class="w-flb" x="${f2(c.x - fw / 2)}" y="${f2(fy)}" width="${f2(fw)}" height="${f2(fh)}"/>`;
       out += `<text x="${c.x}" y="${f2(c.y + f * 0.35)}" font-size="${f2(f)}" stroke-width="${f2(f * 0.28)}" style="letter-spacing:${ls}em"${isSel ? ' class="on"' : isTr ? ' class="tr"' : ""}>${esc(c.n)}</text>`;
     }
+    // eyalet ve iller: ülke ekranda yeterince büyükse sınırları ve sığan bölge adları
+    for (const cid of regionPass(vx0, vy0, vx1, vy1, sk)) {
+      const d = BOLGE[cid];
+      for (let i = 0; i < d.r.length; i++) {
+        const r = d.r[i], bb = d.bb[i], isR = rsel && rsel.cid === cid && rsel.i === i;
+        if (!inView(r[2], r[3])) continue;
+        const bw = (bb[2] - bb[0]) * sk, bh = (bb[3] - bb[1]) * sk;
+        if (!isR && (bw < 30 || bh < 12)) continue;
+        const px = clamp(7.6 + Math.sqrt(bw * bh) / 70, 8.2, 11.2), f = px / sk, tw = lblWidth(r[0], "rg", 0.05) * f;
+        if (!isR && tw * sk > Math.max(bw * 1.15, 46)) continue;
+        const b = boxOf(r[2], r[3], tw, f * 1.05);
+        if (!isR && hit(b)) continue;
+        placed.push(b);
+        out += `<text class="w-rg${isR ? " on" : ""}" x="${r[2]}" y="${f2(r[3] + f * 0.34)}" font-size="${f2(f)}" stroke-width="${f2(f * 0.26)}">${esc(r[0])}</text>`;
+      }
+    }
     sea(2); sea(3);
     // başkentler: Ankara yıldızla; diğerleri yakınlaştıkça
     if (sk >= 1.25) {
@@ -580,6 +623,51 @@ function createWorldMap(host) {
     }
     lblG.innerHTML = out;
   }
+  /* ---------- eyalet ve iller ----------
+     Görünen ve ekranda en az ~40 piksel olan ülkelerin bölge dosyası yüklenir; iç sınırlar ülke başına tek yoldur.
+     Uzaklaşınca ya da ülke ekrandan çıkınca gizlenir (silinmez, geri gelince yeniden çizilmez). */
+  const RG_SK = 1.9, rgEl = {}, rgShown = new Set();
+  let rsel = null, rgT = 0;
+  function rgShow(cid, on) {
+    if (on === rgShown.has(cid)) return;
+    if (on) {
+      let el = rgEl[cid];
+      if (!el) { el = rgEl[cid] = document.createElementNS(NS, "path"); el.setAttribute("class", "w-rg-b"); el.setAttribute("d", BOLGE[cid].m); rgG.append(el); }
+      el.style.display = ""; rgShown.add(cid);
+    } else { if (rgEl[cid]) rgEl[cid].style.display = "none"; rgShown.delete(cid); }
+  }
+  const rgLoaded = () => { clearTimeout(rgT); rgT = setTimeout(() => { if (!busy) drawLabels(); }, 60); };
+  function regionPass(vx0, vy0, vx1, vy1, sk) {
+    const on = sk >= RG_SK && typeof BOLGE_INDEX !== "undefined", vis = [];
+    for (const cid in (typeof BOLGE_INDEX !== "undefined" ? BOLGE_INDEX : {})) {
+      const b = BOLGE_INDEX[cid];
+      const want = on && !(b[4] < vx0 || b[2] > vx1 || b[5] < vy0 || b[3] > vy1) && Math.max(b[4] - b[2], b[5] - b[3]) * sk >= 40;
+      if (want && !BOLGE[cid]) { bolgeLoad(cid, rgLoaded); rgShow(cid, false); continue; }
+      rgShow(cid, want);
+      if (want) vis.push(cid);
+    }
+    // seçili bölgenin ülkesi her zaman önce gelir (adı öncelikli yerleşir)
+    if (rsel) vis.sort((p, q) => (p === rsel.cid ? -1 : q === rsel.cid ? 1 : 0));
+    return vis;
+  }
+  /* ekrandaki noktanın bölgesi (bölgeleri görünen ülkelerde) */
+  function regionAtClient(cid, cx, cy) {
+    if (!cid || !rgShown.has(cid)) return -1;
+    const p = toSvgL(cx, cy);
+    return bolgeAt(cid, (p.x - view.x) / view.k, (p.y - view.y) / (view.k * (view.sy || 1)));
+  }
+  function selectRegion(cid, i) {
+    rsel = cid && i >= 0 && BOLGE[cid] ? { cid, i } : null;
+    rselEl.setAttribute("d", rsel ? BOLGE[cid].r[i][4] : "");
+    drawLabels();
+  }
+  /* bölgeye yaklaş: bölgenin kutusu ekranın yaklaşık üçte birini kaplar */
+  function focusRegion(cid, i) {
+    const d = BOLGE[cid]; if (!d || !d.r[i]) return;
+    const bb = d.bb[i], q = meet(), vw = q.a ? q.w / q.a : W, vh = q.a ? q.h / q.a : H;
+    const nk = clamp(Math.min(vw / (Math.max(bb[2] - bb[0], 1) * 2.6), vh / (Math.max(bb[3] - bb[1], 1) * 2.6)), Math.max(view.k, 2), KMAX);
+    animateTo({ k: nk, x: W / 2 - d.r[i][2] * nk, y: H / 2 - d.r[i][3] * nk });
+  }
   function labelOrder() {
     const pri = (c) => (c.id === W_TR ? -3 : c.id === selected ? -2 : c.id === "CYN" ? -1 : c.r);
     return G.countries.slice().sort((p, q) => pri(p) - pri(q) || (q.pop || 0) - (p.pop || 0));
@@ -590,13 +678,14 @@ function createWorldMap(host) {
     const sc = (1 / Math.pow(view.k, 0.6)).toFixed(3);
     if (!mkDirty) { for (const g of mkG.children) g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${sc})`); return; }
     mkDirty = false;
-    mkG.innerHTML = marks.map((m) => { const c = geo[m.id]; if (!c) return ""; return `<g class="wm wm-${m.kind}" data-x="${c.x}" data-y="${c.y}" transform="translate(${c.x} ${c.y}) scale(${sc})">${m.kind === "gurbet" ? `<circle r="${m.r.toFixed(1)}" fill="${m.color}" fill-opacity=".72" stroke="#fff" stroke-width="1"/>` : m.kind === "rep" ? `<g transform="translate(0 -9)"><path d="M0 7l-4-5.5a5 5 0 1 1 8 0z" fill="${m.color}" stroke="#fff" stroke-width="1"/><circle cy="-1" r="1.6" fill="#fff"/></g>` : `<circle r="3" fill="${m.color}" stroke="#fff" stroke-width="1"/>`}</g>`; }).join("");
+    mkG.innerHTML = marks.map((m) => { const c = m.x != null ? m : geo[m.id]; if (!c) return ""; return `<g class="wm wm-${m.kind}" data-x="${c.x}" data-y="${c.y}" transform="translate(${c.x} ${c.y}) scale(${sc})">${m.kind === "res" ? `<g transform="scale(${(m.s || 1).toFixed(2)})"><circle r="5" fill="${m.color}" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS[m.ic] || ""}" transform="translate(-3.3 -3.3) scale(.275)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "ag" ? `<g transform="translate(0 10)"><circle r="4.4" fill="${m.color}" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS.handshake}" transform="translate(-3 -3) scale(.25)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "war" ? `<g class="wm-warp" transform="translate(0 11)"><circle r="7.4" fill="none" stroke="#c62828" stroke-opacity=".35" stroke-width=".8"/><circle r="5.9" fill="#c62828" fill-opacity=".22"/><circle r="4.2" fill="#c62828" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS.swords}" transform="translate(-3 -3) scale(.25)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "gurbet" ? `<circle r="${m.r.toFixed(1)}" fill="${m.color}" fill-opacity=".72" stroke="#fff" stroke-width="1"/>` : m.kind === "rep" ? `<g transform="translate(0 -9)"><path d="M0 7l-4-5.5a5 5 0 1 1 8 0z" fill="${m.color}" stroke="#fff" stroke-width="1"/><circle cy="-1" r="1.6" fill="#fff"/></g>` : `<circle r="3" fill="${m.color}" stroke="#fff" stroke-width="1"/>`}</g>`; }).join("");
   }
   // dolgu ile aynı renkte ince kontur, komşu ülkeler arasındaki kenar yumuşatma çizgisini gizler
   function setFills(map) { for (const k in pathById) { const v = map[k] || ""; pathById[k].style.fill = v; pathById[k].style.stroke = v; } }
   function setProvFills(map) { for (const k in provById) { const v = map[k] || ""; provById[k].style.fill = v; provById[k].style.stroke = v; } }
   function setMode(mode) { host.dataset.wmode = mode; }
   function select(cid) {
+    if (rsel && rsel.cid !== cid) { rsel = null; rselEl.setAttribute("d", ""); }
     selected = cid;
     const c = cid && geo[cid];
     selEl.setAttribute("d", c ? (c.d || `M${c.x - 2} ${c.y}a2 2 0 1 0 4 0a2 2 0 1 0 -4 0`) : "");
@@ -628,40 +717,43 @@ function createWorldMap(host) {
     stop();
     svg.setPointerCapture && e.pointerType !== "mouse" && svg.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; moved = false; }
-    if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch0 = { d: Math.hypot(p.x - q.x, p.y - q.y), k: view.k, mid: toSvg((p.x + q.x) / 2, (p.y + q.y) / 2), vx: view.x, vy: view.y }; busy = true; }
+    if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, s: 1 / (screenA() || 1) }; moved = false; }
+    if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch0 = { d: Math.hypot(p.x - q.x, p.y - q.y), k: view.k, mid: toSvgL((p.x + q.x) / 2, (p.y + q.y) / 2), vx: view.x, vy: view.y }; busy = true; }
   });
   svg.addEventListener("pointermove", (e) => {
-    if (!pts.has(e.pointerId)) { const h = pickAt(e.target); listeners.hover.forEach((f) => f(h.cid, e, h.pid)); return; }
+    if (!pts.has(e.pointerId)) { const h = pickAt(e.target), rid = h.cid && h.cid !== W_TR && e.pointerType === "mouse" ? regionAtClient(h.cid, e.clientX, e.clientY) : -1; listeners.hover.forEach((f) => f(h.cid, e, h.pid, rid)); return; }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2 && pinch0) {
       const [p, q] = [...pts.values()], nk = clamp(pinch0.k * (Math.hypot(p.x - q.x, p.y - q.y) / pinch0.d), 1, KMAX), f = nk / pinch0.k;
-      view.k = nk; view.x = pinch0.mid.x - (pinch0.mid.x - pinch0.vx) * f; view.y = pinch0.mid.y - (pinch0.mid.y - pinch0.vy) * f; clampView(); apply(); moved = true; emitZoom(); return;
+      view.k = nk; view.x = pinch0.mid.x - (pinch0.mid.x - pinch0.vx) * f; view.y = pinch0.mid.y - (pinch0.mid.y - pinch0.vy) * f; clampView(); gStart(); gMove(); moved = true; emitZoom(); return;
     }
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved) { busy = true; gStart(); }
     moved = true;
-    const s = 1 / (scrA || screenA());
-    view.x = down.vx + dx * s; view.y = down.vy + dy * s; clampView(); apply();
+    view.x = down.vx + dx * down.s; view.y = down.vy + dy * down.s; clampView(); gMove();
     host.classList.add("dragging");
   });
   const end = (e) => {
     const was = down && pts.size === 1;
-    pts.delete(e.pointerId); if (pts.size < 2 && pinch0) { pinch0 = null; busy = false; drawLabels(); }
+    pts.delete(e.pointerId);
+    if (pts.size < 2 && pinch0) { pinch0 = null; busy = false; gEnd(); drawLabels(); emitZoom(); }
+    if (was && moved) { busy = false; gEnd(); drawLabels(); }
     host.classList.remove("dragging");
     if (was && !moved && e.type === "pointerup") {
       const h = pickAt(document.elementFromPoint(e.clientX, e.clientY));
-      listeners.select.forEach((f) => f(h.cid, h.pid));
+      const rid = h.cid && h.cid !== W_TR ? regionAtClient(h.cid, e.clientX, e.clientY) : -1;
+      listeners.select.forEach((f) => f(h.cid, h.pid, rid));
     } else if (was && moved) emitZoom();
     if (pts.size === 0) down = null;
   };
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
   svg.addEventListener("pointerleave", (e) => { if (!pts.has(e.pointerId)) listeners.hover.forEach((f) => f(null, e, 0)); });
-  svg.addEventListener("wheel", (e) => { e.preventDefault(); const p = toSvg(e.clientX, e.clientY); zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+  svg.addEventListener("wheel", (e) => { e.preventDefault(); const p = toSvgL(e.clientX, e.clientY); zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016), true); }, { passive: false });
   apply(); drawLabels();
-  return { svg, host, setFills, setProvFills, setMode, select, focus, reset, center, setMarkers, fly, flyTo, setView, viewFor, trRect, visW, stop, zoom(f) { zoomAt(W / 2, H / 2, f); }, on(ev, f) { listeners[ev].push(f); }, get view() { return view; }, get busy() { return !!anim; }, path: (cid) => pathById[cid], redraw: drawLabels };
+  return { svg, host, setFills, setProvFills, setMode, select, selectRegion, focusRegion, regionsShown: (cid) => rgShown.has(cid), focus, reset, center, setMarkers, fly, flyTo, setView, viewFor, trRect, visW, stop, zoom(f) { zoomAt(W / 2, H / 2, f); }, on(ev, f) { listeners[ev].push(f); }, get view() { return view; }, get busy() { return !!anim; }, path: (cid) => pathById[cid], redraw: drawLabels };
 }
 
 /* ---------- Arayüz bağlantıları ----------
@@ -676,8 +768,10 @@ function ensureWmap() {
   host.hidden = false;
   UI.wmap = createWorldMap(host);
   /* Türkiye'de bir ile dokununca il haritası o il seçili açılır */
-  UI.wmap.on("select", (cid, pid) => { if (cid === W_TR) { if (pid) goProvince(pid); else mapToTurkey(); return; } selectCountry(cid); });
+  UI.wmap.on("select", (cid, pid, rid) => { if (cid === W_TR) { if (pid) goProvince(pid); else mapToTurkey(); return; } selectCountry(cid, rid); });
   UI.wmap.on("hover", onWorldHover);
+  const lg = $("#legend");
+  if (lg && !lg.dataset.wres) { lg.dataset.wres = "1"; lg.addEventListener("click", (e) => { const b = e.target.closest("[data-wres]"); if (!b) return; UI.wres = b.dataset.wres; SFX.click(); renderWorld(); }); }
   UI.wmap.on("zoom", worldDeepCheck);
   if (!worldOn()) host.hidden = true;
   return UI.wmap;
@@ -763,9 +857,16 @@ function mapSwitch(lv, how) {
   UI.mxA.onfinish = () => { wm.hidden = true; done(); };
   renderMap();
 }
-function selectCountry(cid) {
+function selectCountry(cid, rid = -1) {
+  const same = cid && UI.wsel === cid;
   UI.wsel = cid || null;
-  if (UI.wmap) { UI.wmap.select(UI.wsel); if (UI.wsel) UI.wmap.focus(UI.wsel); }
+  UI.wreg = cid && rid >= 0 ? rid : null;
+  if (UI.wmap) {
+    UI.wmap.select(UI.wsel);
+    UI.wmap.selectRegion(UI.wsel, UI.wreg == null ? -1 : UI.wreg);
+    // bölgeler görünecek kadar yakındaysa harita yerinde kalır; değilse ülkeye yaklaşılır
+    if (UI.wsel && UI.wreg == null && !(same && UI.wmap.regionsShown(cid))) UI.wmap.focus(UI.wsel);
+  }
   if (cid) { SFX.click(); if (sheetMode() && UI.sheet === "full") setSheet("half"); else openSheet(); }
   renderPanel();
 }
@@ -773,9 +874,11 @@ const wMode = () => UI.wmode || "siyasi";
 function worldFill(cid) {
   const mode = wMode(), g = wGeo(cid);
   if (mode === "siyasi") return cid === W_TR ? W_TR_FILL : W_PAL[((g && g.m) || 1) - 1];
+  if (mode === "kaynak") return resFill(cid);
   if (cid === W_TR) return W_TR_FILL;
   if (mode === "gurbet") { const v = wKey(cid).v; return v ? mix("#efe2bf", "#c2410c", clamp(Math.log10(v / 8) / Math.log10(1501 / 8), 0.08, 1)) : "#cfc5ad"; }
   if (mode === "blok") { const b = wBlocsOf(cid)[0]; return b ? mix(W_BLOCS[b].c, "#f3ead6", 0.12) : "#cfc5ad"; }
+  if (mode === "ticaret") return typeof agFill === "function" ? agFill(cid) : "#cfc5ad";
   return wRelColor(wRel(cid));
 }
 /* Siyasi görünümde Türkiye'nin illeri, ilde önde olan partinin rengini alır (fark büyüdükçe koyulaşır) */
@@ -802,6 +905,9 @@ function renderWorld() {
   const P = PL(), mk = [];
   if (mode === "gurbet") for (const id of wDiaspora()) { const sh = gurbetShares(id).p || 0; mk.push({ id, kind: "gurbet", r: 2.2 + Math.sqrt(sh) * 9, color: P.color }); }
   for (const id in (S.world && S.world.rep) || {}) mk.push({ id, kind: "rep", color: P.color });
+  if (mode === "kaynak") mk.push(...resMarkers());
+  if (mode === "ticaret" && typeof agMarkers === "function") mk.push(...agMarkers());
+  if (typeof warMarkers === "function") mk.push(...warMarkers());
   UI.wmap.setMarkers(mk);
   document.querySelectorAll("#mapmodes [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
   const cur = document.querySelector("#mapmodes .mm-cur span"); if (cur) cur.textContent = WORLD_MODES.find((m) => m[0] === mode)[1];
@@ -814,9 +920,12 @@ function renderWorldLegend() {
     const lead = S.parties.filter((p) => PLATES.some((id) => leaderOf(id).id === p.id));
     h = `<div class="lg-t">Dünya siyasi haritası</div><div class="muted">Türkiye'de illerde önde olan parti · Türkiye'ye yaklaş ya da bir ile dokun: il haritası açılır</div><div class="lg-items" style="margin-top:5px">${lead.map((p) => `<span>${patSwatch(p.id, p.color)}${esc(p.short)}</span>`).join("")}</div>`;
   } else if (mode === "gurbet") h = `<div class="lg-t">Yurt dışı kayıtlı seçmen · ${nfTR1.format(gurbetTotal() / 1000)} milyon</div><div class="ramp" style="background:linear-gradient(90deg,#efe2bf,#c2410c)"></div><div class="ramp-l"><span>10 bin</span><span>1,5 milyon</span></div><div class="lg-items" style="margin-top:6px"><span><i style="background:${PL().color};border-radius:50%"></i>${esc(PL().short)} desteği</span></div>`;
+  else if (mode === "kaynak") h = resLegendHTML();
+  else if (mode === "ticaret") h = typeof agLegendHTML === "function" ? agLegendHTML() : "";
   else if (mode === "blok") h = `<div class="lg-t">Bloklar</div><div class="lg-items">${W_BLOC_ORDER.map((k) => `<span><i style="background:${W_BLOCS[k].c}"></i>${wBlocShort(k)}</span>`).join("")}</div>`;
   else h = `<div class="lg-t">Türkiye ile ilişkiler</div><div class="ramp" style="background:linear-gradient(90deg,#d63c3c,#e6dfcf,#159a63)"></div><div class="ramp-l"><span>Gergin</span><span>Çok yakın</span></div>`;
   el.innerHTML = h;
+  el.classList.toggle("lg-res", mode === "kaynak"); // telefonda gösterge gizli; kaynak seçici yine de görünür
 }
 function buildModeList() {
   const list = document.querySelector("#mapmodes .mm-list"); if (!list) return;
@@ -827,13 +936,18 @@ function buildModeList() {
   if (zr) { zr.classList.toggle("on", !worldOn()); zr.setAttribute("aria-label", worldOn() ? "Türkiye haritası" : "Tüm Türkiye"); zr.title = zr.getAttribute("aria-label"); }
   if (zw) { zw.classList.toggle("on", worldOn()); zw.setAttribute("aria-label", worldOn() ? "Tüm dünya" : "Dünya haritası"); zw.title = zw.getAttribute("aria-label"); }
 }
-function onWorldHover(cid, e, pid) {
+function onWorldHover(cid, e, pid, rid = -1) {
   const tip = $("#tip"); if (!tip || (e && e.pointerType && e.pointerType !== "mouse")) return;
   if (!cid) { tip.classList.add("hidden"); return; }
-  const key = pid ? "wp" + pid : "w" + cid;
-  if (tip.dataset.id !== key) { tip.innerHTML = pid ? provCardHTML(pid) + `<div class="muted" style="margin-top:6px">Dokun: Türkiye haritasında aç</div>` : countryCardHTML(cid); tip.dataset.id = key; }
+  const key = pid ? "wp" + pid : rid >= 0 ? "wr" + cid + rid : "w" + cid;
+  if (tip.dataset.id !== key) { tip.innerHTML = pid ? provCardHTML(pid) + `<div class="muted" style="margin-top:6px">Dokun: Türkiye haritasında aç</div>` : rid >= 0 ? regionTipHTML(cid, rid) : countryCardHTML(cid); tip.dataset.id = key; }
   tip.classList.remove("hidden");
   placeTip(tip, e.clientX, e.clientY);
+}
+function regionTipHTML(cid, i) {
+  const r = bolgeOf(cid, i); if (!r) return countryCardHTML(cid);
+  const extra = typeof regionResHTML === "function" ? regionResHTML(cid, i, true) : "";
+  return `<div class="pc-h">${flagSVG(cid, 26, "pc-fl")}<div><b>${esc(r[0])}</b><small>${esc(bolgeType(cid, i))} · ${esc(wName(cid))}</small></div></div>${extra}`;
 }
 function countryCardHTML(cid) {
   if (cid === W_TR) return `<div class="pc-h">${flagSVG(W_TR, 26, "pc-fl")}<div><b>Türkiye</b><small>Bir ile dokun: Türkiye siyasi haritası açılır</small></div></div>`;
@@ -858,31 +972,54 @@ function worldHTML() {
   const chip = (id) => `<button class="chip w-chip" data-a="wsel" data-id="${id}">${flagSVG(id, 14) || `<i style="background:${wRelColor(wRel(id))}"></i>`}${esc(wName(id))}<em class="num">${Math.round(wRel(id))}</em></button>`;
   const gn = gurbetNat(), reps = Object.keys(W.rep);
   let h = `<div class="card w-head"><h3>${icon("globe")} Dünya</h3><p class="muted w-long" style="margin:0">Haritada bir ülkeye dokun. Yurt dışındaki ${nfTR1.format(gurbetTotal() / 1000)} milyon kayıtlı seçmen genel seçimde oy kullanır; ${S.president === "p" ? "cumhurbaşkanı olarak dış ilişkileri sen yürütüyorsun." : "dış ilişkileri hükümet yürütür, sen gurbetçi seçmene ulaşabilirsin."}</p><p class="muted w-short" style="margin:0">Bir ülkeye dokun · ${nfTR1.format(gurbetTotal() / 1000)} milyon gurbetçi seçmen</p></div>`;
+  if (typeof mktCardHTML === "function") h += mktCardHTML() + wxCardHTML();
   h += `<div class="card"><h3>${icon("users")} Yurt dışı seçmeni</h3>${wShareBars(gn)}<p class="muted" style="margin:8px 0 0;font-size:13.5px">Katılım genelde %${Math.round(W_TURNOUT * 100)} civarı: yaklaşık ${nfTR1.format(gurbetTotal() * W_TURNOUT / 1000)} milyon oy. ${reps.length ? `Temsilciliklerin: ${reps.map((id) => esc(wName(id))).join(", ")}.` : "Henüz yurt dışı temsilciliğin yok."}</p></div>`;
   h += `<div class="card"><h3>${icon("flag")} Gurbetçilerin yoğun olduğu ülkeler</h3><div class="w-list">${wDiaspora().slice(0, 8).map((id) => { const s = gurbetShares(id); return `<button class="w-row" data-a="wsel" data-id="${id}"><b>${flagSVG(id, 14)}${esc(wName(id))}${W.rep[id] ? ` ${icon("office", 13)}` : ""}</b><small class="num">${wKey(id).v >= 1000 ? nfTR1.format(wKey(id).v / 1000) + " Mn" : fmtInt(wKey(id).v) + " bin"}</small><span class="w-me" style="--c:${P.color}"><i style="width:${Math.min(100, (s.p || 0) / 0.6 * 100).toFixed(0)}%"></i></span><em class="num">${fmtPct(s.p || 0, 0)}</em></button>`; }).join("")}</div></div>`;
-  h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div>${S.president === "p" ? `<p class="muted" style="margin:8px 0 0;font-size:13.5px">Ticaret anlaşmaları ve iyi ilişkiler büyümeye katkı yapar (şu an ${worldEcoBonus() >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(worldEcoBonus()))} puan/ay eğilim).</p>` : ""}</div>`;
+  h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13.5px">Ticaret ve ilişkilerin büyümeye etkisi: <b class="num">${ecoShiftTxt(worldEcoBonus())}</b></p></div>`;
+  if (typeof agOverviewHTML === "function") h += agOverviewHTML();
   const wn = S.news.filter((n) => n.kind === "dunya").slice(0, 4);
   if (wn.length) h += `<div class="card"><h3>${icon("news")} Dünya gündemi</h3><div class="ts-news">${wn.map((n) => { const nc = newsCountry(n.txt); return `<div><span class="ni">${nc ? flagSVG(nc, 12) : icon("globe", 15)}</span><span>${esc(n.txt)}</span></div>`; }).join("")}</div></div>`;
   return h;
 }
 function countryDossierHTML(cid) {
   const W = S.world, k = wKey(cid), r = wRel(cid), P = PL(), b = wBlocsOf(cid), g = wGeo(cid);
-  const deal = W.deals[cid] !== undefined && S.turn - W.deals[cid] < 24 ? 24 - (S.turn - W.deals[cid]) : 0;
+  const deal = typeof agOf === "function" ? agOf(cid).length : 0;
   let h = `<div class="card w-dossier"><div class="w-dh"><button class="iconbtn w-back" data-a="wsel" data-id="" aria-label="Tüm dünya">${icon("arrowL", 18)}</button>${flagSVG(cid, 30, "w-dflag")}<div><h3 style="margin:0">${esc(wName(cid))}</h3><small class="muted">${esc({ Africa: "Afrika", Asia: "Asya", Europe: "Avrupa", "North America": "Kuzey Amerika", "South America": "Güney Amerika", Oceania: "Okyanusya" }[g.c] || "")}${g.pop ? ` · ${g.pop >= 1e6 ? nfTR1.format(g.pop / 1e6) + " milyon" : fmtInt(g.pop)} nüfus` : ""}</small></div></div>
   <div class="w-rel"><div class="w-rel-t"><span>Türkiye ile ilişki</span><b style="color:${wRelColor(r)}">${esc(wRelLabel(r))} · ${Math.round(r)}</b></div><div class="w-rel-bar"><i style="left:${((r + 100) / 2).toFixed(1)}%"></i></div></div>
-  ${b.length || k.tr ? `<div class="w-chips">${b.map((x) => `<span class="chip">${x === "ab" && flagData("EU") ? flagSVG("EU", 13) : `<i style="background:${W_BLOCS[x].c}"></i>`}${wBlocShort(x)}</span>`).join("")}${k.tr ? `<span class="chip">${icon("coin", 13)} Ticaret ${["", "orta", "önemli", "çok önemli"][k.tr]}</span>` : ""}${deal ? `<span class="chip on">${icon("hand", 13)} Anlaşma: ${deal} ay</span>` : ""}</div>` : ""}</div>`;
+  ${b.length || k.tr || deal ? `<div class="w-chips">${b.map((x) => `<span class="chip">${x === "ab" && flagData("EU") ? flagSVG("EU", 13) : `<i style="background:${W_BLOCS[x].c}"></i>`}${wBlocShort(x)}</span>`).join("")}${k.tr ? `<span class="chip">${icon("coin", 13)} Ticaret ${["", "orta", "önemli", "çok önemli"][k.tr]}</span>` : ""}${deal ? `<span class="chip on">${icon("handshake", 13)} ${deal} anlaşma</span>` : ""}</div>` : ""}</div>`;
+  if (typeof wxCountryCardHTML === "function") h += wxCountryCardHTML(cid);
+  if (typeof agCardHTML === "function") h += agCardHTML(cid);
+  h += resCardHTML(cid);
+  h += regionCardsHTML(cid);
   if (k.v) {
     const s = gurbetShares(cid);
     h += `<div class="card"><h3>${icon("users")} Gurbetçi seçmen</h3><p style="margin:0 0 8px;font-size:14.5px"><b class="num">${fmtInt(k.v * 1000)}</b> kayıtlı seçmen${W.rep[cid] ? ` · ${icon("office", 14)} temsilciliğin var` : ""}</p>${wShareBars(s)}</div>`;
   }
-  const acts = W_ACTS.filter((a) => a.ok(cid) || (a.id === "temsil" && k.v && W.rep[cid]) || (a.id === "anlasma" && S.president === "p" && (k.tr || 0) >= 1));
+  const acts = W_ACTS.filter((a) => a.ok(cid) || (a.id === "temsil" && k.v && W.rep[cid]));
   if (acts.length) {
     h += `<div class="card"><h3>${icon("bolt")} Eylemler</h3><div class="w-acts">${acts.map((a) => {
       const can = a.ok(cid), cd = wCd(a, cid), c = can ? a.cost(cid) : 0, off = !can || cd || !canPay(c, a.ap);
-      const why = a.id === "temsil" && W.rep[cid] ? "Açık" : a.id === "anlasma" && !can ? "İlişki 30+ olmalı" : cd ? `${cd} ay bekle` : "";
+      const why = a.id === "temsil" && W.rep[cid] ? "Açık" : cd ? `${cd} ay bekle` : "";
       return `<button class="w-act ${off ? "off" : ""}" data-a="wact" data-k="${a.id}" data-id="${cid}"><span class="wa-ic">${icon(a.ic, 20)}</span><span class="wa-t"><b>${a.n}</b><small>${a.d}</small></span><span class="wa-c">${why ? `<em>${why}</em>` : `${c ? `<i>${icon("coin", 13)}${fmtMoney(c)}</i>` : ""}<i>${icon("bolt", 13)}${a.ap}</i>`}</span></button>`;
     }).join("")}</div></div>`;
-  } else h += `<div class="card"><p class="muted" style="margin:0">Bu ülkeyle şu an yapabileceğin bir eylem yok. Cumhurbaşkanı olursan resmî ziyaret ve anlaşma yapabilirsin.</p></div>`;
+  } else if (S.president !== "p") h += `<div class="card"><p class="muted" style="margin:0">Bu ülkeyle şu an yapabileceğin bir eylem yok. Cumhurbaşkanı olursan resmî ziyaret ve anlaşma yapabilirsin.</p></div>`;
+  return h;
+}
+/* seçili bölge ve ülkenin idari yapısı */
+function regionCardsHTML(cid) {
+  const ix = bolgeIdx(cid); if (!ix) return "";
+  const d = BOLGE[cid];
+  if (!d) { if (!bolgeWait[cid]) bolgeLoad(cid, () => { if (UI.wsel === cid && UI.tab === "dunya") renderPanel(); }); return `<div class="card w-adm"><h3>${icon("pin")} İdari yapı</h3><p class="muted" style="margin:0">${esc(bolgeSummary(cid))} · yükleniyor…</p></div>`; }
+  let h = "";
+  const ri = UI.wreg != null && d.r[UI.wreg] ? UI.wreg : -1;
+  if (ri >= 0) {
+    const r = d.r[ri], tot = d.r.reduce((t, x) => t + x[5], 0), rank = d.r.filter((x) => x[5] > r[5]).length + 1;
+    h += `<div class="card w-reg"><div class="w-reg-h"><span class="w-reg-ic">${icon("pin", 20)}</span><div><small class="muted">${esc(bolgeType(cid, ri))} · ${esc(wName(cid))}</small><h3 style="margin:0">${esc(r[0])}</h3></div><button class="iconbtn" data-a="wreg" data-id="${cid}" data-i="-1" aria-label="Bölge seçimini kaldır">${icon("close", 16)}</button></div>
+      <div class="w-reg-st"><div><b class="num">${fmtInt(r[5])}</b><small>km²</small></div><div><b class="num">%${nfTR1.format(r[5] / (tot || 1) * 100)}</b><small>ülke yüzölçümü</small></div><div><b class="num">${rank}.</b><small>büyüklükte</small></div></div>
+      ${typeof regionResHTML === "function" ? regionResHTML(cid, ri) : ""}</div>`;
+  }
+  const top = d.r.map((r, i) => i).slice(0, 10);
+  h += `<div class="card w-adm"><h3>${icon("pin")} İdari yapı <small class="muted">${esc(bolgeSummary(cid))}</small></h3><div class="w-chips">${top.map((i) => `<button class="chip${i === ri ? " on" : ""}" data-a="wreg" data-id="${cid}" data-i="${i}">${esc(d.r[i][0])}</button>`).join("")}${d.r.length > top.length ? `<span class="chip ghost">+${d.r.length - top.length}</span>` : ""}</div><p class="muted" style="margin:6px 0 0;font-size:13px">Haritada yaklaşınca sınırlar görünür; bir bölgeye dokunarak seç.</p></div>`;
   return h;
 }
 /* seçim gecesi: yurt dışı sandıklarının sonucu */
@@ -891,7 +1028,16 @@ function gurbetResultCard(sh) {
   return `<div class="card"><h3>${icon("globe")} Yurt dışı ve gümrük oyları</h3>${wShareBars(sh, 5)}<p class="muted" style="margin:8px 0 0;font-size:13.5px">${n ? `Yaklaşık ${nfTR1.format(n / 1e6)} milyon oy ` : ""}ulusal toplama eklendi; sandalye hesabında illere geçerli oy payları oranında dağıtıldı.</p></div>`;
 }
 function worldClick(a, b) {
-  if (a === "wsel") { const id = b.dataset.id || null; UI.wsel = id; if (UI.wmap) { UI.wmap.select(id); if (id) UI.wmap.focus(id); else UI.wmap.reset(); } SFX.click(); renderPanel(); return true; }
+  if (typeof ecoClick === "function" && ecoClick(a, b)) return true;
+  if (typeof agClick === "function" && agClick(a, b)) return true;
+  if (typeof fiscClick === "function" && fiscClick(a, b)) return true;
+  if (a === "wreg") {
+    const cid = b.dataset.id, i = +b.dataset.i;
+    UI.wreg = i >= 0 ? i : null;
+    if (UI.wmap) { UI.wmap.selectRegion(cid, i); if (i >= 0) UI.wmap.focusRegion(cid, i); }
+    SFX.click(); renderPanel(); return true;
+  }
+  if (a === "wsel") { const id = b.dataset.id || null; UI.wsel = id; UI.wreg = null; if (UI.wmap) { UI.wmap.select(id); if (id) UI.wmap.focus(id); else UI.wmap.reset(); } SFX.click(); renderPanel(); return true; }
   if (a === "wact") {
     const r = worldAct(b.dataset.k, b.dataset.id);
     if (r.ok) { toast(r.msg, "ok"); SFX.good && SFX.good(); if (r.fx === "fly" && UI.wmap) UI.wmap.fly(b.dataset.id, PL().color); tutEvent && tutEvent("wact"); }

@@ -94,7 +94,7 @@ function turnSummaryHTML(D) {
     <div class="ts-stat"><small>Anket</small><div class="v num"><span class="n">${fmtPct(D.after)}</span> ${Math.abs(d) < 0.0005 ? `<em class="flat">= 0,0</em>` : `<em class="${d >= 0 ? "up" : "down"}">${d >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(d * 100))}</em>`}</div>${sumSpark()}</div>
     <div class="ts-stat"><small>Hazine</small><div class="v num"><span class="n">${fmtMoney(S.money)}</span></div><span class="ts-sub ${fin.net >= 0 ? "up" : "down"}">${fin.net >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(fin.net))} Mn bu ay</span></div>
     <div class="ts-stat"><small>Sıralama</small><div class="v num">${R.rank}. parti</div><span class="ts-sub">${gapTxt}${R.provs ? ` · ${R.provs} ilde önde` : ""}</span></div>
-  </div></div><div class="ts-r">
+  </div>${typeof mktSumHTML === "function" ? mktSumHTML() : ""}</div><div class="ts-r">
   <h4>Bu ay</h4>${items.length ? `<div class="ts-items">${items.map((x) => `<div class="ts-item ${x.bad ? "bad" : ""}"><span class="ti" style="--c:${x.c}">${icon(x.ic, 17)}</span><div class="mp-n"><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ""}</div>${x.btn || ""}</div>`).join("")}</div>` : `<p class="muted ts-calm">Sahada sakin bir ay geçti. Eylem puanlarını yeni hamlelere ayırabilirsin.</p>`}
   ${sumNewsHTML(D)}
   ${sumNextHTML()}

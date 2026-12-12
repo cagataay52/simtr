@@ -11,6 +11,8 @@ const PG = {
   PIN: ".modal-hero, .modal-foot, .dtabs, .bs-seg, .bs-top, .ph-bar, .sm-app, .ph-home, .pg-bar, .pg-pin",
   /* bölünmeyen parçalar */
   ATOM: "svg, canvas, img, video, button, input, select, textarea, label, figure, table, a, .scene, .avatar, .pg-atom",
+  /* ara başlıklar: sayfanın dibinde tek başına kalmaz */
+  HEAD: "h2, h3, h4, h5, .pg-head",
   /* yalnız küçültme ile sığdırılacak en düşük oran; daha fazlası gerekirse sayfalara bölünür */
   MINZ: 0.76,
   /* bir bölümün bölünmeden tek sayfada gösterilmesi için inilebilecek en düşük oran */
@@ -18,7 +20,7 @@ const PG = {
   /* kısa bir girişle sonraki bölüm aynı sayfada dursun diye sayfanın inebileceği oran */
   GLUEZ: 0.86,
   state: new WeakMap(), mem: new Map(), wmem: new WeakMap(), seen: new WeakSet(), zoom: new WeakMap(), parOf: new WeakMap(), psz: new WeakMap(), lt: new WeakMap(), rck: new WeakMap(),
-  q: new Set(), roQ: new Set(), roT: 0,
+  q: new Set(), roQ: new Set(), roP: new Set(), roT: 0,
 };
 
 const pgKids = (box) => [...box.children].filter((c) => !c.matches(PG.PIN));
@@ -215,6 +217,7 @@ function pgFit0(box) {
   const st = { vis: new Map(), zoomed: [], atoms: [], atomOf: new Map(), n: 1, i: 0, bar: null, lock: false, lockPrev: "", acc: 0, t: 0 };
   PG.state.set(box, st);
   const H0 = box.clientHeight;
+  st.h0 = H0;
   /* içeriğe göre boyu değişen kutular (pencereler) sayfa değişirken zıplamasın */
   if (!box.matches(".panel, .bk-pg") && !box.style.height) {
     st.lock = true; st.lockPrev = box.style.height; box.style.height = H0 + "px";
@@ -302,7 +305,7 @@ function pgFit0(box) {
   };
   const splittable = (el, cs) => !el.matches(PG.ATOM) && !/inline/.test(cs.display) && [...el.children].some((c) => flow(c, getComputedStyle(c))) && !fixedBox(el);
   const put = (a) => { a.pg = page; atoms.push(a); last = a; };
-  const breaks = new Set(), glue = new Set();
+  const breaks = new Set(), glue = new Set(), kwn = new Set();
   const place = (el) => {
     if (el.matches(".pg-bar") || deep.has(el)) return;
     const cs = getComputedStyle(el);
@@ -312,6 +315,15 @@ function pgFit0(box) {
     if (breaks.has(el) && last && last.pg === page) { page++; start = a.top; put(a); return; }
     if (glue.has(el)) { put(a); return; }
     const sameRow = last && Math.abs(a.rt - last.rt) < 2;
+    /* ara başlık sayfanın dibinde tek başına kalmaz: altındaki bölüm (bölünmeyecekse tamamı, yoksa ilk satırı) sığmıyorsa onunla birlikte sonraki sayfaya geçer */
+    if (!sameRow && last && last.pg === page && a.bot - start <= H && el.matches(PG.HEAD)) {
+      const nx = el.nextElementSibling, ncs = nx && getComputedStyle(nx);
+      if (nx && flow(nx, ncs)) {
+        const nr = nx.getBoundingClientRect(), nh = nr.height / s;
+        const need = nh * PG.SECZ <= H * (st.pz || 1) || !splittable(nx, ncs) ? nh * PG.GLUEZ : Math.min(nh, 56);
+        if (nr.top / s + need - start > H) { kwn.add(el); page++; start = a.top; put(a); return; }
+      }
+    }
     if (sameRow || a.bot - start <= H) { put(a); return; }
     const sp = splittable(el, cs);
     /* bir bölüm (kart, liste) biraz küçülerek tek sayfaya sığıyorsa bölünmez: yeni sayfaya geçer */
@@ -334,6 +346,8 @@ function pgFit0(box) {
     for (let i = 0; i < atoms.length - 1; i++) {
       const a = atoms[i], b = atoms[i + 1];
       if (b.pg === a.pg) continue;
+      /* ara başlık altındakiyle birlikte bilerek sonraki sayfaya geçtiyse üstteki parça yerinde kalır */
+      if (kwn.has(b.el)) continue;
       let c = a.el.parentElement; while (c && c !== box && !c.contains(b.el)) c = c.parentElement;
       if (!c || c === box) continue;
       let j = i; while (j > 0 && atoms[j - 1].pg === a.pg && c.contains(atoms[j - 1].el)) j--;
@@ -346,8 +360,18 @@ function pgFit0(box) {
       }
       breaks.add(atoms[j].el); moved = true;
     }
+    if (!moved) {
+      /* birkaç satırlık bir artık kendi sayfasında kalmaz: önceki sayfa biraz küçülerek onu da alır */
+      const ext = [];
+      for (const x of atoms) { const e = ext[x.pg] || (ext[x.pg] = { t: Infinity, b: -Infinity }); e.t = Math.min(e.t, x.top); e.b = Math.max(e.b, x.bot); }
+      for (let k = 1; k < ext.length; k++) {
+        const e = ext[k], pv = ext[k - 1];
+        if (!e || !pv || e.b - e.t >= H * 0.12 || (e.b - pv.t) * PG.GLUEZ > H) continue;
+        for (const x of atoms) if (x.pg === k && !glue.has(x.el)) { glue.add(x.el); moved = true; }
+      }
+    }
     if (!moved) break;
-    atoms.length = 0; page = 0; start = null; last = null;
+    atoms.length = 0; page = 0; start = null; last = null; kwn.clear();
     for (const c of kids) place(c);
   }
   pins.forEach((c) => c.classList.remove("pg-off"));
@@ -370,6 +394,7 @@ function pgFit0(box) {
     pgMeasured(box, st);
     return;
   }
+  pgMeasured(box, st);
   pgShow(box, Math.min(pgRecall(box), st.n - 1));
 }
 
@@ -518,7 +543,7 @@ if (window.ResizeObserver) PG.ro = new ResizeObserver((ents) => {
     const t = e.target, kid = PG.parOf.get(t);
     if (kid) {
       const sz = t.clientWidth + "x" + t.clientHeight, old = PG.psz.get(t); PG.psz.set(t, sz);
-      if (old && old !== sz && kid.isConnected && PG.state.has(kid)) PG.roQ.add(kid);
+      if (old && old !== sz && kid.isConnected && PG.state.has(kid)) { PG.roQ.add(kid); PG.roP.add(kid); }
       if (!t.matches(PG.BOX)) continue;
     }
     const st = PG.state.get(t);
@@ -529,9 +554,26 @@ if (window.ResizeObserver) PG.ro = new ResizeObserver((ents) => {
   clearTimeout(PG.roT);
   PG.roT = setTimeout(function run() {
     if (document.querySelector(".side.dragging")) { PG.roT = setTimeout(run, 120); return; }
+    /* bu arada (geçiş bitince) zaten yeniden hesaplanmış kutular atlanır */
+    for (const t of PG.roQ) { const st = PG.state.get(t); if (!PG.roP.has(t) && st && st.w === t.clientWidth && st.h === t.clientHeight) PG.roQ.delete(t); }
+    PG.roP.clear();
     pgFlush(PG.roQ);
   }, 110);
 });
+/* panelin boyu geçişle değişip geri dönünce (yarım → tam) ara kare çizilmeyebilir: geçiş bitince boy farklıysa yeniden hesapla */
+const pgTrEnd = (e) => {
+  if (e.propertyName !== "height") return;
+  const t = e.target; if (!t.matches || !t.matches(PG.BOX)) return;
+  /* iptal edilen geçişte yeni geçiş hemen başlar: bir kare sonra bak */
+  requestAnimationFrame(() => {
+    if (!t.isConnected || (t.getAnimations && t.getAnimations().some((a) => a.transitionProperty === "height"))) return;
+    const st = PG.state.get(t);
+    if (st ? st.h0 === t.clientHeight : t.scrollHeight <= t.clientHeight + 1) return;
+    PG.q.add(t); pgFlush(PG.q);
+  });
+};
+document.addEventListener("transitionend", pgTrEnd);
+document.addEventListener("transitioncancel", pgTrEnd);
 let pgWinT = 0;
 addEventListener("resize", () => { clearTimeout(pgWinT); pgWinT = setTimeout(pgRefitAll, 150); });
 if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => pgRefitAll()); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { clearTimeout(pgWinT); pgWinT = setTimeout(pgRefitAll, 60); }); }

@@ -2,7 +2,8 @@
 
 const FX = { key: "", cycle: 240 };
 const fxEnabled = () => { try { return localStorage.getItem("sandik_fx") !== "0"; } catch (e) { return true; } };
-const fxReduced = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* hareket azaltma: cihaz ayarı ya da en düşük grafik seviyesi */
+const fxReduced = () => (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || (typeof gfxOn === "function" && !gfxOn("anim"));
 /* efektler kapalıyken cam bulanıklığı da kapanır: zayıf cihazda kaydırma akıcı kalsın */
 document.documentElement.classList.toggle("nofx", !fxEnabled());
 function setFxEnabled(on) { try { localStorage.setItem("sandik_fx", on ? "1" : "0"); } catch (e) {} document.documentElement.classList.toggle("nofx", !on); FX.key = ""; applyAmbient(true); }
@@ -79,18 +80,20 @@ function particles(kind) {
 function applyAmbient(force = false) {
   const sky = $("#sky"); if (!sky || !S || !UI.map) return;
   const on = fxEnabled(), wk = weatherOf(S.date.y, S.date.m);
-  const key = `${on}-${S.date.y}-${S.date.m}`;
+  /* grafik seviyesi düşükse parçacıklar ve gece-gündüz döngüsü kapanır; kar örtüsü durağan olduğu için kalır */
+  const wx = on && (typeof gfxOn !== "function" || gfxOn("weather")), cyc = on && (typeof gfxOn !== "function" || gfxOn("cycle"));
+  const key = `${on}-${wx}-${cyc}-${S.date.y}-${S.date.m}`;
   if (!force && key === FX.key) return;
   FX.key = key;
   const reduce = fxReduced();
-  sky.className = `sky wx-${wk}${on ? "" : " off"}${reduce ? " still" : ""}`;
-  sky.innerHTML = on && !reduce ? `<div class="parts">${particles(wk)}</div>` : "";
+  sky.className = `sky wx-${wk}${wx ? "" : " off"}${reduce ? " still" : ""}`;
+  sky.innerHTML = wx && !reduce ? `<div class="parts">${particles(wk)}</div>` : "";
   // şehir ışıkları (nüfusa göre)
-  UI.map.setLights(on ? PLATES.filter((id) => PROVS[id].pop > 350).map((id) => ({ id, r: (2.2 + Math.sqrt(PROVS[id].pop) * 0.075).toFixed(2) })) : []);
+  UI.map.setLights(cyc ? PLATES.filter((id) => PROVS[id].pop > 350).map((id) => ({ id, r: (2.2 + Math.sqrt(PROVS[id].pop) * 0.075).toFixed(2) })) : []);
   UI.map.setSnow(on && wk === "kar" ? PLATES.filter((id) => PROVS[id].reg === 5 || [25, 36, 75, 4, 69, 24, 58, 38, 66, 50].includes(id)) : []);
   // gece-gündüz döngüsü: haritadaki ışıklar ve gökyüzü aynı saatle senkron
   const delay = `-${((Date.now() / 1000) % FX.cycle).toFixed(1)}s`;
-  UI.map.setCycle(on && !reduce, delay);
+  UI.map.setCycle(cyc && !reduce, delay);
 }
 
 /* ---------- Boşta tasarruf ----------

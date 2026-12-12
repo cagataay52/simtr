@@ -72,13 +72,9 @@ function stateIncome() { return TLD(45) * (1 + S.eco.g / 20); }
 
 /* ---------- Aylık yönetim turu (ay sonunda) ---------- */
 function govTurn() {
+  // merkezî yönetim bütçesi (js/butce.js): vergiler, harcamalar, borç; oyuncu cumhurbaşkanıysa kararları uygular
+  if (typeof fiscTurn === "function") fiscTurn();
   if (S.president === "p") {
-    const inc = stateIncome(), b = S.budget, e = S.eco;
-    const part = (k) => (inc * b[k]) / 100, pu = (k) => part(k) / TLD(1); // etkiler fiyat düzeyinden bağımsız
-    S.stateBud = Math.max(0, S.stateBud + part("yatirim") - stateUpkeep());
-    e.boost += pu("sosyal") * 0.0004; e.inf += pu("sosyal") * 0.01;
-    for (const id of PLATES) S.prov[id].lg.p += pu("hizmet") * 0.00012;
-    e.inf -= pu("borc") * 0.02; e.g += pu("borc") * 0.002;
     // bakanların işi illere yansır
     if (S.cabinet) for (const m of MINISTRIES) {
       const x = S.cabinet[m.id]; if (!x) continue;
@@ -223,6 +219,7 @@ function cabinetCardHTML() {
   <details class="cab-list"><summary>Bakan listesi</summary><div class="cabinet">${MINISTRIES.map((m) => { const x = S.cabinet[m.id]; const tag = x.from === "tek" ? "Teknokrat" : x.from === "p" ? PL().short : party(x.from).short; return `<div class="minister"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 44, h: 44, bg: x.from === "tek" ? "#5b6b77" : party(x.from === "p" ? "p" : x.from).color, img: true })}</span><div class="mp-n"><small>${m.name}</small><b>${esc(x.name)}</b><small>${tag} · Yetkinlik ${pips(x.comp)} Sadakat ${pips(x.loy)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="minChange" data-m="${m.id}">Değiştir</button></div>`; }).join("")}</div></details></div>`;
 }
 function budgetCardHTML() {
+  if (typeof fiscCardHTML === "function") return fiscCardHTML();
   if (S.president !== "p") return "";
   const inc = stateIncome();
   return `<div class="card"><h3>${icon("coin")} Bütçe dağılımı</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Aylık devlet geliri <b class="num">${fmtMoney(inc)}</b>. Dağılım her ay uygulanır. Tamamlanan devlet yatırımlarının bakımı yatırım payından düşer: aylık <b class="num">${fmtMoney(stateUpkeep())}</b>.</p>

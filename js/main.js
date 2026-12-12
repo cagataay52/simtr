@@ -21,6 +21,10 @@ function showTitle() {
   const cont = $("#btnContinue");
   const save = loadGame();
   cont.classList.toggle("hidden", !save);
+  /* kayıt varsa öne çıkan seçenek "Devam et" olur */
+  cont.classList.toggle("primary", !!save); $("#btnNew").classList.toggle("primary", !save);
+  const nsub = $("#btnNew small"); if (nsub) nsub.textContent = save ? "Kaydın yuvasında kalır" : "Gerçek bir parti ya da kendi partin";
+  document.querySelectorAll(".title-feats [data-ic]").forEach((e) => { if (!e.querySelector("svg")) e.insertAdjacentHTML("afterbegin", icon(e.dataset.ic, 18)); });
   if (save) cont.querySelector("small").textContent = `${save.parties[0].short} · ${fmtDate(save.date.y, save.date.m)}`;
   const n = SLOT_KEYS.filter((_, i) => readSlot(i)).length;
   $("#btnSaves").textContent = n ? `Kayıtlar (${n}/3)` : "Kayıtlar";
@@ -29,7 +33,7 @@ function showTitle() {
   const h1 = $("#scr-title h1");
   if (h1 && !h1.dataset.split) { h1.dataset.split = "1"; h1.innerHTML = [..."SANDIK"].map((c, i) => `<i style="--i:${i}">${c}</i>`).join("") + `<span style="--i:6">.</span>`; }
   $("#scr-title").classList.remove("in"); void $("#scr-title").offsetWidth; $("#scr-title").classList.add("in");
-  TITLE.map.setRelief(fxEnabled());
+  TITLE.map.setRelief(fxEnabled() && (typeof gfxOn !== "function" || gfxOn("relief")));
   const cols = REAL_PARTIES.map((p) => p.color);
   const fills = {};
   PLATES.forEach((id) => (fills[id] = mix("#efe8da", cols[(id * 7) % cols.length], 0.25 + ((id * 13) % 10) / 20)));
@@ -95,11 +99,13 @@ function lockZoom() {
 
 function boot(hotData) {
   lockZoom();
-  const ld = document.getElementById("boot"); if (ld) ld.remove();
+  /* yükleme ekranı yumuşakça çekilir */
+  const ld = document.getElementById("boot"); if (ld) { ld.style.opacity = "0"; ld.style.pointerEvents = "none"; setTimeout(() => ld.remove(), 400); }
   $("#btnNew").addEventListener("click", () => { SFX.init(); SFX.click(); newGameFlow(); });
   $("#btnSaves").addEventListener("click", () => { SFX.init(); SFX.click(); openSaves("load"); });
   $("#btnContinue").addEventListener("click", () => { SFX.init(); SFX.click(); continueGame(); });
   $("#btnHelp").addEventListener("click", () => { SFX.init(); openHelp(); });
+  $("#btnSettings").addEventListener("click", () => { SFX.init(); openSettings("title"); });
   setupPWA();
   try { window.claude && window.claude.hot && window.claude.hot.snapshot && window.claude.hot.snapshot(() => (S ? { S } : {})); } catch (e) {}
   if (hotData && hotData.S && (hotData.S.v === 1 || hotData.S.v === 2)) { S = hotData.S; if (S.slot >= 0 && S.slot < SLOT_KEYS.length) SAVE.slot = S.slot; startGameUI(); return; }

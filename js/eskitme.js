@@ -57,7 +57,7 @@ function agedFill(root) {
   root.querySelectorAll(".w-aged image, .m-aged image").forEach((im) => { if (!im.getAttribute("href")) im.setAttribute("href", u); });
 }
 function applyAged() {
-  const on = agedOn(), root = document.documentElement;
+  const on = agedOn() && (typeof gfxOn !== "function" || gfxOn("aged")), root = document.documentElement;
   root.classList.toggle("aged", on);
   if (!on) return;
   if (!root.style.getPropertyValue("--aged-grain")) { const gu = agedGrainURL(); if (gu) root.style.setProperty("--aged-grain", `url("${gu}")`); }

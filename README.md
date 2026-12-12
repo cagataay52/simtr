@@ -71,22 +71,62 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   izdüşümü, Natural Earth 1:10m verisi (Türkiye bakış açısıyla: KKTC ayrı gösterilir), 237 ülke ve bölge,
   Türkçe ülke ve başkent adları, büyük nehirler ve göller, okyanus ve deniz adları, kıyılarda su çizgileri,
   pusula gülü ve başlık kartuşu. Adlar yakınlığa göre büyür, küçülür ve üst üste binmez; kaydırma,
-  yakınlaştırma ve ülke arama vardır. Dört görünüm var: **siyasi** (atlas renkleri; Türkiye'nin 81 ili o ilde
+  yakınlaştırma ve ülke arama vardır. Altı görünüm var: **siyasi** (atlas renkleri; Türkiye'nin 81 ili o ilde
   önde olan partinin rengiyle boyanır, bir ile dokununca Türkiye haritasında il dosyası açılır), Türkiye ile
-  **ilişkiler** (gergin → çok yakın), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve partinin oradaki
-  desteği) ve **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye dokununca ülke dosyası açılır:
-  ilişki çubuğu, bloklar, ticaret ağırlığı, gurbetçi seçmenin parti tercihleri ve eylemler.
+  **ilişkiler** (gergin → çok yakın), **kaynaklar** (seçilen kaynağı üreten ülkeler ve üretim bölgeleri),
+  **anlaşmalar** (Türkiye ile yürürlükteki anlaşmalar), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve
+  partinin oradaki desteği) ve **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye
+  dokununca ülke dosyası açılır: ilişki çubuğu, bloklar, ticaret ağırlığı, varsa çatışmaları, anlaşmalar,
+  doğal kaynaklar, idari yapı, gurbetçi seçmenin parti tercihleri ve eylemler.
+  - **Eyaletler ve iller:** 168 ülkenin 2.884 birinci düzey idari bölgesi (eyalet, il, bölge; Türkçe adlarla).
+    Bir ülke ekranda yeterince büyüyünce iç sınırlar ve sığan bölge adları görünür; bir bölgeye dokununca
+    bölge kartı açılır. Her ülkenin sınırları ayrı bir dosyadadır ve harita o ülkeye yaklaşınca yüklenir.
   - **Yurt dışı seçmeni:** yaklaşık 3,4 milyon kayıtlı seçmen (Almanya, Fransa ve Hollanda YSK'nın 2023
     sayılarıyla, diğer ülkeler yaklaşık). Her ülkedeki gurbetçi eğilimi farklıdır; oylar genel seçimde
     ulusal toplama eklenir, sandalye hesabında illere geçerli oy payları oranında dağıtılır. Seçim gecesinde
     "Yurt dışı ve gümrük oyları" kartı görünür.
   - **Eylemler:** gurbetçi mitingi (etkisi aylar içinde söner), kalıcı temsilcilik (aylık gideri var),
-    hükümet dışındayken yurt dışı temasları; cumhurbaşkanıysan resmî ziyaret, iki yıllık ticaret anlaşması ve
-    sert diplomatik açıklama. Eylemde Ankara'dan hedef ülkeye uçuş yayı çizilir.
+    hükümet dışındayken yurt dışı temasları; cumhurbaşkanıysan resmî ziyaret, müzakere masası ve sert
+    diplomatik açıklama. Eylemde Ankara'dan hedef ülkeye uçuş yayı çizilir.
   - **Aylık dünya:** ilişkiler kendi dengesine döner, hükümet yapay zekâdaysa diplomasiyi o yürütür, rakip
-    partiler de gurbette çalışır; ara sıra dünya gündemi (petrol fiyatları, Avrupa'da durgunluk, turizm,
-    Körfez yatırımları…) ekonomiyi etkiler. Ticaret anlaşmaları ve iyi ilişkiler büyümeye katkı yapar.
-    İlişki değerleri oyun için yaklaşık başlangıçlardır, ölçüm değildir.
+    partiler de gurbette çalışır; ara sıra dünya gündemi (turizm, Körfez yatırımları…) ekonomiyi etkiler.
+    Ticaret anlaşmaları ve iyi ilişkiler büyümeye katkı yapar. İlişki değerleri oyun için yaklaşık
+    başlangıçlardır, ölçüm değildir.
+- **Doğal kaynaklar:** 78 ülkenin gerçeğe yakın (yaklaşık 2024) üretimi: ham petrol, doğal gaz, kömür, altın,
+  uranyum, demir cevheri, bakır, lityum, kobalt, nadir toprak elementleri, krom, bor ve buğday. Rusya ile
+  Azerbaycan'ın gazı, Körfez'in petrolü, Şili'nin bakır ve lityumu, Kongo'nun kobaltı, Çin'in nadir
+  toprakları, Türkiye'nin bor ve kromu gibi. Ülke dosyasında dünya sıralaması ve payı, Türkiye'nin o
+  ülkeden aldığı petrol ve gaz payı görünür; Kaynaklar görünümünde üretim bölgeleri haritada simgelenir.
+- **Dünya ekonomisi ve piyasalar:** dolar, euro, gram ve ons altın, Brent petrol, Avrupa doğal gazı (TTF),
+  buğday, BIST 100 ve risk primi (CDS) her ay hareket eder; son üç yılın küçük grafiği ve aylık değişimiyle
+  Ülke ve Dünya sekmelerinde, ay sonu özetinde görünür. TL; enflasyon, politika faizi (ekonomi politikasına
+  göre), TCMB rezervi, enerji faturası ve risk primine göre değer kaybeder; rezerv eriyip risk primi
+  yükselirse ani kur atakları olur. Enerji ve tahıl faturası enflasyona ve büyümeye yansır.
+  - **Çatışmalar:** gerçekteki gerilim hatları (Rusya-Ukrayna, İsrail-İran, ABD-İran, Hindistan-Pakistan,
+    Çin-Tayvan, Kore Yarımadası, Sırbistan-Kosova ve diğerleri) sakin, gerginlik, silahlı çatışma ve savaş
+    arasında gider gelir. Savaş, o bölgedeki üreticilerin dünya payı kadar petrol, gaz ve buğday fiyatını,
+    güvenli liman olarak altını ve riski yükseltir; Türkiye'ye yakın savaşlar turizmi, ticareti ve risk
+    primini ayrıca etkiler. Cumhurbaşkanıysan iki tarafı İstanbul'da masaya oturtmayı deneyebilir (iki
+    tarafla da ilişki gerekir) ya da AFAD ile insani yardım gönderebilirsin. Haberler tarafsız yazılır,
+    kimseyi suçlamaz ve lider adı vermez.
+  - **Dünya krizleri:** OPEC+ kararları, Kızıldeniz ve Hürmüz'de deniz trafiği, küresel bankacılık
+    çalkantısı, ABD faiz kararları, kuraklık ve bol hasat, Çin'de yavaşlama, Avrupa'da durgunluk, sert ya da
+    ılık kış gibi olaylar birkaç ay boyunca fiyatları ve Türkiye ekonomisini etkiler.
+- **Diplomasi ve anlaşmalar:** cumhurbaşkanıysan bir ülkenin dosyasından müzakere masasını açarsın. Yedi
+  anlaşma türü var: serbest ticaret (AB üyeleri için Gümrük Birliği'nin güncellenmesi), enerji ve tahıl
+  tedariki, swap, yatırım, savunma sanayii işbirliği, vize serbestisi ve maden/kritik mineral ortaklığı. Süreyi, ürünü,
+  hacmi, fiyatı (piyasaya endeksli ya da sabit) ve tavizi seçersin; kabul ihtimali ilişkiye, bloklara,
+  karşı tarafın ihtiyacına ve tavize göre hesaplanır. Karşı taraf kabul edebilir, karşı teklif verebilir ya
+  da reddedebilir; bazı anlaşmalar üçüncü ülkelerin tepkisini çeker. Sabit fiyatlı tedarik savaş ve
+  krizlerde enerji faturasını korur, swap rezervi güçlendirir, yatırım devlet bütçesine kaynak getirir.
+  Türkiye'nin bugün yürürlükteki serbest ticaret, vize ve savunma anlaşmalarıyla başlanır; hükümet yapay
+  zekâdaysa yeni anlaşmaları o imzalar, süresi biten anlaşmalar sona erer.
+- **Devlet bütçesi (cumhurbaşkanıyken):** trilyon TL ölçeğinde gelir ve gider: KDV, gelir vergisi, kurumlar
+  vergisi ve ÖTV oranları; eğitim, sağlık, sosyal güvenlik ve yardımlar, savunma, altyapı ve tarım ve sanayi destekleri; faiz
+  gideri, iç ve dış borç. Vergi değişikliği eylem puanı harcar ve Resmî Gazete'de yayımlanır; açık ve borç
+  oranı büyüdükçe faiz ve risk primi artar, uzun süreli açık borç sarmalına döner. Harcamalar seçmen
+  gruplarını, enflasyonu ve büyümeyi etkiler; altyapı harcaması devlet yatırım fonunu besler. Rakamlar
+  yaklaşık başlangıç değerleridir, sonrası simülasyondur.
 - **Canlı geri bildirim:** üst çubukta hazine, anket ve üye sayısı yeni değere sayarak ilerler; harcanan
   para eylem düğmesinden hazineye uçar, kullanılan eylem puanı söner, ildeki destek artışı balonla görünür.
   Telefonda eylemlerde ve seçim sonuçlarında kısa titreşim (menüden kapatılabilir).
@@ -259,7 +299,14 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
 - **Performans:** harita katmanlara ayrılmıştır; trenler, gece ışıkları ve hava efektleri haritanın
   tamamını yeniden boyatmaz. 30 saniye dokunulmayınca ya da sekme arka plandayken bütün animasyonlar durur;
   ekran dışındaki sahneler boyanmaz. Listelerdeki küçük portreler bir kez resme çevrilip önbelleğe alınır,
-  Meclis'in 600 sandalyesi renk başına tek şekil olarak çizilir.
+  Meclis'in 600 sandalyesi renk başına tek şekil olarak çizilir. Haritayı kaydırırken ve yakınlaştırırken
+  etiketler her karede yeniden çizilmez; dünya haritası hareket bitene kadar hazır bir görüntü olarak kayar.
+  Trenler ekran kartında hareket eder, boştayken ana işlemciye yük bindirmez.
+- **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
+  Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa
+  bir kademe düşürür ve haber verir. Düşük seviyelerde buzlu cam, eskitme, trenler, gece-gündüz, hava efektleri,
+  kabartma ve sahne animasyonları sırayla kapanır. Tema, yazı boyutu, renk körü desenleri, ses, titreşim ve
+  ay sonu özeti de aynı pencerededir.
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
   dışa aktarma ve başka cihazda içe alma.
@@ -296,7 +343,13 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `js/dunya-geo.js` | Dünya atlası: ülkeler, sınırlar, kıyılar, göller, nehirler, başkentler, deniz adları ve Türkiye'nin illeri; Winkel Tripel izdüşümü (`tools/build_world.js` ile Natural Earth 1:10m/1:50m verisinden üretildi) |
 | `js/bayrak-veri.js` | 237 ülke ve bölgenin bayrağı, 3:2 SVG (`tools/build_flags.js` ile [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) paketinden üretildi; MIT lisansı `LICENSES/country-flag-icons.txt` içinde) |
 | `js/dunya.js` | Dünya haritası, dünya ile Türkiye haritası arasındaki geçişler, bayraklar, dış ilişkiler, gurbetçi seçmen, yurt dışı eylemleri ve dünya gündemi |
+| `js/bolge-index.js`, `js/bolge.js`, `js/bolge/` | Ülkelerin eyalet ve illeri: dizin oyunla gelir, her ülkenin sınırları `js/bolge/<ID>.js` dosyasından gerektiğinde yüklenir (`tools/build_regions.js` ile Natural Earth 1:10m idari bölgelerinden üretildi) |
+| `js/kaynak.js`, `js/kaynak-nokta.js` | Ülkelerin doğal kaynakları, Türkiye'nin enerji ithalatı, Kaynaklar görünümü; üretim bölgelerinin harita noktaları (`tools/build_respt.js` ile üretilir) |
+| `js/ekonomi.js` | Dünya piyasaları (döviz, altın, petrol, gaz, buğday, borsa, risk primi), çatışmalar ve dünya krizleri, TL ve TCMB rezervi, arabuluculuk ve insani yardım |
+| `js/butce.js` | Devlet bütçesi: vergiler, harcamalar, faiz, borç ve açık |
+| `js/diplomasi.js` | Anlaşma türleri, müzakere masası, karşı teklif ve tepkiler, yürürlükteki anlaşmalar ve Anlaşmalar görünümü |
 | `js/hedef.js` | Yol haritası: dört aşama, adımlar, üst çubuk düğmesi, kart, pencere ve kutlamalar |
+| `js/grafik.js` | Grafik kalitesi seviyeleri, cihaz algılama ve kare süresi izleme |
 | `js/eskitme.js` | Eskitme efekti: kâğıt dokusu, köşe kararması, haritalarda leke ve katlanma izleri |
 | `js/data.js` | İl verileri, kurgusal yedek partiler, projeler, görünüm seçenekleri |
 | `js/gercek.js` | Gerçek başlangıç verileri: partiler ve genel başkanlar, 2023 il sonuçları, belediyeler, anketler, Hazine yardımı |
@@ -312,7 +365,7 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `js/basin.js` | Ayın karikatürü, sosyal medya telefonu, seçim beyannamesi broşürü |
 | `js/gorsel.js` | Hazine akışı, kriz havası, özel günler, mevsimler, ekran geçişleri, büyükşehir simgeleri |
 | `js/album.js` | Anı albümü, genel başkanlar galerisi, paylaşım kartı (PNG) |
-| `js/gov.js` | Kabine ve kabine masası çizimi, devlet bütçesi, belediye politikaları |
+| `js/gov.js` | Kabine ve kabine masası çizimi, belediye politikaları |
 | `js/party.js` | Kadrolar, genel merkez binası, parti içi huzur, kurultay salonu, halef ve bölünme |
 | `js/mayor.js` | Belediye başkanları: aday belirleme, otomatik yönetim, talimatlar, aylık rapor, toplu yönetim, karne, terfi ve başkan olayları |
 | `js/media.js` | Tanıtım ekibi: otomatik reklam bütçesi, kanallar, hedefleme, kampanya filmi, reklam raporu ve olayları |
