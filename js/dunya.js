@@ -262,6 +262,23 @@ function worldTurn() {
 }
 
 /* ---------- Harita ---------- */
+/* Etiket genişliği: 1px yazı boyunda, büyük harf ve harf aralığı dahil (yazı tipi yüklenince ölçüler yenilenir) */
+const W_LBLW = new Map();
+let wLblCtx = null;
+function lblWidth(name) {
+  let w = W_LBLW.get(name);
+  if (w != null) return w;
+  if (!wLblCtx) {
+    wLblCtx = document.createElement("canvas").getContext("2d");
+    const fam = getComputedStyle(document.documentElement).getPropertyValue("--disp").trim() || "sans-serif";
+    wLblCtx.font = `600 100px ${fam}`;
+  }
+  const t = name.toLocaleUpperCase("tr");
+  w = wLblCtx ? (wLblCtx.measureText(t).width + t.length * 4) / 100 : t.length * 0.55;
+  W_LBLW.set(name, w);
+  return w;
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { W_LBLW.clear(); wLblCtx = null; });
 function createWorldMap(host) {
   const G = WORLD_GEO, W = G.w, H = G.h, NS = "http://www.w3.org/2000/svg", id = uid("wm");
   host.classList.add("map-host", "wmap-host");
@@ -283,6 +300,7 @@ function createWorldMap(host) {
   const svg = host.querySelector("svg"), vp = svg.querySelector(".vp"), selEl = svg.querySelector(".sel"), lblG = svg.querySelector(".lbl"), mkG = svg.querySelector(".w-mk"), arcG = svg.querySelector(".w-arc");
   const pathById = {}, geo = {};
   svg.querySelectorAll(".wc").forEach((el) => (pathById[el.dataset.id] = el));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawLabels());
   G.countries.forEach((c) => (geo[c.id] = c));
   let view = { k: 1, x: 0, y: 0 }, selected = null, marks = [];
   const listeners = { select: [], hover: [] };
@@ -319,14 +337,24 @@ function createWorldMap(host) {
     const m = svg.getScreenCTM(), a = m && m.a > 0 ? m.a : 1, k = view.k, sk = k * a;
     const fs = Math.max(7.2 / Math.pow(k, 0.78), 8.5 / sk);
     const maxR = sk >= 5 ? 9 : sk >= 3.4 ? 6 : sk >= 2.2 ? 5 : sk >= 1.45 ? 4 : sk >= 0.9 ? 3 : sk >= 0.6 ? 2 : 1;
+    // Önce Türkiye ve seçili ülke, sonra büyük ve kalabalık ülkeler yerleşir; çakışan ad yazılmaz
+    const placed = [];
     let s = "";
-    for (const c of G.countries) {
+    for (const c of labelOrder()) {
       const isSel = selected === c.id, big = c.r <= 2;
       if (!(c.r <= maxR || isSel || c.id === W_TR)) continue;
       const f = (big ? 1.12 : 1) * (isSel ? 1.15 : 1) * fs;
+      const hw = (lblWidth(c.n) * f) / 2 + f * 0.12, hh = f * 0.46;
+      const box = [c.x - hw, c.y - hh, c.x + hw, c.y + hh];
+      if (!isSel && c.id !== W_TR && placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      placed.push(box);
       s += `<text x="${c.x}" y="${(c.y + f * 0.35).toFixed(1)}" font-size="${f.toFixed(2)}" stroke-width="${(f * 0.3).toFixed(2)}"${isSel ? ' class="on"' : c.id === W_TR ? ' class="tr"' : ""}>${esc(c.n)}</text>`;
     }
     lblG.innerHTML = s;
+  }
+  function labelOrder() {
+    const pri = (c) => (c.id === W_TR ? -3 : c.id === selected ? -2 : c.id === "CYN" ? -1 : c.r);
+    return G.countries.slice().sort((a, b) => pri(a) - pri(b) || (b.pop || 0) - (a.pop || 0));
   }
   function drawMarks() {
     const sc = (1 / Math.pow(view.k, 0.6)).toFixed(3);
