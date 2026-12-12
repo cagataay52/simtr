@@ -335,6 +335,7 @@ function createWorldMap(host) {
       ${tp("w-coast", G.coast)}
       <path class="w-trl" d="${trC.d}"/>
       <g class="w-dots">${G.countries.filter((c) => c.dot).map((c) => `<circle class="wc wdot" data-id="${c.id}" cx="${c.x}" cy="${c.y}" r="1.4"/>`).join("")}</g>
+      <g class="w-aged" clip-path="url(#${id}clip)"><image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/><path class="w-fold w-fold-l" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/><path class="w-fold w-fold-d" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/></g>
       <path class="w-edge w-edge-o" d="${G.edge}"/>
       <path class="w-edge w-edge-i" d="${G.edge}"/>
       ${G.orn ? wRoseSVG(G.orn.rose[0], G.orn.rose[1]) + wCartSVG(G.orn.cart[0], G.orn.cart[1]) : ""}
@@ -346,6 +347,7 @@ function createWorldMap(host) {
   </svg>`;
   const svg = host.querySelector("svg"), vp = svg.querySelector(".vp"), selEl = svg.querySelector(".sel"), lblG = svg.querySelector(".lbl"), mkG = svg.querySelector(".w-mk"), arcG = svg.querySelector(".w-arc");
   const ringsEl = svg.querySelector(".w-rings"), dotEls = [...svg.querySelectorAll(".wdot")];
+  if (typeof agedFill === "function") agedFill(svg);
   const pathById = {}, provById = {}, geo = {};
   svg.querySelectorAll(".wc").forEach((el) => (pathById[el.dataset.id] = el));
   svg.querySelectorAll(".wtp").forEach((el) => (provById[el.dataset.p] = el));

@@ -327,9 +327,10 @@ function startRealGame() {
     ? `Hedefin iktidar: ${esc(ek(G.short, "i"))} Mayıs 2028'de geçmek. Seçmen gruplarına tutumlarını belirle, ittifak kur ve cumhurbaşkanlığı ikinci turuna kal.`
     : `Hedefin %7 barajını aşmak: tek başına ya da bir ittifakla. Güçlü olduğun illere yatırım yap, seçmen gruplarına tutumlarını belirle.`;
   setTimeout(() => openModal(`<div class="modal-hero"><div class="mi">${renderLogo(P, 56)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · ${esc(P.leader.title || "Genel Başkan")}</small><h2>${esc(P.leader.name)}</h2></div></div>
-  <div class="modal-body"><p>${esc(P.name)} Meclis'te <b>${S.parliament.p || 0}</b> milletvekiliyle, anketlerde <b>${fmtPct(ns.p)}</b> ile. Kasada ${fmtMoney(S.money)} var${hazineYearly("p", 2028) ? `; seçim yılı olan 2028'de Hazine yardımı üç katına çıkacak` : ""}.</p><p>${goal}</p></div>
-  <div class="modal-foot"><button class="btn" data-help>Nasıl oynanır?</button><button class="btn primary" data-close>Başla</button></div>`, (root) => {
+  <div class="modal-body"><p>${esc(P.name)} Meclis'te <b>${S.parliament.p || 0}</b> milletvekiliyle, anketlerde <b>${fmtPct(ns.p)}</b> ile. Kasada ${fmtMoney(S.money)} var${hazineYearly("p", 2028) ? `; seçim yılı olan 2028'de Hazine yardımı üç katına çıkacak` : ""}.</p><p>${goal}</p><p class="muted">Yol haritası: ${goalCount() ? `partinin geçtiği ${goalCount()} aşama tamamlanmış sayılır; ` : ""}sıradaki hedef <b>${esc(goalCurrent().n)}</b>.</p>${goalTrackHTML("gl-intro")}</div>
+  <div class="modal-foot"><button class="btn" data-help>Nasıl oynanır?</button><button class="btn" data-goals>${icon("map", 16)} Yol haritası</button><button class="btn primary" data-close>Başla</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
+    root.querySelector("[data-goals]").addEventListener("click", () => { closeModal(); openGoals(); });
     root.querySelector("[data-help]").addEventListener("click", () => { closeModal(); openHelp(); });
   }), 350);
 }
@@ -349,9 +350,10 @@ function startNewGame() {
   SFX.fanfare();
   startGameUI();
   setTimeout(() => openModal(`<div class="modal-hero"><div class="mi">${renderLogo(PL(), 56)}</div><div><small>${fmtDate(S.date.y, S.date.m)}</small><h2>${esc(PL().name)} kuruldu</h2></div></div>
-  <div class="modal-body"><p>Genel merkezin ${PROVS[PL().hq].name}. Anketlerde ${fmtPct(nationalShares().p)} ile başlıyorsun. İktidarda ${esc(party(S.president).name)} var.</p><p>İlk hedefin: <b>41 ilde teşkilat</b> kurarak genel seçime girme hakkı kazanmak. Seçimde %7 barajını tek başına ya da bir ittifakla aşman gerekir. Haritadan bir il seç ve başla.</p></div>
-  <div class="modal-foot"><button class="btn" data-help>Nasıl oynanır?</button><button class="btn primary" data-close>Başla</button></div>`, (root) => {
+  <div class="modal-body"><p>Genel merkezin ${PROVS[PL().hq].name}. Anketlerde ${fmtPct(nationalShares().p)} ile başlıyorsun. İktidarda ${esc(party(S.president).name)} var.</p><p>Yol haritan dört aşamalı: <b>partini kur</b>, <b>belediyeleri kazan</b>, <b>Cumhurbaşkanı ol</b> ve <b>Türkiye'yi yönet</b>. İlk hedefin 41 ilde teşkilat kurmak ve anketlerde %7 barajını aşmak. Haritadan bir il seç ve başla.</p>${goalTrackHTML("gl-intro")}</div>
+  <div class="modal-foot"><button class="btn" data-help>Nasıl oynanır?</button><button class="btn" data-goals>${icon("map", 16)} Yol haritası</button><button class="btn primary" data-close>Başla</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
+    root.querySelector("[data-goals]").addEventListener("click", () => { closeModal(); openGoals(); });
     root.querySelector("[data-help]").addEventListener("click", () => { closeModal(); openHelp(); });
   }), 350);
 }

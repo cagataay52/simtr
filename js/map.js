@@ -52,6 +52,7 @@ function createMap(host, opts = {}) {
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
       <g class="rails" pointer-events="none"></g>
       <g class="snow" pointer-events="none"></g>
+      <g class="m-aged" pointer-events="none"><image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/><path class="m-fold m-fold-l" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/><path class="m-fold m-fold-d" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/></g>
     </g>
   </svg>
   <i class="map-sky night" aria-hidden="true"></i><i class="map-sky dusk" aria-hidden="true"></i><i class="map-sky dawn" aria-hidden="true"></i>
@@ -70,6 +71,7 @@ function createMap(host, opts = {}) {
     </g>
   </svg>`;
   const svg = host.querySelector(".map-base"), vps = [...host.querySelectorAll(".vp")], top = host.querySelector(".map-top");
+  if (typeof agedFill === "function") agedFill(svg);
   const selEl = top.querySelector(".sel"), lblG = top.querySelector(".lbl"), mkG = top.querySelector(".mk"), fxG = top.querySelector(".fx");
   const lmG = top.querySelector(".lm");
   const snowG = svg.querySelector(".snow"), lightSvg = host.querySelector(".map-lights"), lightG = lightSvg.querySelector(".lights"), railG = svg.querySelector(".rails");

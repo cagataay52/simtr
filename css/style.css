@@ -3261,3 +3261,122 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 .wa-c i { font-style: normal; display: inline-flex; align-items: center; gap: 3px; }
 .wa-c em { font-style: normal; color: var(--muted); }
 [data-theme="acik"] .w-me { background: rgba(16, 38, 54, 0.12); }
+
+/* ---------- Yol haritası ---------- */
+.stat.s-goal { cursor: pointer; font: inherit; color: inherit; background: none; border: 0; text-align: left; }
+.stat.s-goal:hover .l { color: var(--text-1, #fff); }
+.gl-dots { display: flex; gap: 4px; align-items: center; height: 18px; }
+.gl-dots i { width: 14px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
+.gl-dots i.on { background: var(--acc, #e8b84a); }
+.gl-dots i.cur { background: color-mix(in srgb, var(--acc, #e8b84a) 28%, transparent); box-shadow: inset 0 0 0 1.6px var(--acc, #e8b84a); }
+[data-theme="acik"] .gl-dots i { background: rgba(0, 0, 0, 0.12); }
+
+.gl-track { display: flex; align-items: flex-start; margin: 4px 0 12px; }
+.gl-stop { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 58px; flex: none; text-align: center; }
+.gl-stop i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.06); color: var(--muted); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14); }
+.gl-stop span { font-size: 12px; line-height: 1.15; color: var(--muted); }
+.gl-stop.done i { background: var(--party); color: #fff; box-shadow: none; }
+.gl-stop.done span { color: inherit; }
+.gl-stop.cur i { color: var(--acc, #e8b84a); box-shadow: inset 0 0 0 2px var(--acc, #e8b84a), 0 0 0 4px color-mix(in srgb, var(--acc, #e8b84a) 18%, transparent); }
+.gl-stop.cur span { color: inherit; font-weight: 700; }
+.gl-link { flex: 1; height: 2px; margin-top: 16px; min-width: 8px; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.22) 0 5px, transparent 5px 9px); }
+.gl-link.done { background: var(--party); }
+[data-theme="acik"] .gl-stop i { background: rgba(0, 0, 0, 0.04); box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.14); }
+[data-theme="acik"] .gl-link { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 5px, transparent 5px 9px); }
+.gl-card h3 .gl-n { margin-left: auto; font: 700 14px/1 var(--text); color: var(--muted); }
+.gl-card h3 { display: flex; align-items: center; gap: 8px; }
+.gl-cur { margin: 0 0 6px; display: flex; flex-direction: column; }
+.gl-cur small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+.gl-cur b { font-family: var(--disp); font-size: 20px; }
+.gl-step { display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 4px 0; color: var(--muted); flex-wrap: wrap; }
+.gl-step .ic { flex: none; }
+.gl-step span { flex: 1; min-width: 0; }
+.gl-step.ok { color: inherit; }
+.gl-step.ok .ic { color: #5fd38d; }
+.gl-bar { flex-basis: 100%; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.1); margin-left: 23px; overflow: hidden; }
+.gl-bar b { display: block; height: 100%; background: var(--acc, #e8b84a); border-radius: 2px; }
+[data-theme="acik"] .gl-bar { background: rgba(0, 0, 0, 0.08); }
+.gl-card .btn { margin-top: 8px; }
+
+.gl-body { padding-top: 6px; }
+.gl-road { display: block; width: 100%; max-width: 520px; margin: 0 auto 2px; height: auto; overflow: visible; }
+.gl-road .gr-base { fill: none; stroke: rgba(0, 0, 0, 0.35); stroke-width: 14; stroke-linecap: round; }
+.gl-road .gr-line { fill: none; stroke: rgba(255, 255, 255, 0.28); stroke-width: 1.4; stroke-dasharray: 6 6; }
+.gl-road .gr-prog { fill: none; stroke-width: 6; stroke-linecap: round; opacity: 0.9; }
+.gl-road .gr-stop circle { fill: #26323a; stroke: rgba(255, 255, 255, 0.35); stroke-width: 2; }
+.gl-road .gr-stop text { fill: #cfd8dc; font: 800 13px var(--text); text-anchor: middle; }
+.gl-road .gr-stop.done circle { fill: var(--party); stroke: #fff; }
+.gl-road .gr-stop.done text { fill: #fff; }
+.gl-road .gr-stop.cur circle { stroke: var(--acc, #e8b84a); stroke-width: 3; }
+.gl-road .gr-stop.cur text { fill: var(--acc, #e8b84a); }
+.gl-road .gr-pulse { fill: none !important; stroke: var(--acc, #e8b84a) !important; stroke-width: 2 !important; opacity: 0.6; animation: grPulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes grPulse { from { transform: scale(0.75); opacity: 0.8; } to { transform: scale(1.35); opacity: 0; } }
+.gl-road .gr-crown path, .gl-road .gr-crown rect { fill: rgba(255, 255, 255, 0.16); stroke: rgba(255, 255, 255, 0.4); stroke-width: 1.2; stroke-linejoin: round; }
+.gl-road .gr-crown.won path, .gl-road .gr-crown.won rect { fill: #ffd23f; stroke: #8a6400; }
+[data-theme="acik"] .gl-road .gr-base { stroke: rgba(60, 40, 20, 0.14); }
+[data-theme="acik"] .gl-road .gr-line { stroke: rgba(60, 40, 20, 0.4); }
+[data-theme="acik"] .gl-road .gr-stop circle { fill: #f4efe4; stroke: rgba(60, 40, 20, 0.35); }
+[data-theme="acik"] .gl-road .gr-stop text { fill: #5b4a36; }
+[data-theme="acik"] .gl-road .gr-crown path, [data-theme="acik"] .gl-road .gr-crown rect { fill: rgba(60, 40, 20, 0.08); stroke: rgba(60, 40, 20, 0.35); }
+.gl-lead { text-align: center; color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+.gl-stage { display: flex; gap: 12px; padding: 12px 0 14px; position: relative; }
+.gl-stage + .gl-stage { border-top: 1px solid var(--line); }
+.gl-badge { width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center; color: var(--muted); background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14); }
+.gl-stage.done .gl-badge { background: var(--party); color: #fff; box-shadow: none; }
+.gl-stage.cur .gl-badge { color: var(--acc, #e8b84a); box-shadow: inset 0 0 0 2px var(--acc, #e8b84a), 0 0 0 5px color-mix(in srgb, var(--acc, #e8b84a) 16%, transparent); }
+.gl-main { flex: 1; min-width: 0; }
+.gl-main small { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+.gl-main h3 { margin: 2px 0 2px; font-family: var(--disp); font-size: 21px; }
+.gl-main > p { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.gl-stage:not(.cur):not(.done) { opacity: 0.72; }
+.gl-stage:not(.cur) { padding: 9px 0; align-items: center; }
+.gl-stage:not(.cur) .gl-badge { width: 36px; height: 36px; }
+.gl-stage:not(.cur) .gl-main h3 { font-size: 18px; }
+.gl-stage:not(.cur) .gl-main > p { margin: 0; font-size: 13px; }
+.gl-hint { display: flex; gap: 6px; align-items: flex-start; margin: 8px 0 8px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--acc, #e8b84a) 10%, transparent); font-size: 14px; }
+.gl-hint .ic { flex: none; margin-top: 2px; color: var(--acc, #e8b84a); }
+.gl-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.gl-win { position: relative; padding: 26px 22px 18px; text-align: center; overflow: hidden; }
+.gl-win-bg { position: absolute; inset: 0; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--party) 45%, transparent), transparent 62%); pointer-events: none; }
+.gl-win > * { position: relative; }
+.gl-seal { width: 128px; height: 128px; display: block; margin: 0 auto 10px; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45)); animation: glSeal 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes glSeal { from { transform: scale(0.2) rotate(-40deg); opacity: 0; } }
+.gl-win small { color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
+.gl-win h2 { font-family: var(--disp); font-size: 34px; line-height: 1.05; margin: 4px 0 8px; }
+.gl-win p { margin: 0 auto 8px; max-width: 440px; font-size: 15px; }
+.gl-next { display: inline-flex; gap: 10px; align-items: center; text-align: left; margin-top: 6px; padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, 0.06); }
+.gl-next small { display: block; }
+.gl-next b { font-family: var(--disp); font-size: 18px; }
+[data-theme="acik"] .gl-next { background: rgba(0, 0, 0, 0.05); }
+@media (prefers-reduced-motion: reduce) { .gl-seal, .gl-road .gr-pulse { animation: none; } }
+
+/* ---------- Eskitme efekti ---------- */
+#aged { display: none; }
+html.aged #aged {
+  display: block; position: fixed; inset: 0; z-index: 95; pointer-events: none; transform: translateZ(0);
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 55%, rgba(26, 14, 4, 0.3) 100%), linear-gradient(rgba(255, 190, 110, 0.03), rgba(255, 190, 110, 0.03)), var(--aged-grain, none);
+  background-size: 100% 100%, 100% 100%, 256px 256px;
+}
+html.aged[data-theme="acik"] #aged {
+  background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 52%, rgba(112, 70, 24, 0.22) 100%), linear-gradient(rgba(196, 136, 56, 0.07), rgba(196, 136, 56, 0.07)), var(--aged-grain, none);
+  background-size: 100% 100%, 100% 100%, 256px 256px;
+}
+/* haritalarda kâğıt lekeleri ve katlanma izleri */
+.w-aged, .m-aged { display: none; pointer-events: none; }
+html.aged .w-aged, html.aged .m-aged { display: inline; }
+.w-aged image, .m-aged image { opacity: 0.9; }
+.w-fold, .m-fold { fill: none; vector-effect: non-scaling-stroke; }
+.w-fold-l, .m-fold-l { stroke: rgba(255, 248, 228, 0.07); stroke-width: 9px; }
+.w-fold-d, .m-fold-d { stroke: rgba(30, 18, 6, 0.22); stroke-width: 1px; }
+[data-theme="acik"] .w-fold-l, [data-theme="acik"] .m-fold-l { stroke: rgba(255, 252, 240, 0.22); }
+[data-theme="acik"] .w-fold-d, [data-theme="acik"] .m-fold-d { stroke: rgba(80, 50, 20, 0.2); }
+html.aged .wmap-svg .w-edge-o { stroke-opacity: 0.85; }
+/* telefonda yol haritası düğmesi yalnız dört çizgi olarak görünür */
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) {
+  .hud .stat.s-goal { padding: 2px 2px 2px 6px; }
+  .hud .stat.s-goal .ic, .hud .stat.s-goal .l { display: none; }
+  .hud .stat.s-goal .gl-dots { gap: 3px; }
+  .hud .stat.s-goal .gl-dots i { width: 9px; height: 14px; border-radius: 3px; }
+}
+.gl-track.gl-intro { margin: 12px 0 2px; }
