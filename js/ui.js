@@ -176,6 +176,7 @@ function bindGameUI() {
   $("#panel").addEventListener("scroll", dtabStuck, { passive: true });
   bindSwipe();
   $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; sheetForTab(); renderPanel(); });
+  $("#hud-stats").addEventListener("click", (e) => { if (e.target.closest(".s-goal")) { SFX.click(); openGoals(); } });
   $("#menuBtn").addEventListener("click", openMenu);
   bindTut();
   // arama
@@ -270,7 +271,7 @@ function selectProvince(id, zoom) {
   tutEvent("select");
 }
 
-function renderAll() { renderHUD(); renderMap(); renderPanel(); renderTurnbar(); applyAmbient(); applyMood(); }
+function renderAll() { renderHUD(); renderMap(); renderPanel(); renderTurnbar(); applyAmbient(); applyMood(); goalCelebrate(); }
 
 /* ---------- HUD ---------- */
 function renderHUD() {
@@ -295,7 +296,8 @@ function renderHUD() {
     <div class="stat s-mem" title="Üye sayısı">${icon("users", 18)}<div><div class="v">${fmtInt(S.members)}</div><div class="l">üye</div></div></div>
     <div class="stat s-next ${hot ? "hot" : ""}" title="Sonraki seçim">${icon("ballot", 18)}<div><div class="v">${mt <= 0 ? "Bu ay" : mt + " ay"}</div><div class="l">${hot && mt > 0 ? `${nextEl.n}e kaldı` : nextEl.n}</div></div></div>
     ${inCoalition("p") ? `<div class="stat s-bud" title="Bakanlık bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.minBud)}</div><div class="l">bakanlık</div></div></div>` : ""}
-    ${S.president === "p" ? `<div class="stat s-bud" title="Devlet bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.stateBud)}</div><div class="l">devlet bütçesi</div></div></div>` : ""}`;
+    ${S.president === "p" ? `<div class="stat s-bud" title="Devlet bütçesi">${icon("crown", 18)}<div><div class="v">${fmtMoney(S.stateBud)}</div><div class="l">devlet bütçesi</div></div></div>` : ""}
+    ${goalHudHTML()}`;
   hudFeel();
 }
 
@@ -493,6 +495,7 @@ function provinceHomeHTML() {
   return `<div class="card"><h3>${icon("map")} Bir il seç</h3><p class="muted">Haritada bir ile dokun ya da ara. Her ilde miting yapabilir, teşkilat kurabilir ve yatırım yapabilirsin.</p>
   <h4>Fırsat illeri</h4><div class="chips">${targets.map((t) => `<button class="chip" data-a="sel" data-id="${t.id}">${esc(PROVS[t.id].name)} <span class="muted">${fmtPct(t.sh, 0)}</span></button>`).join("")}</div>
   <h4>Büyükşehirler</h4><div class="chips">${[34, 6, 35, 16, 7, 1, 42, 27, 33, 38, 21, 63].map((id) => `<button class="chip" data-a="sel" data-id="${id}">${esc(PROVS[id].name)}</button>`).join("")}</div></div>
+  ${goalCardHTML()}
   ${ribbonHomeHTML()}
   ${calendarCard()}
   <div class="card"><h3>${icon("info")} Nasıl ilerlerim?</h3>
@@ -616,7 +619,7 @@ function projGroup(id, tier, title, budget) {
 
 function countryHTML() {
   const e = S.eco, pres = party(S.president);
-  let h = `<div class="card"><h3>${icon("flag")} Ulusal eylemler</h3><div class="nat-cards">${NATIONAL_ACTIONS.map((a) => {
+  let h = goalCardHTML() + `<div class="card"><h3>${icon("flag")} Ulusal eylemler</h3><div class="nat-cards">${NATIONAL_ACTIONS.map((a) => {
     const c = costNational(a);
     const cd = a.cooldown && S.cd[a.id] && S.turn < S.cd[a.id];
     const ms = a.season ? manifestoState() : "open";
@@ -761,6 +764,7 @@ function onPanelClick(e) {
   if (a === "sel") { if (b.dataset.dt) UI.dtab = b.dataset.dt; selectProvince(+b.dataset.id, true); return; }
   if (a === "dtab") { setDtab(b.dataset.k); return; }
   if (a === "album") { SFX.click(); openAlbum(); return; }
+  if (a === "goals") { SFX.click(); openGoals(); return; }
   if (a === "shareEl") { const x = S.history[+b.dataset.i]; if (x) { SFX.click(); openShareCard("secim", x); } return; }
   if (a === "shareAch") { SFX.click(); openShareCard("basarim", b.dataset.id); return; }
   if (a === "smLike") { const on = b.classList.toggle("on"), n = +b.dataset.n + (on ? 1 : 0); b.querySelector("em").textContent = smK(n); if (on) SFX.click(); return; }
@@ -1006,10 +1010,12 @@ function openMenu() {
   <div class="modal-body"><div class="choices menu-list">
     <button class="choice" data-m="save"><b>Oyunu kaydet</b><small>Her ay sonunda ${SAVE.slot + 1}. yuvaya otomatik kaydedilir.</small></button>
     <button class="choice" data-m="saves"><b>Kayıtlar</b><small>Başka yuvaya kaydet ya da dosyaya aktar.</small></button>
+    <button class="choice" data-m="goals"><b>Yol haritası</b><small>Partini kur, belediyeleri kazan, Cumhurbaşkanı ol, Türkiye'yi yönet: ${goalCount()}/4 aşama.</small></button>
     <button class="choice" data-m="career"><b>Kariyer özeti</b><small>Anket grafiğin, önemli anlar ve istatistikler.</small></button>
     <button class="choice" data-m="sound"><b>Ses: ${SFX.on ? "Açık" : "Kapalı"}</b><small>Efekt seslerini aç ya da kapat.</small></button>
     <button class="choice" data-m="fx"><b>Hava ve gece efektleri: ${fxEnabled() ? "Açık" : "Kapalı"}</b><small>Kar, yağmur, bulutlar ve gece şehir ışıkları.</small></button>
     <button class="choice" data-m="sum"><b>Ay sonu özeti: ${sumEnabled() ? "Açık" : "Kapalı"}</b><small>Her ayın sonunda gazete manşeti, anket, hazine ve ayın olayları tek ekranda.</small></button>
+    <button class="choice" data-m="aged"><b>Eskitme efekti: ${agedOn() ? "Açık" : "Kapalı"}</b><small>Kâğıt dokusu, köşelerde hafif kararma ve sıcak ton; haritalarda leke ve katlanma izleri.</small></button>
     <button class="choice" data-m="theme"><b>Tema: ${themeName()}</b><small>Koyu, açık ya da cihazın ayarına uyan görünüm.</small></button>
     <button class="choice" data-m="fs"><b>Yazı boyutu: ${fontName()}</b><small>Paneller, pencereler ve bildirimlerdeki yazıları büyütür.</small></button>
     <button class="choice" data-m="pat"><b>Renk körü desenleri: ${patOn() ? "Açık" : "Kapalı"}</b><small>Haritada her partiye renkle birlikte ayrı bir desen verir.</small></button>
@@ -1024,6 +1030,8 @@ function openMenu() {
       if (m === "sound") { SFX.on = !SFX.on; closeModal(); openMenu(); }
       if (m === "fx") { setFxEnabled(!fxEnabled()); renderHUD(); closeModal(); openMenu(); }
       if (m === "sum") { setSumEnabled(!sumEnabled()); closeModal(); openMenu(); }
+      if (m === "aged") { setAged(!agedOn()); closeModal(); openMenu(); }
+      if (m === "goals") { closeModal(); openGoals(); }
       if (m === "theme" || m === "fs" || m === "pat") { cyclePref(m); renderAll(); closeModal(); openMenu(); }
       if (m === "vib") { setVibOn(!vibOn()); buzz(20); closeModal(); openMenu(); }
       if (m === "help") { closeModal(); openHelp(); }
@@ -1035,7 +1043,7 @@ function openMenu() {
 }
 /* Nasıl oynanır: başlık başlık (telefonda kapalı gelir, dokununca açılır) */
 const HELP_SECTIONS = [
-  ["Amaç", "Partini büyüt, belediyeleri ve Meclis'i kazan, Cumhurbaşkanlığına yürü. Gerçek bir partinin başında da başlayabilir, sıfırdan kendi partini de kurabilirsin."],
+  ["Amaç", "Yol haritası dört aşamadır: <b>partini kur</b> (41 ilde teşkilat, anketlerde %7), <b>belediyeleri kazan</b> (10 il belediyesi ve bir büyükşehir), <b>Cumhurbaşkanı ol</b> ve <b>Türkiye'yi yönet</b> (kanun geçir, ekonomiye güveni %55'e çıkar, bir sonraki seçimde iktidarı koru). Üst çubuktaki yol haritası düğmesi nerede olduğunu gösterir. Gerçek bir partinin başında başlarsan o partinin geçtiği aşamalar tamamlanmış sayılır; sıfırdan kendi partini de kurabilirsin."],
   ["Bir ay nasıl geçer?", "Her ay eylem puanların ve hazinenle hamle yaparsın. Ayı bitirince rakipler de kampanya yapar, ekonomi değişir, gündem olayları çıkar."],
   ["Teşkilat ve miting", "<b>Teşkilat</b> bir ildeki örgüt gücündür; oyları kalıcı biçimde artırır. Genel seçime girmek için en az 41 ilde teşkilat gerekir. <b>Miting</b> o ilde ve komşu illerde hızlı ama geçici destek sağlar; aynı ile üst üste gitmek etkiyi düşürür. Seçimden önceki son 3 ay mitingler daha etkilidir."],
   ["Yatırımlar", "Yatırımlar kalıcı itibar kazandırır. Halkın önceliklerine uyan projeler daha etkilidir. Belediyeyi kazandığında o ilin bütçesiyle belediye projeleri, Cumhurbaşkanı olduğunda devlet bütçesiyle büyük yatırımlar yaparsın."],

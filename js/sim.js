@@ -770,6 +770,7 @@ function applyGeneral(gen, pres1, pres2) {
   S.presLeader = subWin ? subWin.name : party(win).leader.name;
   S.earlyParl = false;
   S.presSub = {};
+  if (typeof goalAfterGeneral === "function") goalAfterGeneral(prev, win);
   if (win === "p") {
     gainBrand(0.1); PL().base = Math.max(PL().base, 0.6);
     S.stateBud += TLD(60);
@@ -835,6 +836,7 @@ const ACHIEVEMENTS = [
 function checkAchievements() {
   const got = [];
   for (const a of ACHIEVEMENTS) if (!S.ach[a.id] && a.test()) { S.ach[a.id] = S.turn; got.push(a); addNews(`Başarım: ${a.name}.`, "basarim"); }
+  if (typeof checkGoals === "function") checkGoals(); // yol haritası aşamaları
   return got;
 }
 

@@ -4,6 +4,23 @@ Tarayıcıda çalışan, 81 ilin gerçek haritası üzerinde geçen bir siyaset 
 gerçek tabloyla başlar: gerçek partiler, genel başkanlar, Meclis sandalyeleri, belediyeler ve anketler.
 Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub Pages ile de yayınlanabilir).
 
+## Amaç: yol haritası
+
+Oyunun amacı dört aşamalı bir yol haritasıdır:
+
+1. **Partini kur:** 41 ilde teşkilatlan ve anketlerde %7 barajını aş.
+2. **Belediyeleri kazan:** yerel seçimde en az 10 il belediyesi ve bir büyükşehir al.
+3. **Cumhurbaşkanı ol:** aday gösterme hakkını kazan ve cumhurbaşkanlığı seçimini kazan.
+4. **Türkiye'yi yönet:** Meclis'ten kanun geçir, ekonomiye güveni %55'e çıkar ve bir sonraki genel seçimde
+   iktidarı koru.
+
+Üst çubuktaki yol haritası düğmesi (telefonda dört küçük çizgi) hangi aşamada olduğunu gösterir; dokununca
+her aşamanın adımları, ilerleme çubukları, şu anki aşama için ipucu ve kısayollar açılır. Aynı kart Ülke
+sekmesinde ve il seçilmemişken panelde de durur. Bir aşama bitince mühürlü bir kutlama penceresi açılır,
+haberlere düşer; dört aşamanın hepsi bitince "Türkiye'yi yönettin" ekranı gelir ve oyun sürmeye devam eder.
+Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan o partinin zaten geçtiği aşamalar
+(örneğin 81 ildeki teşkilat, elindeki belediyeler ya da cumhurbaşkanlığı) tamamlanmış sayılır.
+
 ## Neler var?
 
 - **Gerçek partiyle ya da kendi partinle başla:** AK Parti, CHP, YENİ (Yeni Parti), DEM Parti, MHP, İYİ Parti,
@@ -41,10 +58,14 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   oyun ve son ayki değişimi, teşkilat, belediye, öncelik uyumu, süren inşaat ve bekleyen tören. İl dosyası üç alt sekmeye ayrılır (Kampanya · Yatırım ·
   Belediye); aşağı kaydırınca sekme çubuğu il adıyla birlikte üstte sabit kalır, dikkat isteyen sekmeler
   noktayla işaretlenir. Geniş ekranlarda yan panel genişler.
-- **Dünya haritası:** Dünya sekmesi haritayı 175 ülkelik bir dünya haritasına çevirir (Natural Earth verisi,
-  Türkçe ülke adları; kaydırma, yakınlaştırma, ülke arama). Üç görünüm var: Türkiye ile **ilişkiler**
-  (gergin → çok yakın), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve partinin oradaki desteği) ve
-  **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye dokununca ülke dosyası açılır:
+- **Dünya haritası:** Dünya sekmesi haritayı atlas tarzı bir dünya siyasi haritasına çevirir: Winkel Tripel
+  izdüşümü, Natural Earth 1:10m verisi (Türkiye bakış açısıyla: KKTC ayrı gösterilir), 237 ülke ve bölge,
+  Türkçe ülke ve başkent adları, büyük nehirler ve göller, okyanus ve deniz adları, kıyılarda su çizgileri,
+  pusula gülü ve başlık kartuşu. Adlar yakınlığa göre büyür, küçülür ve üst üste binmez; kaydırma,
+  yakınlaştırma ve ülke arama vardır. Dört görünüm var: **siyasi** (atlas renkleri; Türkiye'nin 81 ili o ilde
+  önde olan partinin rengiyle boyanır, bir ile dokununca Türkiye haritasında il dosyası açılır), Türkiye ile
+  **ilişkiler** (gergin → çok yakın), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve partinin oradaki
+  desteği) ve **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye dokununca ülke dosyası açılır:
   ilişki çubuğu, bloklar, ticaret ağırlığı, gurbetçi seçmenin parti tercihleri ve eylemler.
   - **Yurt dışı seçmeni:** yaklaşık 3,4 milyon kayıtlı seçmen (Almanya, Fransa ve Hollanda YSK'nın 2023
     sayılarıyla, diğer ülkeler yaklaşık). Her ülkedeki gurbetçi eğilimi farklıdır; oylar genel seçimde
@@ -87,6 +108,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   bölünür.
 - **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
   boyutu ve koyu / açık / sistem teması seçilir.
+- **Eskitme efekti:** oyun hafifçe eskimiş bir kâğıt gibi görünür: ince kâğıt dokusu ve lifler, köşelerde hafif
+  kararma ve sıcak bir ton; Türkiye ve dünya haritalarında ayrıca yer yer lekeler ve katlanma izleri (harita
+  ile birlikte kayar). Doku bir kez tuvalde üretilir ve tıklamayı geçiren tek bir katmanda durur; menüden
+  kapatılabilir.
 - **Telefon:** panelde sola-sağa kaydırınca sekme değişir; ile basılı tutunca il kartı açılır; ekranın çift
   dokunmayla büyümesi engellenir.
 - **Yatırımlar:** parti, belediye ve devlet katmanında 39 proje (gıda bankası, metro, hastane, teleferik,
@@ -259,8 +284,10 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `index.html` | Ekranlar ve betik sırası |
 | `css/style.css` | Tüm stiller |
 | `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
-| `js/dunya-geo.js` | 175 ülkenin SVG sınırları, Natural Earth I izdüşümü (`tools/build_world.py` ile Natural Earth 1:110m verisinden üretildi) |
+| `js/dunya-geo.js` | Dünya atlası: ülkeler, sınırlar, kıyılar, göller, nehirler, başkentler, deniz adları ve Türkiye'nin illeri; Winkel Tripel izdüşümü (`tools/build_world.js` ile Natural Earth 1:10m/1:50m verisinden üretildi) |
 | `js/dunya.js` | Dünya haritası, dış ilişkiler, gurbetçi seçmen, yurt dışı eylemleri ve dünya gündemi |
+| `js/hedef.js` | Yol haritası: dört aşama, adımlar, üst çubuk düğmesi, kart, pencere ve kutlamalar |
+| `js/eskitme.js` | Eskitme efekti: kâğıt dokusu, köşe kararması, haritalarda leke ve katlanma izleri |
 | `js/data.js` | İl verileri, kurgusal yedek partiler, projeler, görünüm seçenekleri |
 | `js/gercek.js` | Gerçek başlangıç verileri: partiler ve genel başkanlar, 2023 il sonuçları, belediyeler, anketler, Hazine yardımı |
 | `js/secmen.js` | Seçmen grupları, il il grup ağırlıkları, parti tutumları ve tutum ekranı |
