@@ -41,6 +41,22 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   oyun ve son ayki değişimi, teşkilat, belediye, öncelik uyumu, süren inşaat ve bekleyen tören. İl dosyası üç alt sekmeye ayrılır (Kampanya · Yatırım ·
   Belediye); aşağı kaydırınca sekme çubuğu il adıyla birlikte üstte sabit kalır, dikkat isteyen sekmeler
   noktayla işaretlenir. Geniş ekranlarda yan panel genişler.
+- **Dünya haritası:** Dünya sekmesi haritayı 175 ülkelik bir dünya haritasına çevirir (Natural Earth verisi,
+  Türkçe ülke adları; kaydırma, yakınlaştırma, ülke arama). Üç görünüm var: Türkiye ile **ilişkiler**
+  (gergin → çok yakın), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve partinin oradaki desteği) ve
+  **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye dokununca ülke dosyası açılır:
+  ilişki çubuğu, bloklar, ticaret ağırlığı, gurbetçi seçmenin parti tercihleri ve eylemler.
+  - **Yurt dışı seçmeni:** yaklaşık 3,4 milyon kayıtlı seçmen (Almanya, Fransa ve Hollanda YSK'nın 2023
+    sayılarıyla, diğer ülkeler yaklaşık). Her ülkedeki gurbetçi eğilimi farklıdır; oylar genel seçimde
+    ulusal toplama eklenir, sandalye hesabında illere geçerli oy payları oranında dağıtılır. Seçim gecesinde
+    "Yurt dışı ve gümrük oyları" kartı görünür.
+  - **Eylemler:** gurbetçi mitingi (etkisi aylar içinde söner), kalıcı temsilcilik (aylık gideri var),
+    hükümet dışındayken yurt dışı temasları; cumhurbaşkanıysan resmî ziyaret, iki yıllık ticaret anlaşması ve
+    sert diplomatik açıklama. Eylemde Ankara'dan hedef ülkeye uçuş yayı çizilir.
+  - **Aylık dünya:** ilişkiler kendi dengesine döner, hükümet yapay zekâdaysa diplomasiyi o yürütür, rakip
+    partiler de gurbette çalışır; ara sıra dünya gündemi (petrol fiyatları, Avrupa'da durgunluk, turizm,
+    Körfez yatırımları…) ekonomiyi etkiler. Ticaret anlaşmaları ve iyi ilişkiler büyümeye katkı yapar.
+    İlişki değerleri oyun için yaklaşık başlangıçlardır, ölçüm değildir.
 - **Canlı geri bildirim:** üst çubukta hazine, anket ve üye sayısı yeni değere sayarak ilerler; harcanan
   para eylem düğmesinden hazineye uçar, kullanılan eylem puanı söner, ildeki destek artışı balonla görünür.
   Telefonda eylemlerde ve seçim sonuçlarında kısa titreşim (menüden kapatılabilir).
@@ -65,7 +81,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   belirir. Sayfa düğmeyle, fare tekerleğiyle ya da parmakla yukarı-aşağı kaydırma hareketiyle değişir. Başlıklar
   ve alt sekmeler her sayfada kalır, bir bölümün başlığı sayfa dibinde yalnız kalmaz, onay düğmeleri her zaman
   görünür. Ekran boyutu değişince, panel büyüyünce ya da içerik yenilenince sayfalar yeniden hesaplanır;
-  öğretici bir düğmeyi gösterirken o düğmenin sayfası kendiliğinden açılır.
+  öğretici bir düğmeyi gösterirken o düğmenin sayfası kendiliğinden açılır. Sayfalar bölüm bölüm kurulur:
+  bir kart (ör. Meclis dağılımı ve partilerin listesi) sayfa ortasında ikiye bölünmez; gerekirse yeni sayfaya
+  geçer ve yazıları biraz küçülerek tek sayfaya sığar. Yalnızca hiçbir sayfaya sığmayacak kadar uzun listeler
+  bölünür.
 - **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
   boyutu ve koyu / açık / sistem teması seçilir.
 - **Telefon:** panelde sola-sağa kaydırınca sekme değişir; ile basılı tutunca il kartı açılır; ekranın çift
@@ -219,6 +238,10 @@ Kurulum ve derleme gerekmez: `index.html` dosyasını açmanız yeterli (GitHub 
   Yatay telefonda harita bütün ekranı kaplar, sekmeler sağda dikey bir şeritte durur; bir sekmeye ya da ile
   dokununca panel haritanın ortasında iki sayfalı bir kitap gibi açılır (il dosyasında sahne ve özet sol
   sayfada, alt sekmeler sağ sayfada; oklarla ya da kaydırarak sayfa çevrilir, dışına dokununca kapanır).
+  Kitap ekranın bütün yüksekliğini kullanır; para ve eylem puanı kitabın üst çubuğunda görünür. Ülke, Meclis,
+  Parti, Anket ve Haber sekmelerinde içerik gerçek bir kitap gibi soldan sağa akar: bir kart iki sayfalık
+  açılıma sığıyorsa açılımın başından başlar (ör. solda Meclis yarım dairesi, sağda bütün partiler).
+  Dikey telefonda bu bilgi sekmeleri neredeyse tam ekran açılır; İl sekmesi haritayla birlikte yarım açılır.
   Dar ekranlarda kitap tek sayfa açılır. Pencereler iki sütuna geçer: kanun masasında Meclis ve
   teklif metni yan yana, olaylarda ve kürsüde çizim solda, seçenekler sağda; Genel Kurul, ay sonu özeti, yeni oyun
   ve seçim gecesi ekranları da yatay ekrana göre dizilir. Onay ve imza düğmeleri her zaman görünür.
@@ -236,6 +259,8 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `index.html` | Ekranlar ve betik sırası |
 | `css/style.css` | Tüm stiller |
 | `js/geo.js` | 81 ilin SVG sınırları (`tools/build_geo.py` ile üretildi) |
+| `js/dunya-geo.js` | 175 ülkenin SVG sınırları, Natural Earth I izdüşümü (`tools/build_world.py` ile Natural Earth 1:110m verisinden üretildi) |
+| `js/dunya.js` | Dünya haritası, dış ilişkiler, gurbetçi seçmen, yurt dışı eylemleri ve dünya gündemi |
 | `js/data.js` | İl verileri, kurgusal yedek partiler, projeler, görünüm seçenekleri |
 | `js/gercek.js` | Gerçek başlangıç verileri: partiler ve genel başkanlar, 2023 il sonuçları, belediyeler, anketler, Hazine yardımı |
 | `js/secmen.js` | Seçmen grupları, il il grup ağırlıkları, parti tutumları ve tutum ekranı |

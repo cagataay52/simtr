@@ -1,11 +1,11 @@
 /* SANDIK — çevrimdışı çalışma için service worker.
    Uygulama dosyaları önbellekten gelir; yeni sürüm yayınlandığında VERSION değişir. */
-const VERSION = "sandik-v29";
+const VERSION = "sandik-v31";
 const SHELL = [
   "./", "index.html", "css/style.css", "manifest.webmanifest",
   "js/geo.js", "js/data.js", "js/gercek.js", "js/util.js", "js/sayfa.js", "js/avatar.js", "js/flag.js", "js/map.js", "js/sim.js", "js/secmen.js", "js/events.js", "js/politics.js", "js/gov.js", "js/party.js", "js/mayor.js", "js/strateji.js",
   "js/media.js", "js/invest.js", "js/anim.js", "js/summary.js", "js/feel.js", "js/prefs.js", "js/meclis.js", "js/kanun.js", "js/genelkurul.js", "js/olay.js", "js/basin.js", "js/gorsel.js", "js/album.js",
-  "js/scene.js", "js/fx.js", "js/music.js", "js/meta.js", "js/ui.js", "js/tutorial.js", "js/creator.js", "js/election.js", "js/main.js",
+  "js/scene.js", "js/fx.js", "js/music.js", "js/meta.js", "js/ui.js", "js/dunya-geo.js", "js/dunya.js", "js/tutorial.js", "js/creator.js", "js/election.js", "js/main.js",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "icons/icon.svg",
 ];
 const FONTS = "sandik-fonts";

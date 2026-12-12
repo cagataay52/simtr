@@ -38,8 +38,9 @@ function meclisHTML() {
   // meclis dağılımı
   const ids = allIds().filter((k) => seatsOf(k) > 0).sort((a, b) => seatsOf(b) - seatsOf(a));
   h += `<div class="card"><h3>${icon("scale")} TBMM · 600 sandalye</h3>${hemicycleSVG(S.parliament)}
+  <p class="muted" style="margin:6px 0 10px;font-size:14px">Hükümetin ${govSeats()} sandalyesi var; çoğunluk 301. Çubuklar partilerin sana bakışını gösterir.${S.parliament.x ? ` Gri koltuklar: ${S.parliament.x} bağımsız, küçük parti ve boş sandalye.` : ""}</p>
   <div class="mp-list">${ids.map((k) => { const X = party(k); return `<div class="mp-row ${k === "p" ? "me" : ""}"><span class="mp-logo">${renderLogo(X, 30)}</span><div class="mp-n"><b>${esc(X.short)} ${persTag(X)}</b><small>${roleOf(k)}</small></div>${k === "p" ? `<span></span>` : relBar(S.rel[k] || 0)}<span class="mp-s num">${seatsOf(k)}</span></div>`; }).join("")}</div>
-  <p class="muted" style="margin:8px 0 0;font-size:14px">Hükümetin ${govSeats()} sandalyesi var; çoğunluk 301. Çubuklar partilerin sana bakışını gösterir.${S.parliament.x ? ` Gri koltuklar: ${S.parliament.x} bağımsız, küçük parti ve boş sandalye.` : ""}</p></div>`;
+</div>`;
   h += earlyCardHTML();
   // kanun teklifleri
   const cp = canPropose();

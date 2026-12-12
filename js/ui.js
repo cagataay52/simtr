@@ -6,6 +6,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const SHEET_MQ = "(max-width: 860px) and (min-height: 521px)";
 const sheetMode = () => !!(window.matchMedia && matchMedia(SHEET_MQ).matches);
 function setSheet(s) {
+  if (s === "full" && typeof syncSheetFull === "function") syncSheetFull();
   UI.sheet = s;
   const side = document.querySelector("#scr-game .side");
   if (side) side.dataset.sheet = s;
@@ -14,6 +15,17 @@ function setSheet(s) {
   if (g) g.setAttribute("aria-label", s === "full" ? "Paneli küçült" : "Paneli büyüt");
 }
 const openSheet = () => { if (sheetMode() && UI.sheet === "min") setSheet("half"); else if (bookMode() && !UI.book) setBook(true); };
+/* tam açık panel üst çubuğun hemen altına kadar uzanır (harita gizlenir, bölümler tam ekran görünür) */
+function sheetFullH() {
+  const hud = document.querySelector("#scr-game .hud"), side = document.querySelector("#scr-game .side"), panel = document.getElementById("panel");
+  if (!hud || !side || !panel || !side.offsetHeight) return Math.max(0, window.innerHeight - 290);
+  const other = side.getBoundingClientRect().height - panel.getBoundingClientRect().height;
+  return Math.round(Math.max(window.innerHeight * 0.42, window.innerHeight - hud.getBoundingClientRect().bottom - 8 - other));
+}
+function syncSheetFull() { const gs = document.getElementById("scr-game"); if (gs && sheetMode()) gs.style.setProperty("--sheet-full", sheetFullH() + "px"); }
+/* telefonda bilgi sekmeleri (Ülke, Meclis, Parti, Anket, Haber) tam ekran, il dosyası haritayla birlikte yarım açılır */
+/* haritayla çalışılan sekmeler (İl, Dünya) yarım açılır, bilgi sekmeleri tam ekran */
+const sheetForTab = () => { if (sheetMode()) setSheet(UI.tab === "il" || UI.tab === "dunya" ? "half" : "full"); else openSheet(); };
 /* Yatay telefon: harita bütün ekranı kaplar, sekmeler sağda dizilir; panel ortada iki sayfalı bir kitap gibi açılır */
 const BOOK_MQ = "(max-width: 1000px) and (max-height: 520px)";
 const bookMode = () => !!(window.matchMedia && matchMedia(BOOK_MQ).matches);
@@ -25,13 +37,24 @@ function setBook(open) {
 function bookBarSync() {
   const b = document.getElementById("bookBar"); if (!b) return;
   const i = Math.max(0, TABS.findIndex(([k]) => k === UI.tab)), [, n, ic] = TABS[i];
-  b.querySelector(".bb-t").innerHTML = `${icon(ic, 18)}<b>${UI.tab === "il" && UI.sel ? esc(PROVS[UI.sel].name) : n}</b><small>${i + 1} / ${TABS.length}</small>`;
+  b.querySelector(".bb-t").innerHTML = `${icon(ic, 18)}<b>${UI.tab === "il" && UI.sel ? esc(PROVS[UI.sel].name) : UI.tab === "dunya" && UI.wsel ? esc(wName(UI.wsel)) : n}</b><small>${i + 1} / ${TABS.length}</small>`;
+  /* kitap üst çubuğun yerini alır: hazine ve eylem puanı başlıkta kalır */
+  const stt = b.querySelector(".bb-st");
+  if (stt && typeof S !== "undefined" && S) stt.innerHTML = `<span title="Parti hazinesi">${icon("coin", 14)}${fmtMoney(S.money)}</span><span title="Eylem puanı">${icon("bolt", 14)}${S.ap}/${S.apMax}</span>`;
   b.querySelector('[data-bk="prev"]').disabled = i <= 0;
   b.querySelector('[data-bk="next"]').disabled = i >= TABS.length - 1;
 }
 /* panelin içeriği iki sayfaya bölünür: il dosyasında alt sekmeler sağ sayfayı açar, diğerlerinde yükseklik eşitlenir */
 function bookify(el) {
   const kids = [...el.children]; if (!kids.length) return;
+  if (el.clientWidth >= 620 && !kids.some((k) => k.classList.contains("dtabs"))) {
+    /* gerçek kitap gibi akış: içerik sol sayfadan sağ sayfaya, oradan sonraki iki sayfaya akar;
+       bir bölüm sayfaya sığmazsa karşı sayfada sürer, böylece iki sayfada birlikte görünür */
+    const cols = document.createElement("div"), F = document.createElement("div");
+    cols.className = "bk-cols flow"; F.className = "bk-pg bk-flow";
+    F.append(...kids); cols.append(F); el.append(cols);
+    return;
+  }
   const cols = document.createElement("div"), L = document.createElement("div"), R = document.createElement("div");
   cols.className = "bk-cols"; L.className = "bk-pg bk-l"; R.className = "bk-pg bk-r";
   L.append(...kids); cols.append(L, R); el.append(cols);
@@ -56,7 +79,7 @@ function flipTab(dir) {
 const MAP_MODES = [
   ["siyasi", "Siyasi"], ["destek", "Desteğim"], ["degisim", "Değişim"], ["firsat", "Fırsat"], ["belediye", "Belediyeler"], ["memnun", "Memnuniyet"], ["teskilat", "Teşkilat"], ["kalkinma", "Kalkınma"],
 ];
-const TABS = [["il", "İl", "map"], ["ulke", "Ülke", "flag"], ["meclis", "Meclis", "scale"], ["parti", "Parti", "users"], ["anket", "Anket", "chart"], ["haber", "Haber", "news"]];
+const TABS = [["il", "İl", "map"], ["ulke", "Ülke", "flag"], ["meclis", "Meclis", "scale"], ["parti", "Parti", "users"], ["anket", "Anket", "chart"], ["haber", "Haber", "news"], ["dunya", "Dünya", "globe"]];
 const LAND = "#efe8da";
 
 /* arayüz vurgusu parti rengidir; koyu temada fazla koyu, açık temada fazla açık renk okunur hâle getirilir */
@@ -99,7 +122,8 @@ function startGameUI() {
   /* üst çubuk haritanın üstünde yüzer: yüksekliği harita düğmelerinin konumunu belirler */
   if (!UI.hudRO && window.ResizeObserver) {
     const hud = $("#scr-game .hud"), scr = $("#scr-game");
-    UI.hudRO = new ResizeObserver(() => { if (hud.offsetHeight) scr.style.setProperty("--hud-h", hud.offsetHeight + "px"); });
+    UI.hudRO = new ResizeObserver(() => { if (hud.offsetHeight) scr.style.setProperty("--hud-h", hud.offsetHeight + "px"); if (UI.sheet === "full") syncSheetFull(); });
+    window.addEventListener("resize", () => { if (UI.sheet === "full") syncSheetFull(); });
     UI.hudRO.observe(hud);
   }
   UI.tab = "il"; UI.sel = null; setSheet("half"); setBook(false);
@@ -109,6 +133,8 @@ function startGameUI() {
   ensureMayors();
   ensureMedia();
   ensureRails();
+  ensureWorld();
+  UI.wsel = null;
   renderAll();
   if (S.kurNow) setTimeout(() => openKurultay(S.kurNow), 400);
   else if (S.successionNow === "saglik") setTimeout(() => openSuccession("saglik", true), 400);
@@ -123,6 +149,7 @@ function bindGameUI() {
   mm.addEventListener("click", (e) => {
     if (e.target.closest(".mm-cur")) { SFX.click(); const o = !mm.classList.contains("open"); if (o && sheetMode() && UI.sheet !== "min") setSheet("min"); mmOpen(o); return; }
     const b = e.target.closest("[data-mode]"); if (!b) return;
+    if (worldOn()) { UI.wmode = b.dataset.mode; SFX.click(); mmOpen(false); renderWorld(); return; }
     UI.mode = b.dataset.mode; SFX.click(); mm.classList.remove("open"); renderMap(); tutEvent("mode:" + UI.mode);
   });
   document.addEventListener("pointerdown", (e) => { if (mm.classList.contains("open") && !e.target.closest("#mapmodes")) mmOpen(false); });
@@ -131,21 +158,24 @@ function bindGameUI() {
     const b = e.target.closest("[data-tab]"); if (!b) return;
     if (sheetMode() && b.dataset.tab === UI.tab && UI.sheet !== "min") { SFX.click(); setSheet("min"); return; }
     if (bookMode() && UI.book && b.dataset.tab === UI.tab) { SFX.click(); setBook(false); return; }
+    /* yatay telefonda Dünya'ya geçince önce harita görünür; kitap ikinci dokunuşta açılır */
+    if (bookMode() && b.dataset.tab === "dunya" && UI.tab !== "dunya") { UI.tab = "dunya"; SFX.click(); setBook(false); renderPanel(); tutEvent("tab:dunya"); return; }
     const from = TABS.findIndex(([k]) => k === UI.tab), to = TABS.findIndex(([k]) => k === b.dataset.tab), was = UI.book;
-    UI.tab = b.dataset.tab; openSheet(); SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
+    UI.tab = b.dataset.tab; sheetForTab(); SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
     if (from !== to && (was || !bookMode())) panelEnter(to - from);
   });
   bindSheet();
   bindBook();
-  $("#zoomIn").addEventListener("click", () => UI.map.zoom(1.5));
-  $("#zoomOut").addEventListener("click", () => UI.map.zoom(1 / 1.5));
-  $("#zoomReset").addEventListener("click", () => UI.map.reset());
+  const curMap = () => (worldOn() && UI.wmap ? UI.wmap : UI.map);
+  $("#zoomIn").addEventListener("click", () => curMap().zoom(1.5));
+  $("#zoomOut").addEventListener("click", () => curMap().zoom(1 / 1.5));
+  $("#zoomReset").addEventListener("click", () => curMap().reset());
   $("#endTurn").addEventListener("click", onEndTurn);
   $("#tbInfo").addEventListener("click", () => { if (turnBusy) return; SFX.click(); if (eotOpen()) hideEotPreview(); else showEotPreview(); });
   $("#panel").addEventListener("click", onPanelClick);
   $("#panel").addEventListener("scroll", dtabStuck, { passive: true });
   bindSwipe();
-  $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; openSheet(); renderPanel(); });
+  $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; sheetForTab(); renderPanel(); });
   $("#menuBtn").addEventListener("click", openMenu);
   bindTut();
   // arama
@@ -155,6 +185,11 @@ function bindGameUI() {
   si.addEventListener("input", () => {
     const q = norm(si.value.trim());
     if (!q) { sr.innerHTML = ""; sr.classList.add("hidden"); return; }
+    if (worldOn() && typeof WORLD_GEO !== "undefined") {
+      const wh = WORLD_GEO.countries.filter((c) => c.id !== "TUR" && norm(c.n).includes(q)).slice(0, 8);
+      sr.innerHTML = wh.map((c) => `<button data-w="${c.id}"><span>${esc(c.n)}</span><span class="muted">${esc(wRelLabel(wRel(c.id)))}</span></button>`).join("") || `<div class="empty" style="padding:10px 14px">Sonuç yok</div>`;
+      sr.classList.remove("hidden"); return;
+    }
     const hits = PLATES.filter((id) => norm(PROVS[id].name).includes(q) || String(id) === q).slice(0, 8);
     sr.innerHTML = hits.map((id) => `<button data-id="${id}"><span>${esc(PROVS[id].name)}</span><span class="muted">${id}</span></button>`).join("") || `<div class="empty" style="padding:10px 14px">Sonuç yok</div>`;
     sr.classList.remove("hidden");
@@ -165,6 +200,8 @@ function bindGameUI() {
   });
   si.addEventListener("blur", () => setTimeout(() => { if (!si.value) box.classList.remove("open"); }, 200));
   sr.addEventListener("click", (e) => {
+    const w = e.target.closest("[data-w]");
+    if (w) { selectCountry(w.dataset.w); si.value = ""; sr.classList.add("hidden"); si.blur(); box.classList.remove("open"); return; }
     const b = e.target.closest("[data-id]"); if (!b) return;
     selectProvince(+b.dataset.id, true);
     si.value = ""; sr.classList.add("hidden"); si.blur(); box.classList.remove("open");
@@ -179,7 +216,7 @@ function bindBook() {
   const gs = $("#scr-game"), bar = document.createElement("div"), back = document.createElement("div");
   back.id = "bookBack"; back.className = "book-back";
   bar.id = "bookBar"; bar.className = "book-bar";
-  bar.innerHTML = `<i class="bb-rib" aria-hidden="true"></i><span class="bb-t"></span><button class="iconbtn" data-bk="prev" aria-label="Önceki sayfa">${icon("arrowL", 18)}</button><button class="iconbtn" data-bk="next" aria-label="Sonraki sayfa">${icon("arrowR", 18)}</button><button class="iconbtn" data-bk="close" aria-label="Kitabı kapat">${icon("close", 18)}</button>`;
+  bar.innerHTML = `<i class="bb-rib" aria-hidden="true"></i><span class="bb-t"></span><span class="bb-st"></span><button class="iconbtn" data-bk="prev" aria-label="Önceki sayfa">${icon("arrowL", 18)}</button><button class="iconbtn" data-bk="next" aria-label="Sonraki sayfa">${icon("arrowR", 18)}</button><button class="iconbtn" data-bk="close" aria-label="Kitabı kapat">${icon("close", 18)}</button>`;
   gs.append(back, bar);
   back.addEventListener("click", () => { SFX.click(); setBook(false); });
   bar.addEventListener("click", (e) => {
@@ -198,7 +235,7 @@ function bindSheet() {
   const side = $("#scr-game .side"), grab = $("#grab"), panel = $("#panel");
   if (!grab) return;
   let st = null;
-  const maxH = () => Math.max(0, window.innerHeight - 290);
+  const maxH = () => sheetFullH();
   grab.addEventListener("pointerdown", (e) => {
     if (!sheetMode()) return;
     st = { y: e.clientY, h: panel.getBoundingClientRect().height, moved: false };
@@ -224,7 +261,7 @@ function bindSheet() {
 }
 
 function selectProvince(id, zoom) {
-  UI.sel = id; UI.tab = "il"; openSheet();
+  UI.sel = id; UI.tab = "il"; if (sheetMode() && UI.sheet === "full") setSheet("half"); else openSheet();
   UI.map.select(id);
   if (zoom) UI.map.focus(id);
   SFX.click();
@@ -300,6 +337,7 @@ function provFill(id) {
 }
 function renderMap() {
   const tip = $("#tip"); if (tip) tip.dataset.id = "";
+  if (worldOn()) { renderWorld(); return; }
   const fills = {};
   for (const id of PLATES) fills[id] = provFill(id);
   UI.map.setFills(fills);
@@ -419,11 +457,13 @@ function renderPanel() {
   const pt = document.querySelector('#tabs [data-tab="parti"]');
   if (pt) pt.classList.toggle("dot", !!mk && mk !== S.munSeen);
   const el = $("#panel");
+  syncWorldView();
   if (UI.tab === "il") el.innerHTML = UI.sel ? dossierHTML(UI.sel) : provinceHomeHTML();
   else if (UI.tab === "ulke") el.innerHTML = countryHTML();
   else if (UI.tab === "meclis") el.innerHTML = meclisHTML();
   else if (UI.tab === "parti") el.innerHTML = partyHTML();
   else if (UI.tab === "anket") el.innerHTML = pollsHTML();
+  else if (UI.tab === "dunya") el.innerHTML = worldHTML();
   else el.innerHTML = newsHTML();
   if (bookMode()) { bookify(el); bookBarSync(); }
   if (UI.tab === "anket") drawPollChart();
@@ -686,8 +726,8 @@ function hemicycleSVG(seats) {
   return `<svg class="hemi" viewBox="-104 -104 208 110" role="img" aria-label="Meclis dağılımı">${[...by].map(([c, d]) => `<path d="${d}" fill="${c}"/>`).join("")}<line x1="0" y1="-104" x2="0" y2="-36" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/><text x="0" y="2" text-anchor="middle" font-size="12" fill="#fff" font-family="Barlow Condensed" font-weight="700">${seats.p || 0} / 600</text></svg>`;
 }
 
-const NEWS_ICONS = { meclis: "scale", miting: "megaphone", rakip: "megaphone", parti: "flag", anket: "chart", ekonomi: "coin", secim: "ballot", uyari: "info", yatirim: "crane", iktidar: "crown", medya: "tv", basarim: "trophy" };
-const NEWS_FILTERS = { all: ["Tümü", null], meclis: ["Meclis", ["meclis"]], parti: ["Parti", ["parti", "basarim"]], secim: ["Seçim ve anket", ["secim", "anket"]], ekonomi: ["Ekonomi", ["ekonomi", "yatirim", "iktidar"]], rakip: ["Rakipler ve medya", ["rakip", "miting", "medya"]] };
+const NEWS_ICONS = { meclis: "scale", miting: "megaphone", rakip: "megaphone", parti: "flag", anket: "chart", ekonomi: "coin", secim: "ballot", uyari: "info", yatirim: "crane", iktidar: "crown", medya: "tv", basarim: "trophy", dunya: "globe" };
+const NEWS_FILTERS = { all: ["Tümü", null], meclis: ["Meclis", ["meclis"]], parti: ["Parti", ["parti", "basarim"]], secim: ["Seçim ve anket", ["secim", "anket"]], ekonomi: ["Ekonomi", ["ekonomi", "yatirim", "iktidar"]], dunya: ["Dünya", ["dunya"]], rakip: ["Rakipler ve medya", ["rakip", "miting", "medya"]] };
 function newsHTML() {
   const top = S.news.find((n) => ["secim", "basarim", "parti", "medya"].includes(n.kind)) || S.news[0];
   const kname = (n) => NEWS_KIND[n.kind] || "Gündem";
@@ -727,7 +767,7 @@ function onPanelClick(e) {
   if (a === "newsF") { UI.newsF = b.dataset.f; renderPanel(); return; }
   if (a === "achSel") { UI.achSel = b.dataset.id; const c = b.closest(".vt-card"); c.querySelectorAll(".vt-it").forEach((x) => x.classList.toggle("on", x === b)); c.querySelector(".vt-plate").innerHTML = achPlate(UI.achSel); SFX.click(); return; }
   const pre = feelBefore(b);
-  if (meclisClick(a, b) || govClick(a, b) || mediaClick(a, b) || investClick(a, b) || partyClick(a, b)) { feelAfter(pre, true, true); return; }
+  if (meclisClick(a, b) || govClick(a, b) || mediaClick(a, b) || investClick(a, b) || partyClick(a, b) || worldClick(a, b)) { feelAfter(pre, true, true); return; }
   const busFrom = busAt();
   if (a === "rally") r = actRally(id);
   else if (a === "door") r = actDoor(id);
@@ -775,7 +815,7 @@ function bindSwipe() {
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 650) return;
     const i = TABS.findIndex(([k]) => k === UI.tab), j = i + (dx < 0 ? 1 : -1);
     if (i < 0 || j < 0 || j >= TABS.length) { pn.animate([{ transform: `translateX(${dx < 0 ? -10 : 10}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" }); return; }
-    UI.tab = TABS[j][0]; SFX.click(); buzz(8); renderPanel(); pn.scrollTop = 0; tutEvent("tab:" + UI.tab);
+    UI.tab = TABS[j][0]; if (sheetMode()) sheetForTab(); SFX.click(); buzz(8); renderPanel(); pn.scrollTop = 0; tutEvent("tab:" + UI.tab);
     panelEnter(dx < 0 ? 1 : -1, 36);
   }, { passive: true });
   pn.addEventListener("touchcancel", () => (t0 = null), { passive: true });
@@ -1005,6 +1045,7 @@ const HELP_SECTIONS = [
   ["Rakipler ve ittifaklar", "Rakip partiler her ay bir seçmen grubunu hedefler ve bir rakibe yüklenir. Seçim yaklaşınca küçük partiler ittifak arar, iktidar vaat paketleri açıklar; düşüşteki partilerden milletvekilleri ve belediye başkanları yükselen partilere geçebilir."],
   ["Para", "Tutarlar gerçek Türk lirasıyla ve enflasyonla birlikte büyür. Barajı geçen ya da %3'ü aşan partiler, son genel seçimdeki oyları oranında her ocak Hazine yardımı alır; genel seçim yılında üç, yerel seçim yılında iki katı. Aidat ve bağışlar da kasaya girer; teşkilat, personel ve kampanyalar para ister."],
   ["Meclis", "20 vekille kanun teklifi verebilir, partileri ikna edip oylamaya sunabilirsin. İttifak ve koalisyonlar da Meclis sekmesinde."],
+  ["Dünya", "Dünya sekmesi haritayı dünya haritasına çevirir. Yurt dışında yaklaşık 3,4 milyon kayıtlı seçmen var; oyları genel seçimde ulusal toplama eklenir, sandalye hesabında illere dağıtılır. Gurbetçilerin yoğun olduğu ülkelerde miting yapabilir ya da kalıcı temsilcilik açabilirsin. Cumhurbaşkanıysan resmî ziyaret, ticaret anlaşması ve sert açıklamayla ülkelerle ilişkileri yönetirsin; iyi ilişkiler ve anlaşmalar büyümeye katkı yapar. Haritada ilişkiler, gurbetçi seçmen ve bloklar (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS) görünümleri var."],
   ["Parti yönetimi", "Parti sekmesindeki kadrolar eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar parti içi huzuru bozar; huzur çok düşerse olağanüstü kurultay toplanır."],
 ];
 const HELP_NOTE = "Gerçek partiler ve genel başkanları oyunda yer alır; gündem olayları, sözler ve sonuçlar kurgusaldır.";
