@@ -15,6 +15,8 @@ const PG = {
   MINZ: 0.76,
   /* bir bölümün bölünmeden tek sayfada gösterilmesi için inilebilecek en düşük oran */
   SECZ: 0.66,
+  /* kısa bir girişle sonraki bölüm aynı sayfada dursun diye sayfanın inebileceği oran */
+  GLUEZ: 0.86,
   state: new WeakMap(), mem: new Map(), wmem: new WeakMap(), seen: new WeakSet(), zoom: new WeakMap(), parOf: new WeakMap(), psz: new WeakMap(), lt: new WeakMap(), rck: new WeakMap(),
   q: new Set(), roQ: new Set(), roT: 0,
 };
@@ -314,7 +316,8 @@ function pgFit0(box) {
     const sp = splittable(el, cs);
     /* bir bölüm (kart, liste) biraz küçülerek tek sayfaya sığıyorsa bölünmez: yeni sayfaya geçer */
     if (!sp || (a.bot - a.top) * PG.SECZ <= H * (st.pz || 1)) {
-      if (last && last.pg === page) { page++; start = a.top; }
+      /* sayfada yalnız kısa bir giriş (başlık kartı) kaldıysa ve bölüm biraz küçülünce yanına sığıyorsa aynı sayfada kalır: yarısı boş sayfa olmaz */
+      if (last && last.pg === page && !(last.bot - start < H * 0.4 && (a.bot - start) * PG.GLUEZ <= H)) { page++; start = a.top; }
       put(a); return;
     }
     /* çok uzun bölüm: sayfanın kalan boşluğundan başlayarak parça parça dizilir */

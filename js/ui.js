@@ -117,6 +117,8 @@ function startGameUI() {
     UI.map.on("select", (id) => { if (id) selectProvince(id, false); else if (sheetMode() && UI.sheet === "full") setSheet("half"); });
     UI.map.on("hover", onHover);
     UI.map.on("press", onPress);
+    /* tüm Türkiye görünümünden daha da uzaklaşınca dünya haritasına çıkılır */
+    UI.map.on("out", () => { if (typeof mapToWorld === "function") mapToWorld(); });
   }
   if (!UI.bound) bindGameUI();
   /* üst çubuk haritanın üstünde yüzer: yüksekliği harita düğmelerinin konumunu belirler */
@@ -127,6 +129,7 @@ function startGameUI() {
     UI.hudRO.observe(hud);
   }
   UI.tab = "il"; UI.sel = null; setSheet("half"); setBook(false);
+  if (UI.lv === "world") UI.mxHow = { instant: true };
   UI.map.select(null);
   UI.map.reset();
   ensureParty();
@@ -169,7 +172,10 @@ function bindGameUI() {
   const curMap = () => (worldOn() && UI.wmap ? UI.wmap : UI.map);
   $("#zoomIn").addEventListener("click", () => curMap().zoom(1.5));
   $("#zoomOut").addEventListener("click", () => curMap().zoom(1 / 1.5));
-  $("#zoomReset").addEventListener("click", () => curMap().reset());
+  /* Türkiye düğmesi: dünyadaysan il haritasına iner, il haritasındaysan tüm Türkiye'yi gösterir.
+     Dünya düğmesi: il haritasından dünyaya çıkar, dünyadaysan bütün dünyayı gösterir. */
+  $("#zoomReset").addEventListener("click", () => { if (worldOn()) mapToTurkey(); else UI.map.reset(); });
+  $("#zoomWorld").addEventListener("click", () => { SFX.click(); if (worldOn()) { if (UI.wsel) { UI.wsel = null; renderPanel(); } UI.wmap.flyTo(worldDest(), 700); } else mapToWorld({ dest: "" }); });
   $("#endTurn").addEventListener("click", onEndTurn);
   $("#tbInfo").addEventListener("click", () => { if (turnBusy) return; SFX.click(); if (eotOpen()) hideEotPreview(); else showEotPreview(); });
   $("#panel").addEventListener("click", onPanelClick);
@@ -187,8 +193,10 @@ function bindGameUI() {
     const q = norm(si.value.trim());
     if (!q) { sr.innerHTML = ""; sr.classList.add("hidden"); return; }
     if (worldOn() && typeof WORLD_GEO !== "undefined") {
-      const wh = WORLD_GEO.countries.filter((c) => c.id !== "TUR" && norm(c.n).includes(q)).slice(0, 8);
-      sr.innerHTML = wh.map((c) => `<button data-w="${c.id}"><span>${esc(c.n)}</span><span class="muted">${esc(wRelLabel(wRel(c.id)))}</span></button>`).join("") || `<div class="empty" style="padding:10px 14px">Sonuç yok</div>`;
+      /* dünyada ülkeler ve Türkiye'nin illeri birlikte aranır; il seçilince il haritasına inilir */
+      const wh = WORLD_GEO.countries.filter((c) => c.id !== "TUR" && norm(c.n).includes(q)).slice(0, 6);
+      const ph = PLATES.filter((id) => norm(PROVS[id].name).startsWith(q)).slice(0, Math.max(2, 8 - wh.length));
+      sr.innerHTML = wh.map((c) => `<button data-w="${c.id}"><span>${typeof flagSVG === "function" ? flagSVG(c.id, 14) : ""}${esc(c.n)}</span><span class="muted">${esc(wRelLabel(wRel(c.id)))}</span></button>`).join("") + ph.map((id) => `<button data-id="${id}"><span>${typeof flagSVG === "function" ? flagSVG("TUR", 14) : ""}${esc(PROVS[id].name)}</span><span class="muted">İl · ${id}</span></button>`).join("") || `<div class="empty" style="padding:10px 14px">Sonuç yok</div>`;
       sr.classList.remove("hidden"); return;
     }
     const hits = PLATES.filter((id) => norm(PROVS[id].name).includes(q) || String(id) === q).slice(0, 8);
@@ -204,7 +212,7 @@ function bindGameUI() {
     const w = e.target.closest("[data-w]");
     if (w) { selectCountry(w.dataset.w); si.value = ""; sr.classList.add("hidden"); si.blur(); box.classList.remove("open"); return; }
     const b = e.target.closest("[data-id]"); if (!b) return;
-    selectProvince(+b.dataset.id, true);
+    if (worldOn()) goProvince(+b.dataset.id); else selectProvince(+b.dataset.id, true);
     si.value = ""; sr.classList.add("hidden"); si.blur(); box.classList.remove("open");
   });
   document.addEventListener("keydown", (e) => {
@@ -749,7 +757,8 @@ function newsHTML() {
   const rows = list.map((n) => {
     const k = n.y * 12 + n.m, head = k !== last ? `<div class="nf-month">${fmtDate(n.y, n.m)}</div>` : "";
     last = k;
-    return `${head}<div class="news-item k-${n.kind}"><span class="ni">${icon(NEWS_ICONS[n.kind] || "news", 17)}</span><div><span class="nk">${kname(n)}</span>${esc(n.txt)}${n.id ? `<small><a href="#" data-a="sel" data-id="${n.id}" style="color:inherit">${esc(PROVS[n.id].name)}</a></small>` : ""}</div></div>`;
+    const nc = n.kind === "dunya" && typeof newsCountry === "function" ? newsCountry(n.txt) : null;
+    return `${head}<div class="news-item k-${n.kind}"><span class="ni">${nc ? flagSVG(nc, 13, "ni-fl") : icon(NEWS_ICONS[n.kind] || "news", 17)}</span><div><span class="nk">${kname(n)}</span>${esc(n.txt)}${n.id ? `<small><a href="#" data-a="sel" data-id="${n.id}" style="color:inherit">${esc(PROVS[n.id].name)}</a></small>` : ""}</div></div>`;
   }).join("");
   h += `<div class="card"><h3>${icon("news")} Gündem</h3><div class="nf-chips">${Object.entries(NEWS_FILTERS).map(([k, [t]]) => `<button class="${k === F ? "on" : ""}" data-a="newsF" data-f="${k}">${t}</button>`).join("")}</div><div class="news">${rows || `<div class="empty">${S.news.length ? "Bu başlıkta haber yok." : "Henüz haber yok."}</div>`}</div></div>`;
   return h;
@@ -1053,7 +1062,7 @@ const HELP_SECTIONS = [
   ["Rakipler ve ittifaklar", "Rakip partiler her ay bir seçmen grubunu hedefler ve bir rakibe yüklenir. Seçim yaklaşınca küçük partiler ittifak arar, iktidar vaat paketleri açıklar; düşüşteki partilerden milletvekilleri ve belediye başkanları yükselen partilere geçebilir."],
   ["Para", "Tutarlar gerçek Türk lirasıyla ve enflasyonla birlikte büyür. Barajı geçen ya da %3'ü aşan partiler, son genel seçimdeki oyları oranında her ocak Hazine yardımı alır; genel seçim yılında üç, yerel seçim yılında iki katı. Aidat ve bağışlar da kasaya girer; teşkilat, personel ve kampanyalar para ister."],
   ["Meclis", "20 vekille kanun teklifi verebilir, partileri ikna edip oylamaya sunabilirsin. İttifak ve koalisyonlar da Meclis sekmesinde."],
-  ["Dünya", "Dünya sekmesi haritayı dünya haritasına çevirir. Yurt dışında yaklaşık 3,4 milyon kayıtlı seçmen var; oyları genel seçimde ulusal toplama eklenir, sandalye hesabında illere dağıtılır. Gurbetçilerin yoğun olduğu ülkelerde miting yapabilir ya da kalıcı temsilcilik açabilirsin. Cumhurbaşkanıysan resmî ziyaret, ticaret anlaşması ve sert açıklamayla ülkelerle ilişkileri yönetirsin; iyi ilişkiler ve anlaşmalar büyümeye katkı yapar. Haritada ilişkiler, gurbetçi seçmen ve bloklar (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS) görünümleri var."],
+  ["Dünya", "Harita tektir: Türkiye haritasında tüm Türkiye'den daha da uzaklaşınca (ya da dünya düğmesine basınca) dünya haritasına çıkarsın; dünyada Türkiye'ye yaklaşınca ya da bir ile dokununca il haritasına inersin. Dünya sekmesi de dünya haritasını açar. Yurt dışında yaklaşık 3,4 milyon kayıtlı seçmen var; oyları genel seçimde ulusal toplama eklenir, sandalye hesabında illere dağıtılır. Gurbetçilerin yoğun olduğu ülkelerde miting yapabilir ya da kalıcı temsilcilik açabilirsin. Cumhurbaşkanıysan resmî ziyaret, ticaret anlaşması ve sert açıklamayla ülkelerle ilişkileri yönetirsin; iyi ilişkiler ve anlaşmalar büyümeye katkı yapar. Haritada ilişkiler, gurbetçi seçmen ve bloklar (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS) görünümleri var."],
   ["Parti yönetimi", "Parti sekmesindeki kadrolar eylemlerini güçlendirir. Seçim yenilgileri ve küskün kadrolar parti içi huzuru bozar; huzur çok düşerse olağanüstü kurultay toplanır."],
 ];
 const HELP_NOTE = "Gerçek partiler ve genel başkanları oyunda yer alır; gündem olayları, sözler ve sonuçlar kurgusaldır.";

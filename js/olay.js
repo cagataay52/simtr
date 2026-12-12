@@ -42,6 +42,8 @@ const _E = {
   sun: (x, y, r = 12, c = "#ffd76a") => `<circle cx="${x}" cy="${y}" r="${r * 1.8}" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,
   flame: (x, y, s = 1, i = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="e-flick" style="animation-delay:${(-i * 0.13).toFixed(2)}s"><path d="M0 0 C-12 0 -12 -14 -5 -22 C-4 -14 0 -14 0 -20 C3 -28 9 -30 8 -38 C16 -28 14 -10 10 -4 C9 -2 6 0 0 0z" fill="#ff7a1a"/><path d="M0 0 C-6 0 -6 -8 -2 -12 C-1 -8 2 -9 2 -13 C6 -9 6 -3 4 -1 C3 0 2 0 0 0z" fill="#ffd23f"/></g></g>`,
   smoke: (x, y, s = 1, i = 0, c = "#5b5550") => `<g transform="translate(${x} ${y}) scale(${s})"><g class="e-smoke" style="animation-delay:${(-i * 0.9).toFixed(2)}s"><circle r="9" fill="${c}" opacity=".55"/><circle cx="8" cy="-6" r="7" fill="${c}" opacity=".45"/><circle cx="-7" cy="-5" r="6" fill="${c}" opacity=".4"/></g></g>`,
+  /* gerçek ülke bayrağı direkte (dünya haberleri); bayrak verisi yoksa boş döner */
+  cflag: (x, y, id, s = 1) => { const f = id && typeof flagData === "function" ? flagData(id) : null; return f ? `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-.8" y="0" width="1.6" height="34" fill="#ddd"/><g class="e-flag"><svg x=".8" y="1" width="33" height="22" viewBox="${f[0]}" preserveAspectRatio="none">${f[1]}</svg><rect x=".8" y="1" width="33" height="22" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".6"/></g></g>` : ""; },
   pflag: (x, y, c, c2 = "#fff", s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-.8" y="0" width="1.6" height="30" fill="#ddd"/><g class="e-flag"><path d="M.8 1 q9 -3 18 0 t18 0 v14 q-9 -3 -18 0 t-18 0z" fill="${c}"/><circle cx="15" cy="8" r="3.6" fill="${c2}"/></g></g>`,
   trflag: (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-.8" y="0" width="1.6" height="30" fill="#ddd"/><g class="e-flag"><path d="M.8 1 q9 -3 18 0 t18 0 v14 q-9 -3 -18 0 t-18 0z" fill="#e30a17"/><circle cx="14" cy="8" r="4.4" fill="#fff"/><circle cx="15.3" cy="8" r="3.5" fill="#e30a17"/><path d="M20.3 8 l-2.6 .9 1.6 -2.2 v2.7 l-1.6 -2.2z" fill="#fff"/></g></g>`,
   flash: (x, y, i = 0, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="e-flash" style="animation-delay:${(i * 0.41).toFixed(2)}s"><circle r="12" fill="#fff" opacity=".35"/><path d="M0 -14 L2.5 -2.5 L14 0 L2.5 2.5 L0 14 L-2.5 2.5 L-14 0 L-2.5 -2.5z" fill="#fff"/></g></g>`,
@@ -161,7 +163,7 @@ const EV_ART = {
   aday: (g, o) => `${_E.bg(g, "#151c2b", "#334466")}<path d="M160 -10 L120 104 H200z" fill="#ffe9a8" opacity=".16"/><ellipse cx="160" cy="104" rx="40" ry="6" fill="#ffe9a8" opacity=".22"/>${_fig(160, 102, 2, o.pc)}
     ${[[100, 28], [226, 22], [120, 70], [210, 66], [80, 52], [244, 48]].map(([x, y], i) => `<path transform="translate(${x} ${y}) scale(${0.6 + (i % 3) * 0.25})" class="e-blink" style="animation-delay:${-i * 0.35}s" d="M0 -7 l2 4.4 l4.8 .5 l-3.6 3.2 l1 4.7 l-4.2 -2.4 l-4.2 2.4 l1 -4.7 l-3.6 -3.2 l4.8 -.5z" fill="#ffd23f"/>`).join("")}
     <g transform="translate(252 92)"><rect x="-14" y="-16" width="28" height="22" rx="2" fill="#e9eef2"/><rect x="-6" y="-17" width="12" height="2.4" fill="#333"/><rect x="-5" y="-26" width="10" height="12" fill="#fff" transform="rotate(8)"/><text x="0" y="0" text-anchor="middle" font-size="6" font-weight="800" fill="#333" font-family="Barlow Condensed">SANDIK</text></g>`,
-  diplomasi: (g, o) => `${_E.bg(g, "#2a3a4a", "#6f8496")}${_E.pflag(70, 14, o.pc, "#fff", 1.3)}${_E.pflag(212, 14, o.rc, "#fff", 1.3)}
+  diplomasi: (g, o) => `${_E.bg(g, "#2a3a4a", "#6f8496")}${_E.cflag(64, 12, o.lf, 1.3) || _E.pflag(70, 14, o.pc, "#fff", 1.3)}${_E.cflag(212, 12, o.rf, 1.3) || _E.pflag(212, 14, o.rc, "#fff", 1.3)}
     <g transform="translate(160 56)"><path d="M-62 6 L-26 -6 L-6 -4 L4 4 L-10 8 L-20 4" fill="${o.pc}"/><path d="M-26 -6 L-8 -12 L8 -6 L14 2 L4 4 L-6 -4z" fill="#f0c6a0"/><path d="M62 6 L28 -8 L10 -10 L-2 -2 L6 6 L18 10" fill="${o.rc}"/><path d="M10 -10 L-4 -14 L-14 -8 L-10 -2 L4 4 L14 2z" fill="#e2b48c"/></g>
     <path d="M70 94 H250 L242 106 H78z" fill="#6a4a32"/><rect x="116" y="88" width="34" height="6" fill="#fff" transform="rotate(-4 133 91)"/><rect x="170" y="88" width="34" height="6" fill="#fff" transform="rotate(5 187 91)"/><path d="M190 84 l14 -6" stroke="#1d2b36" stroke-width="1.6"/>
     ${_E.flash(52, 70, 0, 0.6)}${_E.flash(270, 66, 1, 0.6)}`,
@@ -309,6 +311,8 @@ function newsArt(n) {
   const th = NEWS_ART[n.kind] || "sehir";
   const ex = { txt: th === "miting" ? PL().short : th === "studyo" ? "GÜNDEM" : undefined };
   if (th === "meclis" || th === "diplomasi") ex.rc = "#2f6fb0";
+  /* dünya haberi: Türkiye bayrağı ile haberde adı geçen ülkenin bayrağı */
+  if (n.kind === "dunya" && typeof newsCountry === "function") { const c = newsCountry(n.txt); if (c) { ex.lf = "TUR"; ex.rf = c; } }
   if (th === "basin") ex.pc = "#4a5560";
   return sceneArt(th, ex);
 }
