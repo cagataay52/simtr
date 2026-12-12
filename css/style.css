@@ -73,9 +73,24 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .title-box h1 { font-family: var(--disp); font-weight: 800; font-size: clamp(64px, 11vw, 132px); line-height: 0.88; letter-spacing: -0.01em; margin: 0; text-shadow: 0 6px 40px rgba(0, 0, 0, 0.5); }
 .title-box h1 span { color: var(--red2); }
 .title-box .sub { font-size: clamp(18px, 2.2vw, 22px); color: #d9e3e8; margin: 14px 0 28px; max-width: 30ch; line-height: 1.35; }
-.title-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.title-feats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 34px; color: var(--muted); font-size: 15px; }
-.title-feats span { display: inline-flex; align-items: center; gap: 7px; }
+/* ana menü: dikey liste; vurgulu seçenek (kayıt varsa Devam et) en üstte */
+.title-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; width: min(360px, 100%); }
+.title-actions .btn { justify-content: flex-start; text-align: left; gap: 2px 12px; min-height: 52px; padding: 10px 18px; border-radius: 12px; font-family: var(--disp); font-size: 21px; letter-spacing: 0.01em; position: relative; flex-wrap: wrap; align-content: center; }
+.title-actions .btn small { flex: 1 0 100%; font-family: var(--text); font-size: 13px; font-weight: 600; letter-spacing: 0; color: rgba(255, 255, 255, 0.72); }
+.title-actions .btn.ghost { background: rgba(8, 24, 34, 0.42); border-color: rgba(255, 255, 255, 0.1); color: #e8eef1; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.title-actions .btn.ghost::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 3px; background: var(--red2); transform: scaleY(0); transition: transform 0.18s ease; }
+.title-actions .btn.ghost:hover, .title-actions .btn.ghost:focus-visible { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.2); }
+.title-actions .btn.ghost:hover::before, .title-actions .btn.ghost:focus-visible::before { transform: scaleY(1); }
+.title-actions .btn:not(.primary) small { color: var(--muted); }
+.title-actions #btnContinue { order: -1; }
+.title-actions .btn.primary { min-height: 60px; font-size: 24px; }
+.title-actions .btn.primary::after { content: ""; margin-left: auto; width: 22px; height: 22px; flex: none; order: 2; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat; }
+.title-actions .btn.primary .tm-n { order: 1; }
+.title-actions .btn.primary small { order: 3; }
+html.g-noblur .title-actions .btn.ghost { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(8, 24, 34, 0.72); }
+.title-feats { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 30px; color: #b9c7ce; font-size: 14px; font-weight: 600; }
+.title-feats span { display: inline-flex; align-items: center; gap: 8px; }
+.title-feats .ic { color: var(--red2); opacity: 0.9; }
 .title-foot { position: absolute; left: max(5vw, 20px); bottom: 16px; z-index: 2; color: var(--dim); font-size: 13px; }
 
 /* ---------- Oluşturma ekranı ---------- */
@@ -2595,7 +2610,10 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .title-box h1 { font-size: clamp(48px, 16vh, 84px); }
   .title-box .sub { font-size: 16px; margin: 8px 0 14px; }
   .brand-mark { width: 44px; height: 44px; }
-  .title-actions .btn { min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+  .title-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(440px, 100%); gap: 6px; }
+  .title-actions .btn, .title-actions .btn.primary { min-height: 42px; padding: 6px 14px; font-size: 18px; }
+  .title-actions .btn small { display: none; }
+  .title-actions .btn.primary::after { width: 18px; height: 18px; }
   .title-feats { display: none; }
   .title-foot { bottom: 8px; font-size: 12px; }
 

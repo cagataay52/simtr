@@ -21,6 +21,10 @@ function showTitle() {
   const cont = $("#btnContinue");
   const save = loadGame();
   cont.classList.toggle("hidden", !save);
+  /* kayıt varsa öne çıkan seçenek "Devam et" olur */
+  cont.classList.toggle("primary", !!save); $("#btnNew").classList.toggle("primary", !save);
+  const nsub = $("#btnNew small"); if (nsub) nsub.textContent = save ? "Kaydın yuvasında kalır" : "Gerçek bir parti ya da kendi partin";
+  document.querySelectorAll(".title-feats [data-ic]").forEach((e) => { if (!e.querySelector("svg")) e.insertAdjacentHTML("afterbegin", icon(e.dataset.ic, 18)); });
   if (save) cont.querySelector("small").textContent = `${save.parties[0].short} · ${fmtDate(save.date.y, save.date.m)}`;
   const n = SLOT_KEYS.filter((_, i) => readSlot(i)).length;
   $("#btnSaves").textContent = n ? `Kayıtlar (${n}/3)` : "Kayıtlar";
@@ -95,7 +99,8 @@ function lockZoom() {
 
 function boot(hotData) {
   lockZoom();
-  const ld = document.getElementById("boot"); if (ld) ld.remove();
+  /* yükleme ekranı yumuşakça çekilir */
+  const ld = document.getElementById("boot"); if (ld) { ld.style.opacity = "0"; ld.style.pointerEvents = "none"; setTimeout(() => ld.remove(), 400); }
   $("#btnNew").addEventListener("click", () => { SFX.init(); SFX.click(); newGameFlow(); });
   $("#btnSaves").addEventListener("click", () => { SFX.init(); SFX.click(); openSaves("load"); });
   $("#btnContinue").addEventListener("click", () => { SFX.init(); SFX.click(); continueGame(); });
