@@ -4,7 +4,7 @@
    Dünya haritası Türkiye haritasıyla tek harita gibi çalışır: uzaklaşınca dünyaya, Türkiye'ye yaklaşınca ile geçilir.
    İlişki değerleri oyun için yaklaşık başlangıçlardır, ölçüm değildir. */
 
-const WORLD_MODES = [["siyasi", "Siyasi"], ["iliski", "İlişkiler"], ["gurbet", "Gurbetçi seçmen"], ["blok", "Bloklar"]];
+const WORLD_MODES = [["siyasi", "Siyasi"], ["iliski", "İlişkiler"], ["kaynak", "Kaynaklar"], ["ticaret", "Anlaşmalar"], ["gurbet", "Gurbetçi seçmen"], ["blok", "Bloklar"]];
 const W_TR = "TUR";
 
 /* Bloklar (2026 sonu üyelikleri). TDT: Türk Devletleri Teşkilatı (üyeler ve gözlemciler). */
@@ -163,8 +163,7 @@ function gurbetVotes(ids, quiet, pres) {
 /* ---------- Ekonomiye etki: ticaret anlaşmaları ve iyi ilişkiler ---------- */
 function worldEcoBonus() {
   if (!S.world) return 0;
-  let b = 0;
-  for (const id in S.world.deals) if (S.turn - S.world.deals[id] < 24) b += 0.012 * (wKey(id).tr || 1);
+  const b = typeof agEcoBonus === "function" ? agEcoBonus() : 0;
   const tr = Object.keys(W_KEY).filter((id) => W_KEY[id].tr >= 2);
   const avg = tr.reduce((t, id) => t + wRel(id), 0) / tr.length;
   return clamp(b, 0, 0.12) + (avg - 30) * 0.0006;
@@ -180,7 +179,6 @@ const W_ACTS = [
   { id: "temsil", n: "Temsilcilik aç", ic: "office", ap: 1, d: "Partinin o ülkede kalıcı bir bürosu olur: desteğin sönmez, aylık gideri vardır.", ok: (id) => !!wKey(id).v && !(S.world.rep[id]), cost: (id) => TL(3 + wKey(id).v / 1000 * 4) },
   { id: "temas", n: "Yurt dışı temasları", ic: "plane", ap: 2, d: "Hükümet dışındayken yetkililer ve iş dünyasıyla görüş. Uluslararası tanınırlığın artar.", ok: (id) => S.president !== "p" && (wKey(id).tr || 0) >= 1, cost: () => TL(2), cd: 6 },
   { id: "ziyaret", n: "Resmî ziyaret", ic: "plane", ap: 2, d: "Cumhurbaşkanı olarak ziyaret et: ilişki belirgin şekilde iyileşir.", ok: () => S.president === "p", cost: () => 0, cd: 6 },
-  { id: "anlasma", n: "Ticaret anlaşması", ic: "hand", ap: 3, d: "İlişki iyiyse (30+) iki yıllık ticaret anlaşması imzala: büyümeye katkı yapar.", ok: (id) => S.president === "p" && (wKey(id).tr || 0) >= 1 && wRel(id) >= 30, cost: () => 0, cd: 24 },
   { id: "sert", n: "Sert açıklama", ic: "news", ap: 1, d: "Hükümet olarak sert bir diplomatik tepki ver: içeride ses getirir, ilişki bozulur.", ok: () => S.president === "p", cost: () => 0, cd: 3 },
 ];
 function wCd(a, id) { const t = S.world.vis[a.id + ":" + id]; return a.cd && t !== undefined && S.turn - t < a.cd ? a.cd - (S.turn - t) : 0; }
@@ -226,13 +224,6 @@ function worldAct(aid, id) {
     addNews(`Türkiye ile ${nm} arasında üst düzey resmî ziyaret: ilişkilerde yeni sayfa.`, "dunya");
     return { ok: true, msg: `${nm} ile ilişki ${Math.round(up)} puan iyileşti.`, fx: "fly" };
   }
-  if (aid === "anlasma") {
-    W.deals[id] = S.turn;
-    W.rel[id] = clamp(wRel(id) + 5, -100, 100);
-    S.eco.boost += 0.01;
-    addNews(`Türkiye ile ${nm} arasında ticaret anlaşması imzalandı.`, "dunya");
-    return { ok: true, msg: "Anlaşma iki yıl boyunca büyümeye katkı yapacak.", fx: "fly" };
-  }
   if (aid === "sert") {
     W.rel[id] = clamp(wRel(id) - 15, -100, 100);
     gainBrand(wRel(id) < 0 ? 0.008 : 0.003);
@@ -243,13 +234,10 @@ function worldAct(aid, id) {
 }
 
 /* ---------- Aylık dünya ---------- */
+/* petrol, faiz, durgunluk ve çatışma gibi piyasa şokları js/ekonomi.js'te; burada Türkiye'ye özgü gelişmeler */
 const WORLD_EVENTS = [
-  { t: "Küresel petrol fiyatları yükseldi; enerji faturası ağırlaşıyor.", f: () => { S.eco.inf += 1.2; } },
-  { t: "Avrupa'da durgunluk: ihracat siparişleri azaldı.", f: () => { S.eco.g -= 0.25; } },
   { t: "Körfez ülkelerinden Türkiye'ye yatırım ilgisi arttı.", f: () => { S.eco.g += 0.2; for (const id of W_BLOCS.korfez.set) if (S.world.rel[id] !== undefined) S.world.rel[id] += 2; } },
   { t: "Turizm sezonu rekorla kapandı.", f: () => { S.eco.g += 0.15; S.eco.boost += 0.005; } },
-  { t: "Küresel faiz artışı: gelişen piyasalardan para çıkışı var.", f: () => { S.eco.inf += 0.8; S.eco.g -= 0.15; } },
-  { t: "Bölgede çatışma: göç ve güvenlik tartışması yeniden gündemde.", f: () => { S.eco.boost -= 0.004; } },
   { t: "Türk Devletleri Teşkilatı zirvesinde ortak ulaşım koridoru kararı alındı.", f: () => { for (const id of W_BLOCS.tdt.set) if (S.world.rel[id] !== undefined) S.world.rel[id] += 3; } },
   { t: "AB ile gümrük birliğinin güncellenmesi görüşmeleri yeniden başladı.", f: () => { for (const id of W_BLOCS.ab.set) if (S.world.rel[id] !== undefined) S.world.rel[id] += 2; } },
 ];
@@ -283,7 +271,7 @@ function worldTurn() {
     const ev = WORLD_EVENTS[Math.floor(rngNext(S) * WORLD_EVENTS.length)];
     ev.f(); addNews(ev.t, "dunya");
   }
-  for (const id in W.deals) if (S.turn - W.deals[id] === 24) addNews(`${wName(id)} ile ticaret anlaşmasının süresi doldu.`, "dunya");
+  if (typeof diploTurn === "function") diploTurn();
 }
 
 /* ---------- Harita ---------- */
@@ -688,7 +676,7 @@ function createWorldMap(host) {
     const sc = (1 / Math.pow(view.k, 0.6)).toFixed(3);
     if (!mkDirty) { for (const g of mkG.children) g.setAttribute("transform", `translate(${g.dataset.x} ${g.dataset.y}) scale(${sc})`); return; }
     mkDirty = false;
-    mkG.innerHTML = marks.map((m) => { const c = geo[m.id]; if (!c) return ""; return `<g class="wm wm-${m.kind}" data-x="${c.x}" data-y="${c.y}" transform="translate(${c.x} ${c.y}) scale(${sc})">${m.kind === "gurbet" ? `<circle r="${m.r.toFixed(1)}" fill="${m.color}" fill-opacity=".72" stroke="#fff" stroke-width="1"/>` : m.kind === "rep" ? `<g transform="translate(0 -9)"><path d="M0 7l-4-5.5a5 5 0 1 1 8 0z" fill="${m.color}" stroke="#fff" stroke-width="1"/><circle cy="-1" r="1.6" fill="#fff"/></g>` : `<circle r="3" fill="${m.color}" stroke="#fff" stroke-width="1"/>`}</g>`; }).join("");
+    mkG.innerHTML = marks.map((m) => { const c = m.x != null ? m : geo[m.id]; if (!c) return ""; return `<g class="wm wm-${m.kind}" data-x="${c.x}" data-y="${c.y}" transform="translate(${c.x} ${c.y}) scale(${sc})">${m.kind === "res" ? `<g transform="scale(${(m.s || 1).toFixed(2)})"><circle r="5" fill="${m.color}" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS[m.ic] || ""}" transform="translate(-3.3 -3.3) scale(.275)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "ag" ? `<g transform="translate(0 10)"><circle r="4.4" fill="${m.color}" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS.handshake}" transform="translate(-3 -3) scale(.25)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "war" ? `<g class="wm-warp" transform="translate(0 11)"><circle r="6" fill="#c62828" fill-opacity=".25"/><circle r="4.2" fill="#c62828" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS.swords}" transform="translate(-3 -3) scale(.25)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "gurbet" ? `<circle r="${m.r.toFixed(1)}" fill="${m.color}" fill-opacity=".72" stroke="#fff" stroke-width="1"/>` : m.kind === "rep" ? `<g transform="translate(0 -9)"><path d="M0 7l-4-5.5a5 5 0 1 1 8 0z" fill="${m.color}" stroke="#fff" stroke-width="1"/><circle cy="-1" r="1.6" fill="#fff"/></g>` : `<circle r="3" fill="${m.color}" stroke="#fff" stroke-width="1"/>`}</g>`; }).join("");
   }
   // dolgu ile aynı renkte ince kontur, komşu ülkeler arasındaki kenar yumuşatma çizgisini gizler
   function setFills(map) { for (const k in pathById) { const v = map[k] || ""; pathById[k].style.fill = v; pathById[k].style.stroke = v; } }
@@ -780,6 +768,8 @@ function ensureWmap() {
   /* Türkiye'de bir ile dokununca il haritası o il seçili açılır */
   UI.wmap.on("select", (cid, pid, rid) => { if (cid === W_TR) { if (pid) goProvince(pid); else mapToTurkey(); return; } selectCountry(cid, rid); });
   UI.wmap.on("hover", onWorldHover);
+  const lg = $("#legend");
+  if (lg && !lg.dataset.wres) { lg.dataset.wres = "1"; lg.addEventListener("click", (e) => { const b = e.target.closest("[data-wres]"); if (!b) return; UI.wres = b.dataset.wres; SFX.click(); renderWorld(); }); }
   UI.wmap.on("zoom", worldDeepCheck);
   if (!worldOn()) host.hidden = true;
   return UI.wmap;
@@ -882,9 +872,11 @@ const wMode = () => UI.wmode || "siyasi";
 function worldFill(cid) {
   const mode = wMode(), g = wGeo(cid);
   if (mode === "siyasi") return cid === W_TR ? W_TR_FILL : W_PAL[((g && g.m) || 1) - 1];
+  if (mode === "kaynak") return resFill(cid);
   if (cid === W_TR) return W_TR_FILL;
   if (mode === "gurbet") { const v = wKey(cid).v; return v ? mix("#efe2bf", "#c2410c", clamp(Math.log10(v / 8) / Math.log10(1501 / 8), 0.08, 1)) : "#cfc5ad"; }
   if (mode === "blok") { const b = wBlocsOf(cid)[0]; return b ? mix(W_BLOCS[b].c, "#f3ead6", 0.12) : "#cfc5ad"; }
+  if (mode === "ticaret") return typeof agFill === "function" ? agFill(cid) : "#cfc5ad";
   return wRelColor(wRel(cid));
 }
 /* Siyasi görünümde Türkiye'nin illeri, ilde önde olan partinin rengini alır (fark büyüdükçe koyulaşır) */
@@ -911,6 +903,9 @@ function renderWorld() {
   const P = PL(), mk = [];
   if (mode === "gurbet") for (const id of wDiaspora()) { const sh = gurbetShares(id).p || 0; mk.push({ id, kind: "gurbet", r: 2.2 + Math.sqrt(sh) * 9, color: P.color }); }
   for (const id in (S.world && S.world.rep) || {}) mk.push({ id, kind: "rep", color: P.color });
+  if (mode === "kaynak") mk.push(...resMarkers());
+  if (mode === "ticaret" && typeof agMarkers === "function") mk.push(...agMarkers());
+  if (typeof warMarkers === "function") mk.push(...warMarkers());
   UI.wmap.setMarkers(mk);
   document.querySelectorAll("#mapmodes [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
   const cur = document.querySelector("#mapmodes .mm-cur span"); if (cur) cur.textContent = WORLD_MODES.find((m) => m[0] === mode)[1];
@@ -923,9 +918,12 @@ function renderWorldLegend() {
     const lead = S.parties.filter((p) => PLATES.some((id) => leaderOf(id).id === p.id));
     h = `<div class="lg-t">Dünya siyasi haritası</div><div class="muted">Türkiye'de illerde önde olan parti · Türkiye'ye yaklaş ya da bir ile dokun: il haritası açılır</div><div class="lg-items" style="margin-top:5px">${lead.map((p) => `<span>${patSwatch(p.id, p.color)}${esc(p.short)}</span>`).join("")}</div>`;
   } else if (mode === "gurbet") h = `<div class="lg-t">Yurt dışı kayıtlı seçmen · ${nfTR1.format(gurbetTotal() / 1000)} milyon</div><div class="ramp" style="background:linear-gradient(90deg,#efe2bf,#c2410c)"></div><div class="ramp-l"><span>10 bin</span><span>1,5 milyon</span></div><div class="lg-items" style="margin-top:6px"><span><i style="background:${PL().color};border-radius:50%"></i>${esc(PL().short)} desteği</span></div>`;
+  else if (mode === "kaynak") h = resLegendHTML();
+  else if (mode === "ticaret") h = typeof agLegendHTML === "function" ? agLegendHTML() : "";
   else if (mode === "blok") h = `<div class="lg-t">Bloklar</div><div class="lg-items">${W_BLOC_ORDER.map((k) => `<span><i style="background:${W_BLOCS[k].c}"></i>${wBlocShort(k)}</span>`).join("")}</div>`;
   else h = `<div class="lg-t">Türkiye ile ilişkiler</div><div class="ramp" style="background:linear-gradient(90deg,#d63c3c,#e6dfcf,#159a63)"></div><div class="ramp-l"><span>Gergin</span><span>Çok yakın</span></div>`;
   el.innerHTML = h;
+  el.classList.toggle("lg-res", mode === "kaynak"); // telefonda gösterge gizli; kaynak seçici yine de görünür
 }
 function buildModeList() {
   const list = document.querySelector("#mapmodes .mm-list"); if (!list) return;
@@ -972,39 +970,44 @@ function worldHTML() {
   const chip = (id) => `<button class="chip w-chip" data-a="wsel" data-id="${id}">${flagSVG(id, 14) || `<i style="background:${wRelColor(wRel(id))}"></i>`}${esc(wName(id))}<em class="num">${Math.round(wRel(id))}</em></button>`;
   const gn = gurbetNat(), reps = Object.keys(W.rep);
   let h = `<div class="card w-head"><h3>${icon("globe")} Dünya</h3><p class="muted w-long" style="margin:0">Haritada bir ülkeye dokun. Yurt dışındaki ${nfTR1.format(gurbetTotal() / 1000)} milyon kayıtlı seçmen genel seçimde oy kullanır; ${S.president === "p" ? "cumhurbaşkanı olarak dış ilişkileri sen yürütüyorsun." : "dış ilişkileri hükümet yürütür, sen gurbetçi seçmene ulaşabilirsin."}</p><p class="muted w-short" style="margin:0">Bir ülkeye dokun · ${nfTR1.format(gurbetTotal() / 1000)} milyon gurbetçi seçmen</p></div>`;
+  if (typeof mktCardHTML === "function") h += mktCardHTML() + wxCardHTML();
   h += `<div class="card"><h3>${icon("users")} Yurt dışı seçmeni</h3>${wShareBars(gn)}<p class="muted" style="margin:8px 0 0;font-size:13.5px">Katılım genelde %${Math.round(W_TURNOUT * 100)} civarı: yaklaşık ${nfTR1.format(gurbetTotal() * W_TURNOUT / 1000)} milyon oy. ${reps.length ? `Temsilciliklerin: ${reps.map((id) => esc(wName(id))).join(", ")}.` : "Henüz yurt dışı temsilciliğin yok."}</p></div>`;
   h += `<div class="card"><h3>${icon("flag")} Gurbetçilerin yoğun olduğu ülkeler</h3><div class="w-list">${wDiaspora().slice(0, 8).map((id) => { const s = gurbetShares(id); return `<button class="w-row" data-a="wsel" data-id="${id}"><b>${flagSVG(id, 14)}${esc(wName(id))}${W.rep[id] ? ` ${icon("office", 13)}` : ""}</b><small class="num">${wKey(id).v >= 1000 ? nfTR1.format(wKey(id).v / 1000) + " Mn" : fmtInt(wKey(id).v) + " bin"}</small><span class="w-me" style="--c:${P.color}"><i style="width:${Math.min(100, (s.p || 0) / 0.6 * 100).toFixed(0)}%"></i></span><em class="num">${fmtPct(s.p || 0, 0)}</em></button>`; }).join("")}</div></div>`;
   h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div>${S.president === "p" ? `<p class="muted" style="margin:8px 0 0;font-size:13.5px">Ticaret anlaşmaları ve iyi ilişkiler büyümeye katkı yapar (şu an ${worldEcoBonus() >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(worldEcoBonus()))} puan/ay eğilim).</p>` : ""}</div>`;
+  if (typeof agOverviewHTML === "function") h += agOverviewHTML();
   const wn = S.news.filter((n) => n.kind === "dunya").slice(0, 4);
   if (wn.length) h += `<div class="card"><h3>${icon("news")} Dünya gündemi</h3><div class="ts-news">${wn.map((n) => { const nc = newsCountry(n.txt); return `<div><span class="ni">${nc ? flagSVG(nc, 12) : icon("globe", 15)}</span><span>${esc(n.txt)}</span></div>`; }).join("")}</div></div>`;
   return h;
 }
 function countryDossierHTML(cid) {
   const W = S.world, k = wKey(cid), r = wRel(cid), P = PL(), b = wBlocsOf(cid), g = wGeo(cid);
-  const deal = W.deals[cid] !== undefined && S.turn - W.deals[cid] < 24 ? 24 - (S.turn - W.deals[cid]) : 0;
+  const deal = typeof agOf === "function" ? agOf(cid).length : 0;
   let h = `<div class="card w-dossier"><div class="w-dh"><button class="iconbtn w-back" data-a="wsel" data-id="" aria-label="Tüm dünya">${icon("arrowL", 18)}</button>${flagSVG(cid, 30, "w-dflag")}<div><h3 style="margin:0">${esc(wName(cid))}</h3><small class="muted">${esc({ Africa: "Afrika", Asia: "Asya", Europe: "Avrupa", "North America": "Kuzey Amerika", "South America": "Güney Amerika", Oceania: "Okyanusya" }[g.c] || "")}${g.pop ? ` · ${g.pop >= 1e6 ? nfTR1.format(g.pop / 1e6) + " milyon" : fmtInt(g.pop)} nüfus` : ""}</small></div></div>
   <div class="w-rel"><div class="w-rel-t"><span>Türkiye ile ilişki</span><b style="color:${wRelColor(r)}">${esc(wRelLabel(r))} · ${Math.round(r)}</b></div><div class="w-rel-bar"><i style="left:${((r + 100) / 2).toFixed(1)}%"></i></div></div>
-  ${b.length || k.tr ? `<div class="w-chips">${b.map((x) => `<span class="chip">${x === "ab" && flagData("EU") ? flagSVG("EU", 13) : `<i style="background:${W_BLOCS[x].c}"></i>`}${wBlocShort(x)}</span>`).join("")}${k.tr ? `<span class="chip">${icon("coin", 13)} Ticaret ${["", "orta", "önemli", "çok önemli"][k.tr]}</span>` : ""}${deal ? `<span class="chip on">${icon("hand", 13)} Anlaşma: ${deal} ay</span>` : ""}</div>` : ""}</div>`;
+  ${b.length || k.tr || deal ? `<div class="w-chips">${b.map((x) => `<span class="chip">${x === "ab" && flagData("EU") ? flagSVG("EU", 13) : `<i style="background:${W_BLOCS[x].c}"></i>`}${wBlocShort(x)}</span>`).join("")}${k.tr ? `<span class="chip">${icon("coin", 13)} Ticaret ${["", "orta", "önemli", "çok önemli"][k.tr]}</span>` : ""}${deal ? `<span class="chip on">${icon("handshake", 13)} ${deal} anlaşma</span>` : ""}</div>` : ""}</div>`;
+  if (typeof wxCountryCardHTML === "function") h += wxCountryCardHTML(cid);
+  if (typeof agCardHTML === "function") h += agCardHTML(cid);
+  h += resCardHTML(cid);
   h += regionCardsHTML(cid);
   if (k.v) {
     const s = gurbetShares(cid);
     h += `<div class="card"><h3>${icon("users")} Gurbetçi seçmen</h3><p style="margin:0 0 8px;font-size:14.5px"><b class="num">${fmtInt(k.v * 1000)}</b> kayıtlı seçmen${W.rep[cid] ? ` · ${icon("office", 14)} temsilciliğin var` : ""}</p>${wShareBars(s)}</div>`;
   }
-  const acts = W_ACTS.filter((a) => a.ok(cid) || (a.id === "temsil" && k.v && W.rep[cid]) || (a.id === "anlasma" && S.president === "p" && (k.tr || 0) >= 1));
+  const acts = W_ACTS.filter((a) => a.ok(cid) || (a.id === "temsil" && k.v && W.rep[cid]));
   if (acts.length) {
     h += `<div class="card"><h3>${icon("bolt")} Eylemler</h3><div class="w-acts">${acts.map((a) => {
       const can = a.ok(cid), cd = wCd(a, cid), c = can ? a.cost(cid) : 0, off = !can || cd || !canPay(c, a.ap);
-      const why = a.id === "temsil" && W.rep[cid] ? "Açık" : a.id === "anlasma" && !can ? "İlişki 30+ olmalı" : cd ? `${cd} ay bekle` : "";
+      const why = a.id === "temsil" && W.rep[cid] ? "Açık" : cd ? `${cd} ay bekle` : "";
       return `<button class="w-act ${off ? "off" : ""}" data-a="wact" data-k="${a.id}" data-id="${cid}"><span class="wa-ic">${icon(a.ic, 20)}</span><span class="wa-t"><b>${a.n}</b><small>${a.d}</small></span><span class="wa-c">${why ? `<em>${why}</em>` : `${c ? `<i>${icon("coin", 13)}${fmtMoney(c)}</i>` : ""}<i>${icon("bolt", 13)}${a.ap}</i>`}</span></button>`;
     }).join("")}</div></div>`;
-  } else h += `<div class="card"><p class="muted" style="margin:0">Bu ülkeyle şu an yapabileceğin bir eylem yok. Cumhurbaşkanı olursan resmî ziyaret ve anlaşma yapabilirsin.</p></div>`;
+  } else if (S.president !== "p") h += `<div class="card"><p class="muted" style="margin:0">Bu ülkeyle şu an yapabileceğin bir eylem yok. Cumhurbaşkanı olursan resmî ziyaret ve anlaşma yapabilirsin.</p></div>`;
   return h;
 }
 /* seçili bölge ve ülkenin idari yapısı */
 function regionCardsHTML(cid) {
   const ix = bolgeIdx(cid); if (!ix) return "";
   const d = BOLGE[cid];
-  if (!d) { bolgeLoad(cid, () => { if (UI.wsel === cid && UI.tab === "dunya") renderPanel(); }); return `<div class="card w-adm"><h3>${icon("pin")} İdari yapı</h3><p class="muted" style="margin:0">${esc(bolgeSummary(cid))} · yükleniyor…</p></div>`; }
+  if (!d) { if (!bolgeWait[cid]) bolgeLoad(cid, () => { if (UI.wsel === cid && UI.tab === "dunya") renderPanel(); }); return `<div class="card w-adm"><h3>${icon("pin")} İdari yapı</h3><p class="muted" style="margin:0">${esc(bolgeSummary(cid))} · yükleniyor…</p></div>`; }
   let h = "";
   const ri = UI.wreg != null && d.r[UI.wreg] ? UI.wreg : -1;
   if (ri >= 0) {
@@ -1023,6 +1026,9 @@ function gurbetResultCard(sh) {
   return `<div class="card"><h3>${icon("globe")} Yurt dışı ve gümrük oyları</h3>${wShareBars(sh, 5)}<p class="muted" style="margin:8px 0 0;font-size:13.5px">${n ? `Yaklaşık ${nfTR1.format(n / 1e6)} milyon oy ` : ""}ulusal toplama eklendi; sandalye hesabında illere geçerli oy payları oranında dağıtıldı.</p></div>`;
 }
 function worldClick(a, b) {
+  if (typeof ecoClick === "function" && ecoClick(a, b)) return true;
+  if (typeof agClick === "function" && agClick(a, b)) return true;
+  if (typeof fiscClick === "function" && fiscClick(a, b)) return true;
   if (a === "wreg") {
     const cid = b.dataset.id, i = +b.dataset.i;
     UI.wreg = i >= 0 ? i : null;

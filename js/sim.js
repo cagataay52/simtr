@@ -509,6 +509,7 @@ function endTurn() {
   aiTurn();
   rivalTurn();
   if (typeof worldTurn === "function") worldTurn();
+  if (typeof worldEcoTurn === "function") worldEcoTurn();
   gstDecay();
   const pol = politicsTurn();
   if (pol.bill) report.bill = pol.bill;
@@ -955,14 +956,15 @@ const EVENTS = [
     make: () => ({}),
     view: () => S.president === "p"
       ? ({ icon: "chart", title: "Kur şoku", text: "Döviz kuru bir haftada %12 yükseldi. Piyasalar hükümetin adımını bekliyor.",
-        choices: [{ t: "Faizi artır", sub: "Enflasyon düşer, büyüme yavaşlar" }, { t: "Rezerv sat", sub: `-${fmtMoney(TLD(20))} devlet bütçesi` }, { t: "Müdahale etme", sub: "Enflasyon artar" }] })
+        choices: [{ t: "Faizi artır", sub: "Kur kısmen geri döner, büyüme yavaşlar" }, { t: "Rezerv sat", sub: "TCMB rezervinden 12 milyar dolar" }, { t: "Müdahale etme", sub: "Enflasyon artar" }] })
       : ({ icon: "chart", title: "Kur şoku", text: "Döviz kuru bir haftada %12 yükseldi. Muhalefet olarak ne yapacaksın?",
         choices: [{ t: "Hükümeti sert eleştir", sub: "Marka +" }, { t: "Çözüm paketi açıkla", sub: "Ekonomi becerine bağlı" }] }),
     apply: (d, i) => {
-      const e = S.eco;
+      const e = S.eco, M = typeof ensureMkt === "function" ? ensureMkt() : null;
+      if (M) mktJump("usd", 0.12);
       if (S.president === "p") {
-        if (i === 0) { e.inf += 1; e.g -= 0.6; return "Piyasalar sakinleşti, büyüme yavaşladı."; }
-        if (i === 1) { if (S.stateBud >= TLD(20)) { S.stateBud -= TLD(20); e.inf += 1.5; return "Rezervler eridi ama kur dengelendi."; } e.inf += 4; return "Bütçe yetmedi, kur tırmanıyor."; }
+        if (i === 0) { if (M) mktJump("usd", -0.05); e.inf += 1; e.g -= 0.6; return "Piyasalar sakinleşti, büyüme yavaşladı."; }
+        if (i === 1) { if (M && M.res.fx > 25) { M.res.fx -= 12; mktJump("usd", -0.07); e.inf += 1.5; return "TCMB 12 milyar dolar rezerv sattı; kur dengelendi."; } e.inf += 4; return "Rezervler yetmedi, kur tırmanıyor."; }
         e.inf += 4.5; e.g -= 0.3; return "Fiyatlar hızla yükseliyor.";
       }
       e.inf += 3; e.g -= 0.4;

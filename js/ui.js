@@ -643,6 +643,7 @@ function countryHTML() {
     <p class="muted" style="margin-top:10px">Devlet bütçesi: <b class="num">${fmtMoney(S.stateBud)}</b>. Bir ile girip devlet yatırımı başlatabilirsin.</p>`;
   } else h += `<p class="muted" style="margin-top:10px">Ekonomi kötüleştikçe iktidar partisi oy kaybeder. Cumhurbaşkanı olursan ekonomi politikasını sen belirlersin.</p>`;
   h += `</div>`;
+  if (typeof mktCardHTML === "function") h += mktCardHTML("ulke");
   h += budgetCardHTML() + cabinetCardHTML();
   h += calendarCard();
   if (S.alliance) h += `<div class="card"><h3>${icon("hand")} İttifak</h3><p>${esc(party(S.alliance.with).name)} ile ittifaktasın. Ayrıntılar Meclis sekmesinde.</p></div>`;
