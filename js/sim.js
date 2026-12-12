@@ -454,7 +454,7 @@ function monthFin(pending = false) {
     bagis: TL((1.2 + ns.p * 100 * 0.55) * (bgIs("ekonomist") ? 1.2 : 1) * (1 + P.leader.stats.eko * 0.03) * cadreMult("ekonomi", 0.03)),
     hazine: 0, // ocak ayında tek seferde ödenir (endTurn)
     gider: TL(0.3 + offLv * 0.025 + (S.parliament.p || 0) * 0.02) + (S.members * 0.000016 * PXv()) / (1 + S.members / 500000),
-    bakim: partyUpkeep(),
+    bakim: partyUpkeep() + (typeof worldUpkeep === "function" ? worldUpkeep() : 0),
   };
   fin.net = fin.aidat + fin.bagis + fin.hazine - fin.gider - fin.bakim;
   return fin;
@@ -508,6 +508,7 @@ function endTurn() {
 
   aiTurn();
   rivalTurn();
+  if (typeof worldTurn === "function") worldTurn();
   gstDecay();
   const pol = politicsTurn();
   if (pol.bill) report.bill = pol.bill;
@@ -606,7 +607,7 @@ function updateEco(init) {
     let pol = ECO_POLICIES.find((p) => p.id === (S.president === "p" ? e.policy : "denge"));
     const ekoSkill = S.president === "p" ? (PL().leader.stats.eko + hazineSkill()) / 2 : party(S.president).leader.stats.eko;
     const lw = S.laws ? lawEcoSum() : { dg: 0, di: 0, du: 0 };
-    e.g = clamp(e.g + (3 - e.g) * 0.08 + gauss(S) * 0.35 + pol.dg + lw.dg + (ekoSkill - 5) * 0.01, -6, 9);
+    e.g = clamp(e.g + (3 - e.g) * 0.08 + gauss(S) * 0.35 + pol.dg + lw.dg + (ekoSkill - 5) * 0.01 + (typeof worldEcoBonus === "function" ? worldEcoBonus() : 0), -6, 9);
     e.inf = clamp(e.inf + (24 - e.inf) * 0.03 + gauss(S) * 1.1 + pol.di + lw.di * 4 - (ekoSkill - 5) * 0.04, 3, 120);
     e.un = clamp(e.un + (9 - e.un) * 0.05 + gauss(S) * 0.12 + pol.du + lw.du - e.g * 0.006, 4, 22);
     e.boost *= 0.94;
@@ -660,6 +661,11 @@ function simulateGeneral(ids, quiet) {
     for (const k in sh) votes[k] += sh[k] * v;
     total += v;
   }
+  // yurt dışı ve gümrük oyları: ulusal toplama eklenir; sandalye hesabında illere geçerli oy payları oranında dağıtılır
+  const dom = total, gv = typeof gurbetVotes === "function" && S.world ? gurbetVotes(ids, quiet) : null;
+  if (gv) { for (const k of ids) votes[k] += gv.votes[k] || 0; total += gv.total; }
+  const gw = gv ? gv.total / dom : 0, gsh = {};
+  if (gv) for (const k of ids) gsh[k] = (gv.votes[k] || 0) / (gv.total || 1);
   const nat = {};
   for (const k in votes) nat[k] = votes[k] / total;
   // %7 barajı: ittifaktaki partiler barajı ittifakın toplam oyuyla aşar; sandalyeler partilere kendi oylarıyla dağılır
@@ -669,7 +675,7 @@ function simulateGeneral(ids, quiet) {
   ids.forEach((k) => (seats[k] = 0));
   const seatsBy = {};
   for (const id of PLATES) {
-    const n = SEATS[id], q = pass.map((k) => ({ k, v: prov[id][k], s: 0 }));
+    const n = SEATS[id], q = pass.map((k) => ({ k, v: (prov[id][k] || 0) + gw * (gsh[k] || 0), s: 0 }));
     seatsBy[id] = {};
     for (let i = 0; i < n; i++) {
       q.sort((a, b) => b.v / (b.s + 1) - a.v / (a.s + 1));
@@ -677,7 +683,8 @@ function simulateGeneral(ids, quiet) {
     }
     for (const x of q) { seats[x.k] += x.s; if (x.s) seatsBy[id][x.k] = x.s; }
   }
-  return { prov, nat, seats, seatsBy, total, pass };
+  if (gv && !quiet && S.world) S.world.gv = { t: S.turn, k: "genel", sh: gsh, n: Math.round(gv.total) };
+  return { prov, nat, seats, seatsBy, total, pass, gurbet: gv ? gsh : null };
 }
 
 function presCandidates() {
@@ -724,6 +731,9 @@ function simulatePres(ids) {
     for (const k in sh) votes[k] += sh[k] * v;
     total += v;
   }
+  // yurt dışı oyları ulusal toplama eklenir
+  const gv = typeof gurbetVotes === "function" && S.world ? gurbetVotes(ids, false, true) : null;
+  if (gv) { for (const k of ids) votes[k] += gv.votes[k] || 0; total += gv.total; S.world.gv = { t: S.turn, k: "cb", sh: Object.fromEntries(ids.map((k) => [k, (gv.votes[k] || 0) / gv.total])), n: Math.round(gv.total) }; }
   const nat = {};
   for (const k in votes) nat[k] = votes[k] / total;
   return { prov, nat, total };

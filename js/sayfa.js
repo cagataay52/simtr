@@ -155,6 +155,19 @@ function pgFlowFit(cols) {
       if (best < 1) { pgSetZoom(k, best); st.zoomed.push(k); } else pgClearZoom(k);
       continue;
     }
+    /* tek sütuna biraz küçülerek sığabiliyorsa yalnızca sonraki sütuna geçer (sağ sayfa boş kalmaz) */
+    if (sp.h * PG.SECZ <= colH) {
+      k.classList.add("pg-brk");
+      let z = 1;
+      for (let t = 0; t < 5; t++) {
+        sp = span(k);
+        if (sp.c0 === sp.c1) break;
+        z = Math.floor(z * Math.min(0.96, (colH * 0.95) / Math.max(1, sp.h)) * 1000) / 1000;
+        if (z < PG.SECZ) { pgSetZoom(k, PG.SECZ); if (!st.zoomed.includes(k)) st.zoomed.push(k); break; }
+        pgSetZoom(k, z); if (!st.zoomed.includes(k)) st.zoomed.push(k);
+      }
+      continue;
+    }
     toSpreadStart(k);
     let z = 1;
     for (let t = 0; t < 5; t++) {

@@ -303,8 +303,8 @@ function natArt(id) {
   return sceneArt(m[0], m[1]);
 }
 /* haber türü → sahne */
-const NEWS_ART = { meclis: "meclis", miting: "miting", rakip: "basin", parti: "parti", anket: "anket", ekonomi: "ekonomi", secim: "secim", uyari: "sehir", yatirim: "insaat", iktidar: "diplomasi", medya: "studyo", basarim: "podyum" };
-const NEWS_KIND = { meclis: "Meclis", miting: "Miting", rakip: "Rakipler", parti: "Parti", anket: "Anket", ekonomi: "Ekonomi", secim: "Seçim", uyari: "Uyarı", yatirim: "Yatırım", iktidar: "İktidar", medya: "Medya", basarim: "Başarı" };
+const NEWS_ART = { meclis: "meclis", miting: "miting", rakip: "basin", parti: "parti", anket: "anket", ekonomi: "ekonomi", secim: "secim", uyari: "sehir", yatirim: "insaat", iktidar: "diplomasi", medya: "studyo", basarim: "podyum", dunya: "diplomasi" };
+const NEWS_KIND = { meclis: "Meclis", miting: "Miting", rakip: "Rakipler", parti: "Parti", anket: "Anket", ekonomi: "Ekonomi", secim: "Seçim", uyari: "Uyarı", yatirim: "Yatırım", iktidar: "İktidar", medya: "Medya", basarim: "Başarı", dunya: "Dünya" };
 function newsArt(n) {
   const th = NEWS_ART[n.kind] || "sehir";
   const ex = { txt: th === "miting" ? PL().short : th === "studyo" ? "GÜNDEM" : undefined };
