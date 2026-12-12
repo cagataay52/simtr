@@ -18,7 +18,7 @@ const PG = {
   /* kısa bir girişle sonraki bölüm aynı sayfada dursun diye sayfanın inebileceği oran */
   GLUEZ: 0.86,
   state: new WeakMap(), mem: new Map(), wmem: new WeakMap(), seen: new WeakSet(), zoom: new WeakMap(), parOf: new WeakMap(), psz: new WeakMap(), lt: new WeakMap(), rck: new WeakMap(),
-  q: new Set(), roQ: new Set(), roT: 0,
+  q: new Set(), roQ: new Set(), roP: new Set(), roT: 0,
 };
 
 const pgKids = (box) => [...box.children].filter((c) => !c.matches(PG.PIN));
@@ -215,6 +215,7 @@ function pgFit0(box) {
   const st = { vis: new Map(), zoomed: [], atoms: [], atomOf: new Map(), n: 1, i: 0, bar: null, lock: false, lockPrev: "", acc: 0, t: 0 };
   PG.state.set(box, st);
   const H0 = box.clientHeight;
+  st.h0 = H0;
   /* içeriğe göre boyu değişen kutular (pencereler) sayfa değişirken zıplamasın */
   if (!box.matches(".panel, .bk-pg") && !box.style.height) {
     st.lock = true; st.lockPrev = box.style.height; box.style.height = H0 + "px";
@@ -370,6 +371,7 @@ function pgFit0(box) {
     pgMeasured(box, st);
     return;
   }
+  pgMeasured(box, st);
   pgShow(box, Math.min(pgRecall(box), st.n - 1));
 }
 
@@ -518,7 +520,7 @@ if (window.ResizeObserver) PG.ro = new ResizeObserver((ents) => {
     const t = e.target, kid = PG.parOf.get(t);
     if (kid) {
       const sz = t.clientWidth + "x" + t.clientHeight, old = PG.psz.get(t); PG.psz.set(t, sz);
-      if (old && old !== sz && kid.isConnected && PG.state.has(kid)) PG.roQ.add(kid);
+      if (old && old !== sz && kid.isConnected && PG.state.has(kid)) { PG.roQ.add(kid); PG.roP.add(kid); }
       if (!t.matches(PG.BOX)) continue;
     }
     const st = PG.state.get(t);
@@ -529,9 +531,26 @@ if (window.ResizeObserver) PG.ro = new ResizeObserver((ents) => {
   clearTimeout(PG.roT);
   PG.roT = setTimeout(function run() {
     if (document.querySelector(".side.dragging")) { PG.roT = setTimeout(run, 120); return; }
+    /* bu arada (geçiş bitince) zaten yeniden hesaplanmış kutular atlanır */
+    for (const t of PG.roQ) { const st = PG.state.get(t); if (!PG.roP.has(t) && st && st.w === t.clientWidth && st.h === t.clientHeight) PG.roQ.delete(t); }
+    PG.roP.clear();
     pgFlush(PG.roQ);
   }, 110);
 });
+/* panelin boyu geçişle değişip geri dönünce (yarım → tam) ara kare çizilmeyebilir: geçiş bitince boy farklıysa yeniden hesapla */
+const pgTrEnd = (e) => {
+  if (e.propertyName !== "height") return;
+  const t = e.target; if (!t.matches || !t.matches(PG.BOX)) return;
+  /* iptal edilen geçişte yeni geçiş hemen başlar: bir kare sonra bak */
+  requestAnimationFrame(() => {
+    if (!t.isConnected || (t.getAnimations && t.getAnimations().some((a) => a.transitionProperty === "height"))) return;
+    const st = PG.state.get(t);
+    if (st ? st.h0 === t.clientHeight : t.scrollHeight <= t.clientHeight + 1) return;
+    PG.q.add(t); pgFlush(PG.q);
+  });
+};
+document.addEventListener("transitionend", pgTrEnd);
+document.addEventListener("transitioncancel", pgTrEnd);
 let pgWinT = 0;
 addEventListener("resize", () => { clearTimeout(pgWinT); pgWinT = setTimeout(pgRefitAll, 150); });
 if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => pgRefitAll()); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { clearTimeout(pgWinT); pgWinT = setTimeout(pgRefitAll, 60); }); }

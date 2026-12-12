@@ -405,7 +405,7 @@ function mktCardHTML(where = "dunya") {
   const keys = where === "ulke" ? ["usd", "eur", "gram", "brent", "bist", "cds"] : MKT_ORDER;
   const en = trEnergy(), dB = en.total - billRef(M), res = mktResTotal(M), rate = policyRate();
   return `<div class="card mk-card"><h3>${icon("chart")} Piyasalar <small class="muted">${fmtDate(S.date.y, S.date.m)}</small></h3><div class="mk-grid">${keys.map(mktTile).join("")}</div>
-  <div class="mk-tr"><div><small>Politika faizi</small><b class="num">%${nfTR1.format(rate)}</b></div><div><small>TCMB rezervi</small><b class="num">${fmtBn(res)}</b></div><div><small>Enerji ve tahıl ithalatı</small><b class="num">${fmtBn(en.total)}<em class="${dB > 0.5 ? "bad" : dB < -0.5 ? "good" : ""}">${Math.abs(dB) >= 0.5 ? ` ${dB > 0 ? "+" : "−"}${nfTR1.format(Math.abs(dB))}` : ""}</em></b><small>yıllık</small></div></div>
+  <div class="mk-tr"><div><small>Politika faizi</small><b class="num">%${nfTR1.format(rate)}</b></div><div><small>TCMB rezervi</small><b class="num">${fmtBn(res)}</b></div><div class="mk-imp"><small>Enerji ve tahıl ithalatı · yıllık</small><b class="num">${fmtBn(en.total)}<em class="${dB > 0.5 ? "bad" : dB < -0.5 ? "good" : ""}">${Math.abs(dB) >= 0.5 ? ` ${dB > 0 ? "+" : "−"}${nfTR1.format(Math.abs(dB))}` : ""}</em></b></div></div>
   <p class="muted mk-src">Başlangıç değerleri yaklaşıktır, sonrası simülasyondur. Savaş ve krizler fiyatları üretici ülkelerin dünya payı kadar oynatır.</p></div>`;
 }
 function wxCardHTML() {

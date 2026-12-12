@@ -3489,10 +3489,7 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 [data-theme="acik"] .rs-ic, [data-theme="acik"] .rs-chip .ic { color: color-mix(in srgb, var(--rc) 80%, #000); }
 [data-theme="acik"] .rs-pick button:not(.on) { color: color-mix(in srgb, var(--rc) 80%, #000); }
 
-/* haritada savaş işaretleri: nabız gibi atan halka */
-.wmap-svg .wm-war .wm-warp circle:first-child { transform-box: fill-box; transform-origin: center; animation: wmWar 1.8s ease-out infinite; }
-@keyframes wmWar { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(2.1); opacity: 0; } }
-html.nofx .wmap-svg .wm-war .wm-warp circle:first-child, html.g-noanim .wmap-svg .wm-war .wm-warp circle:first-child { animation: none; }
+/* haritada savaş işaretleri: durağan çift halka (canlanan SVG bütün haritayı her karede yeniden çizdirir) */
 
 /* ---------- Piyasalar ---------- */
 .mk-card h3 small, .fs-card h3 small, .ag-ov h3 small { font-family: var(--text); font-weight: 500; font-size: 12.5px; margin-left: auto; }
@@ -3512,7 +3509,9 @@ html.nofx .wmap-svg .wm-war .wm-warp circle:first-child, html.g-noanim .wmap-svg
 .mk-sp { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 18px; }
 .mk-sp .mk-sl { fill: none; stroke: var(--mc); stroke-width: 1.6; stroke-linejoin: round; }
 .mk-sp .mk-sa { fill: color-mix(in srgb, var(--mc) 14%, transparent); stroke: none; }
-.mk-tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px; margin-top: 8px; }
+.mk-tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.mk-tr > .mk-imp { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+.mk-tr > .mk-imp small { min-width: 0; }
 .mk-tr > div { display: flex; flex-direction: column; padding: 6px 10px; border-radius: 10px; background: rgba(127, 127, 127, 0.09); }
 .mk-tr small { font-size: 12px; color: var(--muted); }
 .mk-tr b { font-size: 17px; white-space: nowrap; }
@@ -3601,7 +3600,7 @@ html.nofx .wmap-svg .wm-war .wm-warp circle:first-child, html.g-noanim .wmap-svg
 .modal:has(.ag-hero) { width: min(680px, 100%); }
 .ag-hero .ag-fl { margin: 0; border-radius: 4px; }
 .ag-body { display: grid; gap: 12px; }
-.ag-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.ag-tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
 .ag-tabs::-webkit-scrollbar { display: none; }
 .ag-tab { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px; border-radius: 12px; background: var(--panel3); border: 1px solid var(--line2); font-weight: 600; font-size: 14px; }
 .ag-tab span { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; color: #fff; }
