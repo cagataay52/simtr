@@ -1060,7 +1060,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .map-svg .rails .rl-bed { stroke: #1d2530; stroke-width: 1.6; stroke-linecap: round; opacity: 0.8; fill: none; }
 .map-svg .rails .rl-tie { stroke: #f5f0e6; stroke-width: 0.55; stroke-dasharray: 1.6 1.6; fill: none; opacity: 0.85; }
 .map-svg .rails .rl-st { fill: #fff; stroke: #1d2530; stroke-width: 0.7; }
-.map-svg .rl-train rect { fill: #fff; stroke: #e5484d; stroke-width: 0.55; }
+/* trenler HTML katmanında: harita birimi = 1px, katman haritayla birlikte ölçeklenir */
+.map-trains .tr-vp { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+.map-trains .rl-train { position: absolute; left: -3.2px; top: -0.9px; width: 6.4px; height: 1.8px; box-sizing: border-box; border-radius: 0.9px; background: #fff; border: 0.55px solid #e5484d; will-change: transform; }
 .map-svg .sm-rip circle { transform-box: fill-box; transform-origin: center; animation: sm-rip 1.7s ease-out both; }
 @keyframes sm-rip { from { transform: scale(0.4); opacity: 0.95; } to { transform: scale(3.4); opacity: 0; } }
 .map-svg .sm-heart { animation: sm-heart 2.3s ease-out both; }
@@ -1068,7 +1070,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .map-svg .bd-pop { animation: bd-pop 1.9s ease-out both; }
 @keyframes bd-pop { 0% { transform: translateY(4px) scale(0.3); opacity: 0; } 22% { transform: translateY(-10px) scale(1.2); opacity: 1; } 35%, 82% { transform: translateY(-10px) scale(1); opacity: 1; } 100% { transform: translateY(-10px) scale(1); opacity: 0; } }
 .map-svg .bd-fl { transform-box: fill-box; transform-origin: center; animation: sm-rip 1.2s ease-out 0.35s both; }
-@media (prefers-reduced-motion: reduce) { .map-svg .rl-train { display: none; } }
+@media (prefers-reduced-motion: reduce) { .map-trains .rl-train { display: none; } }
 
 /* ---------- Açılış töreni ---------- */
 .cer { background: #0b1a24; border-bottom: 1px solid var(--line); }
@@ -3144,6 +3146,10 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 /* Atlas görünümü: soluk siyasi renkler, kıyı boyunca su halkaları, şeritli sınırlar, italik deniz adları */
 .wmap-svg { --w-ink: #2c2116; --w-sea-t: #a7cbd4; }
 .wmap-svg .w-void { fill: #0e1d26; }
+/* kaydırırken harita ekran kartında resim olarak kayar: kendi katmanında durur; kenarda açılan şerit boşlukla aynı renkte */
+.wmap-svg { will-change: transform; }
+.wmap-host { background: #0e1d26; }
+[data-theme="acik"] .wmap-host { background: #d9cfb8; }
 .wmap-svg .w-sea0 { stop-color: #23495a; }
 .wmap-svg .w-sea1 { stop-color: #1b3a49; }
 .wmap-svg .w-sea2 { stop-color: #142c38; }
@@ -3402,3 +3408,38 @@ html.aged .wmap-svg .w-edge-o { stroke-opacity: 0.85; }
   .hud .stat.s-goal .gl-dots i { width: 9px; height: 14px; border-radius: 3px; }
 }
 .gl-track.gl-intro { margin: 12px 0 2px; }
+
+/* ---------- Grafik kalitesi ----------
+   html.g-no<efekt> sınıfları js/grafik.js'ten gelir. Bulanıklık kapalıyken yüzeyler daha opak olur ve okunur kalır. */
+html.g-noblur { --glass: rgba(15, 18, 22, 0.93); --glass-2: rgba(15, 18, 22, 0.97); --glass-blur: none; }
+html.g-noblur[data-theme="acik"] { --glass: rgba(255, 255, 255, 0.95); --glass-2: rgba(250, 252, 253, 0.98); }
+html.g-noblur *, html.g-noblur *::before, html.g-noblur *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.g-noblur .modal-back { background: rgba(3, 10, 15, 0.82); }
+html.g-noanim *, html.g-noanim *::before, html.g-noanim *::after { animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0s !important; }
+html.g-norings .w-rings { display: none; }
+html.g-notrains .map-trains { display: none; }
+
+/* ---------- Ayarlar ---------- */
+.set-body { display: grid; gap: 14px; }
+.set-sec { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); }
+.set-sec h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.set-note { margin: 0; font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+.set-note b { color: var(--ink); }
+.set-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.set-line > span { font-weight: 700; font-size: 15px; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, 0.22); border: 1px solid var(--line); }
+.seg button { min-height: 34px; padding: 6px 11px; border: 0; border-radius: 9px; background: none; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.seg button:hover { color: var(--ink); }
+.seg button.on { background: var(--acc, var(--party)); color: #fff; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 6px 2px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.set-row b { display: block; font-size: 15px; }
+.set-row small { display: block; color: var(--muted); font-size: 13px; line-height: 1.35; margin-top: 2px; }
+.set-sw { flex: none; position: relative; width: 42px; height: 24px; border-radius: 12px; background: rgba(255, 255, 255, 0.14); transition: background 0.2s; }
+.set-sw::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.2s; }
+.set-sw.on { background: var(--acc, var(--party)); }
+.set-sw.on::after { transform: translateX(18px); }
+[data-theme="acik"] .seg { background: rgba(16, 38, 54, 0.06); }
+[data-theme="acik"] .set-sw { background: rgba(16, 38, 54, 0.18); }
+[data-theme="acik"] .set-sw.on { background: var(--acc, var(--party)); }
+.modal:has(.set-body) { width: min(640px, 100%); }
+html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important; }

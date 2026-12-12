@@ -259,7 +259,14 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
 - **Performans:** harita katmanlara ayrılmıştır; trenler, gece ışıkları ve hava efektleri haritanın
   tamamını yeniden boyatmaz. 30 saniye dokunulmayınca ya da sekme arka plandayken bütün animasyonlar durur;
   ekran dışındaki sahneler boyanmaz. Listelerdeki küçük portreler bir kez resme çevrilip önbelleğe alınır,
-  Meclis'in 600 sandalyesi renk başına tek şekil olarak çizilir.
+  Meclis'in 600 sandalyesi renk başına tek şekil olarak çizilir. Haritayı kaydırırken ve yakınlaştırırken
+  etiketler her karede yeniden çizilmez; dünya haritası hareket bitene kadar hazır bir görüntü olarak kayar.
+  Trenler ekran kartında hareket eder, boştayken ana işlemciye yük bindirmez.
+- **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
+  Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa
+  bir kademe düşürür ve haber verir. Düşük seviyelerde buzlu cam, eskitme, trenler, gece-gündüz, hava efektleri,
+  kabartma ve sahne animasyonları sırayla kapanır. Tema, yazı boyutu, renk körü desenleri, ses, titreşim ve
+  ay sonu özeti de aynı pencerededir.
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
   dışa aktarma ve başka cihazda içe alma.
@@ -297,6 +304,7 @@ medya paylaşımları liderlerin ağzından değil, parti sözcüleri ve basın 
 | `js/bayrak-veri.js` | 237 ülke ve bölgenin bayrağı, 3:2 SVG (`tools/build_flags.js` ile [country-flag-icons](https://gitlab.com/catamphetamine/country-flag-icons) paketinden üretildi; MIT lisansı `LICENSES/country-flag-icons.txt` içinde) |
 | `js/dunya.js` | Dünya haritası, dünya ile Türkiye haritası arasındaki geçişler, bayraklar, dış ilişkiler, gurbetçi seçmen, yurt dışı eylemleri ve dünya gündemi |
 | `js/hedef.js` | Yol haritası: dört aşama, adımlar, üst çubuk düğmesi, kart, pencere ve kutlamalar |
+| `js/grafik.js` | Grafik kalitesi seviyeleri, cihaz algılama ve kare süresi izleme |
 | `js/eskitme.js` | Eskitme efekti: kâğıt dokusu, köşe kararması, haritalarda leke ve katlanma izleri |
 | `js/data.js` | İl verileri, kurgusal yedek partiler, projeler, görünüm seçenekleri |
 | `js/gercek.js` | Gerçek başlangıç verileri: partiler ve genel başkanlar, 2023 il sonuçları, belediyeler, anketler, Hazine yardımı |

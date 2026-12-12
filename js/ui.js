@@ -378,7 +378,7 @@ function renderMap() {
   const cz = crisisNow(); if (cz && cz.prov) mk.push({ id: cz.prov, kind: "kriz" });
   UI.map.setMarkers(mk);
   UI.map.setRails(railEdges(), sceneAnimOn());
-  UI.map.setRelief(fxEnabled());
+  UI.map.setRelief(fxEnabled() && (typeof gfxOn !== "function" || gfxOn("relief")));
   UI.map.setPatterns(mapPatterns());
   renderLegend();
 }
@@ -1021,14 +1021,7 @@ function openMenu() {
     <button class="choice" data-m="saves"><b>Kayıtlar</b><small>Başka yuvaya kaydet ya da dosyaya aktar.</small></button>
     <button class="choice" data-m="goals"><b>Yol haritası</b><small>Partini kur, belediyeleri kazan, Cumhurbaşkanı ol, Türkiye'yi yönet: ${goalCount()}/4 aşama.</small></button>
     <button class="choice" data-m="career"><b>Kariyer özeti</b><small>Anket grafiğin, önemli anlar ve istatistikler.</small></button>
-    <button class="choice" data-m="sound"><b>Ses: ${SFX.on ? "Açık" : "Kapalı"}</b><small>Efekt seslerini aç ya da kapat.</small></button>
-    <button class="choice" data-m="fx"><b>Hava ve gece efektleri: ${fxEnabled() ? "Açık" : "Kapalı"}</b><small>Kar, yağmur, bulutlar ve gece şehir ışıkları.</small></button>
-    <button class="choice" data-m="sum"><b>Ay sonu özeti: ${sumEnabled() ? "Açık" : "Kapalı"}</b><small>Her ayın sonunda gazete manşeti, anket, hazine ve ayın olayları tek ekranda.</small></button>
-    <button class="choice" data-m="aged"><b>Eskitme efekti: ${agedOn() ? "Açık" : "Kapalı"}</b><small>Kâğıt dokusu, köşelerde hafif kararma ve sıcak ton; haritalarda leke ve katlanma izleri.</small></button>
-    <button class="choice" data-m="theme"><b>Tema: ${themeName()}</b><small>Koyu, açık ya da cihazın ayarına uyan görünüm.</small></button>
-    <button class="choice" data-m="fs"><b>Yazı boyutu: ${fontName()}</b><small>Paneller, pencereler ve bildirimlerdeki yazıları büyütür.</small></button>
-    <button class="choice" data-m="pat"><b>Renk körü desenleri: ${patOn() ? "Açık" : "Kapalı"}</b><small>Haritada her partiye renkle birlikte ayrı bir desen verir.</small></button>
-    ${canVibrate() ? `<button class="choice" data-m="vib"><b>Titreşim: ${vibOn() ? "Açık" : "Kapalı"}</b><small>Eylemlerde, hatalarda ve seçim sonuçlarında kısa titreşim.</small></button>` : ""}
+    <button class="choice" data-m="settings"><b>Ayarlar</b><small>Grafik kalitesi ${esc(gfxPref() === "oto" ? "Otomatik (" + gfxName(gfxLevel()) + ")" : gfxName())}, tema, yazı boyutu, ses ve efektler.</small></button>
     <button class="choice" data-m="help"><b>Nasıl oynanır?</b><small>Kurallar ve ipuçları</small></button>
     <button class="choice" data-m="title"><b>Ana menüye dön</b><small>Oyun kayıtlı kalır.</small></button>
   </div></div><div class="modal-foot"><button class="btn" data-close>Kapat</button></div>`, (root) => {
@@ -1036,18 +1029,61 @@ function openMenu() {
     root.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
       const m = b.dataset.m;
       if (m === "save") { toast(saveGame() ? "Oyun kaydedildi." : "Bu tarayıcı kayıt yapmaya izin vermiyor.", "ok"); closeModal(); }
-      if (m === "sound") { SFX.on = !SFX.on; closeModal(); openMenu(); }
-      if (m === "fx") { setFxEnabled(!fxEnabled()); renderHUD(); closeModal(); openMenu(); }
-      if (m === "sum") { setSumEnabled(!sumEnabled()); closeModal(); openMenu(); }
-      if (m === "aged") { setAged(!agedOn()); closeModal(); openMenu(); }
+      if (m === "settings") { closeModal(); openSettings(); }
       if (m === "goals") { closeModal(); openGoals(); }
-      if (m === "theme" || m === "fs" || m === "pat") { cyclePref(m); renderAll(); closeModal(); openMenu(); }
-      if (m === "vib") { setVibOn(!vibOn()); buzz(20); closeModal(); openMenu(); }
       if (m === "help") { closeModal(); openHelp(); }
       if (m === "saves") { closeModal(); openSaves("game"); }
       if (m === "career") { closeModal(); openCareer(); }
       if (m === "title") { saveGame(); closeModal(); showTitle(); }
     }));
+  });
+}
+/* Ayarlar: grafik, görünüm ve oyun tercihleri. Değişiklik hemen uygulanır, pencere yerinde yenilenir. */
+function settingsHTML() {
+  const seg = (k, list, cur) => `<div class="seg" role="radiogroup">${list.map(([v, n]) => `<button type="button" role="radio" aria-checked="${v === cur}" class="${v === cur ? "on" : ""}" data-s="${k}" data-v="${v}">${n}</button>`).join("")}</div>`;
+  const sw = (m, name, desc, on) => `<button type="button" class="set-row" role="switch" aria-checked="${on}" data-m="${m}"><span><b>${name}</b><small>${desc}</small></span><i class="set-sw${on ? " on" : ""}" aria-hidden="true"></i></button>`;
+  const lv = gfxLevel(), auto = gfxPref() === "oto";
+  return `<section class="set-sec"><h4>${icon("spark", 16)} Grafik kalitesi</h4>
+      ${seg("gfx", GFX_LEVELS, gfxPref())}
+      <p class="set-note">${auto ? `Otomatik: cihazına göre <b>${gfxName(lv)}</b> seçildi. ` : ""}${GFX_INFO[lv]}</p></section>
+    <section class="set-sec"><h4>${icon("eye", 16)} Görünüm</h4>
+      <div class="set-line"><span>Tema</span>${seg("theme", THEMES, themePref())}</div>
+      <div class="set-line"><span>Yazı boyutu</span>${seg("fs", FONT_STEPS.map(([v, n]) => [v, n]), fontScale())}</div>
+      ${sw("fx", "Hava ve gece efektleri", "Kar, yağmur, bulutlar ve gece şehir ışıkları.", fxEnabled())}
+      ${sw("aged", "Eskitme efekti", "Kâğıt dokusu, köşelerde hafif kararma; haritalarda leke ve katlanma izleri.", agedOn())}
+      ${sw("pat", "Renk körü desenleri", "Haritada her partiye renkle birlikte ayrı bir desen.", patOn())}</section>
+    <section class="set-sec"><h4>${icon("gear", 16)} Oyun</h4>
+      ${sw("sound", "Ses", "Efekt sesleri.", SFX.on)}
+      ${sw("sum", "Ay sonu özeti", "Her ayın sonunda gazete manşeti, anket, hazine ve ayın olayları.", sumEnabled())}
+      ${canVibrate() ? sw("vib", "Titreşim", "Eylemlerde, hatalarda ve seçim sonuçlarında kısa titreşim.", vibOn()) : ""}</section>`;
+}
+function openSettings(from = "game") {
+  const inGame = from === "game" && typeof S !== "undefined" && !!S && $("#scr-game") && !$("#scr-game").classList.contains("hidden");
+  const rerender = () => { if (inGame) renderAll(); };
+  openModal(`<div class="modal-hero"><div class="mi">${icon("gear", 34)}</div><div><small>Sandık</small><h2>Ayarlar</h2></div></div>
+  <div class="modal-body set-body">${settingsHTML()}</div><div class="modal-foot">${inGame ? `<button class="btn ghost" data-back>${icon("arrowL", 16)} Menü</button>` : ""}<button class="btn" data-close>Tamam</button></div>`, (root) => {
+    root.querySelector("[data-close]").addEventListener("click", closeModal);
+    const bk = root.querySelector("[data-back]"); if (bk) bk.addEventListener("click", () => { closeModal(); openMenu(); });
+    const body = root.querySelector(".set-body");
+    const bind = () => {
+      body.querySelectorAll("[data-s]").forEach((b) => b.addEventListener("click", () => {
+        const k = b.dataset.s, v = b.dataset.v;
+        if (k === "gfx") setGfx(v);
+        if (k === "theme" || k === "fs") { prefSet(k, v); applyPrefs(); rerender(); }
+        SFX.click(); body.innerHTML = settingsHTML(); bind();
+      }));
+      body.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => {
+        const m = b.dataset.m;
+        if (m === "sound") SFX.on = !SFX.on;
+        if (m === "fx") { setFxEnabled(!fxEnabled()); if (inGame) renderHUD(); }
+        if (m === "sum") setSumEnabled(!sumEnabled());
+        if (m === "aged") setAged(!agedOn());
+        if (m === "pat") { cyclePref("pat"); rerender(); }
+        if (m === "vib") { setVibOn(!vibOn()); buzz(20); }
+        SFX.click(); body.innerHTML = settingsHTML(); bind();
+      }));
+    };
+    bind();
   });
 }
 /* Nasıl oynanır: başlık başlık (telefonda kapalı gelir, dokununca açılır) */

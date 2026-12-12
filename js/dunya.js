@@ -394,8 +394,37 @@ function createWorldMap(host) {
   // hareket sürerken pahalı süs katmanları (sığ su bandı, sınır kenarı) gizlenir, durunca yumuşakça geri gelir
   let mvT = 0;
   function moving() { if (!svg.dataset.mv) svg.dataset.mv = "1"; clearTimeout(mvT); mvT = setTimeout(() => delete svg.dataset.mv, 150); }
-  function apply() {
-    moving();
+  /* Parmakla kaydırma ve yakınlaştırma sürerken harita ekran kartında bir resim gibi kayar ve büyür (svg öğesine CSS dönüşümü):
+     binlerce yolun her karede yeniden yerleşip boyanması gerekmez. Görüntü belirgin biçimde kayınca ya da hareket bitince
+     gerçek çizim bir kez yapılır. gV: o anda çizili olan görünüm. */
+  let gV = null, gM = null;
+  function meet() {
+    const hr = host.getBoundingClientRect(), a = Math.min(hr.width / W, hr.height / H) || 1;
+    return { a, ox: (hr.width - W * a) / 2, oy: (hr.height - H * a) / 2, l: hr.left, t: hr.top, w: hr.width, h: hr.height };
+  }
+  function gStart() {
+    if (gV) return;
+    gV = { ...view }; gM = meet();
+    svg.style.transformOrigin = `${gM.ox.toFixed(1)}px ${gM.oy.toFixed(1)}px`;
+  }
+  function gMove() {
+    if (!gV) { apply(); return; }
+    const s = view.k / gV.k, tx = gM.a * (view.x - s * gV.x), ty = gM.a * (view.y - s * gV.y);
+    // kenarda boşluk görünmeye başlamadan (ya da büyütülen resim bulanıklaşmadan) gerçek çizim yapılır
+    const far = Math.abs(tx + (s - 1) * gM.ox) > gM.w * 0.1 || Math.abs(ty + (s - 1) * gM.oy) > gM.h * 0.1 || s < 0.9 || s > 1.45;
+    if (far) { svg.style.transform = ""; gV = { ...view }; apply(true); return; }
+    svg.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+  }
+  function gEnd() {
+    if (!gV) return false;
+    gV = null; svg.style.transform = "";
+    apply(true);
+    return true;
+  }
+  /* svg birimi: ekran noktasının görünüm öncesi (kök) koordinatı; CSS dönüşümünden bağımsız */
+  function toSvgL(cx, cy) { const m = gM && gV ? gM : meet(); return { x: (cx - m.l - m.ox) / m.a, y: (cy - m.t - m.oy) / m.a }; }
+  function apply(still) {
+    if (!still) moving();
     // sy: yalnız haritalar arası geçişte; dünya izdüşümündeki Türkiye, il haritasındaki biçimine esnetilir
     const sy = view.sy || 1;
     vp.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)}${sy !== 1 ? " " + (view.k * sy).toFixed(4) : ""})`);
@@ -427,14 +456,17 @@ function createWorldMap(host) {
   }
   function toSvg(cx, cy) { const m = svg.getScreenCTM(); if (!m) return { x: 0, y: 0 }; const p = svg.createSVGPoint(); p.x = cx; p.y = cy; const r = p.matrixTransform(m.inverse()); return { x: r.x, y: r.y }; }
   let wheelT = 0;
-  function zoomAt(px, py, f) {
-    stop();
+  function zoomAt(px, py, f, bmp) {
+    if (anim) stop();
     const nk = clamp(view.k * f, 1, KMAX), r = nk / view.k; view.x = px - (px - view.x) * r; view.y = py - (py - view.y) * r; view.k = nk; clampView();
-    busy = true; apply(); clearTimeout(wheelT); wheelT = setTimeout(() => { busy = false; drawLabels(); }, 90);
+    busy = true;
+    if (bmp) { gStart(); gMove(); } else apply();
+    clearTimeout(wheelT); wheelT = setTimeout(() => { busy = false; gEnd(); drawLabels(); }, bmp ? 140 : 90);
     emitZoom();
   }
   /* süren kayma ya da uçuş durdurulur (kullanıcı haritayı tuttuğunda) */
   function stop() {
+    gEnd();
     if (!anim) return;
     cancelAnimationFrame(anim); anim = 0; busy = false;
     if (view.sy) { delete view.sy; view.k = clamp(view.k, 1, KMAX); clampView(); apply(); }
@@ -443,7 +475,7 @@ function createWorldMap(host) {
   /* Uçuş: yakınlık her eksende üstel değişir, ekranda sabit kalan bir nokta etrafında büyür ya da küçülür.
      Böylece çok büyük yakınlık farklarında da (dünyadan Türkiye'ye) hareket düzgün görünür. */
   function flyTo(t, ms = 600, done) {
-    cancelAnimationFrame(anim);
+    gEnd(); cancelAnimationFrame(anim);
     const sy0 = view.sy || 1, sy1 = t.sy || 1;
     const axis = (p0, p1, k0, k1) => {
       if (Math.abs(k1 - k0) < k0 * 1e-4) return (e) => [k0, lerp(p0, p1, e)];
@@ -464,24 +496,26 @@ function createWorldMap(host) {
     };
     anim = requestAnimationFrame(step);
   }
-  function setView(v) { cancelAnimationFrame(anim); anim = 0; busy = false; view = { k: v.k, x: v.x, y: v.y }; if (v.sy && Math.abs(v.sy - 1) > 1e-3) view.sy = v.sy; apply(); drawLabels(); }
+  function setView(v) { gEnd(); cancelAnimationFrame(anim); anim = 0; busy = false; view = { k: v.k, x: v.x, y: v.y }; if (v.sy && Math.abs(v.sy - 1) > 1e-3) view.sy = v.sy; apply(); drawLabels(); }
   /* Türkiye'nin kutusu (harita biriminde), ekrandaki yeri ve Türkiye'yi verilen ekran dikdörtgenine oturtan görünüm */
   let trBB = null;
   function trBox() { if (!trBB || !trBB.width) { try { trBB = pathById[W_TR].getBBox(); } catch (e) { trBB = null; } } return trBB && trBB.width ? trBB : null; }
+  /* ekran yerleri görünüm hesabından çıkar (DOM'dan okunmaz): kaydırma resim olarak sürerken de doğrudur */
+  const scr = () => { const q = meet(); return { a: q.a, e: q.l + q.ox, f: q.t + q.oy }; };
   function trRect() {
-    const m = svg.getScreenCTM(), b = trBox(); if (!m || !b || !m.a) return null;
+    const m = scr(), b = trBox(); if (!b || !m.a) return null;
     const ky = view.k * (view.sy || 1);
-    return { x: m.e + m.a * (view.x + view.k * b.x), y: m.f + m.d * (view.y + ky * b.y), w: m.a * view.k * b.width, h: m.d * ky * b.height };
+    return { x: m.e + m.a * (view.x + view.k * b.x), y: m.f + m.a * (view.y + ky * b.y), w: m.a * view.k * b.width, h: m.a * ky * b.height };
   }
   function viewFor(r) {
-    const m = svg.getScreenCTM(), b = trBox(); if (!m || !b || !m.a || !r) return null;
-    const kx = r.w / (m.a * b.width), ky = r.h / (m.d * b.height);
-    return { k: kx, x: (r.x - m.e) / m.a - kx * b.x, y: (r.y - m.f) / m.d - ky * b.y, sy: ky / kx };
+    const m = scr(), b = trBox(); if (!b || !m.a || !r) return null;
+    const kx = r.w / (m.a * b.width), ky = r.h / (m.a * b.height);
+    return { k: kx, x: (r.x - m.e) / m.a - kx * b.x, y: (r.y - m.f) / m.a - ky * b.y, sy: ky / kx };
   }
   /* görünen alanın genişliği (harita biriminde) */
-  function visW() { const m = svg.getScreenCTM(), hr = host.getBoundingClientRect(); return m && m.a ? hr.width / m.a : W; }
+  function visW() { const q = meet(); return q.a ? q.w / q.a : W; }
   function animateTo(t, ms = 500) {
-    cancelAnimationFrame(anim);
+    gEnd(); cancelAnimationFrame(anim);
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { view = t; clampView(); apply(); drawLabels(); return; }
     const from = { ...view }, t0 = performance.now();
     busy = true;
@@ -628,27 +662,29 @@ function createWorldMap(host) {
     stop();
     svg.setPointerCapture && e.pointerType !== "mouse" && svg.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y }; moved = false; }
-    if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch0 = { d: Math.hypot(p.x - q.x, p.y - q.y), k: view.k, mid: toSvg((p.x + q.x) / 2, (p.y + q.y) / 2), vx: view.x, vy: view.y }; busy = true; }
+    if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, s: 1 / (screenA() || 1) }; moved = false; }
+    if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch0 = { d: Math.hypot(p.x - q.x, p.y - q.y), k: view.k, mid: toSvgL((p.x + q.x) / 2, (p.y + q.y) / 2), vx: view.x, vy: view.y }; busy = true; }
   });
   svg.addEventListener("pointermove", (e) => {
     if (!pts.has(e.pointerId)) { const h = pickAt(e.target); listeners.hover.forEach((f) => f(h.cid, e, h.pid)); return; }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 2 && pinch0) {
       const [p, q] = [...pts.values()], nk = clamp(pinch0.k * (Math.hypot(p.x - q.x, p.y - q.y) / pinch0.d), 1, KMAX), f = nk / pinch0.k;
-      view.k = nk; view.x = pinch0.mid.x - (pinch0.mid.x - pinch0.vx) * f; view.y = pinch0.mid.y - (pinch0.mid.y - pinch0.vy) * f; clampView(); apply(); moved = true; emitZoom(); return;
+      view.k = nk; view.x = pinch0.mid.x - (pinch0.mid.x - pinch0.vx) * f; view.y = pinch0.mid.y - (pinch0.mid.y - pinch0.vy) * f; clampView(); gStart(); gMove(); moved = true; emitZoom(); return;
     }
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!moved && Math.hypot(dx, dy) < 6) return;
+    if (!moved) { busy = true; gStart(); }
     moved = true;
-    const s = 1 / (scrA || screenA());
-    view.x = down.vx + dx * s; view.y = down.vy + dy * s; clampView(); apply();
+    view.x = down.vx + dx * down.s; view.y = down.vy + dy * down.s; clampView(); gMove();
     host.classList.add("dragging");
   });
   const end = (e) => {
     const was = down && pts.size === 1;
-    pts.delete(e.pointerId); if (pts.size < 2 && pinch0) { pinch0 = null; busy = false; drawLabels(); }
+    pts.delete(e.pointerId);
+    if (pts.size < 2 && pinch0) { pinch0 = null; busy = false; gEnd(); drawLabels(); emitZoom(); }
+    if (was && moved) { busy = false; gEnd(); drawLabels(); }
     host.classList.remove("dragging");
     if (was && !moved && e.type === "pointerup") {
       const h = pickAt(document.elementFromPoint(e.clientX, e.clientY));
@@ -659,7 +695,7 @@ function createWorldMap(host) {
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
   svg.addEventListener("pointerleave", (e) => { if (!pts.has(e.pointerId)) listeners.hover.forEach((f) => f(null, e, 0)); });
-  svg.addEventListener("wheel", (e) => { e.preventDefault(); const p = toSvg(e.clientX, e.clientY); zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+  svg.addEventListener("wheel", (e) => { e.preventDefault(); const p = toSvgL(e.clientX, e.clientY); zoomAt(p.x, p.y, Math.exp(-e.deltaY * 0.0016), true); }, { passive: false });
   apply(); drawLabels();
   return { svg, host, setFills, setProvFills, setMode, select, focus, reset, center, setMarkers, fly, flyTo, setView, viewFor, trRect, visW, stop, zoom(f) { zoomAt(W / 2, H / 2, f); }, on(ev, f) { listeners[ev].push(f); }, get view() { return view; }, get busy() { return !!anim; }, path: (cid) => pathById[cid], redraw: drawLabels };
 }

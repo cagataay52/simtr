@@ -3,7 +3,7 @@
    tramvay ve otobüs yürür, uçak kalkar, türbinler döner, fabrika tüter, stadyum ışıkları yanar.
    Hareket, efektler kapalıysa ya da sistem "hareketi azalt" diyorsa durur. */
 
-const sceneAnimOn = () => (typeof fxEnabled !== "function" || fxEnabled()) && !(typeof fxReduced === "function" && fxReduced());
+const sceneAnimOn = () => (typeof fxEnabled !== "function" || fxEnabled()) && !(typeof fxReduced === "function" && fxReduced()) && (typeof gfxOn !== "function" || gfxOn("scene"));
 
 function renderCityScene(id, opts = {}) {
   const st = PROVS[id], ps = S.prov[id];
