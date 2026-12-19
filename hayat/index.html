@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0e8c87">
+  <title>Ömür hayat simülasyonu</title>
+  <meta name="claude:search" content="Ömür, Türkiye'de geçen yıl yıl ilerleyen bir hayat simülasyonu oyunu. Doğarsın, okula gidersin, LGS ve YKS'ye girer, üniversite, askerlik, iş, aşk, evlilik, ev ve araba gibi kararlar verirsin; her yıl rastgele olaylar çıkar. Turkuaz bir arayüzde, ömrün bir gün gibi şafaktan gün batımına aktığı çizimli bir sahne vardır. Metin tabanlı hayat simülatörü türündendir.">
+  <meta name="description" content="Bir hayatı yıl yıl yaşa: doğ, büyü, okula git, âşık ol, iş bul, ev al.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&display=swap&subset=latin-ext" rel="stylesheet">
+  <link rel="stylesheet" href="hayat.css">
+</head>
+<body>
+  <!-- Giriş -->
+  <section id="giris" class="giris" hidden>
+    <svg class="giris-sahne" viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <circle cx="300" cy="120" r="46" fill="#ffd36b" opacity=".25"/><circle cx="300" cy="120" r="26" fill="#ffd36b"/>
+      <path d="M0,150 L30,150 L30,128 L44,128 L44,150 L60,150 L60,118 L72,118 L72,150 L96,150 C96,128 128,128 128,150 L134,150 L134,96 L137,92 L140,96 L140,150 L150,150 L150,104 L164,104 L164,150 L180,150 L180,124 L196,124 L196,150 L212,150 L212,98 L215,94 L218,98 L218,150 L232,150 C232,134 252,134 252,150 L262,150 L262,114 L280,114 L280,150 L400,150 L400,200 L0,200 Z" fill="#0b7570" opacity=".55"/>
+      <path d="M0,168 C60,146 120,152 190,162 C260,172 330,150 400,158 L400,200 L0,200 Z" fill="#0a6c67"/>
+      <path d="M0,186 C80,172 160,178 230,184 C300,190 350,176 400,180 L400,200 L0,200 Z" fill="#075a56"/>
+    </svg>
+    <div id="giris-ic" class="giris-ic"><h1>Ömür</h1><p class="alt">Yükleniyor…</p></div>
+  </section>
+
+  <!-- Oyun -->
+  <section id="oyun" class="oyun" hidden>
+    <header class="ust">
+      <div class="sahne" id="sahne">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs><linearGradient id="gok" x1="0" y1="0" x2="0" y2="1"><stop id="gk1" offset="0" stop-color="#4aa3db"/><stop id="gk2" offset="1" stop-color="#bfe4f4"/></linearGradient></defs>
+          <rect width="400" height="200" fill="url(#gok)"/>
+          <g id="yildiz" fill="#fff" style="opacity:0"><circle cx="40" cy="30" r="1.2"/><circle cx="90" cy="60" r="1"/><circle cx="140" cy="22" r="1.4"/><circle cx="200" cy="48" r="1"/><circle cx="250" cy="18" r="1.2"/><circle cx="350" cy="80" r="1"/><circle cx="370" cy="30" r="1.3"/><circle cx="20" cy="85" r="1"/><circle cx="175" cy="88" r="1"/></g>
+          <circle id="hale" cx="200" cy="50" r="34" fill="#fff6cf" opacity=".28"/>
+          <circle id="gunes" cx="200" cy="50" r="16" fill="#fff6cf"/>
+          <g fill="#fff" opacity=".55"><ellipse cx="80" cy="56" rx="26" ry="7"/><ellipse cx="96" cy="50" rx="14" ry="8"/><ellipse cx="310" cy="40" rx="22" ry="6"/><ellipse cx="322" cy="35" rx="11" ry="6"/></g>
+          <path d="M0,150 L22,150 L22,126 L38,126 L38,150 L52,150 L52,112 L66,112 L66,150 L88,150 C88,126 122,126 122,150 L128,150 L128,92 L131,87 L134,92 L134,150 L146,150 L146,104 L160,104 L160,150 L176,150 L176,122 L192,122 L192,150 L214,150 L214,96 L217,91 L220,96 L220,150 L232,150 C232,132 256,132 256,150 L266,150 L266,112 L284,112 L284,150 L300,150 L300,128 L318,128 L318,150 L334,150 L334,100 L350,100 L350,150 L400,150 L400,200 L0,200 Z" fill="#7fb3c2" opacity=".55"/>
+          <path d="M0,160 C70,140 130,146 200,156 C270,166 330,144 400,152 L400,200 L0,200 Z" fill="#2c9c8a"/>
+          <path d="M0,178 C80,164 150,170 220,176 C290,182 350,168 400,172 L400,200 L0,200 Z" fill="#1d7f72"/>
+          <g fill="#17675d"><circle cx="40" cy="160" r="9"/><rect x="38.5" y="164" width="3" height="10"/><circle cx="356" cy="156" r="11"/><rect x="354.5" y="162" width="3" height="10"/><circle cx="372" cy="162" r="7"/></g>
+          <rect id="karanlik" width="400" height="200" fill="#0b1030" opacity="0"/>
+        </svg>
+        <div id="kahraman" class="kahraman"></div>
+        <button id="menuBtn" class="ikon menu" aria-label="Menü"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+      <div class="kimlik">
+        <div class="kim"><h1 id="ad"></h1><p id="yas"></p><p id="durum"></p></div>
+        <div class="cuzdan"><small>Nakit</small><b id="para"></b></div>
+      </div>
+    </header>
+    <div class="statlar" id="statlar"></div>
+    <main class="gunluk" id="gunluk" aria-live="polite" tabindex="-1"></main>
+    <nav class="nav" aria-label="Eylemler">
+      <button id="nav-okul"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5M21 9v6"/></svg><span>Kariyer</span></button>
+      <button id="nav-varlik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6 8 6M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>Varlıklar</span></button>
+      <button id="btnYas" class="yas" aria-label="Bir yaş ilerle"><b>+1</b><span>Yaş</span></button>
+      <button id="nav-iliski"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg><span>İlişkiler</span></button>
+      <button id="nav-etkinlik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17M6 6c3 2 3 10 0 12M18 6c-3 2-3 10 0 12"/></svg><span>Etkinlik</span></button>
+    </nav>
+  </section>
+
+  <div id="sheet" class="sheet" hidden></div>
+  <div id="dlg" class="dlg" hidden></div>
+  <div id="olum" class="olum" hidden></div>
+  <div id="tostlar" class="tostlar" aria-live="polite"></div>
+
+  <script src="veri.js"></script>
+  <script src="olaylar.js"></script>
+  <script src="oyun.js"></script>
+</body>
+</html>

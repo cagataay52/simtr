@@ -394,6 +394,35 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
 
 Sonraki aşamalar (deniz ve hava kuvvetleri, ittifaklar, ticaret ve teknoloji gibi) henüz yoktur.
 
+## Ömür: hayat simülasyonu (`hayat/`)
+
+Aynı depoda, siyaset oyunundan bağımsız ikinci bir oyun: **Ömür**. Bir hayatı yıl yıl yaşarsın. `hayat/index.html`
+dosyasını açman yeterli (GitHub Pages'te `.../hayat/` adresinden açılır).
+
+- **Yıl yıl ilerle:** `+1 Yaş` düğmesi bir yıl geçirir; her yıl 1-2 rastgele olay çıkar (bayram harçlığı, mahalle
+  maçı, ilk aşk, sigara teklifi, kripto fırsatı, deprem, akraba borcu, gurbet teklifi…), bazıları seçim ister.
+- **Dört gösterge ve para:** sağlık, mutluluk, zekâ, görünüş. Tutarlar 2026 Türk lirasıyla başlar, her yıl
+  enflasyonla güncellenir; arada kur krizi de çıkar.
+- **Eğitim:** ilkokul (6), ortaokul (10), LGS ile lise tercihi (fen, Anadolu, imam hatip, meslek), YKS ile
+  üniversite ve bölüm tercihi ya da mezuna kalma, ön lisans, yüksek lisans, doktora, açık lise. Ders çalışmak,
+  okulu asmak ve dershane notları ve sınav puanlarını etkiler.
+- **Askerlik:** erkek karakterler için 20 yaşından sonra çağrı gelir: askere git, bedelli öde ya da ertele.
+- **Kariyer:** 30'dan fazla meslek; diploma, KPSS, ehliyet, askerlik ve sabıka koşulları; terfi basamakları,
+  zam ve terfi isteme, performans, kovulma, emeklilik. Öğrenciler yarı zamanlı çalışabilir.
+- **İlişkiler:** anne, baba, kardeşler, arkadaşlar, sevgili, eş, çocuklar ve evcil hayvanlar; vakit geçirme,
+  hediye, harçlık isteme, tartışma, evlenme teklifi ve düğün (takılar dahil), çocuk sahibi olma, evlat edinme,
+  boşanma.
+- **Varlıklar:** şehre göre ev fiyatları, araba, gram altın, kendi işini kurma (kâr, zarar, iflas), kira ve
+  yaşam giderleri, borç ve icra.
+- **Sağlık:** hastalıklar, devlet ya da özel hastanede tedavi, check-up, psikolog, spor, diyet, estetik.
+- **Yasa dışı yollar:** yakalanırsan cezaevi; içeride spor, kitap, kavga ya da firar.
+- **Ölüm ve miras:** hayat bitince mezar taşı ekranı gelir; çocuğun varsa mirasla onun hayatına devam edebilirsin.
+  Önceki hayatlar Mezarlık'ta, kazanılan rozetler bütün hayatlar boyunca saklanır.
+- **Sahne:** ömür bir gün gibi akar; bebeklikte şafak, yaşlılıkta gün batımı, ölümde gece.
+
+Kayıt tarayıcının yerel deposunda tutulur. Dosyalar: `hayat/veri.js` (adlar, şehirler, okullar, meslekler),
+`hayat/olaylar.js` (yıllık olaylar), `hayat/oyun.js` (oyun motoru ve arayüz), `hayat/hayat.css`.
+
 ## Dosyalar
 
 | Dosya | İçerik |
