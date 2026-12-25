@@ -349,6 +349,11 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   ilk kez görünürken bütün sayfalar yeniden ölçülmez. Düşük grafikte ay sonundaki rakip mitingleri yalnız
   bir nabız, kendi mitingin sade bir kalabalık olarak görünür. Bir çizimin içindeki değişiklikler (oylamada
   renklenen koltuklar) pencereyi yeniden ölçtürmez; pencere açılış animasyonu oylama sayılırken de akar.
+- **Sağlam açılış:** betik ve stil dosyaları sürüm numarasıyla (`?v=N`) çağrılır; yeni sürüm yayınlanınca
+  tarayıcı eski ve yeni dosyaları karıştıramaz. Açılışta bir dosya yüklenemez ya da hata çıkarsa önbellek
+  temizlenip sayfa bir kez kendiliğinden yeniden yüklenir; yine olmazsa boş ekran yerine nedenini yazan bir
+  pencere çıkar. Okunamayan bir kayıt menüyü kilitlemez ve silinmez. Her yayından önce numara
+  `node tools/surum.js N` ile artırılır (numarasız çalıştırılınca `index.html` ile `sw.js` uyumunu denetler).
 - **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
   Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa
   bir kademe düşürür ve haber verir. Düşük seviyelerde buzlu cam, eskitme, trenler, gece-gündüz, hava efektleri,

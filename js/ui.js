@@ -147,7 +147,9 @@ function applyPartyTheme() {
 }
 
 /* ---------- Kurulum ---------- */
-function startGameUI() {
+/* oyun ekranı kurulurken hata olursa boş ekran kalmaz: açılış koruması (index.html) devreye girer */
+function startGameUI() { try { startGameUI0(); } catch (e) { if (window.sandikFail) sandikFail(e); throw e; } }
+function startGameUI0() {
   applyPartyTheme();
   showScreen("scr-game");
   if (!UI.map) {
@@ -341,7 +343,7 @@ function renderHUD() {
   $("#hud-stats").innerHTML = `
     <div class="stat s-date" title="${sdNow ? esc(specialDays(S.date.y, S.date.m).map((x) => x.name).join(" · ")) : "Tarih"}">${icon("calendar", 18)}<div><div class="v">${fmtDay()}</div><div class="l">${sdNow ? `<span class="sd-l">${esc(sdNow.short)}</span> · ` : fxEnabled() ? `${weatherNow().name} · ` : ""}Tur ${S.turn + 1}</div></div></div>
     <div class="stat s-money" title="Parti hazinesi">${icon("coin", 18)}<div><div class="v">${fmtMoney(S.money)}</div><div class="l">${fin ? `<span class="${fin.net >= 0 ? "up" : "down"} d">${fin.net >= 0 ? "+" : ""}${nfTR1.format(fin.net)}</span> aylık` : "Hazine"}</div></div></div>
-    <div class="stat s-ap" title="Eylem puanı">${icon("bolt", 18)}<div><div class="ap-dots">${Array.from({ length: S.apMax }, (_, i) => `<i class="${i < S.ap ? "on" : ""}"></i>`).join("")}</div><div class="l">${S.ap}/${S.apMax} eylem</div></div></div>
+    <div class="stat s-ap" title="Eylem puanı">${icon("bolt", 18)}<div><div class="ap-dots">${Array.from({ length: S.apMax }, (_, i) => `<i class="${i < S.ap ? "on" : ""}"></i>`).join("")}</div><div class="l">${S.ap}/${S.apMax}<span class="ap-w"> eylem</span></div></div></div>
     <div class="stat s-poll" title="Ulusal anket">${icon("chart", 18)}<div><div class="v">${fmtPct(last)}</div><div class="l"><span class="d ${dp >= 0 ? "up" : "down"}">${dp >= 0 ? "▲" : "▼"} ${nfTR1.format(Math.abs(dp))}</span> anket</div></div></div>
     <div class="stat s-mem" title="Üye sayısı">${icon("users", 18)}<div><div class="v">${fmtInt(S.members)}</div><div class="l">üye</div></div></div>
     <div class="stat s-next ${hot ? "hot" : ""}" title="Sonraki seçim">${icon("ballot", 18)}<div><div class="v">${mt <= 0 ? "Bu ay" : mt + " ay"}</div><div class="l">${hot && mt > 0 ? `${nextEl.n}e kaldı` : nextEl.n}</div></div></div>

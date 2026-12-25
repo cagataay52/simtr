@@ -14,6 +14,7 @@ function BOLGE_YUKLE(cid, d) {
   const w = bolgeWait[cid] || []; delete bolgeWait[cid];
   w.forEach((f) => f(cid));
 }
+const BOLGE_V = ((document.currentScript && document.currentScript.src.match(/\?v=\d+/)) || [""])[0]; // sayfanın sürüm numarası
 /* script etiketiyle yükler (file:// üzerinde de çalışır); başarısız olursa bir dakika denemez */
 function bolgeLoad(cid, cb) {
   if (BOLGE[cid]) { if (cb) cb(cid); return true; }
@@ -21,7 +22,7 @@ function bolgeLoad(cid, cb) {
   if (bolgeWait[cid]) { if (cb) bolgeWait[cid].push(cb); return false; }
   bolgeWait[cid] = cb ? [cb] : [];
   const s = document.createElement("script");
-  s.src = `js/bolge/${cid}.js`; s.async = true;
+  s.src = `js/bolge/${cid}.js${BOLGE_V}`; s.async = true;
   s.onload = () => s.remove();
   s.onerror = () => { delete bolgeWait[cid]; bolgeFail[cid] = Date.now(); s.remove(); };
   document.head.append(s);
