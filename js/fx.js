@@ -120,9 +120,24 @@ document.addEventListener("visibilitychange", () => (document.hidden ? idleSet(t
 idlePoke();
 const VIEW_IO = typeof IntersectionObserver === "function" ? new IntersectionObserver((es) => { for (const e of es) e.target.classList.toggle("paused", !e.isIntersecting); }) : null;
 function watchOffscreen(root) {
-  if (!VIEW_IO || !root) return;
+  if (!root) return;
+  calmScenes(root);
+  if (!VIEW_IO) return;
   VIEW_IO.disconnect();
   root.querySelectorAll(".scene.anim, .lcard, .hq-svg").forEach((el) => VIEW_IO.observe(el));
+}
+/* İl sahnesi belirdikten sonra birkaç saniye canlı oynar, sonra dinlenir: sahne her karede yeniden boyanır
+   ve telefonda haritanın akıcılığını ve pili yer. Sahneye dokununca (ya da üstüne gelince) yeniden oynar. */
+const CALM_MS = 9000;
+function calmScenes(root) {
+  root.querySelectorAll(".scene.anim").forEach((el) => {
+    if (el._calm) return;
+    el._calm = 1;
+    const wake = () => { el.classList.remove("rest"); clearTimeout(el._ct); el._ct = setTimeout(() => el.classList.add("rest"), CALM_MS); };
+    el.addEventListener("pointerenter", wake, { passive: true });
+    el.addEventListener("pointerdown", wake, { passive: true });
+    wake();
+  });
 }
 
 /* ---------- Ay geçişi: duvar takviminden eski ayın yaprağı koparılır ---------- */

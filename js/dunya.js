@@ -372,6 +372,8 @@ function createWorldMap(host) {
   const svg = host.querySelector("svg"), vp = svg.querySelector(".vp"), selEl = svg.querySelector(".sel"), lblG = svg.querySelector(".lbl"), mkG = svg.querySelector(".w-mk"), arcG = svg.querySelector(".w-arc");
   const rgG = svg.querySelector(".w-rgb"), rselEl = svg.querySelector(".w-rsel");
   const ringsEl = svg.querySelector(".w-rings"), dotEls = [...svg.querySelectorAll(".wdot")], flDefs = svg.querySelector(".w-fls");
+  const usEls = [svg.querySelector(".w-dvu"), svg.querySelector(".w-dvp")].filter(Boolean);
+  let lastUs = "";
   /* ülke adlarının üstündeki bayraklar: her bayrak ilk gerektiğinde bir kez tanımlanır, sonra yeniden kullanılır */
   const flDone = new Set();
   function flagSym(cid) {
@@ -400,20 +402,37 @@ function createWorldMap(host) {
      binlerce yolun her karede yeniden yerleşip boyanması gerekmez. Görüntü belirgin biçimde kayınca ya da hareket bitince
      gerçek çizim bir kez yapılır. gV: o anda çizili olan görünüm. */
   let gV = null, gM = null;
+  /* Kutunun ekrandaki yeri ve ölçeği önbellekte tutulur: harita görünümü değiştikten hemen sonra ölçmek tarayıcıyı
+     bütün svg'yi yeniden yerleştirmeye zorlar (telefonda her çizimde onlarca ms). Boyut değişince, sayfa kayınca ve
+     her yeni dokunuşta yeniden ölçülür. */
+  let meetC = null;
   function meet() {
+    if (meetC) return meetC;
     const hr = host.getBoundingClientRect(), a = Math.min(hr.width / W, hr.height / H) || 1;
-    return { a, ox: (hr.width - W * a) / 2, oy: (hr.height - H * a) / 2, l: hr.left, t: hr.top, w: hr.width, h: hr.height };
+    const m = { a, ox: (hr.width - W * a) / 2, oy: (hr.height - H * a) / 2, l: hr.left, t: hr.top, w: hr.width, h: hr.height };
+    if (hr.width > 0 && hr.height > 0) meetC = m;
+    return m;
   }
+  const meetReset = () => { meetC = null; };
+  if (window.ResizeObserver) new ResizeObserver(meetReset).observe(host);
+  addEventListener("resize", meetReset, { passive: true });
+  addEventListener("scroll", meetReset, { passive: true, capture: true });
+  host.addEventListener("pointerdown", meetReset, { passive: true, capture: true });
+  host.addEventListener("pointerenter", meetReset, { passive: true });
   function gStart() {
     if (gV) return;
     gV = { ...view }; gM = meet();
     svg.style.transformOrigin = `${gM.ox.toFixed(1)}px ${gM.oy.toFixed(1)}px`;
+    // resim küçülür ya da kayarken kutunun dışında kalan harita da görünsün (kenarda boş şerit açılmasın)
+    svg.dataset.bmp = "1";
   }
-  function gMove() {
+  function gMove(fly) {
     if (!gV) { apply(); return; }
     const s = view.k / gV.k, tx = gM.a * (view.x - s * gV.x), ty = gM.a * (view.y - s * gV.y);
-    // kenarda boşluk görünmeye başlamadan (ya da büyütülen resim bulanıklaşmadan) gerçek çizim yapılır
-    const far = Math.abs(tx + (s - 1) * gM.ox) > gM.w * 0.1 || Math.abs(ty + (s - 1) * gM.oy) > gM.h * 0.1 || s < 0.9 || s > 1.45;
+    // kenarda boşluk görünmeye başlamadan (ya da büyütülen resim bulanıklaşmadan) gerçek çizim yapılır.
+    // Uçuşta hareket hızlıdır: biraz bulanıklık ve kenar boşluğu göze batmaz, gerçek çizim daha seyrek yapılır.
+    const P = fly ? 0.3 : 0.1, S0 = fly ? 0.62 : 0.9, S1 = fly ? 2 : 1.45;
+    const far = Math.abs(tx + (s - 1) * gM.ox) > gM.w * P || Math.abs(ty + (s - 1) * gM.oy) > gM.h * P || s < S0 || s > S1;
     if (far) { svg.style.transform = ""; for (const f of hooks.css) f(""); gV = { ...view }; apply(true); return; }
     const tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
     svg.style.transform = tf;
@@ -421,7 +440,7 @@ function createWorldMap(host) {
   }
   function gEnd() {
     if (!gV) return false;
-    gV = null; svg.style.transform = "";
+    gV = null; svg.style.transform = ""; delete svg.dataset.bmp;
     for (const f of hooks.css) f("");
     apply(true);
     return true;
@@ -448,7 +467,7 @@ function createWorldMap(host) {
   }
   // ekran ölçeği (svg biriminden piksele) yalnız hareket yokken ölçülür; animasyon karelerinde düzen zorlanmaz
   let scrA = 0;
-  function screenA() { const m = svg.getScreenCTM(); if (m && m.a > 0) scrA = m.a; return scrA || 1; }
+  function screenA() { const a = meet().a; if (a > 0) scrA = a; return scrA || 1; }
   function zoomStyle() {
     const k = view.k, z = k < 1.8 ? "1" : k < 3.6 ? "2" : "3", op = clamp((3.2 - k) / 1.4, 0, 1).toFixed(2);
     if (svg.dataset.z !== z) svg.dataset.z = z;
@@ -456,7 +475,9 @@ function createWorldMap(host) {
     const sk = k * (busy && scrA ? scrA : screenA()), r = (Math.max(1.8, Math.min(3.2, 1.6 + k * 0.12)) / sk).toFixed(2);
     for (const el of dotEls) el.setAttribute("r", r);
     // Devlet modunun birlik simgeleri ekranda hep aynı boyda kalır
-    svg.style.setProperty("--us", (1 / sk).toFixed(5));
+    // (değişken yalnız birlik katmanlarına yazılır: bütün haritanın stili yeniden hesaplanmaz)
+    const us = (1 / sk).toFixed(5);
+    if (us !== lastUs) { lastUs = us; for (const g of usEls) g.style.setProperty("--us", us); }
     // bütün dünya görünümünde birlik rozetleri gizlenir (Türkiye'ye yaklaşınca görünür)
     svg.classList.toggle("zk-far", k < 2.4);
   }
@@ -465,7 +486,6 @@ function createWorldMap(host) {
     view.x = clamp(view.x, W - W * k - W * 0.1 * k, W * 0.1);
     view.y = clamp(view.y, H - H * k - H * 0.12 * k, H * 0.12);
   }
-  function toSvg(cx, cy) { const m = svg.getScreenCTM(); if (!m) return { x: 0, y: 0 }; const p = svg.createSVGPoint(); p.x = cx; p.y = cy; const r = p.matrixTransform(m.inverse()); return { x: r.x, y: r.y }; }
   let wheelT = 0;
   function zoomAt(px, py, f, bmp) {
     if (anim) stop();
@@ -494,15 +514,17 @@ function createWorldMap(host) {
       return (e) => { const k = k0 * Math.pow(k1 / k0, e); return [k, s0 - k * P]; };
     };
     const fx = axis(view.x, t.x, view.k, t.k), fy = axis(view.y, t.y, view.k * sy0, t.k * sy1);
-    const fin = () => { anim = 0; view = { k: t.k, x: t.x, y: t.y }; if (Math.abs(sy1 - 1) > 1e-3) view.sy = sy1; busy = false; apply(); drawLabels(); if (done) done(); };
+    const fin = () => { anim = 0; view = { k: t.k, x: t.x, y: t.y }; if (Math.abs(sy1 - 1) > 1e-3) view.sy = sy1; busy = false; if (!gEnd()) apply(); drawLabels(); if (done) done(); };
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { fin(); return; }
     const t0 = performance.now();
     busy = true;
+    /* uçuş boyunca harita ekran kartında resim olarak kayar ve büyür; gerçek çizim yalnız resim çok büyüyünce,
+       küçülünce ya da kenar boşluğu açılınca ve varınca yapılır (her karede binlerce yol yeniden yerleşmez) */
     const step = (now) => {
       const u = clamp((now - t0) / ms, 0, 1), e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       const [kx, x] = fx(e), [ky, y] = fy(e);
-      view = { k: kx, x, y, sy: ky / kx };
-      apply();
+      view = { k: kx, x, y };
+      if (Math.abs(ky / kx - 1) > 1e-3) { view.sy = ky / kx; gEnd(); apply(); } else { gStart(); gMove(true); }
       if (u < 1) anim = requestAnimationFrame(step); else fin();
     };
     anim = requestAnimationFrame(step);
@@ -530,7 +552,7 @@ function createWorldMap(host) {
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { view = t; clampView(); apply(); drawLabels(); return; }
     const from = { ...view }, t0 = performance.now();
     busy = true;
-    const step = (now) => { const u = clamp((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - u, 3); view = { k: lerp(from.k, t.k, e), x: lerp(from.x, t.x, e), y: lerp(from.y, t.y, e) }; apply(); if (u < 1) anim = requestAnimationFrame(step); else { clampView(); busy = false; apply(); drawLabels(); } };
+    const step = (now) => { const u = clamp((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - u, 3); view = { k: lerp(from.k, t.k, e), x: lerp(from.x, t.x, e), y: lerp(from.y, t.y, e) }; if (u < 1) { gStart(); gMove(true); anim = requestAnimationFrame(step); } else { anim = 0; clampView(); busy = false; if (!gEnd()) apply(); drawLabels(); } };
     anim = requestAnimationFrame(step);
   }
   function focus(cid, k) {
@@ -549,7 +571,7 @@ function createWorldMap(host) {
     const fs = Math.max(7.2 / Math.pow(k, 0.78), 9 / sk);
     const maxR = sk >= 5 ? 9 : sk >= 3.4 ? 6 : sk >= 2.2 ? 5 : sk >= 1.45 ? 4 : sk >= 0.9 ? 3 : sk >= 0.6 ? 2 : 1;
     // yalnız ekranda görünen bölge (biraz payla) çizilir
-    const hr = host.getBoundingClientRect(), c0 = toSvg(hr.left, hr.top), c1 = toSvg(hr.right, hr.bottom), pad = 40 / sk;
+    const q = meet(), c0 = { x: -q.ox / q.a, y: -q.oy / q.a }, c1 = { x: (q.w - q.ox) / q.a, y: (q.h - q.oy) / q.a }, pad = 40 / sk;
     const vx0 = (c0.x - view.x) / k - pad, vy0 = (c0.y - view.y) / k - pad, vx1 = (c1.x - view.x) / k + pad, vy1 = (c1.y - view.y) / k + pad;
     const inView = (x, y) => x > vx0 && x < vx1 && y > vy0 && y < vy1;
     const placed = [];

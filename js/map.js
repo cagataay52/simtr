@@ -129,7 +129,9 @@ function createMap(host, opts = {}) {
      yalnız yakınlık değişince yeniden boyutlanır; yakınlaştırma sürerken de en fazla 90 ms'de bir (son kare her zaman). */
   let scK = 0, scT = 0, scLast = 0;
   function rescale() {
-    clearTimeout(scT); scT = 0; scLast = performance.now(); scK = view.k;
+    clearTimeout(scT); scT = 0;
+    if (emb && emb.busy) { scT = setTimeout(rescale, 120); return; }
+    scLast = performance.now(); scK = view.k;
     drawLabels();
     drawLandmarks();
     if (lastMarkers.length) setMarkers(lastMarkers);
@@ -178,6 +180,8 @@ function createMap(host, opts = {}) {
     emb.setTrQuiet(kt >= 0.34);
     if (lightVp && tz >= 3) lightVp.setAttribute("transform", tf || `translate(${v.x.toFixed(2)} ${v.y.toFixed(2)}) scale(${v.k.toFixed(4)})`);
     if (!z) return;
+    // dünya haritası uçarken adlar ve simgeler yeniden kurulmaz: varınca bir kez (uçuşun sonundaki çizim)
+    if (emb.busy) { trainTf(); return; }
     apply();
   }
   const lightVp = emb ? lightSvg.querySelector(".vp") : null;
@@ -274,7 +278,8 @@ function createMap(host, opts = {}) {
   const lblOrder = G.provinces.slice().sort((p, q) => (PROVS[q.id].pop || 0) - (PROVS[p.id].pop || 0));
   function drawLabelsEmb() {
     if (tz < 1) { lblG.innerHTML = ""; return; }
-    const ppu = view.k * (Math.min(host.clientWidth / W, host.clientHeight / H) || 1), placed = [];
+    if (!hostW) { hostW = host.clientWidth; hostH = host.clientHeight; }
+    const ppu = view.k * (Math.min(hostW / W, hostH / H) || 1), placed = [];
     const hit = (b) => placed.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
     const lw = (n) => (typeof lblWidth === "function" ? lblWidth(n, "cap", 0) : n.length * 0.58);
     let s = "";
@@ -314,12 +319,14 @@ function createMap(host, opts = {}) {
   }
 
   /* yakınlaşınca büyükşehirlerin küçük silüetleri; öğeler bir kez kurulur, yalnız ölçekleri güncellenir */
-  let lmBuilt = false;
+  let lmBuilt = false, lmSc = "";
   function drawLandmarks() {
     const on = opts.landmarks !== false && view.k >= 1.9 && typeof LANDMARKS !== "undefined";
     lmG.classList.toggle("on", on);
     if (!on) return;
     const sc = (1.15 / Math.pow(view.k, 0.55)).toFixed(3);
+    if (lmBuilt && sc === lmSc) return;
+    lmSc = sc;
     if (!lmBuilt) {
       lmBuilt = true;
       lmG.innerHTML = Object.keys(LANDMARKS).map((id) => geoById[id] ? `<g class="lmk" data-id="${id}"><g transform="translate(-12 4)">${LANDMARKS[id]}</g></g>` : "").join("");
@@ -340,19 +347,33 @@ function createMap(host, opts = {}) {
     drawLabels();
   }
   let lastMarkers = [];
+  /* İşaretler yalnız liste değişince yeniden kurulur; yakınlık değişince yalnız ölçekleri güncellenir
+     (her yakınlaştırmada yüzlerce düğüm yeniden oluşturulmaz, süren animasyonlar da baştan başlamaz). */
+  let mkSig = "", mkSc = "", mkPos = [];
   function setMarkers(list) {
     // list: [{id, kind, color}]
     lastMarkers = list || [];
+    const sc = (1 / Math.pow(view.k, 0.55)).toFixed(3);
+    const sig = lastMarkers.map((m) => `${m.id}${m.kind}${m.color || ""}${m.c2 || ""}${m.lv || ""}${m.fresh ? "f" + m.d : ""}`).join("|");
+    const tf = (q) => `translate(${q[0]} ${q[1]}) scale(${sc}) translate(${q[2]} ${q[3]})`;
+    if (sig === mkSig) {
+      if (sc === mkSc) return;
+      mkSc = sc;
+      const els = mkG.children;
+      for (let i = 0; i < els.length && i < mkPos.length; i++) els[i].setAttribute("transform", tf(mkPos[i]));
+      return;
+    }
+    mkSig = sig; mkSc = sc; mkPos = [];
     const byP = {};
-    for (const m of list) (byP[m.id] = byP[m.id] || []).push(m);
+    for (const m of lastMarkers) (byP[m.id] = byP[m.id] || []).push(m);
     let s = "";
-    const k = view.k, sc = (1 / Math.pow(k, 0.55)).toFixed(3);
     for (const pid in byP) {
       const p = geoById[pid]; if (!p) continue;
       const ms = byP[pid];
       ms.forEach((m, i) => {
-        const ox = (i - (ms.length - 1) / 2) * 9, oy = -9.5;
-        s += `<g class="m m-${m.kind}" transform="translate(${p.x} ${p.y}) scale(${sc}) translate(${ox} ${oy})">${markerShape(m)}</g>`;
+        const q = [p.x, p.y, (i - (ms.length - 1) / 2) * 9, -9.5];
+        mkPos.push(q);
+        s += `<g class="m m-${m.kind}" transform="${tf(q)}">${markerShape(m)}</g>`;
       });
     }
     mkG.innerHTML = s;

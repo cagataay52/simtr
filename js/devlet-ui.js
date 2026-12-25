@@ -83,7 +83,8 @@ function dvDrawOwn() {
     out += `<path class="dvo-h" d="${d}" fill="url(#dvh${c})"/>`;
   }
   const defs = [...pats].map((c) => `<pattern id="dvh${c}" width="1.3" height="1.3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".62" height="1.3" fill="${dvColor(c)}"/></pattern>`).join("");
-  g.innerHTML = out ? `<defs>${defs}</defs>${out}` : "";
+  // çizim değişmediyse dokunulmaz (her harita yenilemesinde yüzlerce yol yeniden kurulmaz)
+  dvSet(g, out ? `<defs>${defs}</defs>${out}` : "", "own");
 }
 /* birliklerin ekrandaki yeri: yürürken iki bölge arasında */
 function dvUnitXY(u) {
@@ -124,7 +125,7 @@ function dvDrawUnits() {
     out += `<g class="dvsg${mine ? " me" : ""}" transform="translate(${DVK.x[p]} ${DVK.y[p]})"><g class="dvu-s"><g transform="translate(0 16)"><rect class="dvsg-b" x="-17" y="-3" width="34" height="6" rx="3"/><rect class="dvsg-f" x="-16" y="-2" width="${(32 * f).toFixed(1)}" height="4" rx="2"/></g></g></g>`;
   }
   if (DV.ghost) paths += DV.ghost;
-  g.innerHTML = out; gp.innerHTML = paths;
+  dvSet(g, out, "units"); dvSet(gp, paths, "paths");
   // hareket kipi: seçili birlik varken diğer rozetler dokunuşu alttaki bölgeye geçirir
   g.classList.toggle("mv", !!DV.selU);
   dvMoveBar();
@@ -151,7 +152,7 @@ function dvDrawSel() {
   const wm = UI.wmap; if (!wm) return;
   const g = wm.layer("dvs"); if (!g) return;
   const d = DV.sel >= 0 ? dvPathD(DV.sel) : null;
-  g.innerHTML = d ? `<path class="dvs-p" d="${d}"/>` : "";
+  dvSet(g, d ? `<path class="dvs-p" d="${d}"/>` : "", "sel");
 }
 /* ---------- harita etkileşimi ---------- */
 function dvProvAt(cid, pid, rid) {

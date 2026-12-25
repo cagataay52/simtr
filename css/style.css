@@ -643,7 +643,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .map-svg .m-bus .bus { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
 .map-svg .snow path { fill: #ffffff; opacity: 0.2; }
 /* boşta ya da ekran dışındayken yeniden çizim isteyen süs animasyonları durur */
-html.idle .scene.anim *, .scene.anim.paused *, html.idle .la-spin, .lcard.paused .la-spin, html.idle .brand-mark .bm-paper, html.idle .map-svg .rf, html.idle .tut-hl { animation-play-state: paused !important; }
+html.idle .scene.anim *, .scene.anim.paused *, .scene.anim.rest *, html.idle .la-spin, .lcard.paused .la-spin, html.idle .brand-mark .bm-paper, html.idle .map-svg .rf, html.idle .tut-hl { animation-play-state: paused !important; }
 .map-ov { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
 .map-lights { opacity: 0; }
 .map-lights.cyc { animation: lightCycle 240s linear infinite; }
@@ -3286,6 +3286,7 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 .wmap-svg .w-void { fill: #0e1d26; }
 /* kaydırırken harita ekran kartında resim olarak kayar: kendi katmanında durur; kenarda açılan şerit boşlukla aynı renkte */
 .wmap-svg { will-change: transform; }
+.wmap-svg[data-bmp] { overflow: visible; }
 .wmap-host { background: #0e1d26; }
 [data-theme="acik"] .wmap-host { background: #d9cfb8; }
 .wmap-svg .w-sea0 { stop-color: #23495a; }

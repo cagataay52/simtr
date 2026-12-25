@@ -322,6 +322,12 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   İl katmanı uzaktayken hiç çizilmez; il adları yalnız ekranda yeterince büyük görünen iller için ve çakışmadan
   yazılır; il ve ülke renkleri yalnız değiştiğinde yeniden boyanır.
   Trenler ekran kartında hareket eder, boştayken ana işlemciye yük bindirmez.
+  Uçuşlarda (dünyadan Türkiye'ye, bir ile) harita bir resim gibi büyüyüp küçülür; gerçek çizim yalnız birkaç
+  kez yapılır ve resmin dışında kalan harita da görünür, kenarda boş şerit açılmaz. Haritanın ekrandaki yeri ve
+  ölçeği önbellekte tutulur: çizimden hemen sonra ölçüm yapılıp tarayıcı bütün haritayı yeniden yerleştirmeye
+  zorlanmaz. Harita işaretleri ve Devlet katmanları yalnız değiştiklerinde yeniden kurulur. İl sahnesindeki
+  süs animasyonları birkaç saniye oynayıp dinlenir; sahneye dokununca yeniden oynar. Telefon hızında
+  (4 kat yavaş işlemci) uçuşlar ve 5× zaman akışı saniyede 60 kareye yakın akar.
 - **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
   Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa
   bir kademe düşürür ve haber verir. Düşük seviyelerde buzlu cam, eskitme, trenler, gece-gündüz, hava efektleri,
