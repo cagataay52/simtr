@@ -59,21 +59,25 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   oyun ve son ayki değişimi, teşkilat, belediye, öncelik uyumu, süren inşaat ve bekleyen tören. İl dosyası üç alt sekmeye ayrılır (Kampanya · Yatırım ·
   Belediye); aşağı kaydırınca sekme çubuğu il adıyla birlikte üstte sabit kalır, dikkat isteyen sekmeler
   noktayla işaretlenir. Geniş ekranlarda yan panel genişler.
-- **Tek harita: dünyadan ile:** dünya haritası ile Türkiye haritası birbirine bağlıdır. Türkiye haritasında
-  uzaklaştırınca (fare tekerleği, iki parmak ya da − düğmesi) harita, Türkiye'nin ekrandaki yerini koruyarak
-  dünya haritasına açılır; dünya haritasında Türkiye'ye yaklaşınca, Türkiye'ye ya da bir ile dokununca ya da
-  aramada bir il seçince Türkiye haritasına iner ve il dosyası açılır. Yakınlaştırma düğmelerinin altındaki
-  dünya ve Türkiye düğmeleri de iki harita arasında geçer. Geçişler kayarak yapılır, hareket azaltma
-  açıksa hemen olur.
+- **Tek harita: dünyadan ile:** oyunun tek bir haritası vardır: dünya haritası. Türkiye'nin 81 ili bu haritanın
+  içinde ayrı bir katmandır; Türkiye'ye yaklaştıkça iller yavaşça belirir, daha da yaklaşınca il adları,
+  bayraklar, binalar, trenler, gece ışıkları ve hava efektleri görünür. Başka bir haritaya geçiş, solma ya da
+  bekleme yoktur: kaydırma ve yakınlaştırma kesintisiz sürer. İller, dünya haritasıyla aynı izdüşümle (Winkel
+  Tripel) çizildiği için kıyıları ve sınırları dünya haritasıyla tam örtüşür. Bir ile dokununca il dosyası,
+  başka bir ülkeye dokununca ülke dosyası açılır; uzaktan bir ile dokunulursa harita o ile yaklaşır. Arama
+  kutusu illeri ve ülkeleri birlikte bulur. Yakınlaştırma düğmelerinin altındaki Türkiye düğmesi haritayı
+  bütün Türkiye'ye, dünya düğmesi bütün dünyaya kaydırır. Türkiye sekmelerinden Dünya sekmesine geçince harita
+  Türkiye ve çevresine uzaklaşır, geri dönünce yeniden Türkiye'ye yaklaşır; harekât görünümünde (Ordu) il
+  katmanının yerini Devlet bölgeleri alır.
 - **Bayraklar:** 237 ülke ve bölgenin bayrağı (KKTC ve AB dahil) dünya haritasında ülke adının üstünde,
   ülke dosyasında, ülke arama sonuçlarında, ilişki ve gurbetçi listelerinde, dünya gündemi haberlerinde ve
   diplomasi haber çizimlerinde görünür.
-- **Dünya haritası:** Dünya sekmesi haritayı atlas tarzı bir dünya siyasi haritasına çevirir: Winkel Tripel
+- **Dünya haritası:** harita atlas tarzı bir dünya siyasi haritasıdır: Winkel Tripel
   izdüşümü, Natural Earth 1:10m verisi (Türkiye bakış açısıyla: KKTC ayrı gösterilir), 237 ülke ve bölge,
   Türkçe ülke ve başkent adları, büyük nehirler ve göller, okyanus ve deniz adları, kıyılarda su çizgileri,
   pusula gülü ve başlık kartuşu. Adlar yakınlığa göre büyür, küçülür ve üst üste binmez; kaydırma,
   yakınlaştırma ve ülke arama vardır. Altı görünüm var: **siyasi** (atlas renkleri; Türkiye'nin 81 ili o ilde
-  önde olan partinin rengiyle boyanır, bir ile dokununca Türkiye haritasında il dosyası açılır), Türkiye ile
+  önde olan partinin rengiyle boyanır, bir ile dokununca il dosyası açılır), Türkiye ile
   **ilişkiler** (gergin → çok yakın), **kaynaklar** (seçilen kaynağı üreten ülkeler ve üretim bölgeleri),
   **anlaşmalar** (Türkiye ile yürürlükteki anlaşmalar), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve
   partinin oradaki desteği) ve **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye
@@ -315,6 +319,8 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   ekran dışındaki sahneler boyanmaz. Listelerdeki küçük portreler bir kez resme çevrilip önbelleğe alınır,
   Meclis'in 600 sandalyesi renk başına tek şekil olarak çizilir. Haritayı kaydırırken ve yakınlaştırırken
   etiketler her karede yeniden çizilmez; dünya haritası hareket bitene kadar hazır bir görüntü olarak kayar.
+  İl katmanı uzaktayken hiç çizilmez; il adları yalnız ekranda yeterince büyük görünen iller için ve çakışmadan
+  yazılır; il ve ülke renkleri yalnız değiştiğinde yeniden boyanır.
   Trenler ekran kartında hareket eder, boştayken ana işlemciye yük bindirmez.
 - **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
   Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa

@@ -647,8 +647,9 @@ function dvTabsSync() {
   if (ops !== !!DV.opsWas) {
     DV.opsWas = ops;
     // Ordu açılınca harita Türkiye ve komşularına yaklaşır
-    const far = ops && UI.lv === "world" && UI.wmap && UI.wmap.view.k < 2.4;
-    if (ops && UI.lv !== "world" && !UI.mxHow) UI.mxHow = { dest: "ordu" };
+    // (çok uzaktaysan ya da illerin içindeysen; harekât görünümünde il katmanı gizlenir, bölgeler görünür)
+    const far = ops && UI.wmap && (UI.wmap.view.k < 2.4 || (UI.map && UI.map.kt > 0.6));
+    if (ops && UI.lv !== "world" && !UI.mxHow) UI.mxHow = { cam: false };
     requestAnimationFrame(() => { DV.forceKey = null; dvLayers(); if (far) dvFocusHome(); if (UI.lv === "world" && typeof renderWorldLegend === "function") renderWorldLegend(); });
   }
   dvCmdCheck();

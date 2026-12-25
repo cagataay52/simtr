@@ -500,7 +500,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .tut-bar { height: 4px; border-radius: 4px; background: var(--line2); overflow: hidden; }
 .tut-bar i { display: block; height: 100%; background: var(--party); transition: width 0.4s ease; }
 .tut-hl { position: relative; z-index: 2; box-shadow: 0 0 0 3px #ffd23f, 0 0 0 8px rgba(255, 210, 63, 0.28) !important; animation: tutPulse 1.4s ease-in-out infinite; border-radius: 12px; }
-#map.tut-hl { box-shadow: none !important; outline: 4px solid #ffd23f; outline-offset: -4px; border-radius: 0; animation: none; }
+#wmap.tut-hl { box-shadow: none !important; outline: 4px solid #ffd23f; outline-offset: -4px; border-radius: 0; animation: none; }
 @keyframes tutPulse { 50% { box-shadow: 0 0 0 3px #ffd23f, 0 0 0 13px rgba(255, 210, 63, 0.08); } }
 @keyframes tutIn { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .tut, .tut-hl { animation: none; } }
@@ -2162,8 +2162,9 @@ html.idle .kf-run, html.idle .kf-dial { animation-play-state: paused; }
 html.kriz .kriz-vig { opacity: 0.75; }
 html.kriz2 .kriz-vig { opacity: 1; animation: kriz-breathe 5s ease-in-out infinite; }
 @keyframes kriz-breathe { 50% { opacity: 0.72; } }
-html.kriz #map { filter: saturate(0.78) brightness(0.92); transition: filter 1.2s ease; }
-html.kriz2 #map { filter: saturate(0.62) brightness(0.86); }
+/* kriz havası: Türkiye'ye yakınken bütün harita solar (süzgeç SVG'nin içine değil kutuya uygulanır: ucuzdur) */
+html.kriz #wmap[data-tz="2"], html.kriz #wmap[data-tz="3"] { filter: saturate(0.78) brightness(0.92); transition: filter 1.2s ease; }
+html.kriz2 #wmap[data-tz="2"], html.kriz2 #wmap[data-tz="3"] { filter: saturate(0.62) brightness(0.86); }
 .kriz-band { position: absolute; top: 0; left: 0; right: 0; z-index: 5; height: 32px; display: flex; align-items: stretch; background: #b30d1a; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); cursor: pointer; animation: kb-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 @keyframes kb-in { from { transform: translateY(-100%); } }
 .kb-tag { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: #fff; color: #b30d1a; font: 800 14px var(--disp); letter-spacing: 0.08em; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: 20px; }
@@ -3257,12 +3258,27 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 
 /* ---------- Dünya haritası ---------- */
 #wmap[hidden] { display: none; }
-#scr-game[data-world="on"] #map, #scr-game[data-world="on"] #sky { visibility: hidden; pointer-events: none; }
-#scr-game[data-world="on"] #map * { visibility: hidden !important; }
-/* haritalar arası geçiş: iki katman birlikte görünür, dokunma geçiş bitene kadar beklenir */
-#scr-game[data-mx] #map, #scr-game[data-mx] #wmap { pointer-events: none; }
-#scr-game[data-mx] #sky { visibility: hidden; }
-#scr-game[data-mx] #wmap { will-change: opacity; }
+/* Tek harita: Türkiye'nin 81 ili dünya haritasının içinde bir katmandır (.w-trx taban, .w-trt seçim, adlar, işaretler).
+   data-tz: 0 uzakta (katman çizilmez), 1 beliriyor, 2 tam, 3 yakın (hava, gece, ışıklar ve trenler de görünür). */
+#wmap[data-tz="0"] .w-trx, #wmap[data-tz="0"] .w-trt { display: none; }
+/* il simgeleri (bayrak, bina, otobüs) ve yapılar yalnız yakın görünümde: uzakta kalabalık etmesin */
+#wmap:not([data-tz="3"]) .w-trt .mk, #wmap:not([data-tz="3"]) .w-trt .lm, #wmap:not([data-tz="3"]) .w-trx .rails { display: none; }
+#wmap:not([data-tz="3"]) > .map-sky, #wmap:not([data-tz="3"]) > .map-lights, #wmap:not([data-tz="3"]) > .map-trains { display: none; }
+#scr-game:not([data-tz="3"]) #sky { visibility: hidden; }
+/* il katmanı tam görününce dünya haritasındaki kaba Türkiye çizimi boyanmaz (altında kalır, boşuna çizilmez) */
+#wmap[data-tz="2"] .w-trp, #wmap[data-tz="3"] .w-trp, #wmap[data-tz="2"] .w-trl, #wmap[data-tz="3"] .w-trl { display: none; }
+#wmap[data-tz="2"] .wc.tr, #wmap[data-tz="3"] .wc.tr { fill-opacity: 0; }
+/* harekât görünümünde (Ordu) il katmanı yerine Devlet bölgeleri görünür */
+#scr-game[data-ops] .wmap-svg .w-trx, #scr-game[data-ops] .wmap-svg .w-trt { display: none; }
+#scr-game[data-ops] #wmap .w-trp, #scr-game[data-ops] #wmap .w-trl { display: inline; }
+#scr-game[data-ops] #wmap .wc.tr { fill-opacity: 1; }
+#scr-game[data-ops] #wmap > .map-sky, #scr-game[data-ops] #wmap > .map-lights, #scr-game[data-ops] #wmap > .map-trains, #scr-game[data-ops] #sky { display: none; }
+/* Türkiye sekmelerinde ordu birlikleri ve harekât okları çizilmez */
+#scr-game[data-lv="tr"] .wmap-svg .w-dvu, #scr-game[data-lv="tr"] .wmap-svg .w-dvp, #scr-game[data-lv="tr"] .wmap-svg .w-dvs { display: none; }
+/* il adları: açık renk, koyu kontur (parti renklerinin üstünde okunur) */
+.wmap-svg .lbl.trl text { fill: #f2ead6; stroke: rgba(21, 19, 15, 0.86); font-family: var(--disp); font-weight: 600; letter-spacing: 0.05em; }
+.wmap-svg .lbl.trl text.on { fill: #ffe9a8; stroke: #15130f; font-weight: 700; }
+.wmap-svg .trsel { fill: rgba(255, 244, 207, 0.18); stroke: #f3dc8f; }
 /* bulunulan harita katmanının düğmesi vurgulanır */
 #scr-game .zoomctl .iconbtn.on { color: var(--acc, var(--party)); }
 /* Atlas görünümü: soluk siyasi renkler, kıyı boyunca su halkaları, şeritli sınırlar, italik deniz adları */

@@ -352,6 +352,7 @@ function createWorldMap(host) {
       ${tp("w-bord", G.borders)}
       ${tp("w-coast", G.coast)}
       <path class="w-trl" d="${trC.d}"/>
+      <g class="w-trx"></g>
       <g class="w-dots">${G.countries.filter((c) => c.dot).map((c) => `<circle class="wc wdot" data-id="${c.id}" cx="${c.x}" cy="${c.y}" r="1.4"/>`).join("")}</g>
       <g class="w-aged" clip-path="url(#${id}clip)"><image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/><path class="w-fold w-fold-l" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/><path class="w-fold w-fold-d" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/></g>
       <path class="w-edge w-edge-o" d="${G.edge}"/>
@@ -359,6 +360,7 @@ function createWorldMap(host) {
       ${G.orn ? wRoseSVG(G.orn.rose[0], G.orn.rose[1]) + wCartSVG(G.orn.cart[0], G.orn.cart[1]) : ""}
       <path class="w-rsel" d=""/>
       <path class="sel" d=""/>
+      <g class="w-trt"></g>
       <g class="w-dvs"></g>
       <g class="w-arc"></g>
       <g class="w-mk"></g>
@@ -384,10 +386,13 @@ function createWorldMap(host) {
   svg.querySelectorAll(".wtp").forEach((el) => (provById[el.dataset.p] = el));
   G.countries.forEach((c) => (geo[c.id] = c));
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => drawLabels());
-  let view = { k: 1, x: 0, y: 0 }, selected = null, marks = [], busy = false, lastK = 0;
-  const listeners = { select: [], hover: [], zoom: [] };
+  let view = { k: 1, x: 0, y: 0 }, selected = null, marks = [], busy = false, lastK = 0, trQuiet = false;
+  const listeners = { select: [], hover: [], zoom: [], press: [] };
   const emitZoom = () => listeners.zoom.forEach((f) => f(view));
-  const KMAX = 14;
+  // Türkiye'nin illeri dünya haritasının içinde durur: il haritasının en yakın görünümü kadar yaklaşılabilir
+  const KMAX = typeof TR_GEO !== "undefined" && TR_GEO.wm ? Math.max(14, Math.round(7.2 / (TR_GEO.wm[0] * 0.89))) : 14;
+  /* dışarıdan bağlanan katmanlar (il katmanı, gece ışıkları, trenler) her görünüm değişiminde haber alır */
+  const hooks = { apply: [], css: [] };
   // hareket sürerken pahalı süs katmanları (sığ su bandı, sınır kenarı) gizlenir, durunca yumuşakça geri gelir
   let mvT = 0;
   function moving() { if (!svg.dataset.mv) svg.dataset.mv = "1"; clearTimeout(mvT); mvT = setTimeout(() => delete svg.dataset.mv, 150); }
@@ -409,12 +414,15 @@ function createWorldMap(host) {
     const s = view.k / gV.k, tx = gM.a * (view.x - s * gV.x), ty = gM.a * (view.y - s * gV.y);
     // kenarda boşluk görünmeye başlamadan (ya da büyütülen resim bulanıklaşmadan) gerçek çizim yapılır
     const far = Math.abs(tx + (s - 1) * gM.ox) > gM.w * 0.1 || Math.abs(ty + (s - 1) * gM.oy) > gM.h * 0.1 || s < 0.9 || s > 1.45;
-    if (far) { svg.style.transform = ""; gV = { ...view }; apply(true); return; }
-    svg.style.transform = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    if (far) { svg.style.transform = ""; for (const f of hooks.css) f(""); gV = { ...view }; apply(true); return; }
+    const tf = `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${s.toFixed(4)})`;
+    svg.style.transform = tf;
+    for (const f of hooks.css) f(tf, svg.style.transformOrigin);
   }
   function gEnd() {
     if (!gV) return false;
     gV = null; svg.style.transform = "";
+    for (const f of hooks.css) f("");
     apply(true);
     return true;
   }
@@ -424,7 +432,9 @@ function createWorldMap(host) {
     if (!still) moving();
     // sy: yalnız haritalar arası geçişte; dünya izdüşümündeki Türkiye, il haritasındaki biçimine esnetilir
     const sy = view.sy || 1;
-    vp.setAttribute("transform", `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)}${sy !== 1 ? " " + (view.k * sy).toFixed(4) : ""})`);
+    const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)}${sy !== 1 ? " " + (view.k * sy).toFixed(4) : ""})`;
+    vp.setAttribute("transform", tf);
+    for (const f of hooks.apply) f(view, tf, still);
     // yakınlık değişince adlar, işaretler ve kıyı çizgileri yeniden ayarlanır (hareket sürerken ertelenir)
     if (Math.abs(view.k - lastK) > lastK * 0.004) { lastK = view.k; zoomStyle(); drawMarks(); if (!busy) drawLabels(); }
     else if (!busy) panLabels();
@@ -570,6 +580,7 @@ function createWorldMap(host) {
     // ülkeler
     for (const c of labelOrder()) {
       const isSel = selected === c.id, isTr = c.id === W_TR;
+      if (isTr && trQuiet) continue;
       if (!(c.r <= maxR || isSel || isTr) || !inView(c.x, c.y)) continue;
       const big = c.r <= 2, ls = c.r <= 2 ? 0.2 : c.r <= 4 ? 0.1 : 0.04;
       const f = (big ? 1.14 : 1) * (isSel ? 1.12 : 1) * (isTr ? 1.1 : 1) * fs;
@@ -609,7 +620,7 @@ function createWorldMap(host) {
       const caps = G.countries.filter((c) => c.cap && (c.id === W_TR || (sk >= 2.2 && (c.r <= maxR - 1 || sk >= 4.2)))).sort((p, q) => (p.id === W_TR ? -1 : q.id === W_TR ? 1 : p.r - q.r || q.pop - p.pop));
       const seen = new Set();
       for (const c of caps) {
-        const [x, y, n] = c.cap; if (seen.has(n) || !inView(x, y)) continue;
+        const [x, y, n] = c.cap; if (seen.has(n) || !inView(x, y) || (trQuiet && c.id === W_TR)) continue;
         const isTr = c.id === W_TR, px = isTr ? 10.5 : 9, f = px / sk, dr = (isTr ? 4.4 : 2.3) / sk;
         let withName = isTr ? sk >= 1.9 : true;
         const tw = withName ? lblWidth(n, "cap", 0.02) * f : 0;
@@ -690,8 +701,8 @@ function createWorldMap(host) {
     mkG.innerHTML = marks.map((m) => { const c = m.x != null ? m : geo[m.id]; if (!c) return ""; return `<g class="wm wm-${m.kind}" data-x="${c.x}" data-y="${c.y}" transform="translate(${c.x} ${c.y}) scale(${sc})">${m.kind === "res" ? `<g transform="scale(${(m.s || 1).toFixed(2)})"><circle r="5" fill="${m.color}" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS[m.ic] || ""}" transform="translate(-3.3 -3.3) scale(.275)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "ag" ? `<g transform="translate(0 10)"><circle r="4.4" fill="${m.color}" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS.handshake}" transform="translate(-3 -3) scale(.25)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "war" ? `<g class="wm-warp" transform="translate(0 11)"><circle r="7.4" fill="none" stroke="#c62828" stroke-opacity=".35" stroke-width=".8"/><circle r="5.9" fill="#c62828" fill-opacity=".22"/><circle r="4.2" fill="#c62828" stroke="#fff8ec" stroke-width=".9"/><path d="${ICONS.swords}" transform="translate(-3 -3) scale(.25)" fill="none" stroke="#fff8ec" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g>` : m.kind === "gurbet" ? `<circle r="${m.r.toFixed(1)}" fill="${m.color}" fill-opacity=".72" stroke="#fff" stroke-width="1"/>` : m.kind === "rep" ? `<g transform="translate(0 -9)"><path d="M0 7l-4-5.5a5 5 0 1 1 8 0z" fill="${m.color}" stroke="#fff" stroke-width="1"/><circle cy="-1" r="1.6" fill="#fff"/></g>` : `<circle r="3" fill="${m.color}" stroke="#fff" stroke-width="1"/>`}</g>`; }).join("");
   }
   // dolgu ile aynı renkte ince kontur, komşu ülkeler arasındaki kenar yumuşatma çizgisini gizler
-  function setFills(map) { for (const k in pathById) { const v = map[k] || ""; pathById[k].style.fill = v; pathById[k].style.stroke = v; } }
-  function setProvFills(map) { for (const k in provById) { const v = map[k] || ""; provById[k].style.fill = v; provById[k].style.stroke = v; } }
+  function setFills(map) { for (const k in pathById) { const v = map[k] || "", el = pathById[k]; if (el._f === v) continue; el._f = v; el.style.fill = v; el.style.stroke = v; } }
+  function setProvFills(map) { for (const k in provById) { const v = map[k] || "", el = provById[k]; if (el._f === v) continue; el._f = v; el.style.fill = v; el.style.stroke = v; } }
   function setMode(mode) { host.dataset.wmode = mode; }
   function select(cid) {
     if (rsel && rsel.cid !== cid) { rsel = null; rselEl.setAttribute("d", ""); }
@@ -719,7 +730,7 @@ function createWorldMap(host) {
     requestAnimationFrame(step);
   }
   // giriş: sürükleme, tekerlek, iki parmakla yakınlaştırma, dokunma
-  const pickAt = (el) => { const du = el && el.closest && el.closest("[data-u]"); if (du) return { cid: null, pid: 0, unit: +du.dataset.u }; const pv = el && el.closest && el.closest(".wtp"); if (pv) return { cid: W_TR, pid: +pv.dataset.p }; const t = el && el.closest && el.closest(".wc"); return { cid: t ? t.dataset.id : null, pid: 0 }; };
+  const pickAt = (el) => { const du = el && el.closest && el.closest("[data-u]"); if (du) return { cid: null, pid: 0, unit: +du.dataset.u }; const ip = el && el.closest && el.closest(".pv"); if (ip) return { cid: W_TR, pid: +ip.dataset.id }; const pv = el && el.closest && el.closest(".wtp"); if (pv) return { cid: W_TR, pid: +pv.dataset.p }; const t = el && el.closest && el.closest(".wc"); return { cid: t ? t.dataset.id : null, pid: 0 }; };
   // Üst üste binen rozetlerde dokunulan noktaya merkezi en yakın olanı seç
   const nearUnit = (x, y) => {
     let best = 0, bd = 1e9;
@@ -731,13 +742,26 @@ function createWorldMap(host) {
     return best;
   };
   const pts = new Map();
-  let down = null, moved = false, pinch0 = null;
+  let down = null, moved = false, pinch0 = null, pressT = 0, pressed = false;
+  const cancelPress = () => { clearTimeout(pressT); pressT = 0; if (pressed) { pressed = false; listeners.press.forEach((f) => f(null)); } };
+  svg.addEventListener("contextmenu", (e) => { if (e.pointerType !== "mouse") e.preventDefault(); });
   svg.addEventListener("pointerdown", (e) => {
     stop();
+    if (e.pointerType !== "mouse" && listeners.press.length) {
+      cancelPress();
+      const tg = e.target, x0 = e.clientX, y0 = e.clientY;
+      pressT = setTimeout(() => {
+        pressT = 0;
+        if (!down || moved || pts.size !== 1) return;
+        const t = tg && tg.closest && tg.closest(".pv"); if (!t) return;
+        pressed = true;
+        listeners.press.forEach((f) => f(+t.dataset.id, { clientX: x0, clientY: y0 }));
+      }, 450);
+    }
     svg.setPointerCapture && e.pointerType !== "mouse" && svg.setPointerCapture(e.pointerId);
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 1) { down = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, s: 1 / (screenA() || 1) }; moved = false; }
-    if (pts.size === 2) { const [p, q] = [...pts.values()]; pinch0 = { d: Math.hypot(p.x - q.x, p.y - q.y), k: view.k, mid: toSvgL((p.x + q.x) / 2, (p.y + q.y) / 2), vx: view.x, vy: view.y }; busy = true; }
+    if (pts.size === 2) { cancelPress(); const [p, q] = [...pts.values()]; pinch0 = { d: Math.hypot(p.x - q.x, p.y - q.y), k: view.k, mid: toSvgL((p.x + q.x) / 2, (p.y + q.y) / 2), vx: view.x, vy: view.y }; busy = true; }
   });
   svg.addEventListener("pointermove", (e) => {
     if (!pts.has(e.pointerId)) { const h = pickAt(e.target), rid = h.cid && h.cid !== W_TR && e.pointerType === "mouse" ? regionAtClient(h.cid, e.clientX, e.clientY) : -1; listeners.hover.forEach((f) => f(h.cid, e, h.pid, rid)); return; }
@@ -749,7 +773,8 @@ function createWorldMap(host) {
     if (!down) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (!moved && Math.hypot(dx, dy) < 6) return;
-    if (!moved) { busy = true; gStart(); }
+    if (pressed) return;
+    if (!moved) { clearTimeout(pressT); pressT = 0; busy = true; gStart(); }
     moved = true;
     view.x = down.vx + dx * down.s; view.y = down.vy + dy * down.s; clampView(); gMove();
     host.classList.add("dragging");
@@ -760,6 +785,7 @@ function createWorldMap(host) {
     if (pts.size < 2 && pinch0) { pinch0 = null; busy = false; gEnd(); drawLabels(); emitZoom(); }
     if (was && moved) { busy = false; gEnd(); drawLabels(); }
     host.classList.remove("dragging");
+    if (pressed || pressT) { const wp = pressed; cancelPress(); if (wp) { if (pts.size === 0) down = null; return; } }
     if (was && !moved && e.type === "pointerup") {
       const h = pickAt(document.elementFromPoint(e.clientX, e.clientY));
       if (h.unit) h.unit = nearUnit(e.clientX, e.clientY) || h.unit;
@@ -775,13 +801,14 @@ function createWorldMap(host) {
   apply(); drawLabels();
   const layer = (n) => svg.querySelector(".w-" + n);
   function forceRegions(set) { rgForce = new Set(set || []); for (const c of rgForce) if (!BOLGE[c]) bolgeLoad(c, rgLoaded); drawLabels(); }
-  return { svg, host, layer, forceRegions, unitScale: zoomStyle, setFills, setProvFills, setMode, select, selectRegion, focusRegion, regionsShown: (cid) => rgShown.has(cid), focus, reset, center, setMarkers, fly, flyTo, setView, viewFor, trRect, visW, stop, zoom(f) { zoomAt(W / 2, H / 2, f); }, on(ev, f) { listeners[ev].push(f); }, get view() { return view; }, get busy() { return !!anim; }, path: (cid) => pathById[cid], redraw: drawLabels };
+  /* il katmanı Türkiye'nin adını ve Ankara yıldızını kendi yazdığında dünya adları onları atlar */
+  function setTrQuiet(on) { on = !!on; if (on === trQuiet) return; trQuiet = on; if (!busy) drawLabels(); }
+  return { svg, host, layer, hooks, meet, setTrQuiet, kmax: KMAX, forceRegions, unitScale: zoomStyle, setFills, setProvFills, setMode, select, selectRegion, focusRegion, regionsShown: (cid) => rgShown.has(cid), focus, reset, center, setMarkers, fly, flyTo, setView, viewFor, trRect, visW, stop, zoom(f) { zoomAt(W / 2, H / 2, f); }, on(ev, f) { listeners[ev].push(f); }, get view() { return view; }, get busy() { return !!anim; }, path: (cid) => pathById[cid], redraw: drawLabels };
 }
 
 /* ---------- Arayüz bağlantıları ----------
-   Türkiye haritası (il haritası) ile dünya haritası tek bir harita gibi birbirine geçer:
-   dünyada Türkiye'ye yaklaşınca, bir ile dokununca ya da Türkiye düğmesine basınca il haritası açılır;
-   il haritasında tüm Türkiye'den daha da uzaklaşınca dünya haritasına çıkılır. Dünya sekmesi dünya katmanıyla birlikte açılır. */
+   Oyunun tek haritası dünya haritasıdır; Türkiye'nin 81 ili onun içinde bir katmandır ve Türkiye'ye yaklaştıkça belirir.
+   worldOn(): Dünya ve Ordu sekmelerinin gösterge ve harita modları (harita aynı kalır). */
 const worldOn = () => UI.lv === "world";
 /* Ordu sekmesi (başkomutanken) de dünya haritasında açılır */
 const wantWorld = () => UI.tab === "dunya" || UI.tab === "ordu";
@@ -791,100 +818,83 @@ function ensureWmap() {
   const host = $("#wmap");
   host.hidden = false;
   UI.wmap = createWorldMap(host);
-  /* Türkiye'de bir ile dokununca il haritası o il seçili açılır */
-  UI.wmap.on("select", (cid, pid, rid, unit) => { if (opsOn()) { dvMapSelect(cid, pid, rid, unit); return; } if (unit && typeof dvUnitTap === "function") { dvUnitTap(unit); return; } if (cid === W_TR) { if (pid) goProvince(pid); else mapToTurkey(); return; } selectCountry(cid, rid); });
-  UI.wmap.on("hover", (cid, e, pid, rid) => { if (opsOn()) { dvHover(cid, e, pid, rid); return; } if (typeof dvUnitHover === "function" && dvUnitHover(e)) return; onWorldHover(cid, e, pid, rid); });
+  /* Tek harita: Türkiye'nin illeri dünya haritasının içinde bir katmandır. Bir ile dokunmak il dosyasını,
+     başka bir ülkeye dokunmak o ülkenin dosyasını açar; uzaktan Türkiye'ye dokununca harita Türkiye'ye yaklaşır. */
+  UI.wmap.on("select", (cid, pid, rid, unit) => {
+    if (opsOn()) { dvMapSelect(cid, pid, rid, unit); return; }
+    if (unit && typeof dvUnitTap === "function") { dvUnitTap(unit); return; }
+    if (cid === W_TR) {
+      if (!pid) { trHome(true); return; }
+      // uzaktan bir ile dokununca il dosyası açılır ve harita o ile yaklaşır
+      UI.wsel = null; UI.mxHow = { cam: false }; UI.map.emit("select", pid);
+      if (UI.map.kt < 0.5) UI.map.focus(pid);
+      return;
+    }
+    if (!cid) { if (worldOn()) selectCountry(null); else UI.map.emit("select", null); return; }
+    selectCountry(cid, rid);
+  });
+  UI.wmap.on("hover", (cid, e, pid, rid) => {
+    if (opsOn()) { dvHover(cid, e, pid, rid); return; }
+    if (typeof dvUnitHover === "function" && dvUnitHover(e)) return;
+    if (pid && UI.map) { UI.map.emit("hover", pid, e); return; }
+    onWorldHover(cid, e, 0, rid);
+  });
+  UI.wmap.on("press", (pid, e) => { if (UI.map && !opsOn()) UI.map.emit("press", pid, e); });
   const lg = $("#legend");
   if (lg && !lg.dataset.wres) { lg.dataset.wres = "1"; lg.addEventListener("click", (e) => { const b = e.target.closest("[data-wres]"); if (!b) return; UI.wres = b.dataset.wres; SFX.click(); renderWorld(); }); }
-  UI.wmap.on("zoom", worldDeepCheck);
-  if (!worldOn()) host.hidden = true;
   return UI.wmap;
 }
-/* dünyada Türkiye ekranın ortasında yeterince büyüdüyse il haritasına geçilir */
-function worldDeepCheck() {
-  // harekât görünümünde Türkiye'ye yaklaşmak il haritasına geçirmez: birlikler bölgelere yürütülür
-  if (!worldOn() || UI.mx || !UI.map || !UI.wmap || opsOn()) return;
-  const r = UI.wmap.trRect(), full = UI.map.screenRect({ k: 1, x: 0, y: 0 }), hr = $("#wmap").getBoundingClientRect();
-  if (!r || !full || !hr.width) return;
+/* Türkiye'ye dön: bütün Türkiye görünür (eski il haritasının açılışı); Dünya sekmesindeyken istenirse İl sekmesine geçilir */
+function trHome(toTab) {
+  if (!UI.map) return;
+  UI.map.reset();
+  if (toTab && worldOn() && !opsOn()) { UI.tab = "il"; UI.wsel = null; UI.mxHow = { cam: false }; SFX.click(); renderPanel(); if (typeof tutEvent === "function") tutEvent("tab:il"); }
+}
+/* Türkiye ekranda görünüyor mu (merkezi haritanın görünen alanında mı) */
+function trInView() {
+  const r = UI.wmap && UI.wmap.trRect(), hr = $("#wmap").getBoundingClientRect();
+  if (!r || !hr.width) return false;
   const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
-  if (r.w >= full.w * 0.5 && Math.abs(cx - (hr.left + hr.width / 2)) < hr.width * 0.3 && Math.abs(cy - (hr.top + hr.height / 2)) < hr.height * 0.32) mapToTurkey();
+  return cx > hr.left && cx < hr.right && cy > hr.top && cy < hr.bottom;
 }
-/* il haritasından dünyaya (uzaklaşma hareketiyle): panel Dünya sekmesine geçer, açık/kapalı durumu değişmez */
-function mapToWorld(how = {}) {
-  if (worldOn() || UI.mx) return;
-  UI.mxHow = { dest: "bolge", ...how };
+/* Sekme grubu (Türkiye sekmeleri / Dünya ve Ordu) değişince harita aynı kalır; yalnız gösterge, mod listesi ve
+   gerekiyorsa kamera değişir. Türkiye sekmelerine geçerken Türkiye uzaktaysa ona yaklaşılır; Dünya'ya geçerken
+   illerin içindeysen biraz uzaklaşılır. */
+function mapGroup(lv, how = {}) {
+  UI.lv = lv;
+  const scr = $("#scr-game"); if (scr) scr.dataset.lv = lv;
+  buildModeList();
   const tip = $("#tip"); if (tip) tip.classList.add("hidden");
-  UI.tab = "dunya"; UI.wsel = null;
-  renderPanel();
-  tutEvent && tutEvent("tab:dunya");
-}
-/* dünyadan il haritasına: İl sekmesine geçilir (seçili il korunur) */
-function mapToTurkey(how = {}) {
-  if (!worldOn() || UI.mx) return;
-  UI.mxHow = how;
-  const tip = $("#tip"); if (tip) tip.classList.add("hidden");
-  UI.tab = "il"; UI.wsel = null;
-  renderPanel();
-  tutEvent && tutEvent("tab:il");
+  if (how.cam === false || !UI.wmap || !UI.map) return;
+  const kt = UI.map.kt;
+  if (lv === "world") {
+    if (how.dest) UI.wmap.flyTo(worldDest(how.dest), 800);
+    else if (kt > 0.7) UI.wmap.flyTo(worldDest("bolge"), 800);
+  } else if (kt < 0.6 || !trInView()) UI.map.reset();
 }
 function syncWorldView() {
   const scr = $("#scr-game"); if (!scr || typeof WORLD_GEO === "undefined") return;
-  const want = wantWorld() ? "world" : "tr", cur = UI.lv || "tr";
-  if (want === "world") ensureWmap();
-  if (want === cur) return;
+  ensureWmap();
+  const want = wantWorld() ? "world" : "tr";
   const how = UI.mxHow || {}; UI.mxHow = null;
-  mapSwitch(want, how);
+  if (want === UI.lv) return;
+  mapGroup(want, how);
+  renderMap();
 }
 /* dünya haritasında varılacak görünüm: geniş ekranda bütün dünya, dar ekranda Avrupa ve Türkiye;
-   uzaklaşma hareketiyle gelindiyse Türkiye ortada, çevresiyle birlikte */
+   "bolge": Türkiye ortada, çevresiyle birlikte */
 function worldDest(kind) {
-  const G = WORLD_GEO, wm = UI.wmap, vw = wm.visW();
+  const G = WORLD_GEO;
   if (kind === "ordu" && typeof dvHomeView === "function") { const v = dvHomeView(); if (v) return v; }
-  if (kind === "bolge") {
-    const tb = WORLD_GEO.focus.tr, k = clamp(vw / 1000 * 3.4, 1.6, 6);
-    return { k, x: G.w / 2 - tb[0] * k, y: G.h / 2 - tb[1] * k };
-  }
+  // bölge: Türkiye ortada, illeri görünür (il katmanı tam belirmiş), komşularıyla birlikte
+  if (kind === "bolge" && UI.map) return UI.map.worldViewAt(TR_GEO.w / 2, TR_GEO.h / 2, 0.32);
   const hw = $("#wmap").clientWidth;
   if (hw && hw < 640) { const f = G.focus.eu, k = hw < 460 ? 2.6 : 1.8; return { k, x: G.w / 2 - f[0] * k, y: G.h / 2 - f[1] * k }; }
   return { k: 1, x: 0, y: 0 };
 }
-function mapSwitch(lv, how) {
-  const scr = $("#scr-game"), wm = $("#wmap");
-  UI.lv = lv;
-  buildModeList();
-  const anim = !how.instant && !fxReduced() && !!UI.map && !!UI.wmap && !scr.classList.contains("hidden");
-  clearTimeout(UI.mxT); if (UI.mxA) { UI.mxA.cancel(); UI.mxA = null; }
-  const done = () => { delete scr.dataset.mx; UI.mx = false; UI.mxA = null; };
-  if (lv === "world") {
-    wm.hidden = false;
-    ensureWorld(); renderWorld();
-    const r = anim ? UI.map.screenRect() : null, v0 = r && UI.wmap.viewFor(r);
-    const dest = worldDest(how.dest);
-    if (!v0) { scr.dataset.world = "on"; UI.wmap.setView(dest); done(); UI.wmap.redraw(); UI.map.setView({ k: 1, x: 0, y: 0 }); return; }
-    /* dünya, Türkiye il haritasındaki yerine ve boyuna oturmuş olarak belirir, sonra uzaklaşır */
-    UI.mx = true; scr.dataset.mx = "out";
-    UI.wmap.setView(v0);
-    UI.mxA = wm.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
-    UI.mxA.onfinish = () => { scr.dataset.world = "on"; done(); UI.map.setView({ k: 1, x: 0, y: 0 }); };
-    UI.wmap.flyTo(dest, 900);
-    return;
-  }
-  /* il haritasına: önce il haritası varacağı görünüme alınır, dünya oraya uçar ve solarak il haritasını açar */
-  scr.dataset.world = "";
-  const tip = $("#tip"); if (tip) tip.classList.add("hidden");
-  const tv = how.pid ? UI.map.focusView(how.pid) : how.tv || { k: 1, x: 0, y: 0 };
-  UI.map.setView(tv);
-  const r = anim && UI.wmap ? UI.map.screenRect(tv) : null, v1 = r && UI.wmap.viewFor(r);
-  if (!v1) { wm.hidden = true; done(); renderMap(); return; }
-  UI.mx = true; scr.dataset.mx = "in";
-  const ms = 640;
-  UI.wmap.flyTo(v1, ms);
-  UI.mxA = wm.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], { duration: ms, easing: "linear" });
-  UI.mxA.onfinish = () => { wm.hidden = true; done(); };
-  renderMap();
-}
 function selectCountry(cid, rid = -1) {
   const same = cid && UI.wsel === cid;
+  if (cid && UI.tab !== "dunya" && !opsOn()) { UI.tab = "dunya"; UI.mxHow = { cam: false }; }
   UI.wsel = cid || null;
   UI.wreg = cid && rid >= 0 ? rid : null;
   if (UI.wmap) {
@@ -897,8 +907,8 @@ function selectCountry(cid, rid = -1) {
   renderPanel();
 }
 const wMode = () => UI.wmode || "siyasi";
-function worldFill(cid) {
-  const mode = wMode(), g = wGeo(cid);
+function worldFill(cid, mode = wMode()) {
+  const g = wGeo(cid);
   if (mode === "siyasi") return cid === W_TR ? W_TR_FILL : W_PAL[((g && g.m) || 1) - 1];
   if (mode === "kaynak") return resFill(cid);
   if (cid === W_TR) return W_TR_FILL;
@@ -914,14 +924,13 @@ function trProvFill(id) {
 }
 function goProvince(pid) {
   const tip = $("#tip"); if (tip) tip.classList.add("hidden");
-  UI.wsel = null;
-  if (worldOn()) { UI.mxHow = { pid }; selectProvince(pid, false); return; }
+  UI.wsel = null; UI.mxHow = { cam: false };
   selectProvince(pid, true);
 }
 function renderWorld() {
   if (!UI.wmap) return;
-  const mode = wMode(), fills = {};
-  for (const c of WORLD_GEO.countries) fills[c.id] = worldFill(c.id);
+  const full = worldOn(), mode = full ? wMode() : "siyasi", fills = {};
+  for (const c of WORLD_GEO.countries) fills[c.id] = worldFill(c.id, mode);
   UI.wmap.setMode(mode);
   UI.wmap.setFills(fills);
   const pf = {};
@@ -936,6 +945,7 @@ function renderWorld() {
   if (typeof warMarkers === "function") mk.push(...warMarkers());
   UI.wmap.setMarkers(mk);
   if (typeof dvLayers === "function") dvLayers();
+  if (!full) return;
   document.querySelectorAll("#mapmodes [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === mode));
   const cur = document.querySelector("#mapmodes .mm-cur span"); if (cur) cur.textContent = WORLD_MODES.find((m) => m[0] === mode)[1];
   renderWorldLegend();
@@ -946,7 +956,7 @@ function renderWorldLegend() {
   if (opsOn()) h = dvLegendHTML();
   else if (mode === "siyasi") {
     const lead = S.parties.filter((p) => PLATES.some((id) => leaderOf(id).id === p.id));
-    h = `<div class="lg-t">Dünya siyasi haritası</div><div class="muted">Türkiye'de illerde önde olan parti · Türkiye'ye yaklaş ya da bir ile dokun: il haritası açılır</div><div class="lg-items" style="margin-top:5px">${lead.map((p) => `<span>${patSwatch(p.id, p.color)}${esc(p.short)}</span>`).join("")}</div>`;
+    h = `<div class="lg-t">Dünya siyasi haritası</div><div class="muted">Türkiye'de illerde önde olan parti · Türkiye'ye yaklaştıkça iller belirir; bir ile dokun: il dosyası açılır</div><div class="lg-items" style="margin-top:5px">${lead.map((p) => `<span>${patSwatch(p.id, p.color)}${esc(p.short)}</span>`).join("")}</div>`;
   } else if (mode === "gurbet") h = `<div class="lg-t">Yurt dışı kayıtlı seçmen · ${nfTR1.format(gurbetTotal() / 1000)} milyon</div><div class="ramp" style="background:linear-gradient(90deg,#efe2bf,#c2410c)"></div><div class="ramp-l"><span>10 bin</span><span>1,5 milyon</span></div><div class="lg-items" style="margin-top:6px"><span><i style="background:${PL().color};border-radius:50%"></i>${esc(PL().short)} desteği</span></div>`;
   else if (mode === "kaynak") h = resLegendHTML();
   else if (mode === "ticaret") h = typeof agLegendHTML === "function" ? agLegendHTML() : "";
@@ -961,14 +971,14 @@ function buildModeList() {
   list.innerHTML = modes.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("");
   $("#searchInput") && ($("#searchInput").placeholder = worldOn() ? "Ülke ya da il ara" : "İl ara");
   const zr = $("#zoomReset"), zw = $("#zoomWorld");
-  if (zr) { zr.classList.toggle("on", !worldOn()); zr.setAttribute("aria-label", worldOn() ? "Türkiye haritası" : "Tüm Türkiye"); zr.title = zr.getAttribute("aria-label"); }
-  if (zw) { zw.classList.toggle("on", worldOn()); zw.setAttribute("aria-label", worldOn() ? "Tüm dünya" : "Dünya haritası"); zw.title = zw.getAttribute("aria-label"); }
+  if (zr) { zr.classList.toggle("on", !worldOn()); zr.setAttribute("aria-label", "Tüm Türkiye"); zr.title = zr.getAttribute("aria-label"); }
+  if (zw) { zw.classList.toggle("on", worldOn()); zw.setAttribute("aria-label", "Tüm dünya"); zw.title = zw.getAttribute("aria-label"); }
 }
 function onWorldHover(cid, e, pid, rid = -1) {
   const tip = $("#tip"); if (!tip || (e && e.pointerType && e.pointerType !== "mouse")) return;
   if (!cid) { tip.classList.add("hidden"); return; }
   const key = pid ? "wp" + pid : rid >= 0 ? "wr" + cid + rid : "w" + cid;
-  if (tip.dataset.id !== key) { tip.innerHTML = pid ? provCardHTML(pid) + `<div class="muted" style="margin-top:6px">Dokun: Türkiye haritasında aç</div>` : rid >= 0 ? regionTipHTML(cid, rid) : countryCardHTML(cid); tip.dataset.id = key; }
+  if (tip.dataset.id !== key) { tip.innerHTML = pid ? provCardHTML(pid) + `<div class="muted" style="margin-top:6px">Dokun: il dosyasını aç</div>` : rid >= 0 ? regionTipHTML(cid, rid) : countryCardHTML(cid); tip.dataset.id = key; }
   tip.classList.remove("hidden");
   placeTip(tip, e.clientX, e.clientY);
 }
