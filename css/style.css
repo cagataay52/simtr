@@ -822,7 +822,8 @@ button { -webkit-tap-highlight-color: transparent; }
   .grab { display: flex; justify-content: center; align-items: center; height: 22px; flex: none; cursor: grab; touch-action: none; order: 0; }
   .grab i { width: 40px; height: 5px; border-radius: 5px; background: var(--line2); }
   .grab:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 20px 20px 0 0; }
-  .side .panel { order: 1; flex: none; height: 42vh; height: 42dvh; transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  /* açılıp kapanma js/ui.js setSheet'te canlandırılır (panel hemen son boyuna geçer, harita geçiş boyunca sabit kalır) */
+  .side .panel { order: 1; flex: none; height: 42vh; height: 42dvh; }
   .side[data-sheet="min"] .panel { height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
   .side[data-sheet="full"] .panel { height: calc(100vh - 290px); height: var(--sheet-full, max(42dvh, calc(100dvh - 290px))); }
   #scr-game[data-sheet="full"] :is(#mapmodes, #search, #legend) { visibility: hidden; }
@@ -1554,6 +1555,9 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- Meclis: kanun kartları ---------- */
 .lcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .lcard { content-visibility: auto; contain-intrinsic-size: auto 230px; display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+/* sayfalanmış ya da küçültülmüş kutuda kart zaten yalnız görünen sayfada çizilir: orada atlanmaz, çünkü atlanan
+   kart ilk karede tahmini boyla ölçülür, bir kare sonra gerçek boyuna uzayınca sayfa çubuğu kırpılırdı */
+.pg-on .lcard, .pg-z .lcard { content-visibility: visible; }
 .lcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ic) 60%, transparent); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
 .lcard.off { opacity: 0.55; }
 .lcard.off:hover { transform: none; box-shadow: none; }

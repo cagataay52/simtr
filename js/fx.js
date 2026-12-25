@@ -10,8 +10,13 @@ function setFxEnabled(on) { try { localStorage.setItem("sandik_fx", on ? "1" : "
 
 /* ---------- Miting ---------- */
 const CROWD_SKIN = ["#f1c9a5", "#e0ac83", "#c68a5e", "#9c6640", "#7a4a2c"];
-function rallyFX(map, pid, color) {
+/* Haritanın içindeki her hareketli parça bütün haritayı her karede yeniden boyatır: düşük grafikte kalabalık küçülür,
+   rakiplerin ay sonu mitingleri yalnız bir nabız olarak görünür; orta ayarda rakip mitingleri sade (bayraksız, konfetisiz) */
+function rallyFX(map, pid, color, rival) {
   if (fxReduced()) { map.pulse(pid, color); return; }
+  const rich = typeof gfxOn !== "function" || gfxOn("crowd");
+  if (rival && !rich) { map.pulse(pid, color); return; }
+  const full = rich && !rival;
   const r = mulberry(pid * 977 + S.turn * 31);
   let s = `<g class="rfx">`;
   // ses dalgaları
@@ -19,20 +24,20 @@ function rallyFX(map, pid, color) {
   // kürsü
   s += `<rect x="-5.5" y="-11" width="11" height="3.2" rx=".8" fill="#f4f1e8" stroke="${shade(color, -0.3)}" stroke-width=".5"/><rect x="-1.4" y="-15" width="2.8" height="4.4" rx="1" fill="${color}"/><circle cy="-16.2" r="1.3" fill="${CROWD_SKIN[1]}"/>`;
   // kalabalık: kürsünün önünde yarım halka
-  const n = 30;
+  const n = full ? 30 : 12;
   for (let i = 0; i < n; i++) {
     const row = i % 3, a = Math.PI * (0.08 + 0.84 * ((i * 0.618) % 1));
     const rad = 6 + row * 3.4 + r() * 1.4;
     const x = Math.cos(a) * rad * 1.5, y = -6 + Math.sin(a) * rad * 0.75;
     const body = mix(color, i % 4 === 0 ? "#ffffff" : "#1b2530", 0.12 + r() * 0.3);
-    const flag = i % 6 === 2;
+    const flag = full && i % 6 === 2;
     const d1 = Math.round(i * 38 + r() * 120), d2 = 600 + Math.round(r() * 300);
     s += `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})"><g class="rp" style="animation-delay:${d1}ms"><g class="rj" style="animation-delay:${d2 + d1}ms">`
       + (flag ? `<path d="M.9,-2 L.9,-6.4" stroke="#e8e8e8" stroke-width=".35"/><path class="rf" d="M.9,-6.4 L4,-5.6 L.9,-4.8Z" fill="${color}" stroke="#fff" stroke-width=".2"/>` : "")
       + `<path d="M-1.3,1.2 L-1.3,-.2 Q0,-1.7 1.3,-.2 L1.3,1.2Z" fill="${body}"/><circle cy="-2" r="1.05" fill="${CROWD_SKIN[Math.floor(r() * 5)]}"/></g></g></g>`;
   }
   // konfeti
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < (full ? 14 : 0); i++) {
     const x = (r() - 0.5) * 30, y = -14 - r() * 8;
     s += `<rect class="rc" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="1.1" height="1.6" fill="${i % 2 ? color : "#ffffff"}" style="animation-delay:${Math.round(300 + r() * 900)}ms"/>`;
   }

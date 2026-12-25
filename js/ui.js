@@ -6,13 +6,44 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const SHEET_MQ = "(max-width: 860px) and (min-height: 521px)";
 const sheetMode = () => !!(window.matchMedia && matchMedia(SHEET_MQ).matches);
 function setSheet(s) {
+  const was = UI.sheet, side = document.querySelector("#scr-game .side");
+  /* telefonda panel yeni boyuna hemen geçer (içerik bir kez, son boyunda sığdırılır); açılıp kapanma bir sonraki karede
+     canlandırılır. Eski boylar şimdi, yerleşim henüz temizken okunur. */
+  const go = side && was !== s && sheetMode() && !side.classList.contains("dragging") && !(typeof fxReduced === "function" && fxReduced()) ? sheetAnimPrep() : null;
   if (s === "full" && typeof syncSheetFull === "function") syncSheetFull();
   UI.sheet = s;
-  const side = document.querySelector("#scr-game .side");
   if (side) side.dataset.sheet = s;
   const gs = document.getElementById("scr-game"); if (gs) gs.dataset.sheet = s;
   const g = document.getElementById("grab");
   if (g) g.setAttribute("aria-label", s === "full" ? "Paneli küçült" : "Paneli büyüt");
+  if (go) go();
+}
+/* Panel açılıp kapanırken harita alanı her karede yeniden boyutlanırsa bütün harita (yazılarıyla) her karede yeniden
+   dizilir: telefonda geçiş takılır. Geçiş boyunca harita, iki boydan büyük olanında sabit tutulur (taşan kısmı panelin
+   altında kalır); geçiş bitince bir kez son boyuna oturur. */
+function sheetAnimPrep() {
+  const stage = document.querySelector("#scr-game .stage"), panel = document.getElementById("panel");
+  if (!stage || !panel || !stage.offsetParent || !panel.animate) return null;
+  const p0 = panel.getBoundingClientRect().height, sh = stage.getBoundingClientRect().height;
+  const els = [...stage.querySelectorAll(":scope > #wmap, :scope > .sky")];
+  const hold = (h) => { for (const el of els) { el.style.bottom = "auto"; el.style.height = Math.round(h) + "px"; } };
+  return () => {
+    const tok = (UI.sheetHold = (UI.sheetHold || 0) + 1);
+    if (UI.sheetA) { try { UI.sheetA.cancel(); } catch (e) {} UI.sheetA = null; }
+    const off = () => { if (UI.sheetHold !== tok) return; UI.sheetA = null; for (const el of els) { el.style.bottom = ""; el.style.height = ""; } };
+    /* panel büyürken harita eski boyunda kalır: sığdırma sırasında harita yeniden dizilmez */
+    hold(sh);
+    requestAnimationFrame(() => {
+      if (UI.sheetHold !== tok) return;
+      const p1 = panel.getBoundingClientRect().height, sh1 = stage.getBoundingClientRect().height;
+      if (Math.abs(p1 - p0) < 2) { off(); return; }
+      hold(Math.max(sh, sh1));
+      const a = panel.animate([{ height: p0 + "px" }, { height: p1 + "px" }], { duration: 300, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+      UI.sheetA = a;
+      a.finished.then(off, off);
+    });
+    setTimeout(off, 1500);
+  };
 }
 const openSheet = () => { if (sheetMode() && UI.sheet === "min") setSheet("half"); else if (bookMode() && !UI.book) setBook(true); };
 /* tam açık panel üst çubuğun hemen altına kadar uzanır (harita gizlenir, bölümler tam ekran görünür) */
@@ -172,7 +203,7 @@ function bindGameUI() {
     /* yatay telefonda Dünya'ya ya da Ordu'ya geçince önce harita görünür; kitap ikinci dokunuşta açılır */
     if (bookMode() && (b.dataset.tab === "dunya" || b.dataset.tab === "ordu") && UI.tab !== b.dataset.tab) { UI.tab = b.dataset.tab; SFX.click(); setBook(false); renderPanel(); tutEvent("tab:" + UI.tab); return; }
     const from = TABS.findIndex(([k]) => k === UI.tab), to = TABS.findIndex(([k]) => k === b.dataset.tab), was = UI.book;
-    UI.tab = b.dataset.tab; sheetForTab(); SFX.click(); renderPanel(); $("#panel").scrollTop = 0; tutEvent("tab:" + UI.tab);
+    UI.tab = b.dataset.tab; sheetForTab(); SFX.click(); renderPanel(); panelTop(); tutEvent("tab:" + UI.tab);
     if (from !== to && (was || !bookMode())) panelEnter(to - from);
   });
   bindSheet();
@@ -286,7 +317,7 @@ function selectProvince(id, zoom) {
   if (zoom) UI.map.focus(id);
   SFX.click();
   renderPanel();
-  $("#panel").scrollTop = 0;
+  panelTop();
   tutEvent("select");
 }
 
@@ -558,15 +589,22 @@ function dtabMark(id, k) {
 function dtabsHTML(id) {
   return `<div class="dtabs" role="tablist"><span class="dt-name"><i>${String(id).padStart(2, "0")}</i>${esc(PROVS[id].name)}</span>${DTABS.map(([k, ic, n]) => `<button role="tab" aria-selected="${UI.dtab === k}" class="${UI.dtab === k ? "on" : ""}" data-a="dtab" data-k="${k}">${icon(ic, 16)}<span>${n}</span>${dtabMark(id, k)}</button>`).join("")}</div>`;
 }
+/* panel kaydırılmaz (sayfalara bölünür); yine de kaymışsa başa döner. Çizimin hemen ardından kaydırmayı okumak ya da
+   yazmak bütün yerleşimi sığdırmadan önce bir kez daha hesaplatır: sığdırma bittikten sonraki karede bakılır */
+function panelTop() { requestAnimationFrame(() => { const p = $("#panel"); if (p && p.scrollTop) p.scrollTop = 0; }); }
 function dtabStuck() {
-  const p = $("#panel"), t = p && p.querySelector(".dtabs");
-  if (t) t.classList.toggle("stuck", t.getBoundingClientRect().top - p.getBoundingClientRect().top < 2 && p.scrollTop > 40);
+  cancelAnimationFrame(UI.dtsR);
+  UI.dtsR = requestAnimationFrame(() => {
+    const p = $("#panel"), t = p && p.querySelector(".dtabs");
+    if (t) t.classList.toggle("stuck", p.scrollTop > 40 && t.getBoundingClientRect().top - p.getBoundingClientRect().top < 2);
+  });
 }
 function setDtab(k) {
-  const p = $("#panel"), t = p.querySelector(".dtabs"), stuck = t && t.classList.contains("stuck");
+  const p = $("#panel"), t = p.querySelector(".dtabs"), stuck = t && t.classList.contains("stuck"), sc = p.scrollTop;
   UI.dtab = k; SFX.click(); renderPanel();
   const t2 = p.querySelector(".dtabs");
-  if (t2) {
+  /* panel kaymamışsa ölçmeye gerek yok (ölçmek yeni içeriğin bütün yerleşimini hemen hesaplatır) */
+  if (t2 && (stuck || sc > 0)) {
     t2.style.position = "relative";
     const y = Math.round(t2.getBoundingClientRect().top - p.getBoundingClientRect().top + p.scrollTop);
     t2.style.position = "";
@@ -859,7 +897,7 @@ function bindSwipe() {
     if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || dt > 650) return;
     const i = TABS.findIndex(([k]) => k === UI.tab), j = i + (dx < 0 ? 1 : -1);
     if (i < 0 || j < 0 || j >= TABS.length) { pn.animate([{ transform: `translateX(${dx < 0 ? -10 : 10}px)` }, { transform: "none" }], { duration: 220, easing: "ease-out" }); return; }
-    UI.tab = TABS[j][0]; if (sheetMode()) sheetForTab(); SFX.click(); buzz(8); renderPanel(); pn.scrollTop = 0; tutEvent("tab:" + UI.tab);
+    UI.tab = TABS[j][0]; if (sheetMode()) sheetForTab(); SFX.click(); buzz(8); renderPanel(); panelTop(); tutEvent("tab:" + UI.tab);
     panelEnter(dx < 0 ? 1 : -1, 36);
   }, { passive: true });
   pn.addEventListener("touchcancel", () => (t0 = null), { passive: true });
@@ -898,7 +936,7 @@ function onEndTurn() {
 /* ay geçerken rakip liderlerin mitingleri haritada kısa bir kalabalık olarak belirir */
 function rivalRallyFX() {
   if (!fxEnabled() || fxReduced() || !UI.map) return;
-  (S.rr || []).forEach((r, i) => { const R = party(r.p); if (R) setTimeout(() => rallyFX(UI.map, r.id, R.color), 120 + i * 140); });
+  (S.rr || []).forEach((r, i) => { const R = party(r.p); if (R) setTimeout(() => rallyFX(UI.map, r.id, R.color, true), 120 + i * 140); });
 }
 
 /* ---------- Olay penceresi ---------- */
