@@ -120,12 +120,12 @@ function startGameUI() {
   applyPartyTheme();
   showScreen("scr-game");
   if (!UI.map) {
-    UI.map = createMap($("#map"));
+    /* tek harita: dünya haritası; Türkiye'nin illeri onun içinde gömülü bir katman (yaklaştıkça belirir) */
+    ensureWmap();
+    UI.map = createMap(null, { world: UI.wmap });
     UI.map.on("select", (id) => { if (id) selectProvince(id, false); else if (sheetMode() && UI.sheet === "full") setSheet("half"); });
     UI.map.on("hover", onHover);
     UI.map.on("press", onPress);
-    /* tüm Türkiye görünümünden daha da uzaklaşınca dünya haritasına çıkılır */
-    UI.map.on("out", () => { if (typeof mapToWorld === "function") mapToWorld(); });
   }
   if (!UI.bound) bindGameUI();
   /* üst çubuk haritanın üstünde yüzer: yüksekliği harita düğmelerinin konumunu belirler */
@@ -137,9 +137,9 @@ function startGameUI() {
   }
   timeReset();
   UI.tab = "il"; UI.sel = null; setSheet("half"); setBook(false);
-  if (UI.lv === "world") UI.mxHow = { instant: true };
+  UI.lv = null; UI.mxHow = { cam: false };
   UI.map.select(null);
-  UI.map.reset();
+  UI.wmap.setView(UI.map.homeView());
   ensureParty();
   ensureMayors();
   ensureMedia();
@@ -177,13 +177,11 @@ function bindGameUI() {
   });
   bindSheet();
   bindBook();
-  const curMap = () => (worldOn() && UI.wmap ? UI.wmap : UI.map);
-  $("#zoomIn").addEventListener("click", () => curMap().zoom(1.5));
-  $("#zoomOut").addEventListener("click", () => curMap().zoom(1 / 1.5));
-  /* Türkiye düğmesi: dünyadaysan il haritasına iner, il haritasındaysan tüm Türkiye'yi gösterir.
-     Dünya düğmesi: il haritasından dünyaya çıkar, dünyadaysan bütün dünyayı gösterir. */
-  $("#zoomReset").addEventListener("click", () => { if (worldOn()) mapToTurkey(); else UI.map.reset(); });
-  $("#zoomWorld").addEventListener("click", () => { SFX.click(); if (worldOn()) { if (UI.wsel) { UI.wsel = null; renderPanel(); } UI.wmap.flyTo(worldDest(), 700); } else mapToWorld({ dest: "" }); });
+  $("#zoomIn").addEventListener("click", () => UI.wmap.zoom(1.5));
+  $("#zoomOut").addEventListener("click", () => UI.wmap.zoom(1 / 1.5));
+  /* Türkiye düğmesi: harita bütün Türkiye'ye yaklaşır. Dünya düğmesi: bütün dünyayı gösterir. Sekme değişmez. */
+  $("#zoomReset").addEventListener("click", () => { SFX.click(); trHome(false); });
+  $("#zoomWorld").addEventListener("click", () => { SFX.click(); if (worldOn() && UI.wsel) { UI.wsel = null; renderPanel(); } UI.wmap.flyTo(worldDest(), 700); });
   bindTime();
   bindMW();
   $("#tbInfo").addEventListener("click", () => { if (turnBusy) return; SFX.click(); if (eotOpen()) hideEotPreview(); else showEotPreview(); });
@@ -201,11 +199,15 @@ function bindGameUI() {
   si.addEventListener("input", () => {
     const q = norm(si.value.trim());
     if (!q) { sr.innerHTML = ""; sr.classList.add("hidden"); return; }
-    if (worldOn() && typeof WORLD_GEO !== "undefined") {
-      /* dünyada ülkeler ve Türkiye'nin illeri birlikte aranır; il seçilince il haritasına inilir */
-      const wh = WORLD_GEO.countries.filter((c) => c.id !== "TUR" && norm(c.n).includes(q)).slice(0, 6);
-      const ph = PLATES.filter((id) => norm(PROVS[id].name).startsWith(q)).slice(0, Math.max(2, 8 - wh.length));
-      sr.innerHTML = wh.map((c) => `<button data-w="${c.id}"><span>${typeof flagSVG === "function" ? flagSVG(c.id, 14) : ""}${esc(c.n)}</span><span class="muted">${esc(wRelLabel(wRel(c.id)))}</span></button>`).join("") + ph.map((id) => `<button data-id="${id}"><span>${typeof flagSVG === "function" ? flagSVG("TUR", 14) : ""}${esc(PROVS[id].name)}</span><span class="muted">İl · ${id}</span></button>`).join("") || `<div class="empty" style="padding:10px 14px">Sonuç yok</div>`;
+    if (typeof WORLD_GEO !== "undefined") {
+      /* ülkeler ve Türkiye'nin illeri birlikte aranır; il seçilince harita o ile yaklaşır */
+      const ph = PLATES.filter((id) => norm(PROVS[id].name).includes(q) || String(id) === q).sort((a, b) => norm(PROVS[b].name).startsWith(q) - norm(PROVS[a].name).startsWith(q));
+      const wh = WORLD_GEO.countries.filter((c) => c.id !== "TUR" && norm(c.n).includes(q)).sort((a, b) => norm(b.n).startsWith(q) - norm(a.n).startsWith(q));
+      // Dünya sekmelerinde önce ülkeler, öbürlerinde önce iller
+      const nP = worldOn() ? Math.min(ph.length, Math.max(2, 8 - wh.length)) : Math.min(ph.length, 8 - Math.min(wh.length, 2));
+      const pB = ph.slice(0, nP).map((id) => `<button data-id="${id}"><span>${typeof flagSVG === "function" ? flagSVG("TUR", 14) : ""}${esc(PROVS[id].name)}</span><span class="muted">İl · ${id}</span></button>`).join("");
+      const wB = wh.slice(0, 8 - nP).map((c) => `<button data-w="${c.id}"><span>${typeof flagSVG === "function" ? flagSVG(c.id, 14) : ""}${esc(c.n)}</span><span class="muted">${esc(wRelLabel(wRel(c.id)))}</span></button>`).join("");
+      sr.innerHTML = (worldOn() ? wB + pB : pB + wB) || `<div class="empty" style="padding:10px 14px">Sonuç yok</div>`;
       sr.classList.remove("hidden"); return;
     }
     const hits = PLATES.filter((id) => norm(PROVS[id].name).includes(q) || String(id) === q).slice(0, 8);
@@ -221,7 +223,7 @@ function bindGameUI() {
     const w = e.target.closest("[data-w]");
     if (w) { selectCountry(w.dataset.w); si.value = ""; sr.classList.add("hidden"); si.blur(); box.classList.remove("open"); return; }
     const b = e.target.closest("[data-id]"); if (!b) return;
-    if (worldOn()) goProvince(+b.dataset.id); else selectProvince(+b.dataset.id, true);
+    goProvince(+b.dataset.id);
     si.value = ""; sr.classList.add("hidden"); si.blur(); box.classList.remove("open");
   });
   document.addEventListener("keydown", (e) => {
@@ -354,14 +356,19 @@ function provFill(id) {
     }
   }
 }
+/* Tek harita: dünya ülkeleri ve Türkiye'nin il katmanı birlikte boyanır. Gösterge ve mod listesi sekme grubuna göredir
+   (Dünya ve Ordu sekmelerinde dünya modları, öbürlerinde il modları). */
 function renderMap() {
   const tip = $("#tip"); if (tip) tip.dataset.id = "";
-  if (worldOn()) { renderWorld(); return; }
+  if (typeof renderWorld === "function") renderWorld();
   const fills = {};
   for (const id of PLATES) fills[id] = provFill(id);
   UI.map.setFills(fills);
-  document.querySelectorAll("#mapmodes [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === UI.mode));
-  const cur = document.querySelector("#mapmodes .mm-cur span"); if (cur) cur.textContent = MAP_MODES.find((m) => m[0] === UI.mode)[1];
+  const wOn = worldOn();
+  if (!wOn) {
+    document.querySelectorAll("#mapmodes [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === UI.mode));
+    const cur = document.querySelector("#mapmodes .mm-cur span"); if (cur) cur.textContent = MAP_MODES.find((m) => m[0] === UI.mode)[1];
+  }
   // işaretler
   const mk = [];
   const P = PL();
@@ -389,7 +396,7 @@ function renderMap() {
   UI.map.setRails(railEdges(), sceneAnimOn());
   UI.map.setRelief(fxEnabled() && (typeof gfxOn !== "function" || gfxOn("relief")));
   UI.map.setPatterns(mapPatterns());
-  renderLegend();
+  if (!wOn) renderLegend();
 }
 function renderLegend() {
   const el = $("#legend");
@@ -792,7 +799,7 @@ function onPanelClick(e) {
   e.preventDefault();
   const a = b.dataset.a, id = UI.sel;
   // Ordu sekmesi ve Devlet katmanı eylemleri
-  if (a.startsWith("dv") && typeof dvPanelClick === "function") { dvPanelClick(e); return; }
+  if ((a.startsWith("dv") || a.startsWith("tc")) && typeof dvPanelClick === "function") { dvPanelClick(e); return; }
   let r = null;
   if (a === "sel") { if (b.dataset.dt) UI.dtab = b.dataset.dt; selectProvince(+b.dataset.id, true); return; }
   if (a === "dtab") { setDtab(b.dataset.k); return; }

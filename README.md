@@ -59,21 +59,25 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   oyun ve son ayki değişimi, teşkilat, belediye, öncelik uyumu, süren inşaat ve bekleyen tören. İl dosyası üç alt sekmeye ayrılır (Kampanya · Yatırım ·
   Belediye); aşağı kaydırınca sekme çubuğu il adıyla birlikte üstte sabit kalır, dikkat isteyen sekmeler
   noktayla işaretlenir. Geniş ekranlarda yan panel genişler.
-- **Tek harita: dünyadan ile:** dünya haritası ile Türkiye haritası birbirine bağlıdır. Türkiye haritasında
-  uzaklaştırınca (fare tekerleği, iki parmak ya da − düğmesi) harita, Türkiye'nin ekrandaki yerini koruyarak
-  dünya haritasına açılır; dünya haritasında Türkiye'ye yaklaşınca, Türkiye'ye ya da bir ile dokununca ya da
-  aramada bir il seçince Türkiye haritasına iner ve il dosyası açılır. Yakınlaştırma düğmelerinin altındaki
-  dünya ve Türkiye düğmeleri de iki harita arasında geçer. Geçişler kayarak yapılır, hareket azaltma
-  açıksa hemen olur.
+- **Tek harita: dünyadan ile:** oyunun tek bir haritası vardır: dünya haritası. Türkiye'nin 81 ili bu haritanın
+  içinde ayrı bir katmandır; Türkiye'ye yaklaştıkça iller yavaşça belirir, daha da yaklaşınca il adları,
+  bayraklar, binalar, trenler, gece ışıkları ve hava efektleri görünür. Başka bir haritaya geçiş, solma ya da
+  bekleme yoktur: kaydırma ve yakınlaştırma kesintisiz sürer. İller, dünya haritasıyla aynı izdüşümle (Winkel
+  Tripel) çizildiği için kıyıları ve sınırları dünya haritasıyla tam örtüşür. Bir ile dokununca il dosyası,
+  başka bir ülkeye dokununca ülke dosyası açılır; uzaktan bir ile dokunulursa harita o ile yaklaşır. Arama
+  kutusu illeri ve ülkeleri birlikte bulur. Yakınlaştırma düğmelerinin altındaki Türkiye düğmesi haritayı
+  bütün Türkiye'ye, dünya düğmesi bütün dünyaya kaydırır. Türkiye sekmelerinden Dünya sekmesine geçince harita
+  Türkiye ve çevresine uzaklaşır, geri dönünce yeniden Türkiye'ye yaklaşır; harekât görünümünde (Ordu) il
+  katmanının yerini Devlet bölgeleri alır.
 - **Bayraklar:** 237 ülke ve bölgenin bayrağı (KKTC ve AB dahil) dünya haritasında ülke adının üstünde,
   ülke dosyasında, ülke arama sonuçlarında, ilişki ve gurbetçi listelerinde, dünya gündemi haberlerinde ve
   diplomasi haber çizimlerinde görünür.
-- **Dünya haritası:** Dünya sekmesi haritayı atlas tarzı bir dünya siyasi haritasına çevirir: Winkel Tripel
+- **Dünya haritası:** harita atlas tarzı bir dünya siyasi haritasıdır: Winkel Tripel
   izdüşümü, Natural Earth 1:10m verisi (Türkiye bakış açısıyla: KKTC ayrı gösterilir), 237 ülke ve bölge,
   Türkçe ülke ve başkent adları, büyük nehirler ve göller, okyanus ve deniz adları, kıyılarda su çizgileri,
   pusula gülü ve başlık kartuşu. Adlar yakınlığa göre büyür, küçülür ve üst üste binmez; kaydırma,
   yakınlaştırma ve ülke arama vardır. Altı görünüm var: **siyasi** (atlas renkleri; Türkiye'nin 81 ili o ilde
-  önde olan partinin rengiyle boyanır, bir ile dokununca Türkiye haritasında il dosyası açılır), Türkiye ile
+  önde olan partinin rengiyle boyanır, bir ile dokununca il dosyası açılır), Türkiye ile
   **ilişkiler** (gergin → çok yakın), **kaynaklar** (seçilen kaynağı üreten ülkeler ve üretim bölgeleri),
   **anlaşmalar** (Türkiye ile yürürlükteki anlaşmalar), **gurbetçi seçmen** (kayıtlı seçmen yoğunluğu ve
   partinin oradaki desteği) ve **bloklar** (AB, NATO, Türk Devletleri Teşkilatı, Körfez, BRICS). Bir ülkeye
@@ -113,15 +117,29 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   - **Dünya krizleri:** OPEC+ kararları, Kızıldeniz ve Hürmüz'de deniz trafiği, küresel bankacılık
     çalkantısı, ABD faiz kararları, kuraklık ve bol hasat, Çin'de yavaşlama, Avrupa'da durgunluk, sert ya da
     ılık kış gibi olaylar birkaç ay boyunca fiyatları ve Türkiye ekonomisini etkiler.
-- **Diplomasi ve anlaşmalar:** cumhurbaşkanıysan bir ülkenin dosyasından müzakere masasını açarsın. Yedi
+- **Diplomasi ve anlaşmalar:** cumhurbaşkanıysan bir ülkenin dosyasından müzakere masasını açarsın. Sekiz
   anlaşma türü var: serbest ticaret (AB üyeleri için Gümrük Birliği'nin güncellenmesi), enerji ve tahıl
-  tedariki, swap, yatırım, savunma sanayii işbirliği, vize serbestisi ve maden/kritik mineral ortaklığı. Süreyi, ürünü,
+  tedariki, swap, yatırım, savunma sanayii işbirliği, vize serbestisi, maden/kritik mineral ortaklığı ve
+  karşılıklı savunma paktı. Süreyi, ürünü,
   hacmi, fiyatı (piyasaya endeksli ya da sabit) ve tavizi seçersin; kabul ihtimali ilişkiye, bloklara,
   karşı tarafın ihtiyacına ve tavize göre hesaplanır. Karşı taraf kabul edebilir, karşı teklif verebilir ya
   da reddedebilir; bazı anlaşmalar üçüncü ülkelerin tepkisini çeker. Sabit fiyatlı tedarik savaş ve
   krizlerde enerji faturasını korur, swap rezervi güçlendirir, yatırım devlet bütçesine kaynak getirir.
   Türkiye'nin bugün yürürlükteki serbest ticaret, vize ve savunma anlaşmalarıyla başlanır; hükümet yapay
   zekâdaysa yeni anlaşmaları o imzalar, süresi biten anlaşmalar sona erer.
+- **İttifaklar, yaptırımlar, göç ve BM (Dünya › İttifaklar ve yaptırımlar):** savunma paktı (en fazla beş;
+  NATO müttefikleriyle gerekmez) Azerbaycan ve KKTC ile yürürlükte başlar. Türkiye'ye saldırılırsa ordusu
+  ulaşabilen pakt ortakları savaşa katılır ve haritada birlikleriyle görünür, uzaktakiler teçhizat gönderir;
+  pakt ortaklarının gücü saldırgan komşuları caydırır. Bir pakt ortağı başka bir çatışmada savaşa girerse
+  yardım ister: teçhizat göndermek, diplomatik destek ya da tarafsızlık (pakt askıya alınabilir).
+  Cumhurbaşkanı bir ülkeye ekonomik yaptırım uygulayabilir: ilişki ve ticaret düşer, anlaşmalar askıya alınır,
+  karşı taraf misilleme yapabilir. Gerekçesiz savaş ilanı, çok kötüleşen ilişkiler ya da kendi savaşların
+  büyük güçlerin Türkiye'ye yaptırımını getirebilir; yaptırımlar büyümeyi düşürür, risk primini yükseltir ve
+  ilişki düzelince ya da süresi dolunca kalkar. Komşuda savaş göç dalgası getirir: kapıları açmak, sınırda kamp
+  kurmak ya da sınırı kapatmak; seçim bütçeyi, ilişkileri ve seçmen gruplarını aylarca etkiler. BM Genel
+  Kurulu'nda tarafsız konulardaki kararlarda (iklim, nükleer silahsızlanma, siber güvenlik, gıda, deniz hukuku,
+  yapay zekâ...) evet, hayır ya da çekimser oy verirsin; hükümette değilken oyu hükümet verir. Arabuluculuk
+  çatışma kartlarındadır.
 - **Devlet bütçesi (cumhurbaşkanıyken):** trilyon TL ölçeğinde gelir ve gider: KDV, gelir vergisi, kurumlar
   vergisi ve ÖTV oranları; eğitim, sağlık, sosyal güvenlik ve yardımlar, savunma, altyapı ve tarım ve sanayi destekleri; faiz
   gideri, iç ve dış borç. Vergi değişikliği eylem puanı harcar ve Resmî Gazete'de yayımlanır; açık ve borç
@@ -315,11 +333,19 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   ekran dışındaki sahneler boyanmaz. Listelerdeki küçük portreler bir kez resme çevrilip önbelleğe alınır,
   Meclis'in 600 sandalyesi renk başına tek şekil olarak çizilir. Haritayı kaydırırken ve yakınlaştırırken
   etiketler her karede yeniden çizilmez; dünya haritası hareket bitene kadar hazır bir görüntü olarak kayar.
+  İl katmanı uzaktayken hiç çizilmez; il adları yalnız ekranda yeterince büyük görünen iller için ve çakışmadan
+  yazılır; il ve ülke renkleri yalnız değiştiğinde yeniden boyanır.
   Trenler ekran kartında hareket eder, boştayken ana işlemciye yük bindirmez.
+  Uçuşlarda (dünyadan Türkiye'ye, bir ile) harita bir resim gibi büyüyüp küçülür; gerçek çizim yalnız birkaç
+  kez yapılır ve resmin dışında kalan harita da görünür, kenarda boş şerit açılmaz. Haritanın ekrandaki yeri ve
+  ölçeği önbellekte tutulur: çizimden hemen sonra ölçüm yapılıp tarayıcı bütün haritayı yeniden yerleştirmeye
+  zorlanmaz. Harita işaretleri ve Devlet katmanları yalnız değiştiklerinde yeniden kurulur. İl sahnesindeki
+  süs animasyonları birkaç saniye oynayıp dinlenir; sahneye dokununca yeniden oynar. Telefon hızında
+  (4 kat yavaş işlemci) uçuşlar ve 5× zaman akışı saniyede 60 kareye yakın akar.
 - **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
   Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa
   bir kademe düşürür ve haber verir. Düşük seviyelerde buzlu cam, eskitme, trenler, gece-gündüz, hava efektleri,
-  kabartma ve sahne animasyonları sırayla kapanır. Tema, yazı boyutu, renk körü desenleri, ses, titreşim ve
+  kabartma, sahne animasyonları ve birliklerin kayarak yürümesi sırayla kapanır. Tema, yazı boyutu, renk körü desenleri, ses, titreşim ve
   ay sonu özeti de aynı pencerededir.
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
@@ -357,15 +383,29 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
 - **Komuta cumhurbaşkanlığıyla gelir:** cumhurbaşkanı sensen sekme çubuğuna **Ordu** sekmesi eklenir ve "Ordu artık
   senin emrinde" penceresi açılır. Seçimi kaybedersen komuta hükümete geçer, sekme kalkar ve haber düşer. Kayıt
   komutanın kim olduğunu saklar.
+- **Muhalefetteyken harekâtı izlemek:** Türkiye bir savaştayken sekme çubuğunda **Harekât** sekmesi açılır. Harita
+  harekât görünümüne geçer; birlikleri, cepheyi, filoları ve savaş skorunu izlersin, bir bölgeye dokununca durumu
+  görünür, ama emir veremezsin. Ayda bir açıklama yaparsın: askerlere destek mesajı, barış ve ateşkes çağrısı ya da
+  hükümetin savaş yönetimini eleştirmek (savaş kötü gidiyorsa hükümeti yıpratır, iyi gidiyorsa tepki çeker). Meclis
+  sekmesinde ve Harekât'ta araştırma önergesi verirsin (savaşın gidişatı, savunma ihaleleri, göç, yaptırımlar,
+  enerji): Genel Kurul oylar, kabul edilirse hükümet yıpranır. Hükümet savaştayken ek savaş bütçesi Meclis'e gelir;
+  partinin oyunu sen belirlersin, reddedilirse ordunun fonu kısılır. Ülke dosyasından hükümetin o ülkeye yönelik
+  politikasını eleştirebilirsin; savaş, yaptırım ya da bozuk ilişki varsa daha çok ses getirir.
 - **Muhalefetteyken:** ordu yapay zekâ hükümetinin elindedir. Hükümet asker toplar, gelen barış tekliflerini
   değerlendirir, birkaç ay sonra tazminatlı ya da beyaz barış arar ve ilişkisi çok kötü bir komşuya karşı Meclis'e
   tezkere sunabilir. O zaman partinin milletvekillerinin oyunu sen belirlersin (kabul, ret ya da çekimser); her
   seçimin seçmen gruplarında karşılığı vardır. Reddedilen tezkere hükümeti yıpratır.
-- **Ordu sekmesi:** iki alt sekmesi vardır. **Birlikler** sekmesi seçili bölgeyi, ordunun özetini (asker, savunma
+- **Ordu sekmesi:** dört alt sekmesi vardır. **Birlikler** sekmesi seçili bölgeyi, ordunun özetini (asker, savunma
   fonu, aylık fon, insan gücü), asker toplamayı ve birlik listesini; **Savaş** sekmesi süren savaşları, savaş
-  yorgunluğunu ve komşu ülkeleri gösterir. Haritada bir komşuya dokununca onun kartı açılır: savaş ilanı ve dış
+  yorgunluğunu ve komşu ülkeleri; **Filolar** sekmesi deniz ve hava kuvvetlerini; **Sanayi** sekmesi Ar-Ge'yi ve
+  savunma ihracatını gösterir. Haritada bir komşuya dokununca onun kartı açılır: savaş ilanı ve dış
   ilişkiler oradadır. Ordu sekmesine geçince harita Türkiye ve komşularına yakınlaşır, harita açıklaması harekât
-  haritasına döner.
+  haritasına döner. Başkomutan Ordu sekmesini ilk açtığında üç adımlık bir öğretici çıkar: birliği seç, hedefe
+  yürüt, Savaş, Filolar ve Sanayi bölümlerini tanı.
+- **Cephe hattı ve yürüyüş:** savaşta iki tarafın karşı karşıya geldiği bölgelerin ortak sınırı haritada turuncu
+  cephe hattıyla çizilir; işgal ilerledikçe hat da kayar. Yoldaki birlikler günden güne kayarak yürür. Kayma bütün
+  haritayı yeniden boyattığı için grafik ayarına bağlıdır: Yüksek'te saniyede ~25, Orta'da ~8 kare, Düşük'te
+  birlikler gün gün atlar.
 - **Bölgeler ve binalar:** her bölgenin sahibi ve denetleyeni, nüfusu, kalkınması, vergisi ve arazisi (ova, orman,
   tepelik, dağlık, çöl, tundra) vardır. Arazi savunmayı ve yürüyüş süresini etkiler. Komşuluklar kara sınırlarından,
   yakın kıyılar arasında da deniz bağlantılarından çıkarılır (`tools/build_komsu.js`). Fabrika, kışla, tahkimat ve
@@ -382,7 +422,8 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
   "Harekât" gideri ve ilhak edilen bölgelerin "İlhak gelirleri" ayrı satır olarak görünür; tazminatlar da hazineye
   girer ya da hazineden çıkar.
 - **Piyasa:** Türkiye'nin taraf olduğu bir savaş başladığında dolar sıçrar, borsa düşer ve risk primi (CDS) artar.
-  Savaş sürdükçe risk primi ve petrol fiyatı baskı altında kalır. Dünya sekmesindeki savaş kartında Türkiye'nin
+  Savaş sürdükçe risk primi ve petrol fiyatı baskı altında kalır; uzayan savaş büyümeyi giderek daha çok yorar,
+  altı ayı geçen savaşta savaş yorgunluğu da hızlanır. Savaş bitince piyasa olağan düzeyine döner. Dünya sekmesindeki savaş kartında Türkiye'nin
   savaşları en üstte durur.
 - **Anket:** savaşın ilk aylarında iktidara bayrak etrafında kenetlenme desteği gelir. Savaş yorgunluğu, kayıplar ve
   işgal altındaki iller desteği eritir; kazanılan muharebeler ve ilhaklar destek kazandırır. Etki seçmen gruplarına
@@ -391,8 +432,26 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
   maddenin skor bedeli vardır, karşı taraf yalnızca kaldırabileceği bir anlaşmayı kabul eder. İlhak edilen bölgeler
   vergi ve insan gücü verir ama oy kullanmaz.
 - **Yapay zekâ ülkeleri** ordularını cepheye yığar, zayıf bölgeleri hedef alır ve fırsat bulunca savaş açar.
+- **Ar-Ge ve savunma sanayii (Ordu › Sanayi):** savunma sanayii, sanayi ve teknoloji, enerji alanlarında beşer
+  kademe vardır. Türkiye bugünkü düzeyiyle başlar (zırhlı araçlar ve insansız hava araçları, sanayi bölgeleri,
+  yenilenebilir enerji ve yerli gaz; nükleer santral tamamlanmak üzere). Bir seferde bir proje yürür; yarım bırakılan
+  projenin yarısı saklanır. Ar-Ge bütçesi kısıtlı, normal ya da seferberlik olabilir ve her ay devlet bütçesinden
+  ödenir. Hız sanayi kademesine, savunma ve maden ortaklıklarına bağlıdır; Batı'nın yaptırımları savunma Ar-Ge'sini
+  yavaşlatır. Savunma kademeleri Türk birliklerini güçlendirir, bakımı ve tümen toplamayı ucuzlatır, katmanlı hava
+  savunma topraklarımıza saldıranı zayıflatır; savunma ihracatı alıcı ülke sayısına göre her ay devlet bütçesine
+  gelir getirir. Sanayi büyümeyi artırır, enerji doğal gaz ve petrol ithalatını, dolayısıyla enerji faturasını
+  azaltır. Biten proje bir törenle, uluslararası fuarda ya da sade bir açılışla tanıtılır. Muhalefetteyken Ar-Ge'yi
+  hükümet yürütür. Etkiler başlangıç düzeyine göre hesaplanır; adlar geneldir.
 
-Sonraki aşamalar (deniz ve hava kuvvetleri, ittifaklar, ticaret ve teknoloji gibi) henüz yoktur.
+- **Deniz ve hava kuvvetleri (Ordu › Filolar):** Karadeniz, Ege ve Akdeniz filoları ile hava kuvvetleri güç puanıyla
+  tutulur; filolar haritada denizlerinde, Karadeniz'den Boğazlar ve Ege üzerinden Akdeniz'e uzanan deniz yolu da
+  kesik çizgiyle görünür. Savaşta her ay denizde ve havada çarpışma olur. Deniz üstünlüğü karşı tarafı abluka
+  altına alır (gücü düşer, savaş skoru artar); denizi kaybetmek ticaret yollarını keser (büyüme ve güç düşer, yol
+  kırmızıya döner). Hava kuvvetlerinin görevi seçilir: hava üstünlüğü, yakın destek ya da ikmal. Yeni gemi ve hava
+  filosu savunma fonundan alınır, birkaç ayda hizmete girer ve bakım ister; yerli savunma sanayii ucuzlatır, milli
+  muharip uçak hava gücünü artırır. Pakt ortaklarının donanması ve uçakları da yanında sayılır. Barışta hasar onarılır.
+
+Sonraki aşamalar henüz planlanmaktadır.
 
 ## Dosyalar
 
@@ -408,6 +467,10 @@ Sonraki aşamalar (deniz ve hava kuvvetleri, ittifaklar, ticaret ve teknoloji gi
 | `js/kaynak.js`, `js/kaynak-nokta.js` | Ülkelerin doğal kaynakları, Türkiye'nin enerji ithalatı, Kaynaklar görünümü; üretim bölgelerinin harita noktaları (`tools/build_respt.js` ile üretilir) |
 | `js/ekonomi.js` | Dünya piyasaları (döviz, altın, petrol, gaz, buğday, borsa, risk primi), çatışmalar ve dünya krizleri, TL ve TCMB rezervi, arabuluculuk ve insani yardım |
 | `js/butce.js` | Devlet bütçesi: vergiler, harcamalar, faiz, borç ve açık |
+| `js/kuvvet.js` | Deniz ve hava kuvvetleri: filolar, hava görevi, deniz ve hava çarpışması, abluka, haritada filolar ve deniz yolu |
+| `js/muhalefet.js` | Muhalefetteyken Harekât sekmesi (izleme), açıklamalar, Meclis araştırması önergesi, ek savaş bütçesi, dış politika eleştirisi |
+| `js/teknoloji.js` | Ar-Ge: savunma sanayii, sanayi ve enerji kademeleri, Ar-Ge bütçesi, savunma ihracatı, Ordu › Sanayi bölümü, açılış töreni |
+| `js/ittifak.js` | Savunma paktları ve savaşa katılan müttefikler, yaptırımlar ve misilleme, göç dalgaları, BM oylamaları, İttifaklar ve yaptırımlar kartı |
 | `js/diplomasi.js` | Anlaşma türleri, müzakere masası, karşı teklif ve tepkiler, yürürlükteki anlaşmalar ve Anlaşmalar görünümü |
 | `js/hedef.js` | Yol haritası: dört aşama, adımlar, üst çubuk düğmesi, kart, pencere ve kutlamalar |
 | `js/grafik.js` | Grafik kalitesi seviyeleri, cihaz algılama ve kare süresi izleme |

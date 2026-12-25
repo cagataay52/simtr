@@ -17,10 +17,12 @@ const AG_TYPES = {
     tav: [["Ortak üretim", "", 0], ["Teknoloji paylaşımı", "Milliyetçiler kaygılı", 0.12], ["Teknoloji paylaşımı ve ihracat kredisi", "Devlet bütçesinden kredi", 0.24]] },
   vize: { n: "Vize serbestisi", s: "Vize", ic: "passport", c: "#1fa39b", ap: 1, durs: [0], minRel: 20, d: "Vatandaşlar vizesiz seyahat eder: turizm ve ticaret artar.",
     tav: [["Karşılıklı ve eş zamanlı", "", 0], ["Önce Türkiye kaldırır", "", 0.12], ["Önce Türkiye kaldırır, uçuş sayısı artar", "", 0.2]] },
+  pakt: { n: "Karşılıklı savunma paktı", s: "Pakt", ic: "shield", c: "#8b3a3a", ap: 3, durs: [60, 120], minRel: 55, d: "Taraflardan birine saldırılırsa diğeri savunmaya katılır: saldırgan komşular caydırılır. Ama ortak bir savaşa girerse Ankara'dan destek ister.",
+    tav: [["Yalnız saldırıya karşı savunma", "", 0], ["Ortak tatbikat ve üs kullanımı", "Komşularda kaygı", 0.12], ["Ortak komuta ve askerî yardım taahhüdü", "Devlet bütçesinden yardım", 0.22]] },
   maden: { n: "Maden ve kritik mineral ortaklığı", s: "Maden", ic: "pick", c: "#9c4a2f", ap: 2, durs: [60, 120], minRel: 20, d: "Kritik madenlerde ortak işletme ve uzun vadeli tedarik.",
     tav: [["Kâr payı yarı yarıya", "", 0], ["Kârın %60'ı ortağa", "Kazanç biraz azalır", 0.12], ["%70 ortağa ve altyapı yatırımı", "Devlet bütçesinden yatırım", 0.24]] },
 };
-const AG_ORDER = ["sta", "tedarik", "swap", "yatirim", "savunma", "vize", "maden"];
+const AG_ORDER = ["sta", "tedarik", "swap", "yatirim", "savunma", "vize", "maden", "pakt"];
 /* swap ve yatırım kapasiteleri (milyar $, yaklaşık) */
 const AG_SWAP = { CHN: 10, QAT: 15, ARE: 8, SAU: 10, KOR: 3, JPN: 5, KWT: 5, AZE: 2 };
 const AG_INV = { SAU: 15, ARE: 15, QAT: 10, KWT: 5, CHN: 6, JPN: 4, KOR: 3, DEU: 4, USA: 4, GBR: 3, FRA: 2, NLD: 2, AZE: 2, ITA: 2, ESP: 2 };
@@ -32,6 +34,7 @@ const AG_INIT = {
   sta: "GBR KOR ARE MYS SGP EGY GEO AZE PAK SRB MAR CHL BIH ALB MKD KOS TUN MDA",
   vize: "AZE GEO UKR QAT BIH ALB MKD SRB KOS",
   savunma: "AZE PAK QAT UKR",
+  pakt: "AZE CYN", // Şuşa Beyannamesi (karşılıklı yardım) ve KKTC'deki garantörlük
 };
 const AG_TAV_TEDARIK_DISC = [0.12, 0.07, 0.03];
 
@@ -95,6 +98,12 @@ function agWhy(cid, k) {
   if (k === "swap" && !AG_SWAP[cid]) return "Swap kapasitesi olan merkez bankası değil";
   if (k === "yatirim" && !AG_INV[cid]) return "Büyük yatırım fonu yok";
   if (k === "maden" && !AG_CRIT.some((x) => wxShare(cid, x) >= 0.03) && !AG_IND.has(cid)) return "Kritik maden üreticisi ya da alıcısı değil";
+  if (k === "pakt") {
+    if (W_BLOCS.nato.set.has(cid)) return "NATO müttefiki: kolektif savunma zaten var";
+    if (typeof dvLive === "function" && dvLive() && dvAtWar(DS.me, cid)) return "Savaştasınız";
+    if (typeof ittSnc === "function") { const s = ittSnc(cid); if (s.o || s.i) return "Yaptırımlar sürüyor"; }
+    if (typeof ittPacts === "function" && ittPacts().length >= 5) return "En fazla 5 savunma paktı yapılabilir";
+  }
   if (r < T.minRel) return `İlişki ${T.minRel}+ olmalı (şu an ${Math.round(r)})`;
   return "";
 }
@@ -107,6 +116,8 @@ function agChance(cid, k, tav, renew) {
   if (k === "swap" || k === "yatirim") p += r >= 60 ? 0.1 : 0;
   if (k === "savunma") p += W_BLOCS.nato.set.has(cid) || W_BLOCS.tdt.set.has(cid) || W_BLOCS.korfez.set.has(cid) ? 0.08 : 0;
   if (k === "maden") p += AG_IND.has(cid) ? 0.05 : 0.1;
+  // savunma paktı büyük bir taahhüttür; çatışma tehdidi altındaki ülke ise daha isteklidir
+  if (k === "pakt") p += -0.12 + (wxOf(cid).some((C) => wxLv(C.id) >= 1) ? 0.12 : 0) - (AG_MAJOR.has(cid) ? 0.2 : 0);
   if (wxOf(cid).some((C) => wxLv(C.id) === 3)) p -= 0.08;
   if (renew) p += 0.15;
   return clamp(p, 0.05, 0.92);
@@ -118,9 +129,13 @@ function agReact(cid, k) {
   if ((k === "tedarik" || k === "savunma" || k === "sta") && (cid === "RUS" || cid === "IRN")) { out.push(["USA", k === "sta" ? -3 : -4]); for (const x of eu) out.push([x, -2]); }
   if (k === "savunma" && cid === "CHN") out.push(["USA", -5]);
   if (k === "sta" && cid === "CHN") out.push(["USA", -2]);
-  if (k === "savunma") {
-    const R = { UKR: [["RUS", -5]], AZE: [["ARM", -4]], PAK: [["IND", -5]], CYN: [["GRC", -5], ["CYP", -8]], GEO: [["RUS", -3]], IND: [["PAK", -4]], GRC: [], ARM: [["AZE", -6]] };
-    out.push(...(R[cid] || []));
+  const R = { UKR: [["RUS", -5]], AZE: [["ARM", -4]], PAK: [["IND", -5]], CYN: [["GRC", -5], ["CYP", -8]], GEO: [["RUS", -3]], IND: [["PAK", -4]], GRC: [], ARM: [["AZE", -6]] };
+  if (k === "savunma") out.push(...(R[cid] || []));
+  // savunma paktı: ortağın rakipleri ve çatışmadaki karşı tarafı daha sert tepki verir
+  if (k === "pakt") {
+    for (const [x, d] of R[cid] || []) out.push([x, Math.round(d * 1.6)]);
+    for (const C of WX_CONF) if (C.a === cid || C.b === cid) out.push([C.a === cid ? C.b : C.a, -8]);
+    if (cid === "RUS" || cid === "IRN" || cid === "CHN") { out.push(["USA", -8]); for (const x of eu) out.push([x, -4]); }
   }
   return out;
 }
@@ -157,7 +172,7 @@ function agSign(cid, k, o, ai) {
   if (k === "maden") a.w = [1, 0.8, 0.6][a.tav];
   W.ag.push(a);
   // ilişki ve iç siyaset
-  const relUp = { sta: 6, tedarik: 4, swap: 5 + 3 * a.tav, yatirim: 5, savunma: 8, vize: 6 + 2 * a.tav, maden: 5 }[k];
+  const relUp = { sta: 6, tedarik: 4, swap: 5 + 3 * a.tav, yatirim: 5, savunma: 8, vize: 6 + 2 * a.tav, maden: 5, pakt: 12 }[k];
   if (c === "EU") for (const x of W_BLOCS.ab.set) W.rel[x] = clamp(wRel(x) + 3, -100, 100);
   else W.rel[cid] = clamp(wRel(cid) + relUp, -100, 100);
   if (!ai) {
@@ -166,6 +181,7 @@ function agSign(cid, k, o, ai) {
     if (k === "yatirim" && a.tav) S.stateBud = Math.max(0, S.stateBud - TLD(5 + 7 * (a.tav - 1)));
     if (k === "savunma" && a.tav === 2) S.stateBud = Math.max(0, S.stateBud - TLD(10));
     if (k === "maden" && a.tav === 2) S.stateBud = Math.max(0, S.stateBud - TLD(8));
+    if (k === "pakt") { gstAdd("p", { mil: 0.01 }); if (a.tav === 2) S.stateBud = Math.max(0, S.stateBud - TLD(8)); }
     gainBrand(0.008 + (c === "EU" ? 0.02 : 0)); e.boost += 0.006;
   }
   for (const [x, d] of agReact(cid, k)) W.rel[x] = clamp(wRel(x) + d, -100, 100);
@@ -267,7 +283,7 @@ function openAgModal(cid, k0) {
       }
       terms += `<div class="ag-grp"><span>Taviz</span><div class="ag-opts col">${T.tav.map((t, i) => opt("tav", i, t[0], st.tav === i, t[1])).join("")}</div></div>`;
     }
-    const fxTxt = { sta: `Büyümeye aylık +${nfTR1.format(0.01 * (agTr(isEU(cid) ? "EU" : cid) + 0.5))} puan eğilim`, tedarik: st.r ? `${RES[st.r].n} faturasının %${Math.round(st.vol * 100)}'i ${st.fix ? "bugünkü fiyata sabitlenir" : `%${Math.round(AG_TAV_TEDARIK_DISC[st.tav] * 100)} indirimli`}` : "", swap: `Rezervlere ${AG_SWAP[cid] || 0} milyar $`, yatirim: `${AG_INV[cid] || 0} milyar $ yatırım taahhüdü; devlet yatırım fonuna ${fmtMoney(TLD((AG_INV[cid] || 0) * 2))}`, savunma: "Savunma ihracatı ve sanayi; milliyetçiler", vize: "Turizm ve ticaret artar", maden: "Kritik madenlerde tedarik güvencesi; büyümeye katkı" }[st.k];
+    const fxTxt = { sta: `Büyümeye aylık +${nfTR1.format(0.01 * (agTr(isEU(cid) ? "EU" : cid) + 0.5))} puan eğilim`, tedarik: st.r ? `${RES[st.r].n} faturasının %${Math.round(st.vol * 100)}'i ${st.fix ? "bugünkü fiyata sabitlenir" : `%${Math.round(AG_TAV_TEDARIK_DISC[st.tav] * 100)} indirimli`}` : "", swap: `Rezervlere ${AG_SWAP[cid] || 0} milyar $`, yatirim: `${AG_INV[cid] || 0} milyar $ yatırım taahhüdü; devlet yatırım fonuna ${fmtMoney(TLD((AG_INV[cid] || 0) * 2))}`, savunma: "Savunma ihracatı ve sanayi; milliyetçiler", vize: "Turizm ve ticaret artar", maden: "Kritik madenlerde tedarik güvencesi; büyümeye katkı", pakt: "Saldırıya uğrarsan ortak savaşa katılır; saldırganlar caydırılır" }[st.k];
     const re = agReact(cid, st.k);
     root.innerHTML = `<div class="modal-hero ag-hero">${flagSVG(cid, 46, "ag-fl")}<div><small>Müzakere masası · ${esc(wRelLabel(wRel(cid)))} ilişki (${Math.round(wRel(cid))})</small><h2>${esc(nm)}</h2></div></div>
     <div class="modal-body ag-body">
@@ -277,6 +293,9 @@ function openAgModal(cid, k0) {
     </div>
     <div class="modal-foot"><button class="btn" data-close>Kapat</button><button class="btn primary ${why || S.ap < T.ap ? "off" : ""}" data-offer>${icon("handshake", 16)} Teklif sun <em class="num">${icon("bolt", 13)}${T.ap}</em></button></div>`;
     root.querySelector("[data-close]").onclick = closeModal;
+    // seçili anlaşma türü sekme şeridinde görünür kalır
+    const tabs = root.querySelector(".ag-tabs"), on = tabs && tabs.querySelector(".ag-tab.on");
+    if (on && (on.offsetLeft < tabs.scrollLeft || on.offsetLeft + on.offsetWidth > tabs.scrollLeft + tabs.clientWidth)) tabs.scrollLeft = Math.max(0, on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2);
     root.querySelectorAll(".ag-tab").forEach((b) => (b.onclick = () => { st.k = b.dataset.k; st.tav = 1; SFX.click(); draw(root); }));
     root.querySelectorAll(".ag-opt").forEach((b) => (b.onclick = () => { const g = b.dataset.g, v = b.dataset.v; st[g] = g === "r" ? v : g === "fix" ? v === "1" : +v; SFX.click(); draw(root); }));
     root.querySelector("[data-offer]").onclick = () => {

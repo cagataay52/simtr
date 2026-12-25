@@ -209,8 +209,11 @@ function dvFinCalc() {
     if (DVK.cof[p] !== me) ann += dvTaxNow(p);
     for (const k of dvBld(p)) bldUp += DV_BLD[k].cost(p) * DV_BLD[k].up;
   }
-  for (const u of DS.units) if (u.o === me) up += u.n * DS.uc;
+  const um = typeof tcUp === "function" ? tcUp() : 1;
+  for (const u of DS.units) if (u.o === me) up += u.n * DS.uc * um;
   for (const c in DS.sub) if (DS.sub[c] === me && dvAlive(c)) { let t = 0; for (const p of dvOwned(c)) if (dvCtl(p) === c) t += dvTax0(p); trib += t * 0.15; }
+  // yeni alınan gemi ve uçakların bakımı (js/kuvvet.js)
+  if (typeof flUpkeep === "function") up += flUpkeep();
   const war = dvWarsOf(me).length > 0 ? up * 0.25 : 0, allot = dvAllot();
   const inc = allot + trib, exp = up + bldUp;
   return { allot, ann, trib, up, bld: bldUp, war, inc, exp, net: inc - exp };
@@ -254,7 +257,9 @@ function dvMonthEco() {
   const army = Math.max(10, DS.units.filter((u) => u.o === me).reduce((t, u) => t + u.n, 0));
   if (atWar) {
     const cbw = Math.max(...dvWarsOf(me).map((w) => (DV_CB[w.cb] || DV_CB.talep).ww));
-    DS.ww = clamp(DS.ww + 1.1 * cbw + (DS.loss / army) * 55 + occ * 9, 0, 100);
+    // altı ayı aşan savaş halkı daha hızlı yorar
+    const long = Math.max(0, Math.max(...dvWarsOf(me).map(dvWarMonths)) - 6) * 0.3;
+    DS.ww = clamp(DS.ww + 1.1 * cbw + long + (DS.loss / army) * 55 + occ * 9, 0, 100);
   } else DS.ww = clamp(DS.ww - 4, 0, 100);
   DS.loss = 0;
   // istikrar
@@ -303,7 +308,8 @@ function dvWarShock() {
       risk += 0.2 + 0.25 * big;
       brent += (typeof wxShare === "function" ? wxShare(c, "petrol") : 0) * 1.5;
     }
-    near += 0.5;
+    // uzayan savaş ekonomiyi giderek daha çok yorar (yatırım, turizm, ticaret)
+    near += 0.5 + Math.min(1, dvWarMonths(w) / 12) * 0.5;
   }
   const occ = dvOwned(DS.me).filter((p) => DVK.cof[p] === DS.me && dvCtl(p) !== DS.me).length;
   return { risk: Math.min(2, risk + occ * 0.05), brent: Math.min(0.6, brent), near: Math.min(2, near + occ * 0.1) };

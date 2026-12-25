@@ -31,6 +31,19 @@ def merc_y(lat):
     return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
 
 
+# tools/build_world.js izdüşümü: d3 geoWinkel3().rotate([-10, 0]).fitWidth(1000, küre), dikeyde kara payına göre kaydırılmış
+WK_LON0, WK_S, WK_TX, WK_TY = 10.0, 194.49226482417137, 500.0, 305.50773517582866 - 10.877
+
+
+def winkel(lon, lat):
+    lam, phi = math.radians(lon - WK_LON0), math.radians(lat)
+    al = math.acos(math.cos(phi) * math.cos(lam / 2))
+    si = al / math.sin(al) if al else 1.0
+    x = (2 * math.cos(phi) * math.sin(lam / 2) * si + lam / (math.pi / 2)) / 2
+    y = (math.sin(phi) * si + phi) / 2
+    return WK_S * x + WK_TX, -WK_S * y + WK_TY
+
+
 def main(tr_path, ne_path, lakes_path, out_path):
     tr = json.load(open(tr_path, encoding="utf-8"))
     provs = []
@@ -44,16 +57,17 @@ def main(tr_path, ne_path, lakes_path, out_path):
 
     allg = unary_union([g for _, _, g in provs])
     minx, miny, maxx, maxy = allg.bounds
-    x0 = math.radians(minx)
-    y_top = merc_y(maxy)
-    k = W / (math.radians(maxx) - x0)
-    k *= 1 / (1 + 2 * PAD)
+    # Dünya haritasıyla aynı izdüşüm (Winkel tripel, tools/build_world.js): iller dünya haritasının içine
+    # tam oturur. Yerel çerçeve dünya biriminin yalnız ölçeklenip kaydırılmış hâlidir (dönme, eğme yok).
+    wb = transform(lambda xs, ys, zs=None: tuple(zip(*[winkel(x, y) for x, y in zip(xs, ys)])), allg).bounds
     ox = W * PAD
     oy = W * PAD * 0.55
-    H = (y_top - merc_y(miny)) * k + 2 * oy
+    k = (W - 2 * ox) / (wb[2] - wb[0])
+    H = (wb[3] - wb[1]) * k + 2 * oy
 
     def proj(lon, lat, z=None):
-        return ((math.radians(lon) - x0) * k + ox, (y_top - merc_y(lat)) * k + oy)
+        wx, wy = winkel(lon, lat)
+        return ((wx - wb[0]) * k + ox, (wy - wb[1]) * k + oy)
 
     def proj_geom(g):
         return transform(lambda xs, ys, zs=None: tuple(zip(*[proj(x, y) for x, y in zip(xs, ys)])), g)
@@ -104,7 +118,9 @@ def main(tr_path, ne_path, lakes_path, out_path):
                         best, bd = pt, score
         return best
 
-    out = {"w": round(W), "h": round(H, 1), "provinces": [], "neighbors": [], "lakes": [], "outline": ""}
+    # wm: yerel birimden dünya haritası birimine: dünya = yerel * wm[0] + (wm[1], wm[2])
+    out = {"w": round(W), "h": round(H, 1), "wm": [round(1 / k, 8), round(wb[0] - ox / k, 5), round(wb[1] - oy / k, 5)],
+           "provinces": [], "neighbors": [], "lakes": [], "outline": ""}
     projected = {}
     for plate, name, g in provs:
         pg = proj_geom(g)

@@ -49,6 +49,8 @@ function meclisHTML() {
   // yürürlükteki yasalar: Resmî Gazete sayfalarından bir kitaplık
   h += libraryHTML();
   h += allianceCardHTML() + coalitionCardHTML();
+  // muhalefetteyken araştırma önergesi (js/muhalefet.js)
+  if (typeof mhMeclisCard === "function") h += mhMeclisCard();
   return h;
 }
 

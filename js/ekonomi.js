@@ -79,7 +79,8 @@ function wxOf(cid) { return WX_CONF.filter((C) => (C.a === cid || C.b === cid) &
 const wxShare = (cid, k) => { const v = (KAYNAK[cid] || {})[k]; return v ? v[0] / RES[k].w : 0; };
 
 /* çatışma ve krizlerin piyasa şokları; Türkiye etkileri de buradan hesaplanır */
-function wxShocks() {
+/* base: Türkiye'nin kendi savaşı sayılmaz (piyasa ilk kurulurken temel değerler savaşsız ölçülür) */
+function wxShocks(base) {
   const sh = { brent: 0, gaz: 0, bugday: 0, xau: 0, risk: 0.2, eurusd: 0, gw: 0, near: 0, trade: 0, tg: 0 };
   for (const C of WX_CONF) {
     const lv = wxLv(C.id), s = WX_SEV[lv]; if (!s) continue;
@@ -102,7 +103,7 @@ function wxShocks() {
     sh.tg += K.tg || 0;
   }
   // Türkiye'nin kendi savaşları (devlet katmanı)
-  const tw = typeof dvWarShock === "function" ? dvWarShock() : null;
+  const tw = !base && typeof dvWarShock === "function" ? dvWarShock() : null;
   if (tw) { sh.risk += tw.risk; sh.brent += tw.brent; sh.near += tw.near; }
   sh.risk = Math.max(0.05, sh.risk);
   return sh;
@@ -125,7 +126,9 @@ function hedged(r, mkt) {
 }
 /* Türkiye'nin enerji ve tahıl ithalat faturası (milyar $/yıl) */
 function trEnergy(v = S.mkt.v) {
-  const oilImp = TR_ENERJI.petrol.tuk - trResAmt("petrol"), gasImp = TR_ENERJI.gaz.tuk - trResAmt("gaz");
+  // enerji Ar-Ge'si (js/teknoloji.js) ithalat ihtiyacını azaltır
+  const oilImp = (TR_ENERJI.petrol.tuk - trResAmt("petrol")) * (1 - (typeof tcOilCut === "function" ? tcOilCut() : 0));
+  const gasImp = (TR_ENERJI.gaz.tuk - trResAmt("gaz")) * (1 - (typeof tcGasCut === "function" ? tcGasCut() : 0));
   const o = hedged("petrol", v.brent), g = hedged("gaz", gasUSD(v)), w = hedged("bugday", v.bugday);
   const oil = oilImp * 1000 * 365 * o.p / 1e9 * 1.55; // ham petrol ve ürünler
   const gas = gasImp * 1e6 * g.p / 1e9;
@@ -146,7 +149,8 @@ function ensureMkt() {
   const px = PXv();
   v.usd *= Math.pow(px, 0.85); v.bist *= px;
   v.eur = v.usd * v.eurusd; v.gram = v.xau * v.usd / OZ_G;
-  const sh = wxShocks();
+  // savaşın ortasında kurulsa bile temel değerler savaşsız ölçülür: savaş bitince piyasa olağana döner
+  const sh = wxShocks(true);
   const M = S.mkt = { v, h: {}, res: { fx: TR_RES0.fx, ton: TR_RES0.ton }, t: S.turn,
     // temel değerler: şoklar ayıklandıktan sonra kalan fiyat; şoklar kalkınca fiyat buraya döner
     f: { brent: v.brent / (1 + sh.brent), gaz: v.gaz / (1 + sh.gaz), bugday: v.bugday / (1 + sh.bugday), xau: v.xau / (1 + sh.xau), eurusd: v.eurusd - sh.eurusd },
@@ -163,7 +167,7 @@ function ensureMkt() {
 function cdsTarget(M, sh) {
   const e = S.eco, pol = S.president === "p" ? e.policy : "denge";
   const fis = typeof fiscRisk === "function" ? fiscRisk() : 0;
-  return (M.cdsB || 0) + 300 * sh.risk + Math.max(0, e.inf - 20) * 3 + Math.max(0, 160 - mktResTotal(M)) * 1.4 + (pol === "genisleme" ? 45 : pol === "sikilastirma" ? -25 : 0) + fis;
+  return (M.cdsB || 0) + 300 * sh.risk + Math.max(0, e.inf - 20) * 3 + Math.max(0, 160 - mktResTotal(M)) * 1.4 + (pol === "genisleme" ? 45 : pol === "sikilastirma" ? -25 : 0) + fis + (typeof ittRisk === "function" ? ittRisk() : 0);
 }
 /* ani kur sıçraması (olaylar ve rezerv krizi için) */
 function mktJump(k, pct) {
@@ -258,6 +262,8 @@ function wxSet(C, lv, quiet) {
   }
   // Türkiye'ye yakın bir savaş başladıysa ve hükümet oyuncudaysa karar anı
   if (lv === 3 && from < 3 && S.president === "p" && (C.tr >= 0.5 || ((W_KEY[C.a] || {}).tr || 0) + ((W_KEY[C.b] || {}).tr || 0) >= 3) && !S.chain.some((x) => x.id === "wx_savas")) S.chain.push({ at: S.turn + 1, id: "wx_savas", d: { c: C.id } });
+  // savunma paktı ortağının yardım çağrısı ve göç dalgası (js/ittifak.js)
+  if (typeof ittOnWx === "function") ittOnWx(C, from, lv);
 }
 function wxTurn() {
   const X = ensureWx(), sh0 = wxShocks();

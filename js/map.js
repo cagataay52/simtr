@@ -14,36 +14,23 @@ const MAP_PATTERNS = [
 ];
 /* harita birimiyle komşu ülke ve deniz adları: [ad, x, y, tür, boy] */
 const GEO_NAMES = [
-  ["Karadeniz", 470, 22, "sea", 1.25], ["Akdeniz", 330, 425, "sea", 1.25], ["Ege Denizi", 30, 236, "sea", 1.05],
-  ["Bulgaristan", 62, 14, "geo"], ["Gürcistan", 878, 30, "geo"], ["Ermenistan", 962, 150, "geo", 0.85],
-  ["İran", 982, 292, "geo"], ["Irak", 850, 425, "geo"], ["Suriye", 630, 420, "geo"],
+  ["Karadeniz", 438, 22, "sea", 1.25], ["Akdeniz", 343, 434, "sea", 1.25], ["Ege Denizi", 36, 240, "sea", 1.05],
+  ["Bulgaristan", 52, 19, "geo"], ["Gürcistan", 824, 23, "geo"], ["Ermenistan", 922, 140, "geo", 0.85],
+  ["İran", 963, 284, "geo"], ["Irak", 854, 427, "geo"], ["Suriye", 637, 425, "geo"],
 ];
 function createMap(host, opts = {}) {
   const G = TR_GEO, W = G.w, H = G.h, NS = "http://www.w3.org/2000/svg";
   const id = uid("map");
-  const interactive = opts.interactive !== false;
-  host.classList.add("map-host");
+  /* emb: dünya haritası. Verilirse iller ayrı bir harita olarak değil, dünya haritasının içine gömülü bir katman olarak
+     çizilir (yerel birimden dünya birimine G.wm ile); kaydırma, yakınlaştırma ve dokunma dünya haritasındadır. */
+  const emb = opts.world || null;
+  const interactive = !emb && opts.interactive !== false;
   const vb = `viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="${NS}"`;
-  /* Katmanlar: hareketli şeyler (gece, ışıklar, trenler, işaretler) ayrı katmanlarda durur;
-     böylece onlar oynarken 81 ilin çizildiği taban harita yeniden boyanmaz. */
-  host.innerHTML = `
-  <svg class="map-svg map-base" ${vb}>
-    <defs>
-      <radialGradient id="${id}sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#213f4f"/><stop offset=".6" stop-color="#1e3747"/><stop offset="1" stop-color="#192f3d"/></radialGradient>
-      <pattern id="${id}wv" width="22" height="12.5" patternUnits="userSpaceOnUse"><path class="wvl" d="M1.7 7.6q3.4 -3.4 6.8 0t6.8 0" fill="none" stroke-width=".75" stroke-linecap="round"/></pattern>
-      <linearGradient id="${id}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb3"/><stop offset="1" stop-color="#23688a"/></linearGradient>
+  const defsHTML = `<linearGradient id="${id}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb3"/><stop offset="1" stop-color="#23688a"/></linearGradient>
       <linearGradient id="${id}shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
       <clipPath id="${id}land"><path d="${G.outline}"/></clipPath>
-      ${MAP_PATTERNS.map((pt, i) => `<pattern id="${id}pt${i}" width="${pt.w}" height="${pt.w}" patternUnits="userSpaceOnUse"${pt.r ? ` patternTransform="rotate(${pt.r})"` : ""}>${pt.d}</pattern>`).join("")}
-    </defs>
-    <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}sea)"/>
-    <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}wv)"/>
-    <g class="vp">
-      <g class="shoal" aria-hidden="true">${G.neighbors.map((n) => `<path d="${n.d}"/>`).join("")}<path d="${G.outline}"/></g>
-      <g class="nb">${G.neighbors.map((n) => `<path d="${n.d}"/>`).join("")}</g>
-      <path class="slab3" d="${G.outline}" transform="translate(1.2 6.5)"/>
-      <path class="slab2" d="${G.outline}" transform="translate(.6 3.4)"/>
-      <path class="coast" d="${G.outline}"/>
+      ${MAP_PATTERNS.map((pt, i) => `<pattern id="${id}pt${i}" width="${pt.w}" height="${pt.w}" patternUnits="userSpaceOnUse"${pt.r ? ` patternTransform="rotate(${pt.r})"` : ""}>${pt.d}</pattern>`).join("")}`;
+  const baseHTML = `<path class="coast" d="${G.outline}"/>
       <g class="pvs">${G.provinces.map((p) => `<path class="pv" data-id="${p.id}" d="${p.d}"/>`).join("")}</g>
       <image class="relief" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none" style="display:none"/>
       <rect class="season" x="0" y="0" width="${W}" height="${H}" clip-path="url(#${id}land)" pointer-events="none"/>
@@ -51,34 +38,82 @@ function createMap(host, opts = {}) {
       <rect class="shine" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}shine)" clip-path="url(#${id}land)" pointer-events="none"/>
       <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
       <g class="rails" pointer-events="none"></g>
-      <g class="snow" pointer-events="none"></g>
-      <g class="m-aged" pointer-events="none"><image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/><path class="m-fold m-fold-l" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/><path class="m-fold m-fold-d" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/></g>
-    </g>
-  </svg>
-  <i class="map-sky night" aria-hidden="true"></i><i class="map-sky dusk" aria-hidden="true"></i><i class="map-sky dawn" aria-hidden="true"></i>
-  <svg class="map-svg map-ov map-lights" ${vb} aria-hidden="true">
+      <g class="snow" pointer-events="none"></g>`;
+  let svg, vps, top, baseG, topG;
+  if (emb) {
+    host = emb.host;
+    svg = emb.svg;
+    const wm = G.wm, mtx = `matrix(${wm[0]} 0 0 ${wm[0]} ${wm[1]} ${wm[2]})`, WG = WORLD_GEO;
+    svg.querySelector("defs").insertAdjacentHTML("beforeend", defsHTML);
+    baseG = emb.layer("trx"); topG = emb.layer("trt");
+    baseG.setAttribute("transform", mtx); topG.setAttribute("transform", mtx);
+    baseG.innerHTML = baseHTML;
+    topG.innerHTML = `<path class="sel trsel" d=""/><g class="lm" aria-hidden="true"></g><g class="mk"></g><g class="lbl trl"></g><g class="fx"></g>`;
+    host.insertAdjacentHTML("beforeend", `<i class="map-sky night" aria-hidden="true"></i><i class="map-sky dusk" aria-hidden="true"></i><i class="map-sky dawn" aria-hidden="true"></i>
+  <svg class="map-svg map-ov map-lights" viewBox="0 0 ${WG.w} ${WG.h}" preserveAspectRatio="xMidYMid meet" xmlns="${NS}" aria-hidden="true">
     <defs><radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient></defs>
-    <g class="vp"><g class="lights"></g></g>
+    <g class="vp"><g transform="${mtx}"><g class="lights"></g></g></g>
   </svg>
-  <div class="map-ov map-trains" aria-hidden="true"><div class="tr-vp"></div></div>
-  <svg class="map-svg map-ov map-top" ${vb}>
-    <g class="vp">
-      <path class="sel" d=""/>
-      <g class="lm" aria-hidden="true"></g>
-      <g class="mk"></g>
-      <g class="lbl"></g>
-      <g class="fx"></g>
-    </g>
-  </svg>`;
-  const svg = host.querySelector(".map-base"), vps = [...host.querySelectorAll(".vp")], top = host.querySelector(".map-top");
-  if (typeof agedFill === "function") agedFill(svg);
-  const selEl = top.querySelector(".sel"), lblG = top.querySelector(".lbl"), mkG = top.querySelector(".mk"), fxG = top.querySelector(".fx");
-  const lmG = top.querySelector(".lm");
-  const snowG = svg.querySelector(".snow"), lightSvg = host.querySelector(".map-lights"), lightG = lightSvg.querySelector(".lights"), railG = svg.querySelector(".rails");
+  <div class="map-ov map-trains" aria-hidden="true"><div class="tr-vp"></div></div>`);
+    vps = [];
+    top = topG;
+  } else {
+    host.classList.add("map-host");
+    host.innerHTML = `
+    <svg class="map-svg map-base" ${vb}>
+      <defs>
+        <radialGradient id="${id}sea" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#213f4f"/><stop offset=".6" stop-color="#1e3747"/><stop offset="1" stop-color="#192f3d"/></radialGradient>
+        <pattern id="${id}wv" width="22" height="12.5" patternUnits="userSpaceOnUse"><path class="wvl" d="M1.7 7.6q3.4 -3.4 6.8 0t6.8 0" fill="none" stroke-width=".75" stroke-linecap="round"/></pattern>
+        <linearGradient id="${id}lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8fb3"/><stop offset="1" stop-color="#23688a"/></linearGradient>
+        <linearGradient id="${id}shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".12"/></linearGradient>
+        <clipPath id="${id}land"><path d="${G.outline}"/></clipPath>
+        ${MAP_PATTERNS.map((pt, i) => `<pattern id="${id}pt${i}" width="${pt.w}" height="${pt.w}" patternUnits="userSpaceOnUse"${pt.r ? ` patternTransform="rotate(${pt.r})"` : ""}>${pt.d}</pattern>`).join("")}
+      </defs>
+      <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}sea)"/>
+      <rect x="-2000" y="-2000" width="${W + 4000}" height="${H + 4000}" fill="url(#${id}wv)"/>
+      <g class="vp">
+        <g class="shoal" aria-hidden="true">${G.neighbors.map((n) => `<path d="${n.d}"/>`).join("")}<path d="${G.outline}"/></g>
+        <g class="nb">${G.neighbors.map((n) => `<path d="${n.d}"/>`).join("")}</g>
+        <path class="slab3" d="${G.outline}" transform="translate(1.2 6.5)"/>
+        <path class="slab2" d="${G.outline}" transform="translate(.6 3.4)"/>
+        <path class="coast" d="${G.outline}"/>
+        <g class="pvs">${G.provinces.map((p) => `<path class="pv" data-id="${p.id}" d="${p.d}"/>`).join("")}</g>
+        <image class="relief" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none" pointer-events="none" style="display:none"/>
+        <rect class="season" x="0" y="0" width="${W}" height="${H}" clip-path="url(#${id}land)" pointer-events="none"/>
+        <g class="pat" pointer-events="none"></g>
+        <rect class="shine" x="0" y="0" width="${W}" height="${H}" fill="url(#${id}shine)" clip-path="url(#${id}land)" pointer-events="none"/>
+        <g class="lakes" pointer-events="none">${G.lakes.map((l) => `<path d="${l.d}" fill="url(#${id}lake)"/>`).join("")}</g>
+        <g class="rails" pointer-events="none"></g>
+        <g class="snow" pointer-events="none"></g>
+        <g class="m-aged" pointer-events="none"><image x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="none"/><path class="m-fold m-fold-l" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/><path class="m-fold m-fold-d" d="M${(W / 3).toFixed(1)} 0V${H}M${(W * 2 / 3).toFixed(1)} 0V${H}M0 ${(H / 2).toFixed(1)}H${W}"/></g>
+      </g>
+    </svg>
+    <i class="map-sky night" aria-hidden="true"></i><i class="map-sky dusk" aria-hidden="true"></i><i class="map-sky dawn" aria-hidden="true"></i>
+    <svg class="map-svg map-ov map-lights" ${vb} aria-hidden="true">
+      <defs><radialGradient id="${id}glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd166" stop-opacity=".55"/><stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient></defs>
+      <g class="vp"><g class="lights"></g></g>
+    </svg>
+    <div class="map-ov map-trains" aria-hidden="true"><div class="tr-vp"></div></div>
+    <svg class="map-svg map-ov map-top" ${vb}>
+      <g class="vp">
+        <path class="sel" d=""/>
+        <g class="lm" aria-hidden="true"></g>
+        <g class="mk"></g>
+        <g class="lbl"></g>
+        <g class="fx"></g>
+      </g>
+    </svg>`;
+    svg = host.querySelector(".map-base"); vps = [...host.querySelectorAll(".vp")]; top = host.querySelector(".map-top");
+    baseG = svg; topG = top;
+  }
+  if (!emb && typeof agedFill === "function") agedFill(svg);
+  const selEl = topG.querySelector(".sel"), lblG = topG.querySelector(".lbl"), mkG = topG.querySelector(".mk"), fxG = topG.querySelector(".fx");
+  const lmG = topG.querySelector(".lm");
+  const snowG = baseG.querySelector(".snow"), lightSvg = host.querySelector(".map-lights"), lightG = lightSvg.querySelector(".lights"), railG = baseG.querySelector(".rails");
   const trainSvg = host.querySelector(".map-trains"), trainG = trainSvg.querySelector(".tr-vp");
   const cycEls = [...host.querySelectorAll(".map-sky"), lightSvg];
   const pathById = {};
-  svg.querySelectorAll(".pv").forEach((el) => (pathById[el.dataset.id] = el));
+  baseG.querySelectorAll(".pv").forEach((el) => (pathById[el.dataset.id] = el));
   const geoById = {};
   G.provinces.forEach((p) => (geoById[p.id] = p));
 
@@ -94,7 +129,9 @@ function createMap(host, opts = {}) {
      yalnız yakınlık değişince yeniden boyutlanır; yakınlaştırma sürerken de en fazla 90 ms'de bir (son kare her zaman). */
   let scK = 0, scT = 0, scLast = 0;
   function rescale() {
-    clearTimeout(scT); scT = 0; scLast = performance.now(); scK = view.k;
+    clearTimeout(scT); scT = 0;
+    if (emb && emb.busy) { scT = setTimeout(rescale, 120); return; }
+    scLast = performance.now(); scK = view.k;
     drawLabels();
     drawLandmarks();
     if (lastMarkers.length) setMarkers(lastMarkers);
@@ -105,13 +142,59 @@ function createMap(host, opts = {}) {
   function trainTf() {
     if (!trains.length) return;
     if (!hostW) { hostW = host.clientWidth; hostH = host.clientHeight; }
+    if (emb) {
+      // yerel birim → dünya birimi (G.wm) → ekran (dünya görünümü ve "meet" yerleşimi)
+      const WG = WORLD_GEO, a = Math.min(hostW / WG.w, hostH / WG.h) || 1, ox = (hostW - WG.w * a) / 2, oy = (hostH - WG.h * a) / 2, v = wv, wm = G.wm;
+      trainG.style.transform = `translate(${(ox + a * (v.x + v.k * wm[1])).toFixed(1)}px,${(oy + a * (v.y + v.k * wm[2])).toFixed(1)}px) scale(${(a * v.k * wm[0]).toFixed(5)})`;
+      return;
+    }
     const a = Math.min(hostW / W, hostH / H) || 1, ox = (hostW - W * a) / 2, oy = (hostH - H * a) / 2;
     trainG.style.transform = `translate(${(ox + a * view.x).toFixed(1)}px,${(oy + a * view.y).toFixed(1)}px) scale(${(a * view.k).toFixed(4)})`;
   }
-  if (window.ResizeObserver) new ResizeObserver(() => { hostW = 0; trainTf(); }).observe(host);
+  if (window.ResizeObserver) new ResizeObserver(() => { hostW = 0; kRat = 0; if (emb) { scK = 0; embApply(wv, ""); } else trainTf(); }).observe(host);
+  /* Gömülü katman: dünya görünümünden il haritası eşdeğeri yakınlık (kt). kt = 1: Türkiye ekranı, eski il haritasının
+     açılışındaki gibi doldurur. Katman kt küçükken gizlidir, büyüdükçe belirir; il adları ekranda sığdıkça yazılır. */
+  let wv = { k: 1, x: 0, y: 0 }, kRat = 0, tz = -1, trOp = -1;
+  const TZ_IN = 0.16, TZ_FULL = 0.28, TZ_NEAR = 0.45;
+  function ratio() {
+    if (kRat) return kRat;
+    const WG = WORLD_GEO, w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return 1; // ekran henüz yerleşmedi: önbelleğe alınmaz
+    return (kRat = Math.min(w / WG.w, h / WG.h) / Math.min(w / W, h / H));
+  }
+  const ktOf = (k) => k * G.wm[0] * ratio();
+  const kwOf = (kt) => kt / (G.wm[0] * ratio());
+  function embApply(v, tf) {
+    wv = v;
+    const kt = ktOf(v.k);
+    view = { k: kt, x: 0, y: 0 };
+    // görünürlük: 0 gizli, 1 beliriyor, 2 tam, 3 yakın (hava, gece ve trenler de)
+    const op = clamp((kt - TZ_IN) / (TZ_FULL - TZ_IN), 0, 1), z = op <= 0 ? 0 : op < 1 ? 1 : kt < TZ_NEAR ? 2 : 3;
+    if (z !== tz) {
+      tz = z; host.dataset.tz = z;
+      const scr = host.closest(".screen"); if (scr) scr.dataset.tz = z;
+      if (z) scK = 0;
+    }
+    const o = z === 1 ? +op.toFixed(2) : 1;
+    if (o !== trOp) { trOp = o; const st = o < 1 ? String(o) : ""; baseG.style.opacity = st; topG.style.opacity = st; }
+    emb.setTrQuiet(kt >= 0.34);
+    if (lightVp && tz >= 3) lightVp.setAttribute("transform", tf || `translate(${v.x.toFixed(2)} ${v.y.toFixed(2)}) scale(${v.k.toFixed(4)})`);
+    if (!z) return;
+    // dünya haritası uçarken adlar ve simgeler yeniden kurulmaz: varınca bir kez (uçuşun sonundaki çizim)
+    if (emb.busy) { trainTf(); return; }
+    apply();
+  }
+  const lightVp = emb ? lightSvg.querySelector(".vp") : null;
+  if (emb) {
+    emb.hooks.apply.push((v, tf) => embApply(v, tf));
+    // parmakla kaydırırken harita resim gibi kayar: ışıklar ve trenler de aynı dönüşümle
+    emb.hooks.css.push((tf, org) => { for (const el of [lightSvg, trainSvg]) { el.style.transformOrigin = org || ""; el.style.transform = tf; } });
+  }
   function apply(now) {
-    const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`;
-    for (const v of vps) v.setAttribute("transform", tf);
+    if (!emb) {
+      const tf = `translate(${view.x.toFixed(2)} ${view.y.toFixed(2)}) scale(${view.k.toFixed(4)})`;
+      for (const v of vps) v.setAttribute("transform", tf);
+    }
     trainTf();
     if (Math.abs(view.k - scK) <= scK * 0.002) return;
     if (now || performance.now() - scLast > 90) rescale();
@@ -166,19 +249,55 @@ function createMap(host, opts = {}) {
     const nk = Math.max(view.k, 1, Math.min(k, 2.2 + 3000 / (p.a + 400)));
     return clampV({ k: nk, x: W / 2 - p.x * nk, y: H / 2 - p.y * nk });
   }
-  function focus(pid, k = 3) { if (geoById[pid]) animateTo(focusView(pid, k)); }
+  /* yerel noktayı (il merkezi) ekranın ortasına getiren dünya görünümü */
+  function worldViewAt(x, y, kt) {
+    const WG = WORLD_GEO, wm = G.wm, kw = clamp(kwOf(kt), 1, emb.kmax), wx = x * wm[0] + wm[1], wy = y * wm[0] + wm[2];
+    return { k: kw, x: WG.w / 2 - wx * kw, y: WG.h / 2 - wy * kw };
+  }
+  function focus(pid, k = 3) {
+    if (!geoById[pid]) return;
+    if (!emb) { animateTo(focusView(pid, k)); return; }
+    const p = geoById[pid], kt = Math.max(view.k, 1, Math.min(k, 2.2 + 3000 / (p.a + 400)));
+    emb.flyTo(worldViewAt(p.x, p.y, kt), 650);
+  }
+  /* bütün Türkiye: eski il haritasının açılış görünümü */
+  const homeView = () => worldViewAt(W / 2, H / 2, 1);
   /* görünümü anında ayarlar (haritalar arası geçişte) */
   function setView(v) { cancelAnimationFrame(anim); animTarget = null; clearTimeout(springT); view = clampV({ k: v.k, x: v.x, y: v.y }); apply(true); }
   /* Türkiye'nin kıyı çizgisinin kutusu (harita biriminde) ve verilen görünümde ekrandaki yeri */
   let trBB = null;
-  function trBox() { if (!trBB || !trBB.width) { try { trBB = svg.querySelector(".coast").getBBox(); } catch (e) { trBB = null; } } return trBB && trBB.width ? trBB : null; }
+  function trBox() { if (!trBB || !trBB.width) { try { trBB = baseG.querySelector(".coast").getBBox(); } catch (e) { trBB = null; } } return trBB && trBB.width ? trBB : null; }
   function screenRect(v = view) {
     const m = svg.getScreenCTM(), b = trBox(); if (!m || !b || !m.a) return null;
     return { x: m.e + m.a * (v.x + v.k * b.x), y: m.f + m.d * (v.y + v.k * b.y), w: m.a * v.k * b.width, h: m.d * v.k * b.height };
   }
-  function reset() { animateTo({ k: 1, x: 0, y: 0 }); }
+  function reset() { if (emb) { emb.flyTo(homeView(), 700); return; } animateTo({ k: 1, x: 0, y: 0 }); }
 
+  /* Gömülü katmanda il adları: ekranda yeterince büyük görünen ilin adı yazılır, çakışan ad yazılmaz.
+     Seçili il ve büyükşehirler önceliklidir. Boyutlar ekran pikseliyle hesaplanır. */
+  const lblOrder = G.provinces.slice().sort((p, q) => (PROVS[q.id].pop || 0) - (PROVS[p.id].pop || 0));
+  function drawLabelsEmb() {
+    if (tz < 1) { lblG.innerHTML = ""; return; }
+    if (!hostW) { hostW = host.clientWidth; hostH = host.clientHeight; }
+    const ppu = view.k * (Math.min(hostW / W, hostH / H) || 1), placed = [];
+    const hit = (b) => placed.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+    const lw = (n) => (typeof lblWidth === "function" ? lblWidth(n, "cap", 0) : n.length * 0.58);
+    let s = "";
+    const order = selected ? [geoById[selected], ...lblOrder.filter((p) => p.id !== selected)] : lblOrder;
+    for (const p of order) {
+      const isSel = selected === p.id, sz = Math.sqrt(p.a) * ppu;
+      if (!isSel && sz < 22) continue;
+      const px = clamp(7.4 + sz / 16, 8.4, isSel ? 13.5 : 12.5), f = px / ppu, tw = lw(p.name) * f;
+      if (!isSel && tw * ppu > sz * 1.6) continue;
+      const b = [p.x - tw / 2, p.y - f * 0.5, p.x + tw / 2, p.y + f * 0.5];
+      if (!isSel && hit(b)) continue;
+      placed.push(b);
+      s += `<text x="${p.x}" y="${(p.y + f * 0.35).toFixed(2)}" font-size="${f.toFixed(2)}" stroke-width="${(f * 0.3).toFixed(2)}"${isSel ? ' class="on"' : ""}>${esc(p.name)}</text>`;
+    }
+    lblG.innerHTML = s;
+  }
   function drawLabels() {
+    if (emb) { drawLabelsEmb(); return; }
     if (labelMode === "none") { lblG.innerHTML = ""; return; }
     const k = view.k, fs = 7.4 / Math.pow(k, 0.72);
     let s = "";
@@ -200,12 +319,14 @@ function createMap(host, opts = {}) {
   }
 
   /* yakınlaşınca büyükşehirlerin küçük silüetleri; öğeler bir kez kurulur, yalnız ölçekleri güncellenir */
-  let lmBuilt = false;
+  let lmBuilt = false, lmSc = "";
   function drawLandmarks() {
     const on = opts.landmarks !== false && view.k >= 1.9 && typeof LANDMARKS !== "undefined";
     lmG.classList.toggle("on", on);
     if (!on) return;
     const sc = (1.15 / Math.pow(view.k, 0.55)).toFixed(3);
+    if (lmBuilt && sc === lmSc) return;
+    lmSc = sc;
     if (!lmBuilt) {
       lmBuilt = true;
       lmG.innerHTML = Object.keys(LANDMARKS).map((id) => geoById[id] ? `<g class="lmk" data-id="${id}"><g transform="translate(-12 4)">${LANDMARKS[id]}</g></g>` : "").join("");
@@ -214,30 +335,45 @@ function createMap(host, opts = {}) {
   }
   function setFills(map, stroke) {
     for (const k in pathById) {
-      const c = map[k];
-      pathById[k].style.fill = c || "";
+      const c = map[k] || "", el = pathById[k];
+      if (el._f === c) continue;
+      el._f = c; el.style.fill = c;
     }
   }
   function select(pid) {
     selected = pid;
     selEl.setAttribute("d", pid ? geoById[pid].d : "");
-    host.classList.toggle("has-sel", !!pid);
+    host.classList.toggle(emb ? "has-psel" : "has-sel", !!pid);
     drawLabels();
   }
   let lastMarkers = [];
+  /* İşaretler yalnız liste değişince yeniden kurulur; yakınlık değişince yalnız ölçekleri güncellenir
+     (her yakınlaştırmada yüzlerce düğüm yeniden oluşturulmaz, süren animasyonlar da baştan başlamaz). */
+  let mkSig = "", mkSc = "", mkPos = [];
   function setMarkers(list) {
     // list: [{id, kind, color}]
     lastMarkers = list || [];
+    const sc = (1 / Math.pow(view.k, 0.55)).toFixed(3);
+    const sig = lastMarkers.map((m) => `${m.id}${m.kind}${m.color || ""}${m.c2 || ""}${m.lv || ""}${m.fresh ? "f" + m.d : ""}`).join("|");
+    const tf = (q) => `translate(${q[0]} ${q[1]}) scale(${sc}) translate(${q[2]} ${q[3]})`;
+    if (sig === mkSig) {
+      if (sc === mkSc) return;
+      mkSc = sc;
+      const els = mkG.children;
+      for (let i = 0; i < els.length && i < mkPos.length; i++) els[i].setAttribute("transform", tf(mkPos[i]));
+      return;
+    }
+    mkSig = sig; mkSc = sc; mkPos = [];
     const byP = {};
-    for (const m of list) (byP[m.id] = byP[m.id] || []).push(m);
+    for (const m of lastMarkers) (byP[m.id] = byP[m.id] || []).push(m);
     let s = "";
-    const k = view.k, sc = (1 / Math.pow(k, 0.55)).toFixed(3);
     for (const pid in byP) {
       const p = geoById[pid]; if (!p) continue;
       const ms = byP[pid];
       ms.forEach((m, i) => {
-        const ox = (i - (ms.length - 1) / 2) * 9, oy = -9.5;
-        s += `<g class="m m-${m.kind}" transform="translate(${p.x} ${p.y}) scale(${sc}) translate(${ox} ${oy})">${markerShape(m)}</g>`;
+        const q = [p.x, p.y, (i - (ms.length - 1) / 2) * 9, -9.5];
+        mkPos.push(q);
+        s += `<g class="m m-${m.kind}" transform="${tf(q)}">${markerShape(m)}</g>`;
       });
     }
     mkG.innerHTML = s;
@@ -323,7 +459,7 @@ function createMap(host, opts = {}) {
     trainTf(); trainRun();
   }
   /* Gece şehir ışıkları ve kışın karlı iller */
-  const patG = svg.querySelector(".pat");
+  const patG = baseG.querySelector(".pat");
   let patKey = "";
   /* renk körü desenleri: { il: desen no } (0 = desensiz) */
   function setPatterns(m) {
@@ -332,7 +468,7 @@ function createMap(host, opts = {}) {
     patKey = key;
     patG.innerHTML = m ? Object.keys(m).filter((pid) => m[pid] > 0 && pathById[pid]).map((pid) => `<path d="${pathById[pid].getAttribute("d")}" fill="url(#${id}pt${m[pid]})"/>`).join("") : "";
   }
-  const reliefEl = svg.querySelector(".relief");
+  const reliefEl = baseG.querySelector(".relief");
   let reliefOn = false;
   function setRelief(on) {
     reliefOn = !!on;
@@ -437,11 +573,17 @@ function createMap(host, opts = {}) {
     }, { passive: false });
   }
 
-  apply();
+  if (emb) embApply(emb.view, ""); else apply();
   return {
     svg, host, setFills, select, focus, focusView, setView, screenRect, reset, pulse, setMarkers, setLabelMode, fx, travel, setLights, setSnow, setRails, setRelief, setPatterns, setCycle, pauseAnim,
-    zoom(f) { zoomAt(W / 2, H / 2, f); },
+    zoom(f) { if (emb) emb.zoom(f); else zoomAt(W / 2, H / 2, f); },
     on(ev, f) { listeners[ev].push(f); },
+    /* gömülüyken dokunma olaylarını dünya haritası buraya iletir */
+    emit(ev, ...a) { (listeners[ev] || []).forEach((f) => f(...a)); },
+    homeView: () => (emb ? homeView() : { k: 1, x: 0, y: 0 }),
+    worldViewAt: (x, y, kt) => (emb ? worldViewAt(x, y, kt) : null),
+    get kt() { return view.k; },
+    get tz() { return tz; },
     get view() { return view; },
     /* süren bir kayma varsa varacağı görünüm */
     get target() { return animTarget ? { ...animTarget } : { ...view }; },

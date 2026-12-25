@@ -500,7 +500,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .tut-bar { height: 4px; border-radius: 4px; background: var(--line2); overflow: hidden; }
 .tut-bar i { display: block; height: 100%; background: var(--party); transition: width 0.4s ease; }
 .tut-hl { position: relative; z-index: 2; box-shadow: 0 0 0 3px #ffd23f, 0 0 0 8px rgba(255, 210, 63, 0.28) !important; animation: tutPulse 1.4s ease-in-out infinite; border-radius: 12px; }
-#map.tut-hl { box-shadow: none !important; outline: 4px solid #ffd23f; outline-offset: -4px; border-radius: 0; animation: none; }
+#wmap.tut-hl { box-shadow: none !important; outline: 4px solid #ffd23f; outline-offset: -4px; border-radius: 0; animation: none; }
 @keyframes tutPulse { 50% { box-shadow: 0 0 0 3px #ffd23f, 0 0 0 13px rgba(255, 210, 63, 0.08); } }
 @keyframes tutIn { from { opacity: 0; transform: translateY(-6px); } }
 @media (prefers-reduced-motion: reduce) { .tut, .tut-hl { animation: none; } }
@@ -643,7 +643,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .map-svg .m-bus .bus { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45)); }
 .map-svg .snow path { fill: #ffffff; opacity: 0.2; }
 /* boşta ya da ekran dışındayken yeniden çizim isteyen süs animasyonları durur */
-html.idle .scene.anim *, .scene.anim.paused *, html.idle .la-spin, .lcard.paused .la-spin, html.idle .brand-mark .bm-paper, html.idle .map-svg .rf, html.idle .tut-hl { animation-play-state: paused !important; }
+html.idle .scene.anim *, .scene.anim.paused *, .scene.anim.rest *, html.idle .la-spin, .lcard.paused .la-spin, html.idle .brand-mark .bm-paper, html.idle .map-svg .rf, html.idle .tut-hl { animation-play-state: paused !important; }
 .map-ov { position: absolute; inset: 0; pointer-events: none; will-change: transform; }
 .map-lights { opacity: 0; }
 .map-lights.cyc { animation: lightCycle 240s linear infinite; }
@@ -2162,8 +2162,9 @@ html.idle .kf-run, html.idle .kf-dial { animation-play-state: paused; }
 html.kriz .kriz-vig { opacity: 0.75; }
 html.kriz2 .kriz-vig { opacity: 1; animation: kriz-breathe 5s ease-in-out infinite; }
 @keyframes kriz-breathe { 50% { opacity: 0.72; } }
-html.kriz #map { filter: saturate(0.78) brightness(0.92); transition: filter 1.2s ease; }
-html.kriz2 #map { filter: saturate(0.62) brightness(0.86); }
+/* kriz havası: Türkiye'ye yakınken bütün harita solar (süzgeç SVG'nin içine değil kutuya uygulanır: ucuzdur) */
+html.kriz #wmap[data-tz="2"], html.kriz #wmap[data-tz="3"] { filter: saturate(0.78) brightness(0.92); transition: filter 1.2s ease; }
+html.kriz2 #wmap[data-tz="2"], html.kriz2 #wmap[data-tz="3"] { filter: saturate(0.62) brightness(0.86); }
 .kriz-band { position: absolute; top: 0; left: 0; right: 0; z-index: 5; height: 32px; display: flex; align-items: stretch; background: #b30d1a; color: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); cursor: pointer; animation: kb-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; }
 @keyframes kb-in { from { transform: translateY(-100%); } }
 .kb-tag { flex: none; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: #fff; color: #b30d1a; font: 800 14px var(--disp); letter-spacing: 0.08em; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); padding-right: 20px; }
@@ -3257,12 +3258,27 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 
 /* ---------- Dünya haritası ---------- */
 #wmap[hidden] { display: none; }
-#scr-game[data-world="on"] #map, #scr-game[data-world="on"] #sky { visibility: hidden; pointer-events: none; }
-#scr-game[data-world="on"] #map * { visibility: hidden !important; }
-/* haritalar arası geçiş: iki katman birlikte görünür, dokunma geçiş bitene kadar beklenir */
-#scr-game[data-mx] #map, #scr-game[data-mx] #wmap { pointer-events: none; }
-#scr-game[data-mx] #sky { visibility: hidden; }
-#scr-game[data-mx] #wmap { will-change: opacity; }
+/* Tek harita: Türkiye'nin 81 ili dünya haritasının içinde bir katmandır (.w-trx taban, .w-trt seçim, adlar, işaretler).
+   data-tz: 0 uzakta (katman çizilmez), 1 beliriyor, 2 tam, 3 yakın (hava, gece, ışıklar ve trenler de görünür). */
+#wmap[data-tz="0"] .w-trx, #wmap[data-tz="0"] .w-trt { display: none; }
+/* il simgeleri (bayrak, bina, otobüs) ve yapılar yalnız yakın görünümde: uzakta kalabalık etmesin */
+#wmap:not([data-tz="3"]) .w-trt .mk, #wmap:not([data-tz="3"]) .w-trt .lm, #wmap:not([data-tz="3"]) .w-trx .rails { display: none; }
+#wmap:not([data-tz="3"]) > .map-sky, #wmap:not([data-tz="3"]) > .map-lights, #wmap:not([data-tz="3"]) > .map-trains { display: none; }
+#scr-game:not([data-tz="3"]) #sky { visibility: hidden; }
+/* il katmanı tam görününce dünya haritasındaki kaba Türkiye çizimi boyanmaz (altında kalır, boşuna çizilmez) */
+#wmap[data-tz="2"] .w-trp, #wmap[data-tz="3"] .w-trp, #wmap[data-tz="2"] .w-trl, #wmap[data-tz="3"] .w-trl { display: none; }
+#wmap[data-tz="2"] .wc.tr, #wmap[data-tz="3"] .wc.tr { fill-opacity: 0; }
+/* harekât görünümünde (Ordu) il katmanı yerine Devlet bölgeleri görünür */
+#scr-game[data-ops] .wmap-svg .w-trx, #scr-game[data-ops] .wmap-svg .w-trt { display: none; }
+#scr-game[data-ops] #wmap .w-trp, #scr-game[data-ops] #wmap .w-trl { display: inline; }
+#scr-game[data-ops] #wmap .wc.tr { fill-opacity: 1; }
+#scr-game[data-ops] #wmap > .map-sky, #scr-game[data-ops] #wmap > .map-lights, #scr-game[data-ops] #wmap > .map-trains, #scr-game[data-ops] #sky { display: none; }
+/* Türkiye sekmelerinde ordu birlikleri ve harekât okları çizilmez */
+#scr-game[data-lv="tr"] .wmap-svg .w-dvu, #scr-game[data-lv="tr"] .wmap-svg .w-dvp, #scr-game[data-lv="tr"] .wmap-svg .w-dvs, #scr-game[data-lv="tr"] .wmap-svg .w-dvf { display: none; }
+/* il adları: açık renk, koyu kontur (parti renklerinin üstünde okunur) */
+.wmap-svg .lbl.trl text { fill: #f2ead6; stroke: rgba(21, 19, 15, 0.86); font-family: var(--disp); font-weight: 600; letter-spacing: 0.05em; }
+.wmap-svg .lbl.trl text.on { fill: #ffe9a8; stroke: #15130f; font-weight: 700; }
+.wmap-svg .trsel { fill: rgba(255, 244, 207, 0.18); stroke: #f3dc8f; }
 /* bulunulan harita katmanının düğmesi vurgulanır */
 #scr-game .zoomctl .iconbtn.on { color: var(--acc, var(--party)); }
 /* Atlas görünümü: soluk siyasi renkler, kıyı boyunca su halkaları, şeritli sınırlar, italik deniz adları */
@@ -3270,6 +3286,7 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 .wmap-svg .w-void { fill: #0e1d26; }
 /* kaydırırken harita ekran kartında resim olarak kayar: kendi katmanında durur; kenarda açılan şerit boşlukla aynı renkte */
 .wmap-svg { will-change: transform; }
+.wmap-svg[data-bmp] { overflow: visible; }
 .wmap-host { background: #0e1d26; }
 [data-theme="acik"] .wmap-host { background: #d9cfb8; }
 .wmap-svg .w-sea0 { stop-color: #23495a; }
@@ -3802,6 +3819,11 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 }
 @media (max-width: 380px) and (min-height: 521px) { .tabs[data-n="8"] button .ic { padding-left: 5px; padding-right: 5px; } .tabs[data-n="8"] button { font-size: 10.5px; } }
 .dv-sub { margin-bottom: 10px; }
+/* dört alt sekme: sayaç düğmenin köşesinde rozet olur, yazının üstüne binmez */
+.dv-sub button { gap: 5px; padding: 6px 5px; min-width: 0; }
+.dv-sub button span { min-width: 0; overflow-wrap: anywhere; }
+.dv-sub button em { position: absolute; top: 2px; right: 3px; min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; font-size: 10.5px; background: var(--warn); color: #1a1206; }
+@media (max-width: 400px) { .dv-sub button .ic { display: none; } }
 .dv-vrows { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .dv-vp { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--c); font-size: 12.5px; min-width: 0; }
 .dv-vp b { font-weight: 700; overflow-wrap: anywhere; }
@@ -3918,3 +3940,88 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 .dv-mvbar .btn.small { flex: none; padding: 6px 10px; }
 .dv-mvbar .iconbtn { flex: none; width: 32px; height: 32px; }
 .dv-aim { width: 100%; justify-content: center; margin-top: 8px; }
+
+/* ---------- İttifaklar ve yaptırımlar (js/ittifak.js) ---------- */
+.itt-card h4 small { font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px; }
+.itt-goc, .itt-bm { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; font-size: 13.5px; line-height: 1.35; }
+.itt-goc .ic, .itt-bm .ic { flex: none; margin-top: 2px; }
+.itt-st { margin-top: 8px; }
+.chip.itt-ok { color: #8fd6a4; }
+.chip.itt-bad { color: #ff9a8a; }
+[data-theme="acik"] .chip.itt-ok { color: #23774a; }
+[data-theme="acik"] .chip.itt-bad { color: #b23a2e; }
+
+/* ---------- Ar-Ge ve savunma sanayii (Ordu › Sanayi, js/teknoloji.js) ---------- */
+.tc-ic { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; color: #fff; background: var(--c, var(--party)); }
+.tc-cur { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+.tc-cur > div { flex: 1; min-width: 0; }
+.tc-cur small { display: block; font-size: 12.5px; }
+.tc-cur b { display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.tc-cur em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.tc-sp { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; }
+.tc-fund { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tc-fund .chip { min-height: 34px; padding: 5px 10px; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
+.tc-fund .chip.on { background: var(--panel2); color: inherit; border-color: var(--acc, var(--party)); box-shadow: inset 0 0 0 1px var(--acc, var(--party)); }
+.tc-fund .chip small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.tc-th { display: flex; align-items: center; gap: 9px; }
+.tc-th h3 { margin: 0; flex: 1; min-width: 0; }
+.tc-pips { display: inline-flex; gap: 3px; flex: none; }
+.tc-pips i { width: 10px; height: 10px; border-radius: 3px; background: rgba(127, 127, 127, 0.22); }
+.tc-pips i.on { background: var(--c, var(--party)); }
+.tc-pips i.go { box-shadow: inset 0 0 0 2px var(--c, var(--party)); }
+.tc-next { margin: 8px 0 6px; }
+.tc-next b { display: block; font-size: 14.5px; line-height: 1.25; }
+.tc-next small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.tc-done { display: flex; align-items: flex-start; gap: 4px; margin: 0 0 8px; font-size: 12.5px; line-height: 1.35; }
+.tc-done .ic { flex: none; margin-top: 2px; color: var(--up); }
+.tc-done span { color: var(--muted); font-weight: 700; }
+.tc-exp .w-chips { margin-top: 8px; }
+.tc-exp > small { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; }
+
+/* ---------- Deniz ve hava kuvvetleri (Ordu › Filolar, js/kuvvet.js) ---------- */
+.wmap-svg .dvf { pointer-events: none; }
+.wmap-svg .dvf-b { stroke: #fff8ec; stroke-width: 1.4; filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.45)); }
+.wmap-svg .dvf.ok .dvf-b { stroke: #8fe3a8; stroke-width: 2.4; }
+.wmap-svg .dvf.bad .dvf-b { stroke: #ff8a7a; stroke-width: 2.4; }
+.wmap-svg .dvf.foe .dvf-b { stroke: #ffd0cc; }
+.wmap-svg .dvf-i { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.wmap-svg .dvf-l { fill: none; stroke: rgba(255, 248, 230, 0.55); stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-dasharray: 1 5; stroke-linecap: round; pointer-events: none; }
+.wmap-svg .dvf-l.cut { stroke: #ff6b5e; stroke-dasharray: 6 5; }
+.fl-mis { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fl-mis .chip { min-height: 34px; padding: 5px 10px; font-size: 14px; }
+.fl-mis .chip.on { background: var(--panel2); color: inherit; border-color: var(--acc, var(--party)); box-shadow: inset 0 0 0 1px var(--acc, var(--party)); }
+.fl-d { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; }
+.fl-rows { display: grid; gap: 8px; }
+.fl-row { display: grid; gap: 6px; }
+.fl-rh .btn { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.fl-rh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fl-rh b { font-size: 14.5px; }
+.fl-rh em { margin-left: auto; font-style: normal; font-weight: 700; }
+.fl-rh em small { color: var(--muted); font-weight: 600; }
+.fl-st { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(127, 127, 127, 0.16); color: var(--muted); }
+.fl-st.ok { background: rgba(46, 139, 87, 0.2); color: #8fd6a4; }
+.fl-st.bad { background: rgba(214, 60, 60, 0.2); color: #ff9a8a; }
+.fl-st.mid { background: rgba(208, 138, 30, 0.2); color: #f0c070; }
+[data-theme="acik"] .fl-st.ok { color: #23774a; }
+[data-theme="acik"] .fl-st.bad { color: #b23a2e; }
+[data-theme="acik"] .fl-st.mid { color: #8a5a10; }
+.fl-sea > small { display: block; margin-top: 8px; font-size: 12.5px; line-height: 1.35; }
+.fl-wl { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 6px 0 0; font-size: 13px; }
+
+/* ---------- Muhalefetteyken: Harekât izleme, yorum, araştırma önergesi (js/muhalefet.js) ---------- */
+.mh-ch { display: grid; gap: 6px; }
+.mh-ch .choice { padding: 9px 12px; }
+.mh-ch .choice b { font-size: 14.5px; }
+.mh-ch .choice small { font-size: 12.5px; }
+.mh-yorum > small, .mh-aras > small { display: block; margin-top: 6px; font-size: 12.5px; }
+.mh-aras .w-chips .chip { text-align: left; line-height: 1.25; }
+
+/* ---------- Cephe hattı, yürüyüş, Ordu öğreticisi ---------- */
+.wmap-svg .w-dvf { pointer-events: none; }
+.wmap-svg .dvfr-g path { fill: none; stroke: rgba(24, 8, 4, 0.5); stroke-width: 9px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.wmap-svg .dvfr path { fill: none; stroke: #ff6a3d; stroke-width: 4.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.lg-items .lg-fr { height: 4px !important; border-radius: 2px !important; background: #ff6a3d !important; box-shadow: 0 0 0 1.5px rgba(24, 8, 4, 0.55); }
+.wmap-svg .dvu.tut-u .dvu-b { stroke: #ffd23f; stroke-width: 3; }
+.wmap-svg .dvu.tut-u .dvu-hit { fill: rgba(255, 210, 63, 0.3); stroke: #ffd23f; stroke-width: 1.5; animation: dvTutU 1.4s ease-in-out infinite; }
+@keyframes dvTutU { 50% { fill: rgba(255, 210, 63, 0.06); } }
+@media (prefers-reduced-motion: reduce) { .wmap-svg .dvu.tut-u .dvu-hit { animation: none; } }

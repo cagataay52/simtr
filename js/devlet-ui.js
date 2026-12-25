@@ -4,8 +4,8 @@
 
 const DV_HALF = new Set(["ordu", "dunya"]);
 const dvToast = (m, k) => toast(m, k);
-/* harekât görünümü: panelde Ordu sekmesi açıkken harita komut alır */
-const dvOps = () => dvCmd() && UI.tab === "ordu";
+/* harekât görünümü: panelde Ordu sekmesi açıkken harita komut alır; muhalefetteyken (savaşta) yalnız izlenir */
+const dvOps = () => UI.tab === "ordu" && (dvCmd() || (typeof dvWatch === "function" && dvWatch()));
 
 /* bölgeleri her yakınlıkta görünen ülkeler: savaştıkları, toprak değiştirenler ve bağlı yönetimler */
 function dvForce() {
@@ -83,7 +83,8 @@ function dvDrawOwn() {
     out += `<path class="dvo-h" d="${d}" fill="url(#dvh${c})"/>`;
   }
   const defs = [...pats].map((c) => `<pattern id="dvh${c}" width="1.3" height="1.3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width=".62" height="1.3" fill="${dvColor(c)}"/></pattern>`).join("");
-  g.innerHTML = out ? `<defs>${defs}</defs>${out}` : "";
+  // çizim değişmediyse dokunulmaz (her harita yenilemesinde yüzlerce yol yeniden kurulmaz)
+  dvSet(g, out ? `<defs>${defs}</defs>${out}` : "", "own");
 }
 /* birliklerin ekrandaki yeri: yürürken iki bölge arasında */
 function dvUnitXY(u) {
@@ -102,12 +103,16 @@ function dvDrawUnits() {
     let G = groups.get(key); if (!G) groups.set(key, (G = { x, y, us: [] }));
     G.us.push(u);
   }
-  let out = "", paths = "";
+  // filolar ve deniz yolu (js/kuvvet.js) birliklerin altında; cephe hattı kendi katmanında, etiketlerin altında
+  let out = typeof flMapHTML === "function" ? flMapHTML() : "", paths = typeof flLaneHTML === "function" ? flLaneHTML() : "";
+  dvSet(wm.layer("dvf"), dvFrontHTML(), "front");
+  // Ordu öğreticisinin ilk adımı: ilk birliğimiz parlar
+  const tutU = S.dvTut && S.dvTut.s === 0 ? (DS.units.find((u) => u.o === DS.me) || {}).id : null;
   for (const [, G] of groups) {
     G.us.sort((a, b) => (a.o === DS.me ? -1 : 1) - (b.o === DS.me ? -1 : 1) || b.n - a.n);
     G.us.forEach((u, i) => {
       const me = u.o === DS.me, sel = DV.selU === u.id, col = me ? DS.color : dvColor(u.o), ink = readableOn(col);
-      const cls = `dvu${me ? " me" : dvAtWar(DS.me, u.o) ? " foe" : ""}${sel ? " dvu-on" : ""}${u.rt > 0 ? " rt" : ""}`;
+      const cls = `dvu${me ? " me" : dvAtWar(DS.me, u.o) ? " foe" : ""}${sel ? " dvu-on" : ""}${u.rt > 0 ? " rt" : ""}${u.id === tutU ? " tut-u" : ""}`;
       out += `<g class="${cls}" data-u="${u.id}" transform="translate(${G.x.toFixed(2)} ${G.y.toFixed(2)})"><g class="dvu-s"><g transform="translate(0 ${(-i * 21).toFixed(0)})"><rect class="dvu-hit" x="-24" y="-14" width="48" height="28" rx="6"/><rect class="dvu-b" x="-19" y="-10" width="38" height="20" rx="4" fill="${col}"/><rect class="dvu-t" x="-19" y="-10" width="9" height="20" rx="4" fill="${shade(col, -0.32)}"/><text class="dvu-n" x="5" y="4.3" fill="${ink}">${dvNum(u.n)}</text><rect class="dvu-m" x="-8" y="6" width="${(25 * clamp(u.mor, 0, 1)).toFixed(1)}" height="2.2" rx="1"/></g></g></g>`;
       if (u.path.length && (me || sel)) {
         let d = `M${G.x.toFixed(2)} ${G.y.toFixed(2)}`;
@@ -124,10 +129,63 @@ function dvDrawUnits() {
     out += `<g class="dvsg${mine ? " me" : ""}" transform="translate(${DVK.x[p]} ${DVK.y[p]})"><g class="dvu-s"><g transform="translate(0 16)"><rect class="dvsg-b" x="-17" y="-3" width="34" height="6" rx="3"/><rect class="dvsg-f" x="-16" y="-2" width="${(32 * f).toFixed(1)}" height="4" rx="2"/></g></g></g>`;
   }
   if (DV.ghost) paths += DV.ghost;
-  g.innerHTML = out; gp.innerHTML = paths;
+  dvSet(g, out, "units"); dvSet(gp, paths, "paths");
+  dvGlide(g);
   // hareket kipi: seçili birlik varken diğer rozetler dokunuşu alttaki bölgeye geçirir
   g.classList.toggle("mv", !!DV.selU);
   dvMoveBar();
+}
+/* ---------- cephe hattı: iki tarafın karşı karşıya gelen bölgelerinin ortak sınırı
+   (her tarafın sınır bölgeleri, öbür tarafın alanıyla kırpılarak çizilir; böylece yalnız ortak sınır görünür) ---------- */
+function dvFrontHTML() {
+  const ws = dvWarsOf(DS.me); if (!ws.length) { DV.frK = ""; return ""; }
+  const A = new Set(), B = new Set(), fa = new Set(), fb = new Set();
+  for (const w of ws) { const s = dvSides(w); s.mine.forEach((c) => A.add(c)); s.them.forEach((c) => B.add(c)); }
+  for (const c of [...A, ...B]) for (const p of dvOwned(c)) {
+    if (!A.has(dvCtl(p))) continue;
+    for (const q of DVK.L[p]) if (B.has(dvCtl(q))) { fa.add(p); fb.add(q); }
+  }
+  if (!fa.size) { DV.frK = ""; return ""; }
+  const key = [...fa].join(",") + "|" + [...fb].join(",");
+  if (DV.frK === key) return DV.frH;
+  let miss = 0;
+  const join = (S) => { let d = ""; for (const p of S) { const x = dvPathD(p); if (x) d += x; else miss++; } return d; };
+  const dA = join(fa), dB = join(fb);
+  const h = `<clipPath id="dvfrA"><path d="${dA}"/></clipPath><clipPath id="dvfrB"><path d="${dB}"/></clipPath>
+    <g class="dvfr-g"><path clip-path="url(#dvfrA)" d="${dB}"/><path clip-path="url(#dvfrB)" d="${dA}"/></g>
+    <g class="dvfr"><path clip-path="url(#dvfrA)" d="${dB}"/><path clip-path="url(#dvfrB)" d="${dA}"/></g>`;
+  // bölge haritası henüz yüklenmediyse sonraki çizimde yeniden denenir
+  DV.frK = miss ? "" : key; DV.frH = h;
+  return h;
+}
+/* ---------- yürüyüş: yoldaki birlik bir günden ötekine kayarak ilerler
+   Kayan rozet bütün harita çizimini her karede yeniden boyatır: grafik ayarı yüksekte saniyede ~25, ortada ~8 kare,
+   düşükte ve hareket azaltılınca kayma yok; zaman dururken de yok; en çok 24 birlik. ---------- */
+const DV_GL = new Map();
+function dvGlide(g) {
+  const on = TM.spd > 0 && gfxOn("march") && !fxReduced() && !document.hidden, smooth = gfxOn("march2"), now = performance.now(), dur = timeDayMs(TM.spd || 1), keep = new Set();
+  let n = 0;
+  for (const u of DS.units) {
+    if (!u.path.length || !u.t) continue;
+    keep.add(u.id);
+    const [x, y] = dvUnitXY(u), o = DV_GL.get(u.id);
+    let r = o;
+    if (!o || o.x !== x || o.y !== y) {
+      // yeni hedef: şu an görünen yerden başlar
+      let sx = x, sy = y;
+      if (o) { const f = o.d ? clamp((now - o.t0) / o.d, 0, 1) : 1; sx = o.sx + (o.x - o.sx) * f; sy = o.sy + (o.y - o.sy) * f; }
+      const far = Math.hypot(x - sx, y - sy) > 25;
+      r = { sx: far ? x : sx, sy: far ? y : sy, x, y, t0: now, d: on && o ? dur : 0 };
+      DV_GL.set(u.id, r);
+    }
+    if (!on || !r.d || now - r.t0 >= r.d || ++n > 24) continue;
+    const el = g.querySelector(`.dvu[data-u="${u.id}"]`);
+    if (!el || el.__gl === r) continue;
+    el.__gl = r;
+    const a = el.animate([{ transform: `translate(${r.sx}px, ${r.sy}px)` }, { transform: `translate(${r.x}px, ${r.y}px)` }], { duration: r.d, easing: `steps(${Math.max(2, Math.round(r.d / (smooth ? 40 : 125)))})` });
+    a.currentTime = now - r.t0;
+  }
+  for (const k of DV_GL.keys()) if (!keep.has(k)) DV_GL.delete(k);
 }
 /* yatay telefonda açık kitap haritayı kapatır: seçili birlik haritanın altında bir şeritle gösterilir */
 function dvMoveBar() {
@@ -151,7 +209,7 @@ function dvDrawSel() {
   const wm = UI.wmap; if (!wm) return;
   const g = wm.layer("dvs"); if (!g) return;
   const d = DV.sel >= 0 ? dvPathD(DV.sel) : null;
-  g.innerHTML = d ? `<path class="dvs-p" d="${d}"/>` : "";
+  dvSet(g, d ? `<path class="dvs-p" d="${d}"/>` : "", "sel");
 }
 /* ---------- harita etkileşimi ---------- */
 function dvProvAt(cid, pid, rid) {
@@ -163,12 +221,19 @@ function dvProvAt(cid, pid, rid) {
   return -1;
 }
 function dvMapSelect(cid, pid, rid, unit) {
+  // izleme kipinde emir verilmez: dokunulan bölge seçilir
+  if (!dvCmd()) {
+    const p = unit ? (dvUnit(unit) || { p: -1 }).p : dvProvAt(cid, pid, rid);
+    DV.sel = p >= 0 && DV.sel !== p ? p : -1; DV.selU = null;
+    SFX.click(); if (DV.sel >= 0) dvOpenSheet(); dvRenderPanel(); dvDrawSel();
+    return;
+  }
   if (unit) {
     const u = dvUnit(unit); if (!u) return;
     if (u.o === DS.me) {
       // seçili birlik varken başka bir kendi birliğine dokunmak seçimi değiştirir
       DV.selU = DV.selU === u.id ? null : u.id; DV.ghost = "";
-      if (DV.selU) { UI.dvt = "birlik"; DV.sel = -1; }
+      if (DV.selU) { UI.dvt = "birlik"; DV.sel = -1; if (typeof tutEvent === "function") tutEvent("dvsel"); }
       // yatay telefonda kitap haritayı örtmesin: hedef seçimi için harita açık kalır
       if (bookMode()) { if (UI.book) setBook(false); SFX.click(); dvRenderPanel(); dvDrawUnits(); dvDrawSel(); return; }
     } else if (DV.selU) { const m = dvUnit(DV.selU); if (m) { dvMoveTo(m, u.p); return; } }
@@ -253,10 +318,18 @@ function dvRenderPanel() {
   watchOffscreen(el);
 }
 /* Ordu sekmesi: Birlikler ve Savaş bölümleri */
-const DV_SUB = [["birlik", "shield", "Birlikler"], ["savas", "swords", "Savaş"]];
+const DV_SUB = [["birlik", "shield", "Birlikler"], ["savas", "swords", "Savaş"], ["filo", "ship", "Filolar"], ["sanayi", "atom", "Sanayi"]];
 function dvPanelHTML() {
-  const t = UI.dvt === "savas" ? "savas" : "birlik", nW = dvWarsOf(DS.me).length;
+  // muhalefetteyken: harekâtı izleme görünümü (js/muhalefet.js)
+  if (!dvCmd() && typeof mhWatchHTML === "function") return mhWatchHTML();
+  // Ordu öğreticisi: başkomutan Ordu panelini ilk açtığında başlar (js/tutorial.js)
+  if (!S.dvTutSeen) { S.dvTutSeen = 1; S.dvTut = { s: 0 }; requestAnimationFrame(() => { dvDrawUnits(); renderTut(); }); }
+  const t = ["savas", "sanayi", "filo"].includes(UI.dvt) ? UI.dvt : "birlik", nW = dvWarsOf(DS.me).length;
   const tabs = `<div class="dtabs dv-sub" role="tablist">${DV_SUB.map(([k, ic, n]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? "on" : ""}" data-a="dvt" data-k="${k}">${icon(ic, 16)}<span>${n}</span>${k === "savas" && nW ? `<em>${nW}</em>` : ""}</button>`).join("")}</div>`;
+  // Sanayi: Ar-Ge ve savunma ihracatı (js/teknoloji.js)
+  if (t === "sanayi") return bookMode() ? tcHeadCard() + tabs + tcHTML() : tabs + tcHeadCard() + tcHTML();
+  // Filolar: deniz ve hava kuvvetleri (js/kuvvet.js)
+  if (t === "filo") return bookMode() ? flHeadCard() + tabs + flHTML() : tabs + flHeadCard() + flHTML();
   const sel = t === "savas" ? dvNbCard() : dvRegionHTML() + dvUnitSelHTML(), head = t === "savas" ? dvWwCard() : dvArmyCard(), rest = t === "savas" ? dvSavasHTML() : dvOrduHTML();
   // yatay kitapta özet sol sayfada, alt sekmeler ve ayrıntı sağ sayfada; başka yerde önce seçim kartları, sonra özet
   return bookMode() ? head + tabs + sel + rest : tabs + sel + (t === "savas" ? rest + head : head + rest);
@@ -386,7 +459,8 @@ function dvSavasHTML() {
     h += `<div class="card dv-war"><div class="w-dh">${flagSVG(t, 28, "w-dflag")}<div><h3 style="margin:0">${esc(dvGovName(t))}</h3><small class="muted">${esc((DV_CB[w.cb] || { n: w.att === me ? "Savaş" : "Sınır anlaşmazlığı" }).n)} · ${dvWarMonths(w)} ay${w.att === me ? "" : " · bize savaş açtılar"}</small></div></div>
       <div class="dv-sc-h"><span>Savaş skoru</span>${dvScoreBar(sc)}</div>
       <div class="w-reg-st dv-st4">${dvStat(occT, "ele geçirilen bölge")}${dvStat(occM, "kaybedilen bölge")}${dvStat(dvK(lm), "kaybımız")}${dvStat(dvK(lt), "karşı kayıp")}</div>
-      ${them.length > 1 ? `<p class="muted" style="margin:6px 0 0;font-size:13px">Karşı taraf: ${them.map((c) => esc(wName(c))).join(", ")}</p>` : ""}
+      ${typeof flWarLine === "function" ? flWarLine(w) : ""}
+      ${them.length > 1 || mine.length > 1 ? `<p class="muted" style="margin:6px 0 0;font-size:13px">${mine.length > 1 ? `Yanımızda: ${mine.filter((c) => c !== me).map((c) => esc(wName(c))).join(", ")}${them.length > 1 ? " · " : ""}` : ""}${them.length > 1 ? `Karşı taraf: ${them.map((c) => esc(wName(c))).join(", ")}` : ""}</p>` : ""}
       <div class="dv-btns"><button class="btn small primary" data-a="dvpeace" data-w="${w.id}">${icon("dove", 15)} Barış masası</button><button class="btn small" data-a="dvcty" data-c="${t}">${icon("globe", 15)} Ülke</button></div></div>`;
   }
   if (!wars.length) h += `<div class="card"><h3>${icon("dove")} Barış</h3><p class="muted" style="margin:0;font-size:14px">Ülken savaşta değil. Bir komşuna savaş açmak için gerekçe gerekir: toprak talebi hazırla ya da kaybettiğin toprakları geri iste. ${DV_GOV[DS.gov].tez ? "Savaş için Meclis'ten tezkere çıkması gerekir." : ""}</p></div>`;
@@ -413,6 +487,10 @@ function dvPanelClick(e) {
   e.preventDefault();
   const a = b.dataset.a;
   const res = (r) => { if (!r) return; toast(r.msg, r.ok ? "ok" : "bad"); if (r.ok) SFX.click(); else SFX.bad(); dvRefresh(); };
+  // muhalefetin eylemleri (js/muhalefet.js); komuta hükümetteyken emir düğmeleri çalışmaz
+  if (a === "dvmhy" || a === "dvmha") { res(mhClick(b)); if (UI.tab === "meclis") renderPanel(); return; }
+  if (!dvCmd() && !["dvt", "dvnb", "dvnbx", "dvsel", "dvdesel", "dvhome", "dvcty", "dvu"].includes(a)) { toast("Ordunun komutası hükümette.", "bad"); SFX.bad(); return; }
+  if (a === "dvu" && !dvCmd()) { const u = dvUnit(+b.dataset.u); if (u) { DV.sel = u.p; SFX.click(); dvRenderPanel(); dvDrawSel(); dvFocusP(u.p); } return; }
   if (a === "dvt") { UI.dvt = b.dataset.k; SFX.click(); if (UI.tab !== "ordu" && dvCmd()) { UI.tab = "ordu"; sheetForTab(); renderPanel(); return; } dvRenderPanel(); return; }
   if (a === "dvnb") { DV.nb = b.dataset.c; UI.dvt = "savas"; SFX.click(); dvRenderPanel(); if (UI.wmap) UI.wmap.focus(DV.nb); return; }
   if (a === "dvnbx") { DV.nb = null; SFX.click(); dvRenderPanel(); return; }
@@ -421,7 +499,7 @@ function dvPanelClick(e) {
   if (a === "dvhome") { SFX.click(); dvFocusHome(); return; }
   if (a === "dvu") {
     const u = dvUnit(+b.dataset.u); if (!u) return;
-    if (u.o === DS.me) DV.selU = DV.selU === u.id ? null : u.id; else DV.sel = u.p;
+    if (u.o === DS.me) { DV.selU = DV.selU === u.id ? null : u.id; if (DV.selU && typeof tutEvent === "function") tutEvent("dvsel"); } else DV.sel = u.p;
     UI.dvt = "birlik";
     SFX.click(); dvRenderPanel(); dvDrawUnits(); dvFocusP(u.p); return;
   }
@@ -435,6 +513,8 @@ function dvPanelClick(e) {
     if (k === "disband") { if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Emin misin?"; b.classList.add("danger"); return; } const r = dvDisband(u); DV.selU = null; res(r); return; }
   }
   if (a === "dvbld") { res(dvBuild(+b.dataset.p, b.dataset.k)); return; }
+  if (a === "tcres" || a === "tcfund") { res(tcClick(b)); return; }
+  if (a === "dvflb" || a === "dvflm") { res(flClick(b)); return; }
   if (a === "dvrec") { res(dvRecruit(+b.dataset.p)); return; }
   if (a === "dvclaim") { res(dvClaim(+b.dataset.p)); return; }
   if (a === "dvimp") { res(dvImprove(b.dataset.c)); return; }
@@ -632,13 +712,14 @@ function dvWhenFree(fn, n = 0) {
   if (!busy) fn();
 }
 /* ---------- başkomutanlık ve Ordu sekmesi ---------- */
-const DV_TAB = ["ordu", "Ordu", "shield"];
-/* sekme çubuğu: Ordu sekmesi yalnız cumhurbaşkanıyken görünür */
+const DV_TAB = ["ordu", "Ordu", "shield"], DV_TAB_W = ["ordu", "Harekât", "eye"];
+/* sekme çubuğu: Ordu sekmesi cumhurbaşkanıyken görünür; muhalefetteyken Türkiye savaştaysa Harekât sekmesi (izleme) */
 function dvTabsSync() {
   DV.last.panel = "";
-  const on = dvCmd(), i = TABS.findIndex(([k]) => k === "ordu");
+  const cmd = dvCmd(), on = cmd || (typeof dvWatch === "function" && dvWatch()), i = TABS.findIndex(([k]) => k === "ordu"), want = cmd ? DV_TAB : DV_TAB_W;
+  if (on && i >= 0 && TABS[i] !== want) { TABS[i] = want; renderTabBar(); }
   if (on !== i >= 0) {
-    if (on) TABS.push(DV_TAB); else TABS.splice(i, 1);
+    if (on) TABS.push(want); else TABS.splice(i, 1);
     renderTabBar();
     if (!on) { if (UI.tab === "ordu") UI.tab = "dunya"; DV.selU = null; DV.sel = -1; DV.nb = null; DV.ghost = ""; }
   }
@@ -647,8 +728,9 @@ function dvTabsSync() {
   if (ops !== !!DV.opsWas) {
     DV.opsWas = ops;
     // Ordu açılınca harita Türkiye ve komşularına yaklaşır
-    const far = ops && UI.lv === "world" && UI.wmap && UI.wmap.view.k < 2.4;
-    if (ops && UI.lv !== "world" && !UI.mxHow) UI.mxHow = { dest: "ordu" };
+    // (çok uzaktaysan ya da illerin içindeysen; harekât görünümünde il katmanı gizlenir, bölgeler görünür)
+    const far = ops && UI.wmap && (UI.wmap.view.k < 2.4 || (UI.map && UI.map.kt > 0.6));
+    if (ops && UI.lv !== "world" && !UI.mxHow) UI.mxHow = { cam: false };
     requestAnimationFrame(() => { DV.forceKey = null; dvLayers(); if (far) dvFocusHome(); if (UI.lv === "world" && typeof renderWorldLegend === "function") renderWorldLegend(); });
   }
   dvCmdCheck();
@@ -656,7 +738,7 @@ function dvTabsSync() {
 /* harekât haritasının göstergesi */
 function dvLegendHTML() {
   const foes = [...dvEnemies(DS.me)].slice(0, 4);
-  return `<div class="lg-t">Harekât haritası</div><div class="muted">Birliğe dokun, sonra hedef bölgeye dokun: birlik en kısa yoldan yürür</div><div class="lg-items" style="margin-top:5px"><span><i style="background:${DS.color}"></i>Türkiye</span>${foes.map((c) => `<span><i style="background:${dvColor(c)}"></i>${esc(wName(c))}</span>`).join("")}<span><i class="lg-h" style="--c:#b8322c"></i>İşgal altında</span></div>`;
+  return `<div class="lg-t">Harekât haritası</div><div class="muted">${dvCmd() ? "Birliğe dokun, sonra hedef bölgeye dokun: birlik en kısa yoldan yürür" : "Ordu hükümetin komutasında: bir bölgeye dokununca durumu görünür"}</div><div class="lg-items" style="margin-top:5px"><span><i style="background:${DS.color}"></i>Türkiye</span>${foes.map((c) => `<span><i style="background:${dvColor(c)}"></i>${esc(wName(c))}</span>`).join("")}<span><i class="lg-h" style="--c:#b8322c"></i>İşgal altında</span>${dvWarsOf(DS.me).length ? `<span><i class="lg-fr"></i>Cephe</span>` : ""}</div>`;
 }
 /* komuta el değiştirince (seçim sonucu) bir kez haber verilir */
 function dvCmdCheck() {
@@ -693,6 +775,7 @@ function dvMonth() {
   if (!dvLive()) return;
   dvMonthEco();
   dvMonthWar();
+  if (typeof flMonth === "function") flMonth();
   DV.nbSet = new Set(dvNeighbors(DS.me));
   // muhalefetteyken ordu ve savaşlar hükümetin (yapay zekâ) kararıyla yürür
   if (!dvCmd()) { dvGovMonth(); if (DS.tezQ && !DV.tezOpen) dvOppTez(); }
