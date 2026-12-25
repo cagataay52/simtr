@@ -363,6 +363,7 @@ function createWorldMap(host) {
       <path class="w-rsel" d=""/>
       <path class="sel" d=""/>
       <g class="w-trt"></g>
+      <g class="w-dvf"></g>
       <g class="w-dvs"></g>
       <g class="w-arc"></g>
       <g class="w-mk"></g>

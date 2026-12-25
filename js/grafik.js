@@ -17,6 +17,8 @@ const GFX_MIN = {
   relief: "dusuk", // il haritasında gölgeli kabartma
   scene: "dusuk", // il sahnesi, kanun kartları gibi çizimlerdeki sürekli hareket
   anim: "dusuk", // açılış, kayma ve sayma animasyonları
+  march: "orta", // Ordu: yürüyen birlikler günden güne kayar (orta ayarda saniyede ~8 kare)
+  march2: "yuksek", // Ordu: kayma daha akıcı (saniyede ~25 kare)
 };
 const GFX_INFO = {
   cokdusuk: "Bütün süsler ve geçişler kapalı. Eski ve yavaş telefonlar için.",

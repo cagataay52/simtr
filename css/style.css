@@ -3274,7 +3274,7 @@ html.kb-on #scr-game.screen .mapmodes, html.kb-on #scr-game.screen .search { top
 #scr-game[data-ops] #wmap .wc.tr { fill-opacity: 1; }
 #scr-game[data-ops] #wmap > .map-sky, #scr-game[data-ops] #wmap > .map-lights, #scr-game[data-ops] #wmap > .map-trains, #scr-game[data-ops] #sky { display: none; }
 /* Türkiye sekmelerinde ordu birlikleri ve harekât okları çizilmez */
-#scr-game[data-lv="tr"] .wmap-svg .w-dvu, #scr-game[data-lv="tr"] .wmap-svg .w-dvp, #scr-game[data-lv="tr"] .wmap-svg .w-dvs { display: none; }
+#scr-game[data-lv="tr"] .wmap-svg .w-dvu, #scr-game[data-lv="tr"] .wmap-svg .w-dvp, #scr-game[data-lv="tr"] .wmap-svg .w-dvs, #scr-game[data-lv="tr"] .wmap-svg .w-dvf { display: none; }
 /* il adları: açık renk, koyu kontur (parti renklerinin üstünde okunur) */
 .wmap-svg .lbl.trl text { fill: #f2ead6; stroke: rgba(21, 19, 15, 0.86); font-family: var(--disp); font-weight: 600; letter-spacing: 0.05em; }
 .wmap-svg .lbl.trl text.on { fill: #ffe9a8; stroke: #15130f; font-weight: 700; }
@@ -4015,3 +4015,13 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 .mh-ch .choice small { font-size: 12.5px; }
 .mh-yorum > small, .mh-aras > small { display: block; margin-top: 6px; font-size: 12.5px; }
 .mh-aras .w-chips .chip { text-align: left; line-height: 1.25; }
+
+/* ---------- Cephe hattı, yürüyüş, Ordu öğreticisi ---------- */
+.wmap-svg .w-dvf { pointer-events: none; }
+.wmap-svg .dvfr-g path { fill: none; stroke: rgba(24, 8, 4, 0.5); stroke-width: 9px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.wmap-svg .dvfr path { fill: none; stroke: #ff6a3d; stroke-width: 4.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.lg-items .lg-fr { height: 4px !important; border-radius: 2px !important; background: #ff6a3d !important; box-shadow: 0 0 0 1.5px rgba(24, 8, 4, 0.55); }
+.wmap-svg .dvu.tut-u .dvu-b { stroke: #ffd23f; stroke-width: 3; }
+.wmap-svg .dvu.tut-u .dvu-hit { fill: rgba(255, 210, 63, 0.3); stroke: #ffd23f; stroke-width: 1.5; animation: dvTutU 1.4s ease-in-out infinite; }
+@keyframes dvTutU { 50% { fill: rgba(255, 210, 63, 0.06); } }
+@media (prefers-reduced-motion: reduce) { .wmap-svg .dvu.tut-u .dvu-hit { animation: none; } }

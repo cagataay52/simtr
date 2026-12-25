@@ -79,7 +79,8 @@ function wxOf(cid) { return WX_CONF.filter((C) => (C.a === cid || C.b === cid) &
 const wxShare = (cid, k) => { const v = (KAYNAK[cid] || {})[k]; return v ? v[0] / RES[k].w : 0; };
 
 /* çatışma ve krizlerin piyasa şokları; Türkiye etkileri de buradan hesaplanır */
-function wxShocks() {
+/* base: Türkiye'nin kendi savaşı sayılmaz (piyasa ilk kurulurken temel değerler savaşsız ölçülür) */
+function wxShocks(base) {
   const sh = { brent: 0, gaz: 0, bugday: 0, xau: 0, risk: 0.2, eurusd: 0, gw: 0, near: 0, trade: 0, tg: 0 };
   for (const C of WX_CONF) {
     const lv = wxLv(C.id), s = WX_SEV[lv]; if (!s) continue;
@@ -102,7 +103,7 @@ function wxShocks() {
     sh.tg += K.tg || 0;
   }
   // Türkiye'nin kendi savaşları (devlet katmanı)
-  const tw = typeof dvWarShock === "function" ? dvWarShock() : null;
+  const tw = !base && typeof dvWarShock === "function" ? dvWarShock() : null;
   if (tw) { sh.risk += tw.risk; sh.brent += tw.brent; sh.near += tw.near; }
   sh.risk = Math.max(0.05, sh.risk);
   return sh;
@@ -148,7 +149,8 @@ function ensureMkt() {
   const px = PXv();
   v.usd *= Math.pow(px, 0.85); v.bist *= px;
   v.eur = v.usd * v.eurusd; v.gram = v.xau * v.usd / OZ_G;
-  const sh = wxShocks();
+  // savaşın ortasında kurulsa bile temel değerler savaşsız ölçülür: savaş bitince piyasa olağana döner
+  const sh = wxShocks(true);
   const M = S.mkt = { v, h: {}, res: { fx: TR_RES0.fx, ton: TR_RES0.ton }, t: S.turn,
     // temel değerler: şoklar ayıklandıktan sonra kalan fiyat; şoklar kalkınca fiyat buraya döner
     f: { brent: v.brent / (1 + sh.brent), gaz: v.gaz / (1 + sh.gaz), bugday: v.bugday / (1 + sh.bugday), xau: v.xau / (1 + sh.xau), eurusd: v.eurusd - sh.eurusd },

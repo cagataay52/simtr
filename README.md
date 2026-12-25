@@ -345,7 +345,7 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
 - **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
   Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa
   bir kademe düşürür ve haber verir. Düşük seviyelerde buzlu cam, eskitme, trenler, gece-gündüz, hava efektleri,
-  kabartma ve sahne animasyonları sırayla kapanır. Tema, yazı boyutu, renk körü desenleri, ses, titreşim ve
+  kabartma, sahne animasyonları ve birliklerin kayarak yürümesi sırayla kapanır. Tema, yazı boyutu, renk körü desenleri, ses, titreşim ve
   ay sonu özeti de aynı pencerededir.
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
@@ -400,7 +400,12 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
   yorgunluğunu ve komşu ülkeleri; **Filolar** sekmesi deniz ve hava kuvvetlerini; **Sanayi** sekmesi Ar-Ge'yi ve
   savunma ihracatını gösterir. Haritada bir komşuya dokununca onun kartı açılır: savaş ilanı ve dış
   ilişkiler oradadır. Ordu sekmesine geçince harita Türkiye ve komşularına yakınlaşır, harita açıklaması harekât
-  haritasına döner.
+  haritasına döner. Başkomutan Ordu sekmesini ilk açtığında üç adımlık bir öğretici çıkar: birliği seç, hedefe
+  yürüt, Savaş, Filolar ve Sanayi bölümlerini tanı.
+- **Cephe hattı ve yürüyüş:** savaşta iki tarafın karşı karşıya geldiği bölgelerin ortak sınırı haritada turuncu
+  cephe hattıyla çizilir; işgal ilerledikçe hat da kayar. Yoldaki birlikler günden güne kayarak yürür. Kayma bütün
+  haritayı yeniden boyattığı için grafik ayarına bağlıdır: Yüksek'te saniyede ~25, Orta'da ~8 kare, Düşük'te
+  birlikler gün gün atlar.
 - **Bölgeler ve binalar:** her bölgenin sahibi ve denetleyeni, nüfusu, kalkınması, vergisi ve arazisi (ova, orman,
   tepelik, dağlık, çöl, tundra) vardır. Arazi savunmayı ve yürüyüş süresini etkiler. Komşuluklar kara sınırlarından,
   yakın kıyılar arasında da deniz bağlantılarından çıkarılır (`tools/build_komsu.js`). Fabrika, kışla, tahkimat ve
@@ -417,7 +422,8 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
   "Harekât" gideri ve ilhak edilen bölgelerin "İlhak gelirleri" ayrı satır olarak görünür; tazminatlar da hazineye
   girer ya da hazineden çıkar.
 - **Piyasa:** Türkiye'nin taraf olduğu bir savaş başladığında dolar sıçrar, borsa düşer ve risk primi (CDS) artar.
-  Savaş sürdükçe risk primi ve petrol fiyatı baskı altında kalır. Dünya sekmesindeki savaş kartında Türkiye'nin
+  Savaş sürdükçe risk primi ve petrol fiyatı baskı altında kalır; uzayan savaş büyümeyi giderek daha çok yorar,
+  altı ayı geçen savaşta savaş yorgunluğu da hızlanır. Savaş bitince piyasa olağan düzeyine döner. Dünya sekmesindeki savaş kartında Türkiye'nin
   savaşları en üstte durur.
 - **Anket:** savaşın ilk aylarında iktidara bayrak etrafında kenetlenme desteği gelir. Savaş yorgunluğu, kayıplar ve
   işgal altındaki iller desteği eritir; kazanılan muharebeler ve ilhaklar destek kazandırır. Etki seçmen gruplarına

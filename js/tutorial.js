@@ -13,29 +13,45 @@ const TUT_STEPS = [
   { t: "Artık hazırsın", x: () => "İl sekmesindeki seçim takviminden adaylık şartlarını izle. Genel seçim Mayıs 2028'de; Meclis erken seçim kararı alırsa öne çekilir. Bol şans, Genel Başkan!", done: true },
 ];
 
+/* Ordu öğreticisi: başkomutanlık geldikten sonra Ordu paneli ilk açılınca üç adım (S.dvTut = { s: adım }) */
+const DV_TUT = [
+  { t: "Birliğini seç", x: () => "Haritada parlayan rozet senin birliğin; üstündeki sayı bin asker. Rozete dokun: birlik seçilir, Ordu panelinde ayrıntısı açılır.", on: "dvsel" },
+  { t: "Hedefe yürüt", x: () => "Birlik seçiliyken bir bölgeye dokun: birlik en kısa yoldan yürür, yolu haritada sarı çizgiyle görünür. Yabancı topraklara girmek için önce savaş ilanı ve Meclis tezkeresi gerekir.", on: "dvmove" },
+  { t: "Savaş, Filolar, Sanayi", x: () => "Savaş bölümünde komşular, savaş ilanı ve barış masası var; Filolar'da deniz ve hava kuvvetleri, Sanayi'de Ar-Ge. Ordunun parası devlet bütçesinin savunma payından gelir.", hl: () => "#panel .dv-sub", done: true },
+];
+/* sıradaki öğretici: önce oyunun kendi öğreticisi, sonra Ordu öğreticisi */
+function tutCur() {
+  if (!S) return null;
+  if (S.tut && S.tut.s < TUT_STEPS.length) return { L: TUT_STEPS, T: S.tut, k: "tut" };
+  if (S.dvTut && S.dvTut.s < DV_TUT.length) return { L: DV_TUT, T: S.dvTut, k: "dvTut" };
+  return null;
+}
+
 /* yatay telefonda kitap açıkken zaman düğmesi kitabın üst çubuğundadır */
 function tutClock() { return typeof bookMode === "function" && bookMode() && UI.book ? "#bookBar .bb-tc" : "#tclock"; }
 function tutActive() { return S && S.tut && S.tut.s < TUT_STEPS.length; }
 
 function tutEvent(key) {
-  if (!tutActive()) return;
-  const st = TUT_STEPS[S.tut.s];
-  if (st.on && st.on === key) { S.tut.s++; S.tut.scrolled = false; renderTut(); }
+  const c = tutCur(); if (!c) return;
+  // Ordu öğreticisinde sonraki bir adımı önce yapmak aradaki adımları da geçer (yürütmek seçmeyi de içerir)
+  const j = c.k === "dvTut" ? c.L.findIndex((s, i) => i >= c.T.s && s.on === key) : c.L[c.T.s].on === key ? c.T.s : -1;
+  if (j >= 0) { c.T.s = j + 1; c.T.scrolled = false; renderTut(); if (c.k === "dvTut" && typeof dvDrawUnits === "function") dvDrawUnits(); }
 }
 
-function tutSkip() { S.tut = null; renderTut(); saveGame(); }
+function tutSkip() { const c = tutCur(); if (c) S[c.k] = null; renderTut(); saveGame(); if (typeof dvDrawUnits === "function" && UI.wmap && typeof dvLive === "function" && dvLive()) dvDrawUnits(); }
 
 function renderTut() {
   const box = document.getElementById("tut");
   document.querySelectorAll(".tut-hl").forEach((el) => el.classList.remove("tut-hl"));
   if (!box) return;
-  if (!tutActive()) { box.classList.add("hidden"); box.innerHTML = ""; return; }
-  const i = S.tut.s, st = TUT_STEPS[i];
+  const c = tutCur();
+  if (!c) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+  const L = c.L, T = c.T, i = T.s, st = L[i];
   box.classList.remove("hidden");
-  box.innerHTML = `<div class="tut-top"><span class="tut-n">${i + 1}/${TUT_STEPS.length}</span><button class="tut-skip" data-tut="skip">Öğreticiyi kapat</button></div>
+  box.innerHTML = `<div class="tut-top"><span class="tut-n">${c.k === "dvTut" ? "Ordu · " : ""}${i + 1}/${L.length}</span><button class="tut-skip" data-tut="skip">Öğreticiyi kapat</button></div>
     <b>${st.t}</b><p>${st.x()}</p>
-    <div class="tut-bar"><i style="width:${((i / (TUT_STEPS.length - 1)) * 100).toFixed(0)}%"></i></div>
-    ${st.done ? `<button class="btn primary" data-tut="done">Oyuna başla</button>` : ""}`;
+    <div class="tut-bar"><i style="width:${((i / (L.length - 1)) * 100).toFixed(0)}%"></i></div>
+    ${st.done ? `<button class="btn primary" data-tut="done">${c.k === "dvTut" ? "Anladım" : "Oyuna başla"}</button>` : ""}`;
   if (st.hl) {
     const sel = st.hl();
     let el = sel && document.querySelector(sel);
@@ -43,11 +59,11 @@ function renderTut() {
     if (el && el.closest("#mapmodes") && !document.getElementById("mapmodes").classList.contains("open") && getComputedStyle(el.parentNode).display === "none") el = document.querySelector("#mapmodes .mm-cur");
     if (el && el.closest("#panel") && typeof openSheet === "function") openSheet();
     // yatay telefonda yeni adım haritayı gösteriyorsa açık kitap kapanır
-    if (el && el.closest(".stage") && typeof bookMode === "function" && bookMode() && UI.book && S.tut.bk !== i) setBook(false);
-    S.tut.bk = i;
+    if (el && el.closest(".stage") && typeof bookMode === "function" && bookMode() && UI.book && T.bk !== i) setBook(false);
+    T.bk = i;
     if (el) {
       el.classList.add("tut-hl");
-      if (!S.tut.scrolled && el.closest("#panel")) { S.tut.scrolled = true; setTimeout(() => el.isConnected && el.scrollIntoView({ block: "center", behavior: "smooth" }), 80); }
+      if (!T.scrolled && el.closest("#panel")) { T.scrolled = true; setTimeout(() => el.isConnected && el.scrollIntoView({ block: "center", behavior: "smooth" }), 80); }
     }
   }
 }
@@ -57,6 +73,6 @@ function bindTut() {
   box.addEventListener("click", (e) => {
     const b = e.target.closest("[data-tut]"); if (!b) return;
     if (b.dataset.tut === "skip") { tutSkip(); toast("Öğretici kapatıldı. Menüden Nasıl oynanır? ekranına ulaşabilirsin.", "ok"); }
-    if (b.dataset.tut === "done") { S.tut = null; renderTut(); saveGame(); SFX.good(); }
+    if (b.dataset.tut === "done") { const c = tutCur(); if (c) S[c.k] = null; renderTut(); saveGame(); SFX.good(); }
   });
 }
