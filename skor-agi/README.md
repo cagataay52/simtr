@@ -51,11 +51,15 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 - Gerçek logolar (toplam 77): 2026-27 Süper Lig'in 18 kulübü, 1. Lig'in 20 kulübü, bilinen 2. Lig kulüpleri (Adana Demirspor, Ankaragücü, Eskişehirspor, Altay vb.), büyük Avrupa kulüpleri ve A Milli Takım. Tarayıcı Wikipedia'dan yükler, Marka bölümünden kapatılabilir. Logo yüklenemezse takım renkleriyle arma çizilir.
 - Takım adı Türkçe karakter olmadan ya da "FK, SK" gibi eklerle yazılsa da tanınır: "Corum FK", "Amed SK", "BB Erzurumspor", "Keciorengucu" doğru logoyu bulur.
 - Kendi yüklediğin logo her zaman önce gelir ve bütün şablonlarda kullanılır.
+- Maç kartlarında (maç günü, maç sonucu, istatistik, rakiple geçmiş, skor tahmini, basketbol) armaların arkasında iki takımın kendi rengi durur. Renkler takım alanındaki renk kutularından gelir.
+- Vurgu rengi zeminde soluk kalan temalarda (ör. Süper Lig) küçük yazılar aynı rengin daha açık tonuyla yazılır; okunurluk en az 4,5:1 tutulur.
+- Maçın üst satırı ya da listenin alt başlığı sağ üst etiketle aynıysa ikinci kez yazılmaz.
 - Bütün şablonlara isteğe bağlı arka plan fotoğrafı; fotoğrafın dikey konumu ve karartması ayarlanabilir. Transfer, son dakika, söz ve biliyor muydunuz kartlarında fotoğraf üstte durur ya da "Fotoğraf yerleşimi" ile tam arka plana alınır.
 - Marka: sayfa adı, kullanıcı adı, alt bilgi, marka rengi, kendi logon
 - Sağ üst etiket isteğe bağlı: "Sağ üst etiketi göster" kutucuğu kapatılınca görselde etiket çıkmaz.
 - Gönderi verilerinden hazırlanan açıklama metni ve hashtag'ler (Kopyala düğmesi)
 - Geri al (Ctrl+Z), örneğe dön, tarayıcıda otomatik kayıt
+- Şablon çubuğundaki Maç, Lig, Kupa · Avrupa, Gündem ve Basketbol düğmeleri o grubun şablonlarına atlar. Telefonda "PNG indir" ve "Paylaş" ekranın altında sabit durur; Taslaklar, Marka ve Takım logoları bölümleri kapalı başlar, başlığına dokununca açılır.
 - PNG olarak dışa aktarma
 
 ## Canlı veri: TFF (Süper Lig ve 1. Lig)
