@@ -25,7 +25,7 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 
 ## Şablonlar (25)
 - **Maç:** maç günü · kadroda olmayacaklar (sakat, cezalı, şüpheli oyuncular) · ilk 11 (kadro, forma numaraları, yedekler) · anlık kart (gol, penaltı, kırmızı kart, ilk yarı, maç başladı, sakatlık, VAR, değişiklik) · maç sonucu (maçın oyuncusu isteğe bağlı) · maç istatistikleri · rakiple geçmiş (genel tablo, son 5 maç, iki takımın formu) · skor tahmini (boş tahmin, anket sonucu ya da kazanma ihtimali)
-- **Lig:** haftanın sonuçları · maç takvimi · puan tablosu · zirve yarışı (puan farkı, form, sıradaki maçlar) · gol krallığı · haftanın 11'i · haftanın golü anketi (oylama ya da sonuç)
+- **Lig:** haftanın sonuçları · maç takvimi · puan tablosu (genel, iç saha, deplasman, son 5 maç) · takım karnesi (sıra, puan, hafta hafta sonuçlar, iç saha ve deplasman, en uzun seriler, en farklı skorlar) · zirve yarışı (puan farkı, form, sıradaki maçlar) · gol krallığı · haftanın 11'i · haftanın golü anketi (oylama ya da sonuç)
 - **Kupa · Avrupa:** kupa ağacı (Türkiye Kupası, Şampiyonlar Ligi eleme turları; penaltı ve rövanş skorları) · UEFA ülke puanı (sıralama ve haftalık katkı)
 - **Gündem:** son dakika · transfer (gerçekleşme ihtimali ölçeğiyle) · transfer özeti · söz · biliyor muydunuz / rekor · oyuncu karşılaştırma · oyuncu sezon kartı (büyük rakamlar ve çubuklar)
 - **Basketbol:** maç sonucu, çeyrek skorları ve öne çıkan oyuncular
@@ -64,6 +64,8 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 
 ## Canlı veri: TFF (Süper Lig ve 1. Lig)
 "Canlı veri" bölümünde kaynak varsayılan olarak **TFF**'dir; anahtar gerekmez ve güncel sezonu verir. Tek tuşla dolanlar:
+- **İç saha, Deplasman ve Son 5 maç tabloları:** Puan tablosu şablonundaki düğmelerle sezonun bütün sonuçlarından hesaplanır. Eşit puanda önce averaja, sonra atılan gole bakılır (TFF'nin ikili averaj kuralı yalnızca resmî tabloda geçerlidir).
+- **Takım karnesi:** listeden takım seçilince kart dolar. Sıra ve puan TFF tablosundan, seriler ve skorlar maç sonuçlarından gelir. "Bütün takımların karnesi (ZIP)" ligdeki her takım için bir kart ve hepsinin açıklama metnini (`aciklamalar.txt`) indirir. Golcü satırı yalnızca TFF'nin gol krallığı listesinde kesin olarak görünen takımlarda çıkar. Seriler hafta sırasına göre sayılır; ertelenen maç kendi haftasında sayılır.
 - Puan tablosu (bölge renkleriyle), haftanın sonuçları (günlere ayrılmış), sıradaki haftanın programı (gün ve saatiyle)
 - Gol krallığı (ilk 10), zirve yarışı (ilk 4, son 5 maçlık form, sıradaki 3 maç, kalan hafta)
 - Maç günü ve skor tahmini: bu haftanın maçlarından birini seç; takımlar, tarih, saat ve stadyum dolar
