@@ -254,10 +254,12 @@ function dvRenderPanel() {
   watchOffscreen(el);
 }
 /* Ordu sekmesi: Birlikler ve Savaş bölümleri */
-const DV_SUB = [["birlik", "shield", "Birlikler"], ["savas", "swords", "Savaş"]];
+const DV_SUB = [["birlik", "shield", "Birlikler"], ["savas", "swords", "Savaş"], ["sanayi", "atom", "Sanayi"]];
 function dvPanelHTML() {
-  const t = UI.dvt === "savas" ? "savas" : "birlik", nW = dvWarsOf(DS.me).length;
+  const t = UI.dvt === "savas" || UI.dvt === "sanayi" ? UI.dvt : "birlik", nW = dvWarsOf(DS.me).length;
   const tabs = `<div class="dtabs dv-sub" role="tablist">${DV_SUB.map(([k, ic, n]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? "on" : ""}" data-a="dvt" data-k="${k}">${icon(ic, 16)}<span>${n}</span>${k === "savas" && nW ? `<em>${nW}</em>` : ""}</button>`).join("")}</div>`;
+  // Sanayi: Ar-Ge ve savunma ihracatı (js/teknoloji.js)
+  if (t === "sanayi") return bookMode() ? tcHeadCard() + tabs + tcHTML() : tabs + tcHeadCard() + tcHTML();
   const sel = t === "savas" ? dvNbCard() : dvRegionHTML() + dvUnitSelHTML(), head = t === "savas" ? dvWwCard() : dvArmyCard(), rest = t === "savas" ? dvSavasHTML() : dvOrduHTML();
   // yatay kitapta özet sol sayfada, alt sekmeler ve ayrıntı sağ sayfada; başka yerde önce seçim kartları, sonra özet
   return bookMode() ? head + tabs + sel + rest : tabs + sel + (t === "savas" ? rest + head : head + rest);
@@ -436,6 +438,7 @@ function dvPanelClick(e) {
     if (k === "disband") { if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Emin misin?"; b.classList.add("danger"); return; } const r = dvDisband(u); DV.selU = null; res(r); return; }
   }
   if (a === "dvbld") { res(dvBuild(+b.dataset.p, b.dataset.k)); return; }
+  if (a === "tcres" || a === "tcfund") { res(tcClick(b)); return; }
   if (a === "dvrec") { res(dvRecruit(+b.dataset.p)); return; }
   if (a === "dvclaim") { res(dvClaim(+b.dataset.p)); return; }
   if (a === "dvimp") { res(dvImprove(b.dataset.c)); return; }

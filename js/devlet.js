@@ -209,7 +209,8 @@ function dvFinCalc() {
     if (DVK.cof[p] !== me) ann += dvTaxNow(p);
     for (const k of dvBld(p)) bldUp += DV_BLD[k].cost(p) * DV_BLD[k].up;
   }
-  for (const u of DS.units) if (u.o === me) up += u.n * DS.uc;
+  const um = typeof tcUp === "function" ? tcUp() : 1;
+  for (const u of DS.units) if (u.o === me) up += u.n * DS.uc * um;
   for (const c in DS.sub) if (DS.sub[c] === me && dvAlive(c)) { let t = 0; for (const p of dvOwned(c)) if (dvCtl(p) === c) t += dvTax0(p); trib += t * 0.15; }
   const war = dvWarsOf(me).length > 0 ? up * 0.25 : 0, allot = dvAllot();
   const inc = allot + trib, exp = up + bldUp;

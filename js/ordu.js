@@ -34,7 +34,8 @@ function dvMkUnit(c, p, n, nm) {
 }
 const dvUnit = (id) => DS.units.find((u) => u.id === id);
 const dvUnitsAt = (p) => DS.units.filter((u) => u.p === p);
-const dvPower = (u) => u.n * dvCS(u.o).q * (0.3 + 0.7 * u.mor);
+// Türk birliklerinde yerli savunma sanayiinin kademesi (js/teknoloji.js)
+const dvPower = (u) => u.n * dvCS(u.o).q * (0.3 + 0.7 * u.mor) * (u.o === DS.me && typeof tcQ === "function" ? tcQ() : 1);
 
 /* ordunun başlangıç dağılımı: başkent ve sınır bölgeleri (savaşta: düşmana bakan sınır) */
 function dvSpawnArmy(c, totalK, front) {
@@ -204,6 +205,8 @@ function dvBattle(p, L) {
   const dm = dvTer(p).def * (dvHas(p, "kale") ? 1.4 : 1);
   let pa = pw(A), pb = pw(B);
   if (defA) pa *= dm; else if (defB) pb *= dm;
+  // katmanlı hava savunma: Türkiye'nin denetimindeki bölgeye saldıranın gücü azalır
+  if (k === DS.me && typeof tcAD === "function") { if (defA) pb *= tcAD(); else if (defB) pa *= tcAD(); }
   const rnd = () => 0.85 + Math.random() * 0.3;
   const la = pb * 0.02 * rnd() * (pb > pa * 2.5 ? 1.35 : 1), lb = pa * 0.02 * rnd() * (pa > pb * 2.5 ? 1.35 : 1);
   const hit = (X, loss) => {
@@ -273,7 +276,7 @@ function dvOccupy(p, c) {
 
 /* ---------- asker toplama, bölme, birleştirme ---------- */
 function dvRecruitSpots() { return dvOwned(DS.me).filter((p) => dvCtl(p) === DS.me && (dvHas(p, "kisla") || p === DVK.capOf[DS.me])); }
-const dvRecCost = () => DV_DIV * DS.uc * 10;
+const dvRecCost = () => DV_DIV * DS.uc * 10 * (typeof tcUp === "function" ? tcUp() : 1);
 function dvRecruit(p) {
   if (dvOwner(p) !== DS.me || dvCtl(p) !== DS.me) return { ok: false, msg: "Bölge senin denetiminde değil." };
   if (!dvHas(p, "kisla") && p !== DVK.capOf[DS.me]) return { ok: false, msg: "Asker yalnız başkentte ve kışlası olan bölgelerde toplanır." };

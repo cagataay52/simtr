@@ -168,7 +168,7 @@ function worldEcoBonus() {
   const b = typeof agEcoBonus === "function" ? agEcoBonus() : 0;
   const tr = Object.keys(W_KEY).filter((id) => W_KEY[id].tr >= 2);
   const avg = tr.reduce((t, id) => t + wRel(id), 0) / tr.length;
-  return clamp(b, 0, 0.12) + (avg - 30) * 0.0006 + (typeof ittEcoBonus === "function" ? ittEcoBonus() : 0);
+  return clamp(b, 0, 0.12) + (avg - 30) * 0.0006 + (typeof ittEcoBonus === "function" ? ittEcoBonus() : 0) + (typeof tcEcoBonus === "function" ? tcEcoBonus() : 0);
 }
 function worldUpkeep() {
   if (!S || !S.world) return 0;

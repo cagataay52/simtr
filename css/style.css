@@ -3945,3 +3945,30 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 .chip.itt-bad { color: #ff9a8a; }
 [data-theme="acik"] .chip.itt-ok { color: #23774a; }
 [data-theme="acik"] .chip.itt-bad { color: #b23a2e; }
+
+/* ---------- Ar-Ge ve savunma sanayii (Ordu › Sanayi, js/teknoloji.js) ---------- */
+.tc-ic { display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 10px; color: #fff; background: var(--c, var(--party)); }
+.tc-cur { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+.tc-cur > div { flex: 1; min-width: 0; }
+.tc-cur small { display: block; font-size: 12.5px; }
+.tc-cur b { display: block; font-size: 15px; line-height: 1.25; overflow-wrap: anywhere; }
+.tc-cur em { font-style: normal; font-weight: 700; white-space: nowrap; }
+.tc-sp { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; }
+.tc-fund { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tc-fund .chip { min-height: 34px; padding: 5px 10px; font-size: 14px; display: inline-flex; align-items: center; gap: 5px; }
+.tc-fund .chip.on { background: var(--panel2); color: inherit; border-color: var(--acc, var(--party)); box-shadow: inset 0 0 0 1px var(--acc, var(--party)); }
+.tc-fund .chip small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.tc-th { display: flex; align-items: center; gap: 9px; }
+.tc-th h3 { margin: 0; flex: 1; min-width: 0; }
+.tc-pips { display: inline-flex; gap: 3px; flex: none; }
+.tc-pips i { width: 10px; height: 10px; border-radius: 3px; background: rgba(127, 127, 127, 0.22); }
+.tc-pips i.on { background: var(--c, var(--party)); }
+.tc-pips i.go { box-shadow: inset 0 0 0 2px var(--c, var(--party)); }
+.tc-next { margin: 8px 0 6px; }
+.tc-next b { display: block; font-size: 14.5px; line-height: 1.25; }
+.tc-next small { display: block; margin-top: 2px; color: var(--muted); font-size: 12.5px; line-height: 1.35; }
+.tc-done { display: flex; align-items: flex-start; gap: 4px; margin: 0 0 8px; font-size: 12.5px; line-height: 1.35; }
+.tc-done .ic { flex: none; margin-top: 2px; color: var(--up); }
+.tc-done span { color: var(--muted); font-weight: 700; }
+.tc-exp .w-chips { margin-top: 8px; }
+.tc-exp > small { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; }

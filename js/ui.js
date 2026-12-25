@@ -799,7 +799,7 @@ function onPanelClick(e) {
   e.preventDefault();
   const a = b.dataset.a, id = UI.sel;
   // Ordu sekmesi ve Devlet katmanı eylemleri
-  if (a.startsWith("dv") && typeof dvPanelClick === "function") { dvPanelClick(e); return; }
+  if ((a.startsWith("dv") || a.startsWith("tc")) && typeof dvPanelClick === "function") { dvPanelClick(e); return; }
   let r = null;
   if (a === "sel") { if (b.dataset.dt) UI.dtab = b.dataset.dt; selectProvince(+b.dataset.id, true); return; }
   if (a === "dtab") { setDtab(b.dataset.k); return; }

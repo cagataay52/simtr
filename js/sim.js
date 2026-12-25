@@ -513,6 +513,7 @@ function endTurn() {
   if (typeof worldTurn === "function") worldTurn();
   if (typeof worldEcoTurn === "function") worldEcoTurn();
   if (typeof ittTurn === "function") ittTurn();
+  if (typeof tcTurn === "function") tcTurn();
   gstDecay();
   const pol = politicsTurn();
   if (pol.bill) report.bill = pol.bill;

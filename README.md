@@ -387,9 +387,9 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
   değerlendirir, birkaç ay sonra tazminatlı ya da beyaz barış arar ve ilişkisi çok kötü bir komşuya karşı Meclis'e
   tezkere sunabilir. O zaman partinin milletvekillerinin oyunu sen belirlersin (kabul, ret ya da çekimser); her
   seçimin seçmen gruplarında karşılığı vardır. Reddedilen tezkere hükümeti yıpratır.
-- **Ordu sekmesi:** iki alt sekmesi vardır. **Birlikler** sekmesi seçili bölgeyi, ordunun özetini (asker, savunma
+- **Ordu sekmesi:** üç alt sekmesi vardır. **Birlikler** sekmesi seçili bölgeyi, ordunun özetini (asker, savunma
   fonu, aylık fon, insan gücü), asker toplamayı ve birlik listesini; **Savaş** sekmesi süren savaşları, savaş
-  yorgunluğunu ve komşu ülkeleri gösterir. Haritada bir komşuya dokununca onun kartı açılır: savaş ilanı ve dış
+  yorgunluğunu ve komşu ülkeleri; **Sanayi** sekmesi Ar-Ge'yi ve savunma ihracatını gösterir. Haritada bir komşuya dokununca onun kartı açılır: savaş ilanı ve dış
   ilişkiler oradadır. Ordu sekmesine geçince harita Türkiye ve komşularına yakınlaşır, harita açıklaması harekât
   haritasına döner.
 - **Bölgeler ve binalar:** her bölgenin sahibi ve denetleyeni, nüfusu, kalkınması, vergisi ve arazisi (ova, orman,
@@ -417,8 +417,18 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
   maddenin skor bedeli vardır, karşı taraf yalnızca kaldırabileceği bir anlaşmayı kabul eder. İlhak edilen bölgeler
   vergi ve insan gücü verir ama oy kullanmaz.
 - **Yapay zekâ ülkeleri** ordularını cepheye yığar, zayıf bölgeleri hedef alır ve fırsat bulunca savaş açar.
+- **Ar-Ge ve savunma sanayii (Ordu › Sanayi):** savunma sanayii, sanayi ve teknoloji, enerji alanlarında beşer
+  kademe vardır. Türkiye bugünkü düzeyiyle başlar (zırhlı araçlar ve insansız hava araçları, sanayi bölgeleri,
+  yenilenebilir enerji ve yerli gaz; nükleer santral tamamlanmak üzere). Bir seferde bir proje yürür; yarım bırakılan
+  projenin yarısı saklanır. Ar-Ge bütçesi kısıtlı, normal ya da seferberlik olabilir ve her ay devlet bütçesinden
+  ödenir. Hız sanayi kademesine, savunma ve maden ortaklıklarına bağlıdır; Batı'nın yaptırımları savunma Ar-Ge'sini
+  yavaşlatır. Savunma kademeleri Türk birliklerini güçlendirir, bakımı ve tümen toplamayı ucuzlatır, katmanlı hava
+  savunma topraklarımıza saldıranı zayıflatır; savunma ihracatı alıcı ülke sayısına göre her ay devlet bütçesine
+  gelir getirir. Sanayi büyümeyi artırır, enerji doğal gaz ve petrol ithalatını, dolayısıyla enerji faturasını
+  azaltır. Biten proje bir törenle, uluslararası fuarda ya da sade bir açılışla tanıtılır. Muhalefetteyken Ar-Ge'yi
+  hükümet yürütür. Etkiler başlangıç düzeyine göre hesaplanır; adlar geneldir.
 
-Sonraki aşamalar (deniz ve hava kuvvetleri, ittifaklar, ticaret ve teknoloji gibi) henüz yoktur.
+Sonraki aşamalar (deniz ve hava kuvvetleri gibi) henüz yoktur.
 
 ## Dosyalar
 
@@ -434,6 +444,7 @@ Sonraki aşamalar (deniz ve hava kuvvetleri, ittifaklar, ticaret ve teknoloji gi
 | `js/kaynak.js`, `js/kaynak-nokta.js` | Ülkelerin doğal kaynakları, Türkiye'nin enerji ithalatı, Kaynaklar görünümü; üretim bölgelerinin harita noktaları (`tools/build_respt.js` ile üretilir) |
 | `js/ekonomi.js` | Dünya piyasaları (döviz, altın, petrol, gaz, buğday, borsa, risk primi), çatışmalar ve dünya krizleri, TL ve TCMB rezervi, arabuluculuk ve insani yardım |
 | `js/butce.js` | Devlet bütçesi: vergiler, harcamalar, faiz, borç ve açık |
+| `js/teknoloji.js` | Ar-Ge: savunma sanayii, sanayi ve enerji kademeleri, Ar-Ge bütçesi, savunma ihracatı, Ordu › Sanayi bölümü, açılış töreni |
 | `js/ittifak.js` | Savunma paktları ve savaşa katılan müttefikler, yaptırımlar ve misilleme, göç dalgaları, BM oylamaları, İttifaklar ve yaptırımlar kartı |
 | `js/diplomasi.js` | Anlaşma türleri, müzakere masası, karşı teklif ve tepkiler, yürürlükteki anlaşmalar ve Anlaşmalar görünümü |
 | `js/hedef.js` | Yol haritası: dört aşama, adımlar, üst çubuk düğmesi, kart, pencere ve kutlamalar |

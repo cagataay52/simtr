@@ -125,7 +125,9 @@ function hedged(r, mkt) {
 }
 /* Türkiye'nin enerji ve tahıl ithalat faturası (milyar $/yıl) */
 function trEnergy(v = S.mkt.v) {
-  const oilImp = TR_ENERJI.petrol.tuk - trResAmt("petrol"), gasImp = TR_ENERJI.gaz.tuk - trResAmt("gaz");
+  // enerji Ar-Ge'si (js/teknoloji.js) ithalat ihtiyacını azaltır
+  const oilImp = (TR_ENERJI.petrol.tuk - trResAmt("petrol")) * (1 - (typeof tcOilCut === "function" ? tcOilCut() : 0));
+  const gasImp = (TR_ENERJI.gaz.tuk - trResAmt("gaz")) * (1 - (typeof tcGasCut === "function" ? tcGasCut() : 0));
   const o = hedged("petrol", v.brent), g = hedged("gaz", gasUSD(v)), w = hedged("bugday", v.bugday);
   const oil = oilImp * 1000 * 365 * o.p / 1e9 * 1.55; // ham petrol ve ürünler
   const gas = gasImp * 1e6 * g.p / 1e9;
