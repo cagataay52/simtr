@@ -4,8 +4,8 @@
 
 const DV_HALF = new Set(["ordu", "dunya"]);
 const dvToast = (m, k) => toast(m, k);
-/* harekât görünümü: panelde Ordu sekmesi açıkken harita komut alır */
-const dvOps = () => dvCmd() && UI.tab === "ordu";
+/* harekât görünümü: panelde Ordu sekmesi açıkken harita komut alır; muhalefetteyken (savaşta) yalnız izlenir */
+const dvOps = () => UI.tab === "ordu" && (dvCmd() || (typeof dvWatch === "function" && dvWatch()));
 
 /* bölgeleri her yakınlıkta görünen ülkeler: savaştıkları, toprak değiştirenler ve bağlı yönetimler */
 function dvForce() {
@@ -103,7 +103,8 @@ function dvDrawUnits() {
     let G = groups.get(key); if (!G) groups.set(key, (G = { x, y, us: [] }));
     G.us.push(u);
   }
-  let out = "", paths = "";
+  // filolar ve deniz yolu (js/kuvvet.js) birliklerin altında
+  let out = typeof flMapHTML === "function" ? flMapHTML() : "", paths = typeof flLaneHTML === "function" ? flLaneHTML() : "";
   for (const [, G] of groups) {
     G.us.sort((a, b) => (a.o === DS.me ? -1 : 1) - (b.o === DS.me ? -1 : 1) || b.n - a.n);
     G.us.forEach((u, i) => {
@@ -164,6 +165,13 @@ function dvProvAt(cid, pid, rid) {
   return -1;
 }
 function dvMapSelect(cid, pid, rid, unit) {
+  // izleme kipinde emir verilmez: dokunulan bölge seçilir
+  if (!dvCmd()) {
+    const p = unit ? (dvUnit(unit) || { p: -1 }).p : dvProvAt(cid, pid, rid);
+    DV.sel = p >= 0 && DV.sel !== p ? p : -1; DV.selU = null;
+    SFX.click(); if (DV.sel >= 0) dvOpenSheet(); dvRenderPanel(); dvDrawSel();
+    return;
+  }
   if (unit) {
     const u = dvUnit(unit); if (!u) return;
     if (u.o === DS.me) {
@@ -254,12 +262,16 @@ function dvRenderPanel() {
   watchOffscreen(el);
 }
 /* Ordu sekmesi: Birlikler ve Savaş bölümleri */
-const DV_SUB = [["birlik", "shield", "Birlikler"], ["savas", "swords", "Savaş"], ["sanayi", "atom", "Sanayi"]];
+const DV_SUB = [["birlik", "shield", "Birlikler"], ["savas", "swords", "Savaş"], ["filo", "ship", "Filolar"], ["sanayi", "atom", "Sanayi"]];
 function dvPanelHTML() {
-  const t = UI.dvt === "savas" || UI.dvt === "sanayi" ? UI.dvt : "birlik", nW = dvWarsOf(DS.me).length;
+  // muhalefetteyken: harekâtı izleme görünümü (js/muhalefet.js)
+  if (!dvCmd() && typeof mhWatchHTML === "function") return mhWatchHTML();
+  const t = ["savas", "sanayi", "filo"].includes(UI.dvt) ? UI.dvt : "birlik", nW = dvWarsOf(DS.me).length;
   const tabs = `<div class="dtabs dv-sub" role="tablist">${DV_SUB.map(([k, ic, n]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? "on" : ""}" data-a="dvt" data-k="${k}">${icon(ic, 16)}<span>${n}</span>${k === "savas" && nW ? `<em>${nW}</em>` : ""}</button>`).join("")}</div>`;
   // Sanayi: Ar-Ge ve savunma ihracatı (js/teknoloji.js)
   if (t === "sanayi") return bookMode() ? tcHeadCard() + tabs + tcHTML() : tabs + tcHeadCard() + tcHTML();
+  // Filolar: deniz ve hava kuvvetleri (js/kuvvet.js)
+  if (t === "filo") return bookMode() ? flHeadCard() + tabs + flHTML() : tabs + flHeadCard() + flHTML();
   const sel = t === "savas" ? dvNbCard() : dvRegionHTML() + dvUnitSelHTML(), head = t === "savas" ? dvWwCard() : dvArmyCard(), rest = t === "savas" ? dvSavasHTML() : dvOrduHTML();
   // yatay kitapta özet sol sayfada, alt sekmeler ve ayrıntı sağ sayfada; başka yerde önce seçim kartları, sonra özet
   return bookMode() ? head + tabs + sel + rest : tabs + sel + (t === "savas" ? rest + head : head + rest);
@@ -389,6 +401,7 @@ function dvSavasHTML() {
     h += `<div class="card dv-war"><div class="w-dh">${flagSVG(t, 28, "w-dflag")}<div><h3 style="margin:0">${esc(dvGovName(t))}</h3><small class="muted">${esc((DV_CB[w.cb] || { n: w.att === me ? "Savaş" : "Sınır anlaşmazlığı" }).n)} · ${dvWarMonths(w)} ay${w.att === me ? "" : " · bize savaş açtılar"}</small></div></div>
       <div class="dv-sc-h"><span>Savaş skoru</span>${dvScoreBar(sc)}</div>
       <div class="w-reg-st dv-st4">${dvStat(occT, "ele geçirilen bölge")}${dvStat(occM, "kaybedilen bölge")}${dvStat(dvK(lm), "kaybımız")}${dvStat(dvK(lt), "karşı kayıp")}</div>
+      ${typeof flWarLine === "function" ? flWarLine(w) : ""}
       ${them.length > 1 || mine.length > 1 ? `<p class="muted" style="margin:6px 0 0;font-size:13px">${mine.length > 1 ? `Yanımızda: ${mine.filter((c) => c !== me).map((c) => esc(wName(c))).join(", ")}${them.length > 1 ? " · " : ""}` : ""}${them.length > 1 ? `Karşı taraf: ${them.map((c) => esc(wName(c))).join(", ")}` : ""}</p>` : ""}
       <div class="dv-btns"><button class="btn small primary" data-a="dvpeace" data-w="${w.id}">${icon("dove", 15)} Barış masası</button><button class="btn small" data-a="dvcty" data-c="${t}">${icon("globe", 15)} Ülke</button></div></div>`;
   }
@@ -416,6 +429,10 @@ function dvPanelClick(e) {
   e.preventDefault();
   const a = b.dataset.a;
   const res = (r) => { if (!r) return; toast(r.msg, r.ok ? "ok" : "bad"); if (r.ok) SFX.click(); else SFX.bad(); dvRefresh(); };
+  // muhalefetin eylemleri (js/muhalefet.js); komuta hükümetteyken emir düğmeleri çalışmaz
+  if (a === "dvmhy" || a === "dvmha") { res(mhClick(b)); if (UI.tab === "meclis") renderPanel(); return; }
+  if (!dvCmd() && !["dvt", "dvnb", "dvnbx", "dvsel", "dvdesel", "dvhome", "dvcty", "dvu"].includes(a)) { toast("Ordunun komutası hükümette.", "bad"); SFX.bad(); return; }
+  if (a === "dvu" && !dvCmd()) { const u = dvUnit(+b.dataset.u); if (u) { DV.sel = u.p; SFX.click(); dvRenderPanel(); dvDrawSel(); dvFocusP(u.p); } return; }
   if (a === "dvt") { UI.dvt = b.dataset.k; SFX.click(); if (UI.tab !== "ordu" && dvCmd()) { UI.tab = "ordu"; sheetForTab(); renderPanel(); return; } dvRenderPanel(); return; }
   if (a === "dvnb") { DV.nb = b.dataset.c; UI.dvt = "savas"; SFX.click(); dvRenderPanel(); if (UI.wmap) UI.wmap.focus(DV.nb); return; }
   if (a === "dvnbx") { DV.nb = null; SFX.click(); dvRenderPanel(); return; }
@@ -439,6 +456,7 @@ function dvPanelClick(e) {
   }
   if (a === "dvbld") { res(dvBuild(+b.dataset.p, b.dataset.k)); return; }
   if (a === "tcres" || a === "tcfund") { res(tcClick(b)); return; }
+  if (a === "dvflb" || a === "dvflm") { res(flClick(b)); return; }
   if (a === "dvrec") { res(dvRecruit(+b.dataset.p)); return; }
   if (a === "dvclaim") { res(dvClaim(+b.dataset.p)); return; }
   if (a === "dvimp") { res(dvImprove(b.dataset.c)); return; }
@@ -636,13 +654,14 @@ function dvWhenFree(fn, n = 0) {
   if (!busy) fn();
 }
 /* ---------- başkomutanlık ve Ordu sekmesi ---------- */
-const DV_TAB = ["ordu", "Ordu", "shield"];
-/* sekme çubuğu: Ordu sekmesi yalnız cumhurbaşkanıyken görünür */
+const DV_TAB = ["ordu", "Ordu", "shield"], DV_TAB_W = ["ordu", "Harekât", "eye"];
+/* sekme çubuğu: Ordu sekmesi cumhurbaşkanıyken görünür; muhalefetteyken Türkiye savaştaysa Harekât sekmesi (izleme) */
 function dvTabsSync() {
   DV.last.panel = "";
-  const on = dvCmd(), i = TABS.findIndex(([k]) => k === "ordu");
+  const cmd = dvCmd(), on = cmd || (typeof dvWatch === "function" && dvWatch()), i = TABS.findIndex(([k]) => k === "ordu"), want = cmd ? DV_TAB : DV_TAB_W;
+  if (on && i >= 0 && TABS[i] !== want) { TABS[i] = want; renderTabBar(); }
   if (on !== i >= 0) {
-    if (on) TABS.push(DV_TAB); else TABS.splice(i, 1);
+    if (on) TABS.push(want); else TABS.splice(i, 1);
     renderTabBar();
     if (!on) { if (UI.tab === "ordu") UI.tab = "dunya"; DV.selU = null; DV.sel = -1; DV.nb = null; DV.ghost = ""; }
   }
@@ -661,7 +680,7 @@ function dvTabsSync() {
 /* harekât haritasının göstergesi */
 function dvLegendHTML() {
   const foes = [...dvEnemies(DS.me)].slice(0, 4);
-  return `<div class="lg-t">Harekât haritası</div><div class="muted">Birliğe dokun, sonra hedef bölgeye dokun: birlik en kısa yoldan yürür</div><div class="lg-items" style="margin-top:5px"><span><i style="background:${DS.color}"></i>Türkiye</span>${foes.map((c) => `<span><i style="background:${dvColor(c)}"></i>${esc(wName(c))}</span>`).join("")}<span><i class="lg-h" style="--c:#b8322c"></i>İşgal altında</span></div>`;
+  return `<div class="lg-t">Harekât haritası</div><div class="muted">${dvCmd() ? "Birliğe dokun, sonra hedef bölgeye dokun: birlik en kısa yoldan yürür" : "Ordu hükümetin komutasında: bir bölgeye dokununca durumu görünür"}</div><div class="lg-items" style="margin-top:5px"><span><i style="background:${DS.color}"></i>Türkiye</span>${foes.map((c) => `<span><i style="background:${dvColor(c)}"></i>${esc(wName(c))}</span>`).join("")}<span><i class="lg-h" style="--c:#b8322c"></i>İşgal altında</span></div>`;
 }
 /* komuta el değiştirince (seçim sonucu) bir kez haber verilir */
 function dvCmdCheck() {
@@ -698,6 +717,7 @@ function dvMonth() {
   if (!dvLive()) return;
   dvMonthEco();
   dvMonthWar();
+  if (typeof flMonth === "function") flMonth();
   DV.nbSet = new Set(dvNeighbors(DS.me));
   // muhalefetteyken ordu ve savaşlar hükümetin (yapay zekâ) kararıyla yürür
   if (!dvCmd()) { dvGovMonth(); if (DS.tezQ && !DV.tezOpen) dvOppTez(); }

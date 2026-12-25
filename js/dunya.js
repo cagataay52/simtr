@@ -232,6 +232,7 @@ function worldAct(aid, id) {
     addNews(`Ankara'dan ${ek(nm, "a")} sert diplomatik tepki.`, "dunya");
     return { ok: true, msg: `${nm} ile ilişki gerildi; içeride kararlı bir görüntü verdin.` };
   }
+  if (aid === "elestir" && typeof mhElestir === "function") return mhElestir(id);
   if (typeof ittAct === "function") { const r = ittAct(aid, id); if (r) return r; }
   return { ok: false, msg: "" };
 }

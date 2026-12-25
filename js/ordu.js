@@ -35,7 +35,8 @@ function dvMkUnit(c, p, n, nm) {
 const dvUnit = (id) => DS.units.find((u) => u.id === id);
 const dvUnitsAt = (p) => DS.units.filter((u) => u.p === p);
 // Türk birliklerinde yerli savunma sanayiinin kademesi (js/teknoloji.js)
-const dvPower = (u) => u.n * dvCS(u.o).q * (0.3 + 0.7 * u.mor) * (u.o === DS.me && typeof tcQ === "function" ? tcQ() : 1);
+// deniz ve hava üstünlüğü (js/kuvvet.js) iki tarafın gücünü değiştirir
+const dvPower = (u) => u.n * dvCS(u.o).q * (0.3 + 0.7 * u.mor) * (u.o === DS.me && typeof tcQ === "function" ? tcQ() : 1) * (DS.flm ? flMul(u.o) : 1);
 
 /* ordunun başlangıç dağılımı: başkent ve sınır bölgeleri (savaşta: düşmana bakan sınır) */
 function dvSpawnArmy(c, totalK, front) {
@@ -118,8 +119,10 @@ function dvEtaDays(u) {
 function dvSupply(u) {
   const k = dvCtl(u.p);
   if (dvAllied(u.o, k)) return 1;
-  if (DVK.L[u.p].some((q) => dvAllied(u.o, dvCtl(q)))) return 0.8;
-  return 0.55;
+  // hava kuvvetlerinin ikmal görevi (js/kuvvet.js)
+  const ax = typeof flSupBonus === "function" ? flSupBonus(u) : 0;
+  if (DVK.L[u.p].some((q) => dvAllied(u.o, dvCtl(q)))) return Math.min(1, 0.8 + ax);
+  return 0.55 + ax;
 }
 const dvEngaged = (u) => DS.units.some((v) => v.p === u.p && dvAtWar(u.o, v.o));
 

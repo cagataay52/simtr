@@ -383,13 +383,22 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
 - **Komuta cumhurbaşkanlığıyla gelir:** cumhurbaşkanı sensen sekme çubuğuna **Ordu** sekmesi eklenir ve "Ordu artık
   senin emrinde" penceresi açılır. Seçimi kaybedersen komuta hükümete geçer, sekme kalkar ve haber düşer. Kayıt
   komutanın kim olduğunu saklar.
+- **Muhalefetteyken harekâtı izlemek:** Türkiye bir savaştayken sekme çubuğunda **Harekât** sekmesi açılır. Harita
+  harekât görünümüne geçer; birlikleri, cepheyi, filoları ve savaş skorunu izlersin, bir bölgeye dokununca durumu
+  görünür, ama emir veremezsin. Ayda bir açıklama yaparsın: askerlere destek mesajı, barış ve ateşkes çağrısı ya da
+  hükümetin savaş yönetimini eleştirmek (savaş kötü gidiyorsa hükümeti yıpratır, iyi gidiyorsa tepki çeker). Meclis
+  sekmesinde ve Harekât'ta araştırma önergesi verirsin (savaşın gidişatı, savunma ihaleleri, göç, yaptırımlar,
+  enerji): Genel Kurul oylar, kabul edilirse hükümet yıpranır. Hükümet savaştayken ek savaş bütçesi Meclis'e gelir;
+  partinin oyunu sen belirlersin, reddedilirse ordunun fonu kısılır. Ülke dosyasından hükümetin o ülkeye yönelik
+  politikasını eleştirebilirsin; savaş, yaptırım ya da bozuk ilişki varsa daha çok ses getirir.
 - **Muhalefetteyken:** ordu yapay zekâ hükümetinin elindedir. Hükümet asker toplar, gelen barış tekliflerini
   değerlendirir, birkaç ay sonra tazminatlı ya da beyaz barış arar ve ilişkisi çok kötü bir komşuya karşı Meclis'e
   tezkere sunabilir. O zaman partinin milletvekillerinin oyunu sen belirlersin (kabul, ret ya da çekimser); her
   seçimin seçmen gruplarında karşılığı vardır. Reddedilen tezkere hükümeti yıpratır.
-- **Ordu sekmesi:** üç alt sekmesi vardır. **Birlikler** sekmesi seçili bölgeyi, ordunun özetini (asker, savunma
+- **Ordu sekmesi:** dört alt sekmesi vardır. **Birlikler** sekmesi seçili bölgeyi, ordunun özetini (asker, savunma
   fonu, aylık fon, insan gücü), asker toplamayı ve birlik listesini; **Savaş** sekmesi süren savaşları, savaş
-  yorgunluğunu ve komşu ülkeleri; **Sanayi** sekmesi Ar-Ge'yi ve savunma ihracatını gösterir. Haritada bir komşuya dokununca onun kartı açılır: savaş ilanı ve dış
+  yorgunluğunu ve komşu ülkeleri; **Filolar** sekmesi deniz ve hava kuvvetlerini; **Sanayi** sekmesi Ar-Ge'yi ve
+  savunma ihracatını gösterir. Haritada bir komşuya dokununca onun kartı açılır: savaş ilanı ve dış
   ilişkiler oradadır. Ordu sekmesine geçince harita Türkiye ve komşularına yakınlaşır, harita açıklaması harekât
   haritasına döner.
 - **Bölgeler ve binalar:** her bölgenin sahibi ve denetleyeni, nüfusu, kalkınması, vergisi ve arazisi (ova, orman,
@@ -428,7 +437,15 @@ yoktur, haberler tarafsız dille ve lider adı vermeden yazılır. Öteki ülkel
   azaltır. Biten proje bir törenle, uluslararası fuarda ya da sade bir açılışla tanıtılır. Muhalefetteyken Ar-Ge'yi
   hükümet yürütür. Etkiler başlangıç düzeyine göre hesaplanır; adlar geneldir.
 
-Sonraki aşamalar (deniz ve hava kuvvetleri gibi) henüz yoktur.
+- **Deniz ve hava kuvvetleri (Ordu › Filolar):** Karadeniz, Ege ve Akdeniz filoları ile hava kuvvetleri güç puanıyla
+  tutulur; filolar haritada denizlerinde, Karadeniz'den Boğazlar ve Ege üzerinden Akdeniz'e uzanan deniz yolu da
+  kesik çizgiyle görünür. Savaşta her ay denizde ve havada çarpışma olur. Deniz üstünlüğü karşı tarafı abluka
+  altına alır (gücü düşer, savaş skoru artar); denizi kaybetmek ticaret yollarını keser (büyüme ve güç düşer, yol
+  kırmızıya döner). Hava kuvvetlerinin görevi seçilir: hava üstünlüğü, yakın destek ya da ikmal. Yeni gemi ve hava
+  filosu savunma fonundan alınır, birkaç ayda hizmete girer ve bakım ister; yerli savunma sanayii ucuzlatır, milli
+  muharip uçak hava gücünü artırır. Pakt ortaklarının donanması ve uçakları da yanında sayılır. Barışta hasar onarılır.
+
+Sonraki aşamalar henüz planlanmaktadır.
 
 ## Dosyalar
 
@@ -444,6 +461,8 @@ Sonraki aşamalar (deniz ve hava kuvvetleri gibi) henüz yoktur.
 | `js/kaynak.js`, `js/kaynak-nokta.js` | Ülkelerin doğal kaynakları, Türkiye'nin enerji ithalatı, Kaynaklar görünümü; üretim bölgelerinin harita noktaları (`tools/build_respt.js` ile üretilir) |
 | `js/ekonomi.js` | Dünya piyasaları (döviz, altın, petrol, gaz, buğday, borsa, risk primi), çatışmalar ve dünya krizleri, TL ve TCMB rezervi, arabuluculuk ve insani yardım |
 | `js/butce.js` | Devlet bütçesi: vergiler, harcamalar, faiz, borç ve açık |
+| `js/kuvvet.js` | Deniz ve hava kuvvetleri: filolar, hava görevi, deniz ve hava çarpışması, abluka, haritada filolar ve deniz yolu |
+| `js/muhalefet.js` | Muhalefetteyken Harekât sekmesi (izleme), açıklamalar, Meclis araştırması önergesi, ek savaş bütçesi, dış politika eleştirisi |
 | `js/teknoloji.js` | Ar-Ge: savunma sanayii, sanayi ve enerji kademeleri, Ar-Ge bütçesi, savunma ihracatı, Ordu › Sanayi bölümü, açılış töreni |
 | `js/ittifak.js` | Savunma paktları ve savaşa katılan müttefikler, yaptırımlar ve misilleme, göç dalgaları, BM oylamaları, İttifaklar ve yaptırımlar kartı |
 | `js/diplomasi.js` | Anlaşma türleri, müzakere masası, karşı teklif ve tepkiler, yürürlükteki anlaşmalar ve Anlaşmalar görünümü |

@@ -212,6 +212,8 @@ function dvFinCalc() {
   const um = typeof tcUp === "function" ? tcUp() : 1;
   for (const u of DS.units) if (u.o === me) up += u.n * DS.uc * um;
   for (const c in DS.sub) if (DS.sub[c] === me && dvAlive(c)) { let t = 0; for (const p of dvOwned(c)) if (dvCtl(p) === c) t += dvTax0(p); trib += t * 0.15; }
+  // yeni alınan gemi ve uçakların bakımı (js/kuvvet.js)
+  if (typeof flUpkeep === "function") up += flUpkeep();
   const war = dvWarsOf(me).length > 0 ? up * 0.25 : 0, allot = dvAllot();
   const inc = allot + trib, exp = up + bldUp;
   return { allot, ann, trib, up, bld: bldUp, war, inc, exp, net: inc - exp };

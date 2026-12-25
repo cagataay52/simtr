@@ -3819,6 +3819,11 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 }
 @media (max-width: 380px) and (min-height: 521px) { .tabs[data-n="8"] button .ic { padding-left: 5px; padding-right: 5px; } .tabs[data-n="8"] button { font-size: 10.5px; } }
 .dv-sub { margin-bottom: 10px; }
+/* dört alt sekme: sayaç düğmenin köşesinde rozet olur, yazının üstüne binmez */
+.dv-sub button { gap: 5px; padding: 6px 5px; min-width: 0; }
+.dv-sub button span { min-width: 0; overflow-wrap: anywhere; }
+.dv-sub button em { position: absolute; top: 2px; right: 3px; min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; font-size: 10.5px; background: var(--warn); color: #1a1206; }
+@media (max-width: 400px) { .dv-sub button .ic { display: none; } }
 .dv-vrows { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .dv-vp { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 99px; background: var(--panel2); border: 1px solid var(--line); border-left: 3px solid var(--c); font-size: 12.5px; min-width: 0; }
 .dv-vp b { font-weight: 700; overflow-wrap: anywhere; }
@@ -3972,3 +3977,41 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 .tc-done span { color: var(--muted); font-weight: 700; }
 .tc-exp .w-chips { margin-top: 8px; }
 .tc-exp > small { display: block; margin-top: 6px; font-size: 12.5px; line-height: 1.35; }
+
+/* ---------- Deniz ve hava kuvvetleri (Ordu › Filolar, js/kuvvet.js) ---------- */
+.wmap-svg .dvf { pointer-events: none; }
+.wmap-svg .dvf-b { stroke: #fff8ec; stroke-width: 1.4; filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.45)); }
+.wmap-svg .dvf.ok .dvf-b { stroke: #8fe3a8; stroke-width: 2.4; }
+.wmap-svg .dvf.bad .dvf-b { stroke: #ff8a7a; stroke-width: 2.4; }
+.wmap-svg .dvf.foe .dvf-b { stroke: #ffd0cc; }
+.wmap-svg .dvf-i { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.wmap-svg .dvf-l { fill: none; stroke: rgba(255, 248, 230, 0.55); stroke-width: 1.6px; vector-effect: non-scaling-stroke; stroke-dasharray: 1 5; stroke-linecap: round; pointer-events: none; }
+.wmap-svg .dvf-l.cut { stroke: #ff6b5e; stroke-dasharray: 6 5; }
+.fl-mis { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fl-mis .chip { min-height: 34px; padding: 5px 10px; font-size: 14px; }
+.fl-mis .chip.on { background: var(--panel2); color: inherit; border-color: var(--acc, var(--party)); box-shadow: inset 0 0 0 1px var(--acc, var(--party)); }
+.fl-d { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; }
+.fl-rows { display: grid; gap: 8px; }
+.fl-row { display: grid; gap: 6px; }
+.fl-rh .btn { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.fl-rh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fl-rh b { font-size: 14.5px; }
+.fl-rh em { margin-left: auto; font-style: normal; font-weight: 700; }
+.fl-rh em small { color: var(--muted); font-weight: 600; }
+.fl-st { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(127, 127, 127, 0.16); color: var(--muted); }
+.fl-st.ok { background: rgba(46, 139, 87, 0.2); color: #8fd6a4; }
+.fl-st.bad { background: rgba(214, 60, 60, 0.2); color: #ff9a8a; }
+.fl-st.mid { background: rgba(208, 138, 30, 0.2); color: #f0c070; }
+[data-theme="acik"] .fl-st.ok { color: #23774a; }
+[data-theme="acik"] .fl-st.bad { color: #b23a2e; }
+[data-theme="acik"] .fl-st.mid { color: #8a5a10; }
+.fl-sea > small { display: block; margin-top: 8px; font-size: 12.5px; line-height: 1.35; }
+.fl-wl { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 6px 0 0; font-size: 13px; }
+
+/* ---------- Muhalefetteyken: Harekât izleme, yorum, araştırma önergesi (js/muhalefet.js) ---------- */
+.mh-ch { display: grid; gap: 6px; }
+.mh-ch .choice { padding: 9px 12px; }
+.mh-ch .choice b { font-size: 14.5px; }
+.mh-ch .choice small { font-size: 12.5px; }
+.mh-yorum > small, .mh-aras > small { display: block; margin-top: 6px; font-size: 12.5px; }
+.mh-aras .w-chips .chip { text-align: left; line-height: 1.25; }
