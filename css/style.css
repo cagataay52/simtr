@@ -3935,3 +3935,13 @@ html.g-nocycle .sd-line, html.g-nocycle .sd-line * { animation: none !important;
 .dv-mvbar .btn.small { flex: none; padding: 6px 10px; }
 .dv-mvbar .iconbtn { flex: none; width: 32px; height: 32px; }
 .dv-aim { width: 100%; justify-content: center; margin-top: 8px; }
+
+/* ---------- İttifaklar ve yaptırımlar (js/ittifak.js) ---------- */
+.itt-card h4 small { font-weight: 600; letter-spacing: 0; text-transform: none; font-size: 12px; }
+.itt-goc, .itt-bm { display: flex; align-items: flex-start; gap: 6px; margin: 8px 0 0; font-size: 13.5px; line-height: 1.35; }
+.itt-goc .ic, .itt-bm .ic { flex: none; margin-top: 2px; }
+.itt-st { margin-top: 8px; }
+.chip.itt-ok { color: #8fd6a4; }
+.chip.itt-bad { color: #ff9a8a; }
+[data-theme="acik"] .chip.itt-ok { color: #23774a; }
+[data-theme="acik"] .chip.itt-bad { color: #b23a2e; }

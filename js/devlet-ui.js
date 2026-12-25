@@ -387,7 +387,7 @@ function dvSavasHTML() {
     h += `<div class="card dv-war"><div class="w-dh">${flagSVG(t, 28, "w-dflag")}<div><h3 style="margin:0">${esc(dvGovName(t))}</h3><small class="muted">${esc((DV_CB[w.cb] || { n: w.att === me ? "Savaş" : "Sınır anlaşmazlığı" }).n)} · ${dvWarMonths(w)} ay${w.att === me ? "" : " · bize savaş açtılar"}</small></div></div>
       <div class="dv-sc-h"><span>Savaş skoru</span>${dvScoreBar(sc)}</div>
       <div class="w-reg-st dv-st4">${dvStat(occT, "ele geçirilen bölge")}${dvStat(occM, "kaybedilen bölge")}${dvStat(dvK(lm), "kaybımız")}${dvStat(dvK(lt), "karşı kayıp")}</div>
-      ${them.length > 1 ? `<p class="muted" style="margin:6px 0 0;font-size:13px">Karşı taraf: ${them.map((c) => esc(wName(c))).join(", ")}</p>` : ""}
+      ${them.length > 1 || mine.length > 1 ? `<p class="muted" style="margin:6px 0 0;font-size:13px">${mine.length > 1 ? `Yanımızda: ${mine.filter((c) => c !== me).map((c) => esc(wName(c))).join(", ")}${them.length > 1 ? " · " : ""}` : ""}${them.length > 1 ? `Karşı taraf: ${them.map((c) => esc(wName(c))).join(", ")}` : ""}</p>` : ""}
       <div class="dv-btns"><button class="btn small primary" data-a="dvpeace" data-w="${w.id}">${icon("dove", 15)} Barış masası</button><button class="btn small" data-a="dvcty" data-c="${t}">${icon("globe", 15)} Ülke</button></div></div>`;
   }
   if (!wars.length) h += `<div class="card"><h3>${icon("dove")} Barış</h3><p class="muted" style="margin:0;font-size:14px">Ülken savaşta değil. Bir komşuna savaş açmak için gerekçe gerekir: toprak talebi hazırla ya da kaybettiğin toprakları geri iste. ${DV_GOV[DS.gov].tez ? "Savaş için Meclis'ten tezkere çıkması gerekir." : ""}</p></div>`;

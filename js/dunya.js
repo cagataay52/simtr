@@ -168,7 +168,7 @@ function worldEcoBonus() {
   const b = typeof agEcoBonus === "function" ? agEcoBonus() : 0;
   const tr = Object.keys(W_KEY).filter((id) => W_KEY[id].tr >= 2);
   const avg = tr.reduce((t, id) => t + wRel(id), 0) / tr.length;
-  return clamp(b, 0, 0.12) + (avg - 30) * 0.0006;
+  return clamp(b, 0, 0.12) + (avg - 30) * 0.0006 + (typeof ittEcoBonus === "function" ? ittEcoBonus() : 0);
 }
 function worldUpkeep() {
   if (!S || !S.world) return 0;
@@ -232,6 +232,7 @@ function worldAct(aid, id) {
     addNews(`Ankara'dan ${ek(nm, "a")} sert diplomatik tepki.`, "dunya");
     return { ok: true, msg: `${nm} ile ilişki gerildi; içeride kararlı bir görüntü verdin.` };
   }
+  if (typeof ittAct === "function") { const r = ittAct(aid, id); if (r) return r; }
   return { ok: false, msg: "" };
 }
 
@@ -1037,6 +1038,7 @@ function worldHTML() {
   h += `<div class="card"><h3>${icon("flag")} Gurbetçilerin yoğun olduğu ülkeler</h3><div class="w-list">${wDiaspora().slice(0, 8).map((id) => { const s = gurbetShares(id); return `<button class="w-row" data-a="wsel" data-id="${id}"><b>${flagSVG(id, 14)}${esc(wName(id))}${W.rep[id] ? ` ${icon("office", 13)}` : ""}</b><small class="num">${wKey(id).v >= 1000 ? nfTR1.format(wKey(id).v / 1000) + " Mn" : fmtInt(wKey(id).v) + " bin"}</small><span class="w-me" style="--c:${P.color}"><i style="width:${Math.min(100, (s.p || 0) / 0.6 * 100).toFixed(0)}%"></i></span><em class="num">${fmtPct(s.p || 0, 0)}</em></button>`; }).join("")}</div></div>`;
   h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13.5px">Ticaret ve ilişkilerin büyümeye etkisi: <b class="num">${ecoShiftTxt(worldEcoBonus())}</b></p></div>`;
   if (typeof agOverviewHTML === "function") h += agOverviewHTML();
+  if (typeof ittOverviewHTML === "function") h += ittOverviewHTML();
   const wn = S.news.filter((n) => n.kind === "dunya").slice(0, 4);
   if (wn.length) h += `<div class="card"><h3>${icon("news")} Dünya gündemi</h3><div class="ts-news">${wn.map((n) => { const nc = newsCountry(n.txt); return `<div><span class="ni">${nc ? flagSVG(nc, 12) : icon("globe", 15)}</span><span>${esc(n.txt)}</span></div>`; }).join("")}</div></div>`;
   return h;
@@ -1046,7 +1048,7 @@ function countryDossierHTML(cid) {
   const deal = typeof agOf === "function" ? agOf(cid).length : 0;
   let h = `<div class="card w-dossier"><div class="w-dh"><button class="iconbtn w-back" data-a="wsel" data-id="" aria-label="Tüm dünya">${icon("arrowL", 18)}</button>${flagSVG(cid, 30, "w-dflag")}<div><h3 style="margin:0">${esc(wName(cid))}</h3><small class="muted">${esc({ Africa: "Afrika", Asia: "Asya", Europe: "Avrupa", "North America": "Kuzey Amerika", "South America": "Güney Amerika", Oceania: "Okyanusya" }[g.c] || "")}${g.pop ? ` · ${g.pop >= 1e6 ? nfTR1.format(g.pop / 1e6) + " milyon" : fmtInt(g.pop)} nüfus` : ""}</small></div></div>
   <div class="w-rel"><div class="w-rel-t"><span>Türkiye ile ilişki</span><b style="color:${wRelColor(r)}">${esc(wRelLabel(r))} · ${Math.round(r)}</b></div><div class="w-rel-bar"><i style="left:${((r + 100) / 2).toFixed(1)}%"></i></div></div>
-  ${b.length || k.tr || deal ? `<div class="w-chips">${b.map((x) => `<span class="chip">${x === "ab" && flagData("EU") ? flagSVG("EU", 13) : `<i style="background:${W_BLOCS[x].c}"></i>`}${wBlocShort(x)}</span>`).join("")}${k.tr ? `<span class="chip">${icon("coin", 13)} Ticaret ${["", "orta", "önemli", "çok önemli"][k.tr]}</span>` : ""}${deal ? `<span class="chip on">${icon("handshake", 13)} ${deal} anlaşma</span>` : ""}</div>` : ""}</div>`;
+  ${b.length || k.tr || deal ? `<div class="w-chips">${b.map((x) => `<span class="chip">${x === "ab" && flagData("EU") ? flagSVG("EU", 13) : `<i style="background:${W_BLOCS[x].c}"></i>`}${wBlocShort(x)}</span>`).join("")}${k.tr ? `<span class="chip">${icon("coin", 13)} Ticaret ${["", "orta", "önemli", "çok önemli"][k.tr]}</span>` : ""}${deal ? `<span class="chip on">${icon("handshake", 13)} ${deal} anlaşma</span>` : ""}</div>` : ""}${typeof ittDossierHTML === "function" ? ittDossierHTML(cid) : ""}</div>`;
   if (typeof wxCountryCardHTML === "function") h += wxCountryCardHTML(cid);
   if (typeof agCardHTML === "function") h += agCardHTML(cid);
   h += resCardHTML(cid);

@@ -259,7 +259,8 @@ function evRival(d) {
 function eventSceneHTML(pe, v) {
   const P = PL(), [th, extra = {}] = EV_THEME[pe.id] || [EV_ICON_THEME[v.icon] || "sehir"];
   const R = evRival(pe.d);
-  const o = { pc: P.color, rc: R.color, short: P.short, id: pe.id, who: P.leader.name, txt: undefined, ...extra };
+  // v.art: olaya göre değişen çizim ayrıntıları (ör. iki ülkenin bayrağı)
+  const o = { pc: P.color, rc: R.color, short: P.short, id: pe.id, who: P.leader.name, txt: undefined, ...extra, ...(v.art || {}) };
   if (th === "kitap") o.txt = P.short;
   if (th === "miting" && !o.txt) o.txt = R.short;
   if (th === "reklam" && extra.own) { o.rc = P.color; o.txt = P.slogan ? P.slogan.toLocaleUpperCase("tr-TR").slice(0, 22) : P.short; }

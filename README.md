@@ -117,15 +117,29 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   - **Dünya krizleri:** OPEC+ kararları, Kızıldeniz ve Hürmüz'de deniz trafiği, küresel bankacılık
     çalkantısı, ABD faiz kararları, kuraklık ve bol hasat, Çin'de yavaşlama, Avrupa'da durgunluk, sert ya da
     ılık kış gibi olaylar birkaç ay boyunca fiyatları ve Türkiye ekonomisini etkiler.
-- **Diplomasi ve anlaşmalar:** cumhurbaşkanıysan bir ülkenin dosyasından müzakere masasını açarsın. Yedi
+- **Diplomasi ve anlaşmalar:** cumhurbaşkanıysan bir ülkenin dosyasından müzakere masasını açarsın. Sekiz
   anlaşma türü var: serbest ticaret (AB üyeleri için Gümrük Birliği'nin güncellenmesi), enerji ve tahıl
-  tedariki, swap, yatırım, savunma sanayii işbirliği, vize serbestisi ve maden/kritik mineral ortaklığı. Süreyi, ürünü,
+  tedariki, swap, yatırım, savunma sanayii işbirliği, vize serbestisi, maden/kritik mineral ortaklığı ve
+  karşılıklı savunma paktı. Süreyi, ürünü,
   hacmi, fiyatı (piyasaya endeksli ya da sabit) ve tavizi seçersin; kabul ihtimali ilişkiye, bloklara,
   karşı tarafın ihtiyacına ve tavize göre hesaplanır. Karşı taraf kabul edebilir, karşı teklif verebilir ya
   da reddedebilir; bazı anlaşmalar üçüncü ülkelerin tepkisini çeker. Sabit fiyatlı tedarik savaş ve
   krizlerde enerji faturasını korur, swap rezervi güçlendirir, yatırım devlet bütçesine kaynak getirir.
   Türkiye'nin bugün yürürlükteki serbest ticaret, vize ve savunma anlaşmalarıyla başlanır; hükümet yapay
   zekâdaysa yeni anlaşmaları o imzalar, süresi biten anlaşmalar sona erer.
+- **İttifaklar, yaptırımlar, göç ve BM (Dünya › İttifaklar ve yaptırımlar):** savunma paktı (en fazla beş;
+  NATO müttefikleriyle gerekmez) Azerbaycan ve KKTC ile yürürlükte başlar. Türkiye'ye saldırılırsa ordusu
+  ulaşabilen pakt ortakları savaşa katılır ve haritada birlikleriyle görünür, uzaktakiler teçhizat gönderir;
+  pakt ortaklarının gücü saldırgan komşuları caydırır. Bir pakt ortağı başka bir çatışmada savaşa girerse
+  yardım ister: teçhizat göndermek, diplomatik destek ya da tarafsızlık (pakt askıya alınabilir).
+  Cumhurbaşkanı bir ülkeye ekonomik yaptırım uygulayabilir: ilişki ve ticaret düşer, anlaşmalar askıya alınır,
+  karşı taraf misilleme yapabilir. Gerekçesiz savaş ilanı, çok kötüleşen ilişkiler ya da kendi savaşların
+  büyük güçlerin Türkiye'ye yaptırımını getirebilir; yaptırımlar büyümeyi düşürür, risk primini yükseltir ve
+  ilişki düzelince ya da süresi dolunca kalkar. Komşuda savaş göç dalgası getirir: kapıları açmak, sınırda kamp
+  kurmak ya da sınırı kapatmak; seçim bütçeyi, ilişkileri ve seçmen gruplarını aylarca etkiler. BM Genel
+  Kurulu'nda tarafsız konulardaki kararlarda (iklim, nükleer silahsızlanma, siber güvenlik, gıda, deniz hukuku,
+  yapay zekâ...) evet, hayır ya da çekimser oy verirsin; hükümette değilken oyu hükümet verir. Arabuluculuk
+  çatışma kartlarındadır.
 - **Devlet bütçesi (cumhurbaşkanıyken):** trilyon TL ölçeğinde gelir ve gider: KDV, gelir vergisi, kurumlar
   vergisi ve ÖTV oranları; eğitim, sağlık, sosyal güvenlik ve yardımlar, savunma, altyapı ve tarım ve sanayi destekleri; faiz
   gideri, iç ve dış borç. Vergi değişikliği eylem puanı harcar ve Resmî Gazete'de yayımlanır; açık ve borç
@@ -420,6 +434,7 @@ Sonraki aşamalar (deniz ve hava kuvvetleri, ittifaklar, ticaret ve teknoloji gi
 | `js/kaynak.js`, `js/kaynak-nokta.js` | Ülkelerin doğal kaynakları, Türkiye'nin enerji ithalatı, Kaynaklar görünümü; üretim bölgelerinin harita noktaları (`tools/build_respt.js` ile üretilir) |
 | `js/ekonomi.js` | Dünya piyasaları (döviz, altın, petrol, gaz, buğday, borsa, risk primi), çatışmalar ve dünya krizleri, TL ve TCMB rezervi, arabuluculuk ve insani yardım |
 | `js/butce.js` | Devlet bütçesi: vergiler, harcamalar, faiz, borç ve açık |
+| `js/ittifak.js` | Savunma paktları ve savaşa katılan müttefikler, yaptırımlar ve misilleme, göç dalgaları, BM oylamaları, İttifaklar ve yaptırımlar kartı |
 | `js/diplomasi.js` | Anlaşma türleri, müzakere masası, karşı teklif ve tepkiler, yürürlükteki anlaşmalar ve Anlaşmalar görünümü |
 | `js/hedef.js` | Yol haritası: dört aşama, adımlar, üst çubuk düğmesi, kart, pencere ve kutlamalar |
 | `js/grafik.js` | Grafik kalitesi seviyeleri, cihaz algılama ve kare süresi izleme |

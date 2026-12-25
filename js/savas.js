@@ -75,6 +75,8 @@ function dvStartWar(att, t, cb) {
     A.ww = A.ww || 0;
     if (!DS.units.some((u) => u.o === c)) dvSpawnArmy(c, Math.max(2, A.mil * 0.85), dvEnemies(c));
   }
+  // Türkiye saldırıya uğradıysa savunma paktı ortakları yanında savaşa girer (js/ittifak.js)
+  if (typeof ittJoinWar === "function") ittJoinWar(w);
   return w;
 }
 function dvDeclare(t, cb) {
@@ -86,6 +88,8 @@ function dvDeclare(t, cb) {
   for (const c of nb) if (c !== DS.me) dvRelAdd(c, C.rel / 2 - (gov.tez ? 0 : 4));
   if (C.rel <= -20) for (const g of WORLD_GEO.countries) if (!nb.has(g.id) && g.id !== DS.me && g.id !== t) dvRelAdd(g.id, C.rel / 5);
   dvNews(`${dvGovName(t)}'ne savaş ilan edildi. Gerekçe: ${C.n.toLocaleLowerCase("tr")}.`, "savas", t);
+  // gerekçesiz savaş yaptırım getirebilir; hedefle pakt varsa bozulur (js/ittifak.js)
+  if (typeof ittOnDeclare === "function") ittOnDeclare(t, cb);
   return w;
 }
 /* yapay zekânın oyuncuya savaş açması (ilişki çok kötü, güç üstünlüğü varsa; seyrek) */
@@ -95,7 +99,8 @@ function dvAIWarCheck() {
     if (c === DS.me || DS.sub[c] || dvAtWar(DS.me, c) || !dvAlive(c) || DV_PARENT[c]) continue;
     if (DS.truce[c] !== undefined && DS.truce[c] > S.turn) continue;
     if (dvRel(c) > -50 || dvWarsOf(c).length) continue;
-    const ratio = dvSidePow(c) / Math.max(1, dvSidePow(DS.me));
+    // savunma paktı ortaklarının ordusu da hesaba girer: caydırıcılık
+    const ratio = dvSidePow(c) / Math.max(1, dvSidePow(DS.me) + (typeof ittAllyPow === "function" ? ittAllyPow(c) : 0));
     if (ratio < 1.3 || Math.random() > 0.02 + (ratio - 1.3) * 0.02) continue;
     DS.hostile = DS.hostile || {};
     DS.hostile[c] = S.turn;

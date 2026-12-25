@@ -163,7 +163,7 @@ function ensureMkt() {
 function cdsTarget(M, sh) {
   const e = S.eco, pol = S.president === "p" ? e.policy : "denge";
   const fis = typeof fiscRisk === "function" ? fiscRisk() : 0;
-  return (M.cdsB || 0) + 300 * sh.risk + Math.max(0, e.inf - 20) * 3 + Math.max(0, 160 - mktResTotal(M)) * 1.4 + (pol === "genisleme" ? 45 : pol === "sikilastirma" ? -25 : 0) + fis;
+  return (M.cdsB || 0) + 300 * sh.risk + Math.max(0, e.inf - 20) * 3 + Math.max(0, 160 - mktResTotal(M)) * 1.4 + (pol === "genisleme" ? 45 : pol === "sikilastirma" ? -25 : 0) + fis + (typeof ittRisk === "function" ? ittRisk() : 0);
 }
 /* ani kur sıçraması (olaylar ve rezerv krizi için) */
 function mktJump(k, pct) {
@@ -258,6 +258,8 @@ function wxSet(C, lv, quiet) {
   }
   // Türkiye'ye yakın bir savaş başladıysa ve hükümet oyuncudaysa karar anı
   if (lv === 3 && from < 3 && S.president === "p" && (C.tr >= 0.5 || ((W_KEY[C.a] || {}).tr || 0) + ((W_KEY[C.b] || {}).tr || 0) >= 3) && !S.chain.some((x) => x.id === "wx_savas")) S.chain.push({ at: S.turn + 1, id: "wx_savas", d: { c: C.id } });
+  // savunma paktı ortağının yardım çağrısı ve göç dalgası (js/ittifak.js)
+  if (typeof ittOnWx === "function") ittOnWx(C, from, lv);
 }
 function wxTurn() {
   const X = ensureWx(), sh0 = wxShocks();
