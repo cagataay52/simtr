@@ -205,7 +205,7 @@ function banner(P, title, text, fin) {
   if (fin) d.style.setProperty("--fc", fin.kind === "win" ? fin.P.color : "#5b6573");
   d.innerHTML = fin ? `${finaleSVG(fin)}<div class="fin-txt"><h2>${esc(title)}</h2><p>${esc(text)}</p><small>Sonuçları görmek için dokun</small></div>`
     : `${P ? `<div class="ava">${renderAvatar(leaderLook(P), { bg: P.color, w: 120, h: 138, mood: "mutlu" })}</div>` : ""}<h2>${esc(title)}</h2><p>${esc(text)}</p>`;
-  $("#el-map").appendChild(d);
+  $("#el-map").insertBefore(d, $("#el-map .studio")); // küçük ekranda sonuç kutusu açıkken arkasındaki sunucu kutusu gizlenir (.el-banner ~ .studio)
   d.addEventListener("click", () => d.remove());
 }
 
