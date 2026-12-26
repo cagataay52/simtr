@@ -44,6 +44,8 @@ function renderTut() {
   document.querySelectorAll(".tut-hl").forEach((el) => el.classList.remove("tut-hl"));
   if (!box) return;
   const c = tutCur();
+  /* düzen bu sınıfa bakar: #scr-game üstünde :has() kullanmak haritadaki her değişiklikte bütün stili yeniden hesaplatır */
+  document.getElementById("scr-game").classList.toggle("tut-on", !!c);
   if (!c) { box.classList.add("hidden"); box.innerHTML = ""; return; }
   const L = c.L, T = c.T, i = T.s, st = L[i];
   box.classList.remove("hidden");

@@ -33,13 +33,14 @@ svg { --disp: var(--dar); }
 .num, .plate span, .mw-pl { font-family: var(--text); }
 
 /* bölüm renkleri: --sc dolgu, --st beyaz ya da koyu zeminde okunan yazı */
-#scr-game { --sc: #c2452d; }
-#scr-game[data-sec="ulke"], #scr-game[data-sec="haber"], #tabs [data-tab="ulke"] { --sc: #2f7a3d; }
-#scr-game[data-sec="meclis"], #tabs [data-tab="meclis"] { --sc: #6f4aa0; }
-#scr-game[data-sec="parti"], #tabs [data-tab="parti"] { --sc: #a8650a; }
-#scr-game[data-sec="anket"], #tabs [data-tab="anket"] { --sc: #1259e0; }
-#scr-game[data-sec="dunya"], #tabs [data-tab="dunya"] { --sc: #8c2f5b; }
-#scr-game[data-sec="ordu"], #tabs [data-tab="ordu"] { --sc: #55632a; }
+/* renk dosyanın kendisinde durur: #scr-game üstünde değişseydi haritadaki binlerce şeklin stili yeniden hesaplanırdı */
+#panel { --sc: #c2452d; }
+#panel[data-sec="ulke"], #panel[data-sec="haber"], #tabs [data-tab="ulke"] { --sc: #2f7a3d; }
+#panel[data-sec="meclis"], #tabs [data-tab="meclis"] { --sc: #6f4aa0; }
+#panel[data-sec="parti"], #tabs [data-tab="parti"] { --sc: #a8650a; }
+#panel[data-sec="anket"], #tabs [data-tab="anket"] { --sc: #1259e0; }
+#panel[data-sec="dunya"], #tabs [data-tab="dunya"] { --sc: #8c2f5b; }
+#panel[data-sec="ordu"], #tabs [data-tab="ordu"] { --sc: #55632a; }
 #tabs [data-tab="il"] { --sc: #c2452d; }
 #tabs [data-nav="harita"] { --sc: #2f6f7e; }
 #menuBtn { --sc: #3b444d; }
@@ -378,7 +379,7 @@ svg { --disp: var(--dar); }
   #scr-game.screen[data-book="open"] .tut { width: calc(var(--bos) - 4px); padding: 7px 14px; border-radius: 18px; }
   #scr-game.screen[data-book="open"] .tut :is(p, .tut-bar, .tut-skip) { display: none; }
   #scr-game.screen[data-book="open"] .tut b { font-size: 17px; }
-  #scr-game.screen[data-book="open"]:has(.tut:not(.hidden)) .hud .stat:is(.s-bud, .s-next) { display: none; }
+  #scr-game.screen.tut-on[data-book="open"] .hud .stat:is(.s-bud, .s-next) { display: none; }
 }
 @media (min-width: 800px) and (max-width: 1000px) and (max-height: 520px) {
   #scr-game.screen > .hud { right: calc(var(--dock) + 122px); }
@@ -447,7 +448,7 @@ svg { --disp: var(--dar); }
   #scr-game.screen .sd-tag { top: 112px; }
   #scr-game.screen .tut { top: auto; bottom: 78px; left: var(--kn); right: var(--kn); width: auto; padding: 10px 16px 12px; }
   #scr-game.screen:not([data-sheet="min"]) .tut { bottom: 28px; }
-  #scr-game.screen:not([data-sheet="min"]):has(.tut:not(.hidden)) :is(.mapmodes, .zoomctl) { visibility: hidden; }
+  #scr-game.screen.tut-on:not([data-sheet="min"]) :is(.mapmodes, .zoomctl) { visibility: hidden; }
   .dv-mvbar { bottom: 78px; }
 
   /* alttaki dosya */
@@ -868,3 +869,11 @@ small { font-size: max(0.86em, var(--fm)); }
 html.pt .eot-pre .btn.primary, html.pt .eot-pre .btn.primary:hover:not(:disabled), html.pt #scr-election .btn.primary, html.pt #scr-election .btn.primary:hover:not(:disabled) { background: var(--mavi); border-color: var(--mavi); color: #fff; }
 /* bilgisayarda özel gün etiketi hapların altında kalmasın: üst sırada, dosyanın solunda durur */
 @media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) { #scr-game.screen .sd-tag { top: 22px; left: calc(100% - var(--yan) - 98px); } }
+/* yatay telefon: çizim küçülse de üstündeki yazı okunur kalsın; en alçak ekranda bayrak ve albüm sayfaya tam otursun */
+@media (max-width: 1000px) and (max-height: 520px) { .panel .hq-tag { font-size: 19px; } }
+@media (max-width: 770px) and (max-height: 520px) {
+  .panel .party-banner .flag { height: 206px; } .panel .party-banner .flag ~ * small { font-size: 16px; }
+  .panel .alb-card .alb-stack { height: 150px; }
+  .panel .leader-card { grid-template-columns: 84px minmax(0, 1fr); gap: 0 12px; } .panel .leader-card .ava { width: 84px; height: 98px; }
+  .panel .leader-card .statrow { grid-template-columns: minmax(0, 1fr) 42px; gap: 5px; letter-spacing: -0.02em; }
+}

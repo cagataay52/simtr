@@ -283,7 +283,7 @@ function worldTurn() {
 const W_PAL = ["#d6a596", "#dcc58c", "#a9c191", "#bfa9c7", "#e0b48e", "#9cc1b6", "#cbbd9d"];
 const W_TR_FILL = "#c8443c";
 /* Yazı genişliği ölçümü (1px yazı boyunda); yazı tipi yüklenince ölçüler yenilenir */
-const W_LBLW = new Map();
+const W_LBLW = new Map(), W_FAM = new Map();
 const W_FONTS = { cty: ["600", "--disp", true], sea: ["italic 500", "--atlas", false], cap: ["600", "--disp", false], rg: ["italic 600", "--atlas", false] };
 let wLblCtx = null;
 function lblWidth(name, kind = "cty", ls = 0.04) {
@@ -292,7 +292,9 @@ function lblWidth(name, kind = "cty", ls = 0.04) {
   if (w != null) return w;
   if (!wLblCtx) wLblCtx = document.createElement("canvas").getContext("2d");
   const [wt, v, up] = W_FONTS[kind] || W_FONTS.cty;
-  const fam = getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "sans-serif";
+  /* yazı tipi adı bir kez okunur: her etikette stil okumak, araya giren her değişiklikte sayfayı yeniden hesaplatırdı */
+  let fam = W_FAM.get(v);
+  if (!fam) W_FAM.set(v, (fam = getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "sans-serif"));
   const t = up ? name.toLocaleUpperCase("tr") : name;
   if (wLblCtx) wLblCtx.font = `${wt} 100px ${fam}`;
   w = wLblCtx ? (wLblCtx.measureText(t).width + t.length * ls * 100) / 100 : t.length * 0.55;

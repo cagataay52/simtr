@@ -80,9 +80,9 @@ function mapShift() {
 /* ayraçlar: hangi bölümdeysek o ayraç dosyaya bağlanır; dosya kapalıyken Harita seçilidir. Haber, Ülke dosyasının içindedir. */
 const navOf = (tab) => (tab === "haber" ? "ulke" : tab);
 function navSync() {
-  const gs = document.getElementById("scr-game"), t = document.getElementById("tabs"); if (!gs || !t) return;
+  const t = document.getElementById("tabs"); if (!t) return;
   const map = !sheetMode() && !UI.book, cur = navOf(UI.tab);
-  gs.dataset.sec = UI.tab;
+  document.getElementById("panel").dataset.sec = UI.tab;
   t.querySelectorAll("[data-tab]").forEach((b) => { const on = b.dataset.tab === cur; b.classList.toggle("on", on && !map); if (on && !map) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
   const h = t.querySelector("[data-nav=harita]"); if (h) h.classList.toggle("on", map);
 }
