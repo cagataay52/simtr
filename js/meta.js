@@ -226,7 +226,7 @@ function openSaves(mode = "load", onPick) {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
     const re = () => openSaves(mode, onPick);
     const armed = (b, fn) => { if (b.dataset.armed) { fn(); return; } b.dataset.armed = "1"; b.textContent = "Emin misin?"; b.classList.add("danger"); };
-    root.querySelectorAll("[data-load]").forEach((b) => b.addEventListener("click", () => { const d = loadGame(+b.dataset.load); if (!d) { toast("Kayıt açılamadı.", "bad"); return; } S = d; closeModal(); SFX.click(); startGameUI(); }));
+    root.querySelectorAll("[data-load]").forEach((b) => b.addEventListener("click", () => { let d = null; try { d = loadGame(+b.dataset.load); } catch (e) { console.error("Kayıt okunamadı:", e); } if (!d) { toast("Kayıt açılamadı.", "bad"); return; } S = d; closeModal(); SFX.click(); startGameUI(); }));
     root.querySelectorAll("[data-exp]").forEach((b) => b.addEventListener("click", () => { const i = +b.dataset.exp; if (mode === "game" && i === SAVE.slot) saveGame(); const d = readSlot(i); if (d) exportSave(d); }));
     root.querySelectorAll("[data-del]").forEach((b) => b.addEventListener("click", () => armed(b, () => { deleteSave(+b.dataset.del); toast("Kayıt silindi.", "ok"); if (mode === "load") showTitle(); re(); })));
     root.querySelectorAll("[data-imp]").forEach((b) => b.addEventListener("click", () => importInto(+b.dataset.imp, () => { showTitle(); re(); })));

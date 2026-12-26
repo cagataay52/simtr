@@ -19,7 +19,8 @@ function showTitle() {
   showScreen("scr-title");
   $("#title-mark").innerHTML = ballotMark(64);
   const cont = $("#btnContinue");
-  const save = loadGame();
+  let save = null;
+  try { save = loadGame(); } catch (e) { console.error("Kayıt okunamadı:", e); setTimeout(() => toast("Son kayıt açılamadı. Silinmedi; Kayıtlar'dan dışa aktarabilirsin.", "bad"), 600); }
   cont.classList.toggle("hidden", !save);
   /* kayıt varsa öne çıkan seçenek "Devam et" olur */
   cont.classList.toggle("primary", !!save); $("#btnNew").classList.toggle("primary", !save);
@@ -54,8 +55,9 @@ function showTitle() {
 }
 
 function continueGame() {
-  const d = loadGame();
-  if (!d) { toast("Kayıt bulunamadı.", "bad"); return; }
+  let d = null;
+  try { d = loadGame(); } catch (e) { console.error("Kayıt okunamadı:", e); }
+  if (!d) { toast("Kayıt açılamadı.", "bad"); return; }
   S = d;
   startGameUI();
 }
@@ -114,7 +116,8 @@ function boot(hotData) {
 }
 
 {
+  const start = (d) => { try { boot(d); } catch (e) { if (window.sandikFail) sandikFail(e); throw e; } if (window.sandikReady) sandikReady(); };
   const h = window.claude && window.claude.hot;
-  if (h && h.ready) h.ready(boot);
-  else boot((h && h.data) || {});
+  if (h && h.ready) h.ready(start);
+  else start((h && h.data) || {});
 }

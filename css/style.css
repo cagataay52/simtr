@@ -765,7 +765,8 @@ button { -webkit-tap-highlight-color: transparent; }
   .hud-party { border-right: 0; padding-right: 0; min-height: 40px; }
   .hud-party .ava { width: 38px; height: 38px; border-radius: 11px; }
   .hud-stats { overflow: visible; gap: 0; justify-content: space-around; min-width: 0; }
-  .hud .stat { background: none; border: 0; padding: 2px 4px; gap: 6px; flex: 0 1 auto; min-width: 0; }
+  /* kutular tek tek ezilmez (yazıları birbirine girerdi): sığmazsa hepsi birlikte küçülür (pgHFit) */
+  .hud .stat { background: none; border: 0; padding: 2px 4px; gap: 6px; flex: none; }
   .hud .stat.s-date, .hud .stat.s-mem, .hud .stat.s-next, .hud .stat.s-bud { display: none; }
   .hud .stat .ic { width: 16px; height: 16px; }
   .hud .stat .v { font-size: 19px; }
@@ -822,7 +823,8 @@ button { -webkit-tap-highlight-color: transparent; }
   .grab { display: flex; justify-content: center; align-items: center; height: 22px; flex: none; cursor: grab; touch-action: none; order: 0; }
   .grab i { width: 40px; height: 5px; border-radius: 5px; background: var(--line2); }
   .grab:focus-visible { outline: 2px solid #fff; outline-offset: -2px; border-radius: 20px 20px 0 0; }
-  .side .panel { order: 1; flex: none; height: 42vh; height: 42dvh; transition: height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  /* açılıp kapanma js/ui.js setSheet'te canlandırılır (panel hemen son boyuna geçer, harita geçiş boyunca sabit kalır) */
+  .side .panel { order: 1; flex: none; height: 42vh; height: 42dvh; }
   .side[data-sheet="min"] .panel { height: 0; padding-top: 0; padding-bottom: 0; overflow: hidden; }
   .side[data-sheet="full"] .panel { height: calc(100vh - 290px); height: var(--sheet-full, max(42dvh, calc(100dvh - 290px))); }
   #scr-game[data-sheet="full"] :is(#mapmodes, #search, #legend) { visibility: hidden; }
@@ -1554,6 +1556,9 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- Meclis: kanun kartları ---------- */
 .lcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .lcard { content-visibility: auto; contain-intrinsic-size: auto 230px; display: flex; flex-direction: column; text-align: left; padding: 0; overflow: hidden; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); color: var(--ink); transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s; }
+/* sayfalanmış ya da küçültülmüş kutuda kart zaten yalnız görünen sayfada çizilir: orada atlanmaz, çünkü atlanan
+   kart ilk karede tahmini boyla ölçülür, bir kare sonra gerçek boyuna uzayınca sayfa çubuğu kırpılırdı */
+.pg-on .lcard, .pg-z .lcard { content-visibility: visible; }
 .lcard:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--ic) 60%, transparent); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
 .lcard.off { opacity: 0.55; }
 .lcard.off:hover { transform: none; box-shadow: none; }
@@ -3104,7 +3109,7 @@ html.nofx[data-theme="acik"] { --glass: rgba(255, 255, 255, 0.95); --glass-2: rg
   #scr-game.screen .hud-party { padding: 3px; }
   #scr-game.screen .hud-party .ava { width: 36px; height: 36px; }
   #scr-game.screen .hud-stats { flex: 0 1 auto; justify-content: flex-start; padding: 2px 4px; overflow: hidden; }
-  #scr-game.screen .hud-stats .stat { padding: 3px 9px; gap: 6px; }
+  #scr-game.screen .hud-stats .stat { padding: 3px 7px; gap: 5px; }
   #scr-game.screen .hud .stat .v { font-size: 14.5px; }
   #scr-game.screen .hud .stat .l { font-size: 10.5px; }
   #scr-game.screen .hud .iconbtn { width: 42px; height: 42px; }
@@ -3119,6 +3124,15 @@ html.nofx[data-theme="acik"] { --glass: rgba(255, 255, 255, 0.95); --glass-2: rg
   #scr-game.screen .zoomctl .iconbtn { width: 40px; height: 40px; border: 1px solid var(--glass-b); border-radius: 50%; background: var(--glass); }
   #scr-game.screen .zoomctl .iconbtn + .iconbtn { border-top: 1px solid var(--glass-b); }
 }
+/* dar telefon: ₺ ve % kendini anlatır, simgeleri kalkar; kalan yer yazıların okunur boyda kalmasına yarar */
+@media (max-width: 480px) {
+  #scr-game.screen .hud-stats .stat { padding: 3px 5px; }
+  #scr-game.screen .hud-stats .stat.s-goal { padding: 3px 4px 3px 7px; }
+  #scr-game.screen .hud .s-money > .ic, #scr-game.screen .hud .s-poll > .ic { display: none; }
+}
+@media (max-width: 375px) { #scr-game.screen .hud .s-ap .ap-w { display: none; } }
+/* tablet ve dar pencere: sekiz sekme dar panele sığsın, simgenin arka hapı kutusundan taşmasın */
+@media (min-width: 861px) and (max-width: 1180px) and (min-height: 521px) { #scr-game.screen .tabs button .ic { padding-left: 10px; padding-right: 10px; width: 40px; max-width: 100%; box-sizing: border-box; } #scr-game.screen .tabs button.dot::after { left: auto; right: 4px; margin: 0; } }
 @media (max-width: 860px) and (max-height: 760px) and (min-height: 521px) { #scr-game.screen .zoomctl .iconbtn { width: 38px; height: 38px; } }
 
 /* dikey telefon: alt sayfa cam */

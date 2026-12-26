@@ -1,6 +1,7 @@
 /* SANDIK — çevrimdışı çalışma için service worker.
-   Uygulama dosyaları önbellekten gelir; yeni sürüm yayınlandığında VERSION değişir. */
-const VERSION = "sandik-v51";
+   Ağ varken güncel dosyalar, ağ yokken önbellek kullanılır. Yeni sürümde numara tools/surum.js ile artırılır:
+   index.html betikleri ?v=N ile çağırır, böylece eski ve yeni dosyalar karışmaz. */
+const VERSION = "sandik-v52";
 const SHELL = [
   "./", "index.html", "css/style.css", "manifest.webmanifest",
   "js/geo.js", "js/data.js", "js/gercek.js", "js/util.js", "js/sayfa.js", "js/avatar.js", "js/flag.js", "js/map.js", "js/sim.js", "js/secmen.js", "js/events.js", "js/politics.js", "js/gov.js", "js/party.js", "js/mayor.js", "js/strateji.js",
@@ -11,7 +12,7 @@ const SHELL = [
 const FONTS = "sandik-fonts";
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== FONTS).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -31,8 +32,11 @@ self.addEventListener("fetch", (e) => {
   }
   if (url.origin !== self.location.origin) return;
   // uygulama dosyaları: ağ öncelikli (güncel sürüm), ağ yoksa önbellek
-  e.respondWith(fetch(req).then((r) => {
-    if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+  // sürüm numarası taşımayan dosyalar (ana sayfa dahil) her seferinde sunucuya sorulur: tarayıcının kendi
+  // önbelleğindeki eski ana sayfa yeni betiklerle birleşip oyunu bozamaz
+  const key = url.origin + url.pathname, fresh = url.searchParams.has("v") ? undefined : { cache: "no-cache" };
+  e.respondWith(fetch(req, fresh).then((r) => {
+    if (r.ok) { const copy = r.clone(); caches.open(VERSION).then((c) => c.put(key, copy)); }
     return r;
-  }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))));
+  }).catch(() => caches.match(req, { ignoreSearch: true }).then((hit) => hit || (req.mode === "navigate" ? caches.match("index.html") : Response.error()))));
 });

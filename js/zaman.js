@@ -75,15 +75,17 @@ function timeMonthEnd() {
 function timeSync() {
   if (typeof S === "undefined" || !S || !S.date) return;
   const dim = monthDays(S.date.y, S.date.m), d = timeDay(), run = TM.spd > 0, blocked = run && timeBlocked();
-  const sd = document.querySelector("#hud-stats .s-date .v"); if (sd) sd.textContent = fmtDay();
-  const tb = document.getElementById("tbDate"); if (tb) tb.textContent = fmtDay();
+  const day = fmtDay();
+  const sd = document.querySelector("#hud-stats .s-date .v"); if (sd && sd.textContent !== day) sd.textContent = day;
+  const tb = document.getElementById("tbDate"); if (tb && tb.textContent !== day) tb.textContent = day;
   const pr = document.getElementById("tbProg"); if (pr) pr.style.transform = `scaleX(${(d / dim).toFixed(4)})`;
   document.querySelectorAll(".tclock, .bb-tc").forEach((tc) => {
     tc.classList.toggle("run", run); tc.classList.toggle("hold", blocked);
     const pp = tc.querySelector(".tc-pp");
-    if (pp) { pp.innerHTML = icon(run ? "pause" : "play", 18, 2.2); pp.setAttribute("aria-label", run ? "Zamanı durdur" : "Zamanı başlat"); pp.title = run ? "Durdur (Boşluk)" : "Başlat (Boşluk)"; }
+    /* gün değişiminde yalnız değişen parça yazılır: aynı simgeyi her gün yeniden yazmak sığdırmayı boşuna tetikler */
+    if (pp && pp.dataset.run !== String(run)) { pp.dataset.run = String(run); pp.innerHTML = icon(run ? "pause" : "play", 18, 2.2); pp.setAttribute("aria-label", run ? "Zamanı durdur" : "Zamanı başlat"); pp.title = run ? "Durdur (Boşluk)" : "Başlat (Boşluk)"; }
     tc.querySelectorAll("[data-spd]").forEach((b) => { const on = TM.spd === +b.dataset.spd; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
-    const cy = tc.querySelector(".tc-cy"); if (cy) cy.textContent = (TM.spd || TM.last) + "×";
+    const cy = tc.querySelector(".tc-cy"), cyt = (TM.spd || TM.last) + "×"; if (cy && cy.textContent !== cyt) cy.textContent = cyt;
   });
   const st = document.getElementById("tbState");
   if (st) { st.textContent = !run ? "Durdu" : blocked ? "Bekliyor" : TM.spd + "× hız"; st.className = "tb-st" + (run ? (blocked ? " hold" : " run") : ""); }

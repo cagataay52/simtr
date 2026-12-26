@@ -342,6 +342,18 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   zorlanmaz. Harita işaretleri ve Devlet katmanları yalnız değiştiklerinde yeniden kurulur. İl sahnesindeki
   süs animasyonları birkaç saniye oynayıp dinlenir; sahneye dokununca yeniden oynar. Telefon hızında
   (4 kat yavaş işlemci) uçuşlar ve 5× zaman akışı saniyede 60 kareye yakın akar.
+  Bir sekme ya da pencere sayfalara bölündüğünde sayfa planı saklanır: aynı düzen yeniden açılınca ölçüm
+  yapılmadan doğrudan aynı sayfalara yerleşir (Ordu sekmesi savaş sürerken her gün baştan ölçülmez).
+  Telefonda alttaki panel yarım ve tam boy arasında geçerken harita yerinde tutulur, her karede yeniden
+  yerleşmez. Yazı tipleri açılıştan kısa süre sonra önceden yüklenir; oyun ortasında yeni bir kalınlık
+  ilk kez görünürken bütün sayfalar yeniden ölçülmez. Düşük grafikte ay sonundaki rakip mitingleri yalnız
+  bir nabız, kendi mitingin sade bir kalabalık olarak görünür. Bir çizimin içindeki değişiklikler (oylamada
+  renklenen koltuklar) pencereyi yeniden ölçtürmez; pencere açılış animasyonu oylama sayılırken de akar.
+- **Sağlam açılış:** betik ve stil dosyaları sürüm numarasıyla (`?v=N`) çağrılır; yeni sürüm yayınlanınca
+  tarayıcı eski ve yeni dosyaları karıştıramaz. Açılışta bir dosya yüklenemez ya da hata çıkarsa önbellek
+  temizlenip sayfa bir kez kendiliğinden yeniden yüklenir; yine olmazsa boş ekran yerine nedenini yazan bir
+  pencere çıkar. Okunamayan bir kayıt menüyü kilitlemez ve silinmez. Her yayından önce numara
+  `node tools/surum.js N` ile artırılır (numarasız çalıştırılınca `index.html` ile `sw.js` uyumunu denetler).
 - **Grafik kalitesi (Menü › Ayarlar, açılış ekranında da var):** Çok düşük, Düşük, Orta, Yüksek ve Otomatik.
   Otomatik, cihazın işlemci ve belleğine bakarak seviye seçer; harita kaydırılırken kare süresi uzun kalırsa
   bir kademe düşürür ve haber verir. Düşük seviyelerde buzlu cam, eskitme, trenler, gece-gündüz, hava efektleri,

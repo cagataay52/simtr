@@ -59,26 +59,49 @@ function pgReset(box) {
 }
 
 /* ölçerken giriş animasyonları (kayarak gelen satırlar) yerlerini şaşırtmasın: anlık olarak sonlarına alınır, ölçümden sonra kaldıkları yerden sürer */
-function pgFreeze(box) {
-  let list = [];
-  try { list = box.getAnimations ? box.getAnimations({ subtree: true }) : []; } catch (e) {}
-  /* kabın kendisi de açılırken eğilip büyüyor olabilir (kitap açılışı, pencere girişi) */
-  try { for (let a = box.parentElement; a && a !== document.documentElement; a = a.parentElement) if (a.getAnimations) list = list.concat(a.getAnimations()); } catch (e) {}
-  const saved = [];
-  for (const a of list) {
-    const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
-    if (!t || !isFinite(t.endTime) || a.playState === "finished") continue;
-    saved.push([a, a.currentTime, a.playState]);
-    try { a.currentTime = t.endTime; } catch (e) {}
+/* belgedeki animasyonlar bir kez alınır, yalnız kutuların içindekiler ve kapları (kitap açılışı, pencere girişi, panelin
+   açılıp büyümesi) ayıklanır. Önce hepsi okunur, sonra hepsi sona alınır: okuma ile yazma iç içe olursa her animasyon için
+   bütün yerleşim yeniden hesaplanır. */
+/* kutunun kendisinde ya da kabında yalnız saydamlık ve dönüşüm oynatan animasyonlar (pencerenin açılırken büyümesi,
+   arka planın belirmesi) ölçüme karışmaz: ölçek zaten hesaba katılır. Bunlar dondurulmaz; dondurulsalardı, kutu her
+   karede yeniden sığdırıldığında animasyon her seferinde başa sarılır ve hiç başlayamazdı. */
+const PG_PAINT = new Set(["opacity", "transform", "translate", "scale", "rotate", "filter", "color", "background-color", "box-shadow", "offset", "composite", "easing", "computedOffset"]);
+PG.paintOnly = new WeakMap();
+function pgPaintOnly(a) {
+  let v = PG.paintOnly.get(a);
+  if (v === undefined) {
+    v = false;
+    try { v = a.effect.getKeyframes().every((k) => Object.keys(k).every((p) => PG_PAINT.has(p))); } catch (e) {}
+    PG.paintOnly.set(a, v);
   }
-  return () => { for (const [a, ct, ps] of saved) { try { a.currentTime = ct; if (ps === "running") a.play(); } catch (e) {} } };
+  return v;
+}
+function pgFreeze(boxes) {
+  boxes = Array.isArray(boxes) ? boxes : [boxes];
+  let list = [];
+  try { list = document.getAnimations ? document.getAnimations() : []; } catch (e) {}
+  const pick = [], root = document.documentElement;
+  for (const a of list) {
+    const ef = a.effect, tg = ef && ef.target;
+    if (!tg || tg === root) continue;
+    let inner = false, outer = false;
+    for (const box of boxes) { if (tg !== box && box.contains(tg)) { inner = true; break; } if (tg === box || tg.contains(box)) outer = true; }
+    if (!inner && !(outer && !pgPaintOnly(a))) continue;
+    if (a.playState === "finished") continue;
+    const t = ef.getComputedTiming ? ef.getComputedTiming() : null;
+    if (!t || !isFinite(t.endTime)) continue;
+    pick.push([a, a.currentTime, a.playState, t.endTime]);
+  }
+  for (const [a, , , end] of pick) { try { a.currentTime = end; } catch (e) {} }
+  return () => { for (const [a, ct, ps] of pick) { try { a.currentTime = ct; if (ps === "running") a.play(); } catch (e) {} } };
 }
 
 /* kutuyu sığdırır: sığıyorsa dokunmaz, biraz taşıyorsa küçültür, çok taşıyorsa sayfalara böler */
-function pgFit(box) {
+function pgFit(box, P, frozen) {
   if (!box.isConnected) return;
-  const thaw = pgFreeze(box);
-  try { pgFit0(box); } finally { thaw(); }
+  if (P === undefined) P = pgPlanPrep(box);
+  const thaw = frozen ? null : pgFreeze(box);
+  try { if (!(P && pgPlanOk(box, P))) pgFit0(box); } finally { if (thaw) thaw(); }
   if (box.classList.contains("pg-box")) pgLater(box);
   if (box.pgHook) try { box.pgHook(-1); } catch (e) { console.warn(e); }
 }
@@ -226,6 +249,8 @@ function pgBarState(st, i) {
 function pgFit0(box) {
   if (box.matches(".bk-cols.flow")) { pgFlowFit(box); return; }
   pgReset(box);
+  /* görünmeyen kutu (kapalı bölüm listesi, gizli sayfadaki iç kutu) ölçülmeden atlanır: ölçmek bütün yerleşimi hesaplatır */
+  if (box.checkVisibility && !box.checkVisibility()) return;
   if (!box.getClientRects().length || box.clientHeight < 40 || box.closest(".pg-off")) return;
   if (!PG.seen.has(box)) { PG.seen.add(box); PG.ro && PG.ro.observe(box); }
   /* kendisi kaydırmayan kutular (taşan süsler, oklar) dokunulmadan kalır */
@@ -431,6 +456,7 @@ function pgFit0(box) {
     return;
   }
   pgMeasured(box, st);
+  st.plan = pgPlanSave(box, st);
   pgShow(box, Math.min(pgRecall(box), st.n - 1));
 }
 
@@ -471,7 +497,112 @@ function pgShrink(box, st, kids, H0, fixed) {
     if (f <= 0.35 / pz) break;
   }
 }
-function pgMeasured(box, st) { st.w = box.clientWidth; st.h = box.clientHeight; }
+function pgMeasured(box, st) { st.w = box.clientWidth; st.h = box.clientHeight; PG.lastSz.set(box, st.w + "x" + st.h); }
+
+/* Sayfa planı: aynı düzende yeniden yazılan panel (gün içinde yenilenen Ordu, ay sonu, bir eylemden sonra)
+   için önceki bölünüş yerleşim hesaplanmadan uygulanır; böylece yalnız görünen sayfa biçimlenip ölçülür
+   (gizli sayfalar hiç hesaplanmaz). Kutunun boyu, düzeni ya da yazı boyutu değiştiyse ya da görünen sayfa
+   taşarsa baştan hesaplanır. */
+PG.plans = new WeakMap();
+PG.lastSz = new WeakMap();
+PG.ep = 0;
+const pgSkipEl = (c) => c.classList.contains("pg-bar") || c.classList.contains("pg-sp");
+/* sonradan eklenen durum sınıfları (ekran dışındaki çizimin duraklaması, vurgu, giriş) düzeni değiştirmez: karşılaştırmaya girmez */
+const PG_VOLATILE = new Set(["paused", "rest", "stuck", "in", "hl", "tut-hl", "idle", "hit", "stamped", "won"]);
+const pgCls = (el) => String(el.getAttribute("class") || "").split(/\s+/).filter((c) => c && !c.startsWith("pg-") && !PG_VOLATILE.has(c)).join(" ");
+const pgElN = (el) => { let n = 0; for (let c = el.firstElementChild; c; c = c.nextElementSibling) if (!pgSkipEl(c)) n++; return n; };
+const pgFsNow = () => document.documentElement.style.getPropertyValue("--fs");
+function pgPathOf(box, el) {
+  const p = [];
+  for (let n = el; n !== box; n = n.parentElement) {
+    if (!n || !n.parentElement) return null;
+    let i = 0;
+    for (let c = n.previousElementSibling; c; c = c.previousElementSibling) if (!pgSkipEl(c)) i++;
+    p.push(i);
+  }
+  return p.reverse();
+}
+function pgAtPath(box, p) {
+  let n = box;
+  for (const i of p) {
+    let k = -1, c = n.firstElementChild;
+    for (; c; c = c.nextElementSibling) if (!pgSkipEl(c) && ++k === i) break;
+    if (!c) return null;
+    n = c;
+  }
+  return n;
+}
+const pgKidSig = (box) => pgKids(box).filter((c) => !pgSkipEl(c)).map((c) => c.tagName + "." + pgCls(c)).join("|");
+function pgPlanSave(box, st) {
+  if (!box.matches(".panel, .bk-pg") || st.lock || st.flow) return null;
+  const idx = new Map(), ents = [];
+  for (const [el, set] of st.vis) {
+    const p = pgPathOf(box, el); if (!p) return null;
+    idx.set(el, ents.length);
+    ents.push({ p, t: el.tagName, c: pgCls(el), k: pgElN(el), v: [...set] });
+  }
+  const at = [];
+  for (const a of st.atoms) { const k = idx.get(a.el); if (k == null) return null; at.push([k, a.pg]); }
+  const P = { bc: pgCls(box), ks: pgKidSig(box), fs: pgFsNow(), ep: PG.ep, w: st.w, h: st.h, n: st.n, pz: st.pz || 1, flex: box.classList.contains("pg-flex"), ents, at, shr: new Set() };
+  /* aynı düzenin her boyu için bir plan (panel yarım ya da tam açık) */
+  const L = (PG.plans.get(box) || []).filter((q) => q.bc !== P.bc || q.ks !== P.ks || q.w !== P.w || q.h !== P.h);
+  L.unshift(P); if (L.length > 8) L.length = 8;
+  PG.plans.set(box, L);
+  return P;
+}
+/* planı yerleşim hesaplatmadan uygular (yalnız sınıflar); uymazsa hiçbir şeye dokunmaz */
+function pgPlanPrep(box) {
+  const L = PG.plans.get(box);
+  if (!L || !L.length || !box.isConnected || box.matches(".bk-cols.flow")) return null;
+  const bc = pgCls(box), fs = pgFsNow(), sz = PG.lastSz.get(box);
+  let ks = null;
+  /* son ölçülen boydaki plan önce denenir */
+  for (const P of [...L].sort((a, b) => (b.w + "x" + b.h === sz) - (a.w + "x" + a.h === sz))) {
+    if (P.bc !== bc || P.fs !== fs || P.ep !== PG.ep) continue;
+    if (ks === null) {
+      /* eski sayfa çubuğu ve sınıflar düzeni karıştırmasın */
+      const old = PG.state.get(box); if (old && old.plan === P && old.bar && old.bar.isConnected && old.vis.size && [...old.vis.keys()][0].isConnected) return null;
+      ks = pgKidSig(box);
+    }
+    if (P.ks !== ks) continue;
+    const els = [];
+    for (const e of P.ents) { const el = pgAtPath(box, e.p); if (!el || el.tagName !== e.t || pgCls(el) !== e.c || pgElN(el) !== e.k) { els.length = 0; break; } els.push(el); }
+    if (els.length !== P.ents.length) continue;
+    pgReset(box);
+    const st = { vis: new Map(), zoomed: [], atoms: [], atomOf: new Map(), n: P.n, i: 0, bar: null, lock: false, lockPrev: "", acc: 0, t: 0, pz: P.pz, plan: P };
+    PG.state.set(box, st);
+    box.classList.add("pg-box", "pg-on"); if (P.flex) box.classList.add("pg-flex");
+    const bar = pgMakeBar(), foot = [...box.children].find((c) => c.matches(".modal-foot, .ph-home"));
+    box.insertBefore(bar, foot || null); st.bar = bar;
+    P.ents.forEach((e, k) => st.vis.set(els[k], new Set(e.v)));
+    for (const [k, pg] of P.at) { st.atoms.push({ el: els[k], pg }); st.atomOf.set(els[k], pg); }
+    const i = Math.min(pgRecall(box), st.n - 1);
+    st.i = i;
+    /* önce gizlenecekler gizlenir, sonra küçültülür: biçim yalnız görünen sayfa için hesaplanır */
+    for (const [el, set] of st.vis) el.classList.toggle("pg-off", !set.has(i));
+    if (st.pz < 1) for (const c of pgKids(box)) if (c !== bar) { pgSetZoom(c, st.pz); st.zoomed.push(c); }
+    return P;
+  }
+  return null;
+}
+/* uygulanan plan tuttu mu: kutu aynı boyda ve görünen sayfa sığıyor */
+function pgPlanOk(box, P) {
+  const st = PG.state.get(box);
+  if (!st || st.plan !== P) return false;
+  const bad = () => { pgReset(box); return false; };
+  if (!box.getClientRects().length || box.clientWidth !== P.w || box.clientHeight !== P.h) return bad();
+  pgFitInner(box);
+  if (box.scrollHeight > box.clientHeight + 1) {
+    /* baştan hesaplamada da bu sayfa küçültülmüştü: aynısı yapılır */
+    if (!P.shr.has(st.i)) return bad();
+    pgShrink(box, st, pgKids(box), box.clientHeight, pgFixed(box));
+  }
+  st.h0 = P.h;
+  pgRemember(box, st.i);
+  pgBarState(st, st.i);
+  pgMeasured(box, st);
+  return true;
+}
 
 function pgShow(box, i, dir) {
   const st = PG.state.get(box); if (!st || !st.bar) return;
@@ -491,7 +622,7 @@ function pgShow(box, i, dir) {
   pgFitInner(box);
   /* güvenlik: sayfa yine de taşarsa o sayfayı biraz küçült */
   { const thaw = pgFreeze(box);
-    try { if (box.scrollHeight > box.clientHeight + 1) pgShrink(box, st, pgKids(box), box.clientHeight, pgFixed(box)); } finally { thaw(); } }
+    try { if (box.scrollHeight > box.clientHeight + 1) { pgShrink(box, st, pgKids(box), box.clientHeight, pgFixed(box)); if (st.plan) st.plan.shr.add(i); } } finally { thaw(); } }
   pgBarState(st, i);
   pgMeasured(box, st);
   if (box.pgHook) try { box.pgHook(i); } catch (e) { console.warn(e); }
@@ -569,13 +700,31 @@ function pgFlush(set) {
   const list = [...set].filter((b) => b.isConnected);
   set.clear();
   list.sort((a, b) => pgDepth(b) - pgDepth(a));
-  for (const b of list) { try { pgFit(b); } catch (e) { console.warn(e); } }
+  if (!list.length) return;
+  /* önce dıştaki kutulara önceki sayfa planı uygulanır: gizli sayfalarda kalan iç kutular ölçülmeden atlanır.
+     İçeriği yenilenen kutunun eski sayfa sınıfları da şimdi (ilk yerleşim hesabından önce) kaldırılır: sonra kaldırmak
+     yeni içeriğin bütün yerleşimini bir kez daha hesaplatır. */
+  const prep = new Map();
+  for (let k = list.length - 1; k >= 0; k--) {
+    const b = list[k];
+    try {
+      const P = pgPlanPrep(b);
+      if (P) { prep.set(b, P); continue; }
+      const st = PG.state.get(b);
+      if (st && ((st.bar && !st.bar.isConnected) || (st.zoomed.length && !st.zoomed[0].isConnected))) pgReset(b);
+    } catch (e) { console.warn(e); }
+  }
+  /* animasyonlar bütün tur için bir kez sona alınır */
+  const thaw = pgFreeze(list);
+  try { for (const b of list) { try { pgFit(b, prep.has(b) ? prep.get(b) : null, true); } catch (e) { console.warn(e); } } }
+  finally { thaw(); }
 }
 function pgQueueUp(el) { for (let b = el && el.closest(PG.BOX); b; b = b.parentElement && b.parentElement.closest(PG.BOX)) PG.q.add(b); }
-function pgRefitAll() { pgHFitAll(); document.querySelectorAll(PG.BOX).forEach((b) => PG.q.add(b)); pgFlush(PG.q); }
+function pgRefitAll() { PG.ep++; pgHFitAll(); document.querySelectorAll(PG.BOX).forEach((b) => PG.q.add(b)); pgFlush(PG.q); }
 
 const pgClassDiff = (a, b) => {
-  const A = new Set(String(a || "").split(/\s+/).filter((x) => x && !x.startsWith("pg-"))), B = new Set(String(b || "").split(/\s+/).filter((x) => x && !x.startsWith("pg-")));
+  const keep = (x) => x && !x.startsWith("pg-") && !PG_VOLATILE.has(x);
+  const A = new Set(String(a || "").split(/\s+/).filter(keep)), B = new Set(String(b || "").split(/\s+/).filter(keep));
   if (A.size !== B.size) return true;
   for (const x of A) if (!B.has(x)) return true;
   return false;
@@ -585,6 +734,8 @@ PG.mo = new MutationObserver((recs) => {
     const t = r.target.nodeType === 1 ? r.target : r.target.parentElement;
     if (!t || t.closest(".pg-bar, .pg-quiet")) continue;
     if (r.type === "attributes") {
+      /* bir çizimin (SVG) içindeki parçalar kutunun yerleşimini değiştirmez (oylamada renklenen koltuklar gibi) */
+      if (t.ownerSVGElement) continue;
       if (r.attributeName === "class" ? !pgClassDiff(r.oldValue, t.getAttribute("class")) : false) continue;
       if (t.closest(PG.BOX) || t.querySelector(PG.BOX)) { pgQueueUp(t); t.querySelectorAll && t.querySelectorAll(PG.BOX).forEach((b) => PG.q.add(b)); }
       continue;
@@ -638,10 +789,19 @@ document.addEventListener("transitionend", pgTrEnd);
 document.addEventListener("transitioncancel", pgTrEnd);
 let pgWinT = 0;
 addEventListener("resize", () => { clearTimeout(pgWinT); pgWinT = setTimeout(pgRefitAll, 150); });
-if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => pgRefitAll()); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { clearTimeout(pgWinT); pgWinT = setTimeout(pgRefitAll, 60); }); }
+if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => pgRefitAll()); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", (e) => { if (e && e.fontfaces && !e.fontfaces.length) return; clearTimeout(pgWinT); pgWinT = setTimeout(pgRefitAll, 60); }); }
+/* yazı tipleri ilk kullanıldıkları anda (oyun ortasında, yeni bir kalınlık ilk kez görünürken) yüklenirse bütün kutular
+   yeniden sığdırılır ve yazılar bir an kayar: açılıştan kısa süre sonra, boşta, kullanılan bütün yüzler önceden yüklenir */
+if (document.fonts && document.fonts.load) setTimeout(() => {
+  const txt = "Aa Ğğ Üü Şş İı Öö Çç 0123456789 %";
+  const F = ["500", "600", "700", "800"].map((w) => `${w} 16px Manrope`)
+    .concat(["600", "700", "800"].map((w) => `${w} 16px "Barlow Condensed"`))
+    .concat(["500", "600"].flatMap((w) => [`${w} 16px "EB Garamond"`, `italic ${w} 16px "EB Garamond"`]));
+  for (const f of F) document.fonts.load(f, txt).catch(() => {});
+}, 1500);
 /* resimler peş peşe yüklenince her biri için ayrı ayrı değil, kısa bir bekleyişten sonra bir kez yeniden hesaplanır */
 let pgImgT = 0;
-document.addEventListener("load", (e) => { if (e.target && e.target.tagName === "IMG") { pgQueueUp(e.target); clearTimeout(pgImgT); pgImgT = setTimeout(() => pgFlush(PG.q), 80); } }, true);
+document.addEventListener("load", (e) => { if (e.target && e.target.tagName === "IMG" && !(e.target.getAttribute("width") && e.target.getAttribute("height"))) { pgQueueUp(e.target); clearTimeout(pgImgT); pgImgT = setTimeout(() => pgFlush(PG.q), 80); } }, true);
 
 /* gezinme: düğmeler, tekerlek, parmakla yukarı-aşağı */
 document.addEventListener("click", (e) => {

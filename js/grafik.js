@@ -17,12 +17,13 @@ const GFX_MIN = {
   relief: "dusuk", // il haritasında gölgeli kabartma
   scene: "dusuk", // il sahnesi, kanun kartları gibi çizimlerdeki sürekli hareket
   anim: "dusuk", // açılış, kayma ve sayma animasyonları
+  crowd: "orta", // haritadaki miting kalabalığı (bayraklar, konfeti) ve rakiplerin ay sonu mitingleri
   march: "orta", // Ordu: yürüyen birlikler günden güne kayar (orta ayarda saniyede ~8 kare)
   march2: "yuksek", // Ordu: kayma daha akıcı (saniyede ~25 kare)
 };
 const GFX_INFO = {
   cokdusuk: "Bütün süsler ve geçişler kapalı. Eski ve yavaş telefonlar için.",
-  dusuk: "Bulanıklık, doku, trenler, gece ve hava efektleri kapalı; geçişler kısa.",
+  dusuk: "Bulanıklık, doku, trenler, gece ve hava efektleri kapalı; miting kalabalıkları sade, geçişler kısa.",
   orta: "Çoğu efekt açık, yalnız cam bulanıklığı kapalı. Çoğu telefon için.",
   yuksek: "Bütün efektler açık. Bilgisayar ve güçlü telefonlar için.",
 };
