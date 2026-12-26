@@ -194,5 +194,5 @@ function hideEotPreview(keep) {
   if (el) el.remove();
 }
 /* dışarı dokununca ya da Esc ile kapanır */
-document.addEventListener("pointerdown", (e) => { if (eotOpen() && !e.target.closest("#eotPre, #tclock, #tbInfo")) hideEotPreview(); }, true);
+document.addEventListener("pointerdown", (e) => { if (eotOpen() && !e.target.closest("#eotPre, #tclock, #tbInfo, .s-date")) hideEotPreview(); }, true);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && eotOpen()) hideEotPreview(); });

@@ -176,7 +176,7 @@ function openAdReport() {
   if (!R || !R.spend) return;
   openModal(`<div class="modal-hero"><div class="mi">${icon("megaphone", 34)}</div><div><small>${fmtDate(R.y, R.m)} · ${adStrat(S.ad.strat).name}</small><h2>Reklam raporu</h2></div></div>
   <div class="modal-body">
-  <div class="kv k3"><div><div class="k">Harcama</div><div class="v">${fmtMoney(R.spend)}</div></div><div><div class="k">Tahmini erişim</div><div class="v">${Math.round(R.reach)} milyon</div></div><div><div class="k">Ekip verimi</div><div class="v">%${Math.round(R.eff * 100)}</div></div></div>
+  <div class="kv k3"><div><div class="k">Harcama</div><div class="v">${fmtMoney(R.spend)}</div></div><div><div class="k">Erişim</div><div class="v">${Math.round(R.reach)} milyon</div></div><div><div class="k">Ekip verimi</div><div class="v">%${Math.round(R.eff * 100)}</div></div></div>
   <h4>Kanallar</h4>${adMixBar(R.ch, R.spend)}
   <div class="ad-chans">${AD_CHANNELS.map((c) => `<div><i style="background:${c.color}"></i><b>${c.name}</b><small>${c.desc}</small><span>${fmtMoney(R.ch[c.id] || 0)}</span></div>`).join("")}</div>
   ${R.targets.length ? `<h4>Açık hava reklamı yapılan iller</h4><div class="chips">${R.targets.map((id) => `<button class="chip" data-sel="${id}">${esc(PROVS[id].name)}</button>`).join("")}</div>` : ""}

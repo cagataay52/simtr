@@ -1568,7 +1568,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* ideoloji çubukları */
 .ideo3 { display: grid; gap: 7px; margin: 10px 0 4px; }
-.ideo3 .ix { display: grid; grid-template-columns: 74px minmax(0, 1fr) 74px; align-items: center; gap: 8px; }
+.ideo3 .ix { display: grid; grid-template-columns: 88px minmax(0, 1fr) 100px; align-items: center; gap: 8px; }
 .ideo3 small { color: var(--muted); font-size: max(11.5px, var(--fm)); }
 .ideo3 small:last-child { text-align: right; }
 .ideo3 .tr { position: relative; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.08)); }
@@ -1579,7 +1579,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .hv circle { transition: fill 0.35s ease, opacity 0.25s; }
 .hv circle.dim { opacity: 0.28; }
 .hv .hv-n { font-family: var(--disp); font-size: 22px; font-weight: 700; fill: var(--ink); }
-.hv .hv-l { font-size: max(7.5px, var(--fm)); fill: var(--muted); letter-spacing: 0.04em; }
+.hv .hv-l { font-size: 9.6px; font-weight: 700; fill: var(--muted); }
 .hb-hit { fill: transparent; cursor: pointer; transition: fill 0.15s; }
 .hb-hit:hover { fill: rgba(255, 255, 255, 0.05); }
 .hb-hit.on { fill: rgba(255, 255, 255, 0.07); stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.8; }
@@ -2625,9 +2625,6 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .bs-fx::-webkit-scrollbar { display: none; }
   .bs-fx > * { flex: none; }
   .modal-body.bs-body { flex: 1 1 auto; min-height: 0; overflow: hidden; padding: 8px 14px 0; }
-  .bs-seg { display: none !important; }
-  .bs-grid { height: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
-  .bs-grid[data-v] .bs-hall, .bs-grid[data-v] .bs-doc { display: block; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 10px; }
   .bs-hemi .hv { max-width: min(300px, calc((100dvh - 190px) * 2)); }
   .bs-modal .modal-foot { flex: none; position: static; }
   .doc-paper { padding: 12px 14px; }
@@ -2662,11 +2659,8 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .alb-pg .pol { width: min(100%, calc((100dvh - 290px) * 1.3)); }
   .alb-nav { margin-top: 6px; }
 
-  /* tutumlar iki sütun */
-  .modal-body.st-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; align-items: start; }
-  .st-body > .st-lead { grid-column: 1 / -1; }
+  /* tutumlar */
   .st-item { padding: 6px 0; }
-  .st-item:nth-last-of-type(2) { border-bottom: 0; }
 
   /* belediye başkanı kartı: kişi solda, karne sağda */
   .modal-body:has(> .mayor-head) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 16px; grid-auto-flow: dense; align-content: start; }
@@ -2680,17 +2674,10 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .modal-body:has(> .bulk-list) > .bulk-list { grid-column: 1; max-height: calc(100dvh - 190px); }
   .modal-body:has(> .bulk-list) > .bulk-act { grid-column: 2; grid-row: 2; margin-top: 0; }
 
-  /* reklam raporu: özet solda, kanallar sağda */
-  .modal-body:has(> .ad-chans) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: 16px; grid-auto-flow: dense; align-content: start; }
-  .modal-body:has(> .ad-chans) > * { grid-column: 1; }
-  .modal-body:has(> .ad-chans) > .ad-chans { grid-column: 2; grid-row: 1 / span 8; margin-top: 0; align-self: start; align-content: start; }
+  /* reklam raporu */
   .ad-chans > div { padding: 3px 0; }
 
-  /* kariyer özeti: kişi ve sayılar solda, grafik ve zaman çizelgesi sağda */
-  .modal-body:has(> .career-top) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; grid-auto-flow: dense; align-content: start; }
-  .modal-body:has(> .career-top) > * { grid-column: 2; }
-  .modal-body:has(> .career-top) > :is(.career-top, .career-kv) { grid-column: 1; }
-  .modal-body:has(> .career-top) > .career-kv { grid-row: 2 / span 4; align-self: start; align-content: start; }
+  /* kariyer özeti */
   .timeline { max-height: calc(100dvh - 330px); min-height: 80px; }
   .career-foot { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .career-kv > div { padding: 6px 8px; }
@@ -2816,24 +2803,14 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; justif
   .tabs button { min-height: 50px; padding: 5px 2px 4px; font-size: max(11px, var(--fm)); }
   .tabs button .ic { padding: 2px 13px; }
 }
-/* yatay telefon: kanun masasında yarım daire ile parti düğmeleri yan yana, başlık tek satır */
+/* yatay telefon: kanun masasında yarım daire ile parti düğmeleri yan yana */
 @media (orientation: landscape) and (max-height: 520px) {
-  .bs-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .bs-head h2 { flex: 0 1 auto; min-width: 0; max-width: 46%; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .bs-head .bs-fx { min-width: 0; }
-  .bs-modal .bs-grid[data-v] .bs-hall { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); grid-template-areas: "hemi chips" "tally chips" "party party" "msg msg"; column-gap: 12px; align-content: start; }
-  .bs-hall > .bs-hemi { grid-area: hemi; }
-  .bs-hall > .bs-hemi .hv { max-width: 100%; }
-  .bs-hall > #bsTally { grid-area: tally; }
   .bs-hall > #bsTally .tally-l { font-size: max(11.5px, var(--fm)); }
-  .bs-hall > .bp-chips { grid-area: chips; align-content: start; margin: 0; }
-  .bs-hall > #bsParty { grid-area: party; margin-top: 8px; }
-  .bs-hall > .bill-msg { grid-area: msg; }
 }
 @media (orientation: landscape) and (max-height: 520px) and (max-width: 760px) {
   /* dar yatay ekranda kanun masası */
   .bs-hall .bp-chip { white-space: nowrap; font-size: max(12px, var(--fm)); min-height: 28px; padding: 1px 8px 1px 6px; }
-  .bs-hall > #bsTally .tally-l { flex-wrap: wrap; gap: 0 8px; font-size: max(11px, var(--fm)); }
   .bs-hall .bp-hint { font-size: max(12px, var(--fm)); padding: 6px 8px; }
   .bs-grid { gap: 10px; }
 }

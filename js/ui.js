@@ -46,12 +46,13 @@ function sheetAnimPrep() {
   };
 }
 const openSheet = () => { if (sheetMode() && UI.sheet === "min") setSheet("half"); else if (!sheetMode() && !UI.book) setBook(true); };
-/* tam açık panel üst çubuğun hemen altına kadar uzanır (harita gizlenir, bölümler tam ekran görünür) */
+const SHEET_HALF = 0.48; // yarım açık dosyanın ekrana oranı (css/modern.css ile aynı)
+/* tam açık panel ilk hap sırasının hemen altına kadar uzanır (harita gizlenir, bölümler tam ekran görünür) */
 function sheetFullH() {
   const hud = document.querySelector("#scr-game .hud"), side = document.querySelector("#scr-game .side"), panel = document.getElementById("panel");
   if (!hud || !side || !panel || !side.offsetHeight) return Math.max(0, window.innerHeight - 290);
   const other = side.getBoundingClientRect().height - panel.getBoundingClientRect().height;
-  return Math.round(Math.max(window.innerHeight * 0.42, window.innerHeight - hud.getBoundingClientRect().bottom - 8 - other));
+  return Math.round(Math.max(window.innerHeight * SHEET_HALF, window.innerHeight - (hud.querySelector(".stat") || hud).getBoundingClientRect().bottom - 10 - other));
 }
 function syncSheetFull() { const gs = document.getElementById("scr-game"); if (gs && sheetMode()) gs.style.setProperty("--sheet-full", sheetFullH() + "px"); }
 /* telefonda bilgi sekmeleri (Ülke, Meclis, Parti, Anket, Haber) tam ekran, il dosyası haritayla birlikte yarım açılır */
@@ -215,7 +216,7 @@ function bindGameUI() {
   $("#panel").addEventListener("scroll", dtabStuck, { passive: true });
   bindSwipe();
   $("#hud-party").addEventListener("click", () => { UI.tab = "parti"; sheetForTab(); renderPanel(); });
-  $("#hud-stats").addEventListener("click", (e) => { if (e.target.closest(".s-goal")) { SFX.click(); openGoals(); } });
+  $("#hud-stats").addEventListener("click", (e) => { if (e.target.closest(".s-goal")) { SFX.click(); openGoals(); } else if (e.target.closest(".s-date") && !turnBusy) { SFX.click(); if (eotOpen()) hideEotPreview(); else showEotPreview(); } });
   $("#menuBtn").addEventListener("click", openMenu);
   bindTut();
   // arama
@@ -291,7 +292,7 @@ function bindSheet() {
     const h = panel.getBoundingClientRect().height, moved = st.moved;
     st = null; side.classList.remove("dragging"); panel.style.height = "";
     if (!moved) { SFX.click(); setSheet(UI.sheet === "full" ? "half" : UI.sheet === "half" ? "full" : "half"); return; }
-    const half = window.innerHeight * 0.42, full = maxH();
+    const half = window.innerHeight * SHEET_HALF, full = maxH();
     setSheet(h < half * 0.5 ? "min" : h < (half + full) / 2 ? "half" : "full");
   };
   grab.addEventListener("pointerup", end);

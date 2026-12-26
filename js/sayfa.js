@@ -10,7 +10,7 @@ const PG = {
   /* her sayfada görünen parçalar: başlık, alt sekmeler, alt düğmeler */
   PIN: ".modal-hero, .modal-foot, .dtabs, .bs-seg, .bs-top, .ph-bar, .sm-app, .ph-home, .pg-bar, .pg-pin",
   /* bölünmeyen parçalar */
-  ATOM: "svg, canvas, img, video, button, input, select, textarea, label, figure, table, a, .scene, .avatar, .pg-atom, .kv > div, .w-reg-st > div, .mk-t, .mk-tr > div",
+  ATOM: "svg, canvas, img, video, button, input, select, textarea, label, figure, table, a, .scene, .avatar, .pg-atom, .kv > div, .w-reg-st > div, .mk-t, .mk-tr > div, .ag-grp, .ts-item, .ts-stat",
   /* yer açmak gerekince yazılardan önce küçülen resimler */
   PIC: ".party-banner, .gl-wall, .alb-stack, .scene, .dossier-head, .cab-stage, .hq-stage, svg.avatar, svg, img, canvas",
   /* ara başlıklar: sayfanın dibinde tek başına kalmaz */
@@ -274,14 +274,19 @@ function pgFit0(box) {
     if (el.matches(".pg-bar") || deep.has(el) || taken.has(el)) return;
     const cs = getComputedStyle(el);
     if (!flow(el, cs)) return;
+    /* kendi kutusu olmayan kap: çocukları doğrudan yerleşir */
+    if (cs.display === "contents") { for (const c of [...el.children]) place(c); return; }
     const a = meas(el, cs), end = a.bot + padOf(el)[1];
     if (start === null) start = begin(el, cs, a);
+    /* yan sütunun üstte başlayan parçası (ızgara sırası belge sırasından farklıysa) sayfanın başını yukarı çeker */
+    else if (last && last.pg === page && a.rt < last.rt - 2) start = Math.min(start, begin(el, cs, a));
     if (breaks.has(el) && last && last.pg === page) { page++; start = begin(el, cs, a); put(a); return; }
     if (glue.has(el)) {
       let ph = picH(el); for (let k = atoms.length - 1; k >= 0 && atoms[k].pg === page; k--) ph = Math.max(ph, picH(atoms[k].el));
-      if ((end - start - ph * 0.45) * PG.GLUEZ <= H) { put(a); return; }
+      if ((end - start) * PG.GLUEZ <= H || end - start - ph * 0.45 <= H) { put(a); return; }
     }
     const sameRow = last && Math.abs(a.rt - last.rt) < 2, used = last && last.pg === page;
+    if (sameRow && end - start > H && used && splittable(el, cs)) { for (const c of [...el.children]) place(c); return; }
     /* ara başlık sayfanın dibinde tek başına kalmaz: altındaki bölüm (ilk parçası) sığmıyorsa onunla birlikte sonraki sayfaya geçer */
     if (!sameRow && used && end - start <= H && el.matches(PG.HEAD)) {
       const nx = el.nextElementSibling, ncs = nx && getComputedStyle(nx);
@@ -291,11 +296,23 @@ function pgFit0(box) {
         if (moves || Math.min(nh, firstH(nx, ncs) + pb) > rm) { kwn.add(el); page++; start = begin(el, cs, a); put(a); return; }
       }
     }
-    if (sameRow || end - start <= H) { put(a); return; }
+    if (sameRow || end - start <= H) {
+      /* aynı satırdaki bölünemeyen uzun kardeş sığmıyorsa satır bütünüyle sonraki sayfaya geçer */
+      if (!sameRow && used && H - (a.top - start) < H * 0.6) {
+        let re = 0;
+        for (let n = el.nextElementSibling; n; n = n.nextElementSibling) {
+          const ncs = getComputedStyle(n); if (!flow(n, ncs)) continue;
+          const r = n.getBoundingClientRect(); if (Math.abs(r.top / s - a.rt) > 2) break;
+          if (!splittable(n, ncs)) re = Math.max(re, r.bottom / s + padOf(n)[1]);
+        }
+        if (re - start > H && re - a.top <= H) { page++; start = begin(el, cs, a); }
+      }
+      put(a); return;
+    }
     const sp = splittable(el, cs), room = H - (a.top - start), top = el.parentElement === box;
     const whole = !sp || ((end - a.top) * PG.SECZ <= H && !cut.has(el));
     /* tek sayfaya sığan bölüm, sayfada çok yer kalmadıkça bölünmez: yeni sayfaya geçer. Yer çoksa bölünüp o yeri doldurur. */
-    if (!sp || (whole && (!used || room < H * (top ? 0.5 : 0.28)))) {
+    if (!sp || (whole && (!used || room < H * (top ? (H > 440 ? 0.36 : 0.5) : 0.28)))) {
       if (used) { fill(el); page++; start = begin(el, cs, a); }
       put(a); return;
     }
@@ -341,7 +358,7 @@ function pgFit0(box) {
       for (let k = 1; k < ext.length; k++) {
         const e = ext[k], pv = ext[k - 1];
         /* önceki sayfada resim varsa artık için yer, resim küçülerek açılır */
-        if (!e || !pv || e.b - e.t >= H * (pv.p ? 0.3 : 0.16) || (e.b - pv.t - pv.p * 0.45) * PG.GLUEZ > H) continue;
+        if (!e || !pv || e.b - e.t >= H * (pv.p ? 0.3 : 0.16) || ((e.b - pv.t) * PG.GLUEZ > H && e.b - pv.t - pv.p * 0.45 > H)) continue;
         for (const x of atoms) if (x.pg === k && !glue.has(x.el)) { glue.add(x.el); moved = true; }
       }
     }
@@ -401,10 +418,21 @@ function pgShrink(box, st, kids, H0, fixed) {
     let f = 1;
     for (let k = 0; k < 4 && box.scrollHeight > H0 + 1; k++) {
       const h = big.e.getBoundingClientRect().height / s, g = (h - (box.scrollHeight - H0) - 1) / h;
-      f = Math.floor(f * g * 1000) / 1000; if (!(f >= 0.5)) break;
+      const nf = Math.max(0.5, Math.floor(f * g * 1000) / 1000 || 0); if (nf === f) break;
+      f = nf;
       for (const q of pics) { pgSetZoom(q.e, f, f); if (!st.zoomed.includes(q.e)) st.zoomed.push(q.e); }
     }
     if (box.scrollHeight <= H0 + 1) return;
+    /* resim yarıya indi, yine az bir taşma kaldıysa yazı en çok yüzde 3 küçülür */
+    if ((box.scrollHeight - fixed) * PG.GLUEZ <= H0 - fixed) {
+      const z0 = st.pz || 1; let z = 1;
+      for (let k = 0; k < 3 && box.scrollHeight > H0 + 1; k++) {
+        z = Math.floor(z * (Math.max(1, H0 - fixed - 2) / Math.max(1, box.scrollHeight - fixed)) * 1000) / 1000;
+        if (z < PG.SECZ) break;
+        for (const c of vis) if (!pics.some((q) => q.e === c)) { pgSetZoom(c, z0 * z); if (!st.zoomed.includes(c)) st.zoomed.push(c); }
+      }
+      if (box.scrollHeight <= H0 + 1) return;
+    }
     for (const q of pics) pgClearZoom(q.e);
     st.zoomed = st.zoomed.filter((e) => !pics.some((q) => q.e === e));
   }
@@ -640,6 +668,8 @@ function pgFlush(set) {
   finally { thaw(); }
 }
 function pgQueueUp(el) { for (let b = el && el.closest(PG.BOX); b; b = b.parentElement && b.parentElement.closest(PG.BOX)) PG.q.add(b); }
+/* içeriği şimdi değişen kutu beklenmeden sayfalanır (sekme değişimi: eski ölçüyle bir an taşma görünmez) */
+function pgNow(el) { if (!el) return; pgQueueUp(el); pgFlush(PG.q); }
 function pgRefitAll() { PG.ep++; pgHFitAll(); document.querySelectorAll(PG.BOX).forEach((b) => PG.q.add(b)); pgFlush(PG.q); }
 
 const pgClassDiff = (a, b) => {
