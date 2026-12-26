@@ -258,7 +258,8 @@ function createMap(host, opts = {}) {
     if (!geoById[pid]) return;
     if (!emb) { animateTo(focusView(pid, k)); return; }
     const p = geoById[pid], kt = Math.max(view.k, 1, Math.min(k, 2.2 + 3000 / (p.a + 400)));
-    emb.flyTo(worldViewAt(p.x, p.y, kt), 650);
+    const v = worldViewAt(p.x, p.y, kt); v.x += emb.shiftX ? emb.shiftX() : 0;
+    emb.flyTo(v, 650);
   }
   /* bütün Türkiye: eski il haritasının açılış görünümü */
   const homeView = () => worldViewAt(W / 2, H / 2, 1);

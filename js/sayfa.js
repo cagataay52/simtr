@@ -1,29 +1,31 @@
 /* SANDIK — kaydırmasız arayüz.
-   Panel, kitap sayfası ve pencereler hiç kaydırılmaz. İçerik biraz taşıyorsa yazılar hafifçe küçülür;
-   çok taşıyorsa içerik sayfalara bölünür. Sayfalar alttaki "‹ 1 / 3 ›" çubuğuyla, fare tekerleğiyle ya da
+   Panel ve pencereler hiç kaydırılmaz. Yazılar okunur boyda kalsın diye küçültülmez (en çok %3);
+   sığmayan içerik sayfalara bölünür. Sayfalar alttaki "‹ 1 / 3 ›" çubuğuyla, fare tekerleğiyle ya da
    parmakla yukarı-aşağı kaydırma hareketiyle değişir. Her ekranda kendiliğinden çalışır: içerik değişince,
    pencere açılınca ya da ekran boyutu değişince yeniden hesaplanır. */
 
 const PG = {
   /* kaydırılabilen her kutu */
-  BOX: ".panel, .bk-pg:not(.bk-flow), .bk-cols.flow, .modal, .modal-body, .cr-body, .el-res, .eot-pre, .bs-hall, .bs-doc, .mm-list, .search-res, .ph-scr, .st-body, .ts-r, .mw-toc",
+  BOX: ".panel, .modal, .modal-body, .cr-body, .el-res, .eot-pre, .bs-hall, .bs-doc, .mm-list, .search-res, .ph-scr, .st-body, .ts-r, .mw-toc",
   /* her sayfada görünen parçalar: başlık, alt sekmeler, alt düğmeler */
   PIN: ".modal-hero, .modal-foot, .dtabs, .bs-seg, .bs-top, .ph-bar, .sm-app, .ph-home, .pg-bar, .pg-pin",
   /* bölünmeyen parçalar */
-  ATOM: "svg, canvas, img, video, button, input, select, textarea, label, figure, table, a, .scene, .avatar, .pg-atom",
+  ATOM: "svg, canvas, img, video, button, input, select, textarea, label, figure, table, a, .scene, .avatar, .pg-atom, .kv > div, .w-reg-st > div, .mk-t, .mk-tr > div",
+  /* yer açmak gerekince yazılardan önce küçülen resimler */
+  PIC: ".party-banner, .gl-wall, .alb-stack, .scene, .dossier-head, .cab-stage, .hq-stage, svg.avatar, svg, img, canvas",
   /* ara başlıklar: sayfanın dibinde tek başına kalmaz */
-  HEAD: "h2, h3, h4, h5, .pg-head",
+  HEAD: "h2, h3, h4, h5, .pg-head, .nf-month",
   /* yalnız küçültme ile sığdırılacak en düşük oran; daha fazlası gerekirse sayfalara bölünür */
-  MINZ: 0.76,
+  MINZ: 0.97,
   /* bir bölümün bölünmeden tek sayfada gösterilmesi için inilebilecek en düşük oran */
-  SECZ: 0.66,
+  SECZ: 0.97,
   /* kısa bir girişle sonraki bölüm aynı sayfada dursun diye sayfanın inebileceği oran */
-  GLUEZ: 0.86,
+  GLUEZ: 0.97,
   state: new WeakMap(), mem: new Map(), wmem: new WeakMap(), seen: new WeakSet(), zoom: new WeakMap(), parOf: new WeakMap(), psz: new WeakMap(), lt: new WeakMap(), rck: new WeakMap(),
   q: new Set(), roQ: new Set(), roP: new Set(), roT: 0,
 };
 
-const pgKids = (box) => [...box.children].filter((c) => !c.matches(PG.PIN));
+const pgKids = (box) => [...box.children].filter((c) => !c.matches(PG.PIN) && !c.classList.contains("sg-off"));
 const pgDepth = (el) => { let d = 0; for (let n = el; n; n = n.parentElement) d++; return d; };
 function pgKey(box) {
   const k = box.closest("[data-pg-key]");
@@ -51,6 +53,7 @@ function pgReset(box) {
     for (const el of st.vis.keys()) el.classList.remove("pg-off");
     for (const el of st.zoomed) pgClearZoom(el);
     if (st.bar && st.bar.parentNode) st.bar.remove();
+    if (st.tops) for (const el of st.tops) el.classList.remove("pg-top");
     if (st.lock) box.style.height = st.lockPrev;
     PG.state.delete(box);
   }
@@ -117,121 +120,6 @@ function pgLater(box) {
     pgFit(box);
   }, 900));
 }
-/* kitap akışı: sütunlara akan içerik iki sayfalık açılımlara bölünür */
-function pgFlowFit(cols) {
-  const F = cols.querySelector(":scope > .bk-flow"); if (!F) return;
-  const prev = PG.state.get(cols), keep = prev ? prev.i : pgRecall(cols);
-  if (prev) for (const el of prev.zoomed) pgClearZoom(el);
-  PG.state.delete(cols);
-  F.querySelectorAll(":scope > .pg-sp").forEach((x) => x.remove());
-  F.querySelectorAll(":scope > .pg-brk").forEach((x) => x.classList.remove("pg-brk"));
-  cols.querySelectorAll(":scope > .pg-bar").forEach((b) => b.remove());
-  cols.classList.remove("pg-on", "pg-box");
-  if (!PG.seen.has(cols)) { PG.seen.add(cols); PG.ro && PG.ro.observe(cols); }
-  if (!F.clientWidth || F.clientHeight < 40) return;
-  /* çubuğun yerini baştan ayır: sayfa sayısı ona göre hesaplanır */
-  const bar = pgMakeBar();
-  cols.append(bar);
-  const st = { flow: F, zoomed: [], n: 1, i: 0, bar, acc: 0, t: 0 };
-  const cs = getComputedStyle(F), gap = parseFloat(cs.columnGap) || 0, pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
-  const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
-  F.scrollLeft = 0;
-  /* sütundan uzun bölünmez parçalar (resim, sahne) sütuna sığacak kadar küçülür */
-  const colH = F.clientHeight - pt - pb, top = F.getBoundingClientRect().top + pt;
-  for (const k of [...F.children]) {
-    const r = k.getBoundingClientRect();
-    if (r.height > colH + 1 && (k.matches(PG.ATOM) || !k.children.length || k.matches(".dossier-head, .party-banner, .scene, .hemi"))) {
-      const f = Math.max(0.35, Math.floor((colH - 2) / r.height * 1000) / 1000);
-      pgSetZoom(k, f, f); st.zoomed.push(k);
-    }
-  }
-  const W = F.clientWidth - pl - pr, stride = (W - gap) / 2 + gap;
-  const left = F.getBoundingClientRect().left + pl;
-  /* bir bölüm (kart) iki açılıma taşıyorsa ve bir açılıma sığabiliyorsa: açılımın başına alınır, gerekirse yazıları biraz küçülür */
-  const colOf = (x) => Math.floor((x - left + 2) / stride);
-  /* bölümün sütunlara dağılımı ve bölünmeden önceki gerçek yüksekliği (parçaların sütun dibine uzayan boşlukları sayılmaz) */
-  const span = (k) => {
-    let c0 = Infinity, c1 = -1;
-    for (const r of k.getClientRects()) { if (!r.width || !r.height) continue; const c = colOf(r.left); c0 = Math.min(c0, c); c1 = Math.max(c1, c); }
-    const kcs = getComputedStyle(k);
-    let h = (parseFloat(kcs.paddingTop) || 0) + (parseFloat(kcs.paddingBottom) || 0);
-    for (const c of k.children) { const ccs = getComputedStyle(c); if (ccs.position === "absolute" || ccs.display === "none") continue; for (const r of c.getClientRects()) h += r.height; h += (parseFloat(ccs.marginTop) || 0) + (parseFloat(ccs.marginBottom) || 0); }
-    if (!k.children.length) h = k.getBoundingClientRect().height;
-    return { c0, c1, h };
-  };
-  const toSpreadStart = (k) => {
-    k.classList.add("pg-brk");
-    for (let t = 0; t < 2; t++) {
-      const sp = span(k); if (sp.c1 < 0 || sp.c0 % 2 === 0) return;
-      const sp0 = document.createElement("div"); sp0.className = "pg-sp"; sp0.setAttribute("aria-hidden", "true");
-      F.insertBefore(sp0, k);
-    }
-  };
-  for (const k of [...F.children]) {
-    if (k.classList.contains("pg-sp")) continue;
-    let sp = span(k);
-    if (sp.c1 < 0) continue;
-    if (Math.floor(sp.c0 / 2) === Math.floor(sp.c1 / 2)) {
-      /* aynı açılımda karşı sayfaya yalnız küçük bir artık (bir düğme, bir satır) taşıyorsa bölüm biraz küçülüp tek sayfada kalır */
-      if (sp.c1 === sp.c0 + 1 && sp.h * 0.8 <= colH) {
-        let tail = 0;
-        for (const c of k.children) for (const r of c.getClientRects()) if (r.width && r.height && colOf(r.left) === sp.c1) tail += r.height;
-        if (tail <= colH * 0.4) {
-          let z = 1;
-          for (let t = 0; t < 5; t++) {
-            sp = span(k); if (sp.c0 === sp.c1) break;
-            z = Math.floor(z * Math.min(0.97, (colH * 0.96) / Math.max(1, sp.h)) * 1000) / 1000;
-            if (z < 0.8) { pgClearZoom(k); const i = st.zoomed.indexOf(k); if (i >= 0) st.zoomed.splice(i, 1); break; }
-            pgSetZoom(k, z); if (!st.zoomed.includes(k)) st.zoomed.push(k);
-          }
-        }
-      }
-      continue;
-    }
-    if (sp.h * PG.SECZ > 2 * colH) {
-      /* tek açılıma sığmayan uzun bölüm: yazılar biraz küçülünce belirgin şekilde daha az sayfa tutuyorsa küçülür (ızgaranın sütuna iki sırası girer) */
-      const base = sp.c1 - sp.c0 + 1;
-      if (base < 4) continue;
-      let best = 1, bestN = base;
-      for (const z of [0.88, 0.8, PG.MINZ, 0.7]) {
-        pgSetZoom(k, z); const s2 = span(k), n = s2.c1 - s2.c0 + 1;
-        if (n <= bestN - Math.max(2, Math.ceil(bestN * 0.2))) { best = z; bestN = n; }
-      }
-      if (best < 1) { pgSetZoom(k, best); st.zoomed.push(k); } else pgClearZoom(k);
-      continue;
-    }
-    /* tek sütuna biraz küçülerek sığabiliyorsa yalnızca sonraki sütuna geçer (sağ sayfa boş kalmaz) */
-    if (sp.h * PG.SECZ <= colH) {
-      k.classList.add("pg-brk");
-      let z = 1;
-      for (let t = 0; t < 5; t++) {
-        sp = span(k);
-        if (sp.c0 === sp.c1) break;
-        z = Math.floor(z * Math.min(0.96, (colH * 0.95) / Math.max(1, sp.h)) * 1000) / 1000;
-        if (z < PG.SECZ) { pgSetZoom(k, PG.SECZ); if (!st.zoomed.includes(k)) st.zoomed.push(k); break; }
-        pgSetZoom(k, z); if (!st.zoomed.includes(k)) st.zoomed.push(k);
-      }
-      continue;
-    }
-    toSpreadStart(k);
-    let z = 1;
-    for (let t = 0; t < 5; t++) {
-      sp = span(k);
-      if (Math.floor(sp.c0 / 2) === Math.floor(sp.c1 / 2)) break;
-      z = Math.floor(z * Math.min(0.96, (2 * colH * 0.93) / Math.max(1, sp.h)) * 1000) / 1000;
-      if (z < PG.SECZ) { pgSetZoom(k, PG.SECZ); if (!st.zoomed.includes(k)) st.zoomed.push(k); break; }
-      pgSetZoom(k, z); if (!st.zoomed.includes(k)) st.zoomed.push(k);
-    }
-  }
-  let maxR = 0;
-  for (const k of F.querySelectorAll(":scope > *, :scope > * > *")) for (const r of k.getClientRects()) if (r.width > 0 && r.height > 0) maxR = Math.max(maxR, r.left - left);
-  const nCol = Math.floor((maxR + 1) / stride) + 1;
-  st.n = Math.max(1, Math.ceil(nCol / 2)); st.spread = W + gap; st.top = top;
-  PG.state.set(cols, st);
-  if (st.n < 2) { bar.remove(); st.bar = null; pgMeasured(cols, st); return; }
-  cols.classList.add("pg-on", "pg-box");
-  pgShow(cols, Math.min(keep, st.n - 1));
-}
 function pgMakeBar() {
   const bar = document.createElement("div");
   bar.className = "pg-bar"; bar.setAttribute("role", "navigation"); bar.setAttribute("aria-label", "Sayfalar");
@@ -247,7 +135,6 @@ function pgBarState(st, i) {
 }
 
 function pgFit0(box) {
-  if (box.matches(".bk-cols.flow")) { pgFlowFit(box); return; }
   pgReset(box);
   /* görünmeyen kutu (kapalı bölüm listesi, gizli sayfadaki iç kutu) ölçülmeden atlanır: ölçmek bütün yerleşimi hesaplatır */
   if (box.checkVisibility && !box.checkVisibility()) return;
@@ -262,7 +149,7 @@ function pgFit0(box) {
   const H0 = box.clientHeight;
   st.h0 = H0;
   /* içeriğe göre boyu değişen kutular (pencereler) sayfa değişirken zıplamasın */
-  if (!box.matches(".panel, .bk-pg") && !box.style.height) {
+  if (!box.matches(".panel") && !box.style.height) {
     st.lock = true; st.lockPrev = box.style.height; box.style.height = H0 + "px";
     /* boyu kilitli kutu kendisi büyüyemez: kabı büyüyünce (panel açılınca, ekran dönünce) yeniden ölçülsün */
     const par = box.parentElement;
@@ -326,10 +213,6 @@ function pgFit0(box) {
     return;
   }
 
-  /* küçük kutularda sayfalar da biraz sıkı dizilir: daha az sayfa */
-  st.pz = H0 < 470 ? 0.9 : 1;
-  if (st.pz < 1) for (const c of kids) { pgSetZoom(c, st.pz); st.zoomed.push(c); }
-
   /* parçaları sırayla sayfalara yerleştir; sığmayan bir kabın içine inilerek sayfanın kalan boşluğu doldurulur */
   const atoms = [];
   let page = 0, start = null, last = null;
@@ -337,6 +220,19 @@ function pgFit0(box) {
     const r = el.getBoundingClientRect();
     return { el, rt: r.top / s, top: (r.top - (parseFloat(cs.marginTop) || 0)) / s, bot: (r.bottom + (parseFloat(cs.marginBottom) || 0)) / s, pg: 0 };
   };
+  /* bölünen bir kartın iç boşlukları her sayfada yeniden yer tutar: üstte ve altta kaç piksel. Sayfanın ilk parçasının üst
+     boşluğu atılır, bölüm kartının üst payı kısalır (pg-top sınıfı, css/modern.css) */
+  const panel = box.matches(".panel"), num = (v) => parseFloat(v) || 0, bz = box.currentCSSZoom || 1, pads = new Map(), TOP = 4;
+  const zof = (el) => (el.currentCSSZoom || 1) / bz;
+  const secCard = (el) => panel && el.parentElement === box && el.classList.contains("card");
+  const padOf = (el) => {
+    const q = el.parentElement; if (!q || q === box) return [0, 0];
+    let v = pads.get(q); if (v) return v;
+    const cs = getComputedStyle(q), z = zof(q), up = padOf(q);
+    v = [up[0] + ((secCard(q) ? Math.min(TOP, num(cs.paddingTop)) : num(cs.paddingTop)) + num(cs.borderTopWidth)) * z, up[1] + (num(cs.paddingBottom) + num(cs.borderBottomWidth) + num(cs.marginBottom)) * z];
+    pads.set(q, v); return v;
+  };
+  const begin = (el, cs, a) => a.rt - padOf(el)[0] + (secCard(el) ? Math.max(0, num(cs.paddingTop) - TOP) * zof(el) : 0);
   const flow = (el, cs) => cs.display !== "none" && cs.position !== "absolute" && cs.position !== "fixed";
   /* boyu içeriğinden bağımsız iç kutu (telefon ekranı gibi) ya da kendi sayfaları olan iç kutu bölünmez */
   const fixedBox = (el) => {
@@ -346,9 +242,18 @@ function pgFit0(box) {
     el.classList.add("pg-probe"); const h2 = el.offsetHeight; el.classList.remove("pg-probe");
     return h2 >= h - 1;
   };
-  const splittable = (el, cs) => !el.matches(PG.ATOM) && !/inline/.test(cs.display) && [...el.children].some((c) => flow(c, getComputedStyle(c))) && !fixedBox(el);
+  /* kısa satırlar (100 pikselden alçak) ortadan bölünmez */
+  const splittable = (el, cs) => !el.matches(PG.ATOM) && el.getBoundingClientRect().height / s > 100 && !/inline/.test(cs.display) && [...el.children].some((c) => flow(c, getComputedStyle(c))) && !fixedBox(el);
   const put = (a) => { a.pg = page; atoms.push(a); last = a; };
-  const breaks = new Set(), glue = new Set(), kwn = new Set(), taken = new Set();
+  /* başlığın yanında durması için gereken en az yükseklik: bölünebilen kabın ilk parçası */
+  const firstH = (el, cs) => {
+    const t0 = el.getBoundingClientRect().top;
+    for (let n = 0; n < 4 && splittable(el, cs); n++) { const c = [...el.children].find((x) => flow(x, getComputedStyle(x))); if (!c) break; el = c; cs = getComputedStyle(c); }
+    return (el.getBoundingClientRect().bottom - t0) / s;
+  };
+  /* parçanın içindeki en yüksek resim: yer açmak için bunun üçte biri kadar küçülebilir */
+  const picH = (el) => { let h = 0; for (const e of el.matches(PG.PIC) ? [el] : el.querySelectorAll(PG.PIC)) h = Math.max(h, e.getBoundingClientRect().height / s); return h > 70 ? h : 0; };
+  const breaks = new Set(), glue = new Set(), cut = new Set(), kwn = new Set(), taken = new Set();
   /* menü pencerelerinde (pg-pack) sığmayan bölüm yeni sayfaya geçerken sayfanın kalan boşluğu
      sonraki küçük bölümlerle doldurulur: yarısı boş sayfa kalmaz */
   const pack = box.classList.contains("pg-pack");
@@ -369,32 +274,34 @@ function pgFit0(box) {
     if (el.matches(".pg-bar") || deep.has(el) || taken.has(el)) return;
     const cs = getComputedStyle(el);
     if (!flow(el, cs)) return;
-    const a = meas(el, cs);
-    if (start === null) start = a.top;
-    if (breaks.has(el) && last && last.pg === page) { page++; start = a.top; put(a); return; }
-    if (glue.has(el)) { put(a); return; }
-    const sameRow = last && Math.abs(a.rt - last.rt) < 2;
-    /* ara başlık sayfanın dibinde tek başına kalmaz: altındaki bölüm (bölünmeyecekse tamamı, yoksa ilk satırı) sığmıyorsa onunla birlikte sonraki sayfaya geçer */
-    if (!sameRow && last && last.pg === page && a.bot - start <= H && el.matches(PG.HEAD)) {
+    const a = meas(el, cs), end = a.bot + padOf(el)[1];
+    if (start === null) start = begin(el, cs, a);
+    if (breaks.has(el) && last && last.pg === page) { page++; start = begin(el, cs, a); put(a); return; }
+    if (glue.has(el)) {
+      let ph = picH(el); for (let k = atoms.length - 1; k >= 0 && atoms[k].pg === page; k--) ph = Math.max(ph, picH(atoms[k].el));
+      if ((end - start - ph * 0.45) * PG.GLUEZ <= H) { put(a); return; }
+    }
+    const sameRow = last && Math.abs(a.rt - last.rt) < 2, used = last && last.pg === page;
+    /* ara başlık sayfanın dibinde tek başına kalmaz: altındaki bölüm (ilk parçası) sığmıyorsa onunla birlikte sonraki sayfaya geçer */
+    if (!sameRow && used && end - start <= H && el.matches(PG.HEAD)) {
       const nx = el.nextElementSibling, ncs = nx && getComputedStyle(nx);
       if (nx && flow(nx, ncs)) {
-        const nr = nx.getBoundingClientRect(), nh = nr.height / s;
-        const need = nh * PG.SECZ <= H * (st.pz || 1) || !splittable(nx, ncs) ? nh * PG.GLUEZ : Math.min(nh, 56);
-        if (nr.top / s + need - start > H) { kwn.add(el); page++; start = a.top; put(a); return; }
+        const nr = nx.getBoundingClientRect(), pb = padOf(el)[1], nh = nr.height / s + pb, rm = H - ((nr.top - (parseFloat(ncs.marginTop) || 0)) / s - start), sp = splittable(nx, ncs);
+        const moves = nh > rm && (!sp || (nh * PG.SECZ <= H && !cut.has(nx) && rm < H * 0.28));
+        if (moves || Math.min(nh, firstH(nx, ncs) + pb) > rm) { kwn.add(el); page++; start = begin(el, cs, a); put(a); return; }
       }
     }
-    if (sameRow || a.bot - start <= H) { put(a); return; }
-    const sp = splittable(el, cs);
-    /* bir bölüm (kart, liste) biraz küçülerek tek sayfaya sığıyorsa bölünmez: yeni sayfaya geçer */
-    if (!sp || (a.bot - a.top) * PG.SECZ <= H * (st.pz || 1)) {
-      /* sayfada yalnız kısa bir giriş (başlık kartı) kaldıysa ve bölüm biraz küçülünce yanına sığıyorsa aynı sayfada kalır: yarısı boş sayfa olmaz */
-      if (last && last.pg === page && !(last.bot - start < H * 0.4 && (a.bot - start) * PG.GLUEZ <= H)) { fill(el); page++; start = a.top; }
+    if (sameRow || end - start <= H) { put(a); return; }
+    const sp = splittable(el, cs), room = H - (a.top - start), top = el.parentElement === box;
+    const whole = !sp || ((end - a.top) * PG.SECZ <= H && !cut.has(el));
+    /* tek sayfaya sığan bölüm, sayfada çok yer kalmadıkça bölünmez: yeni sayfaya geçer. Yer çoksa bölünüp o yeri doldurur. */
+    if (!sp || (whole && (!used || room < H * (top ? 0.5 : 0.28)))) {
+      if (used) { fill(el); page++; start = begin(el, cs, a); }
       put(a); return;
     }
-    /* çok uzun bölüm: sayfanın kalan boşluğundan başlayarak parça parça dizilir; menü penceresinde kalan boşluk
+    /* uzun bölüm: sayfanın kalan boşluğundan başlayarak parça parça dizilir; menü penceresinde kalan boşluk
        azsa bölüm yeni sayfada başlar, boşluk küçük bölümlerle dolar */
-    const room = H - (a.top - start);
-    if (last && (room <= 56 || (pack && el.parentElement === box && last.pg === page && room < H * 0.45))) { fill(el); page++; start = a.top; }
+    if (used && (room <= 56 || (pack && top && room < H * 0.45))) { fill(el); page++; start = begin(el, cs, a); }
     for (const c of [...el.children]) place(c);
   };
   /* sabit parçalar (alt sekmeler, başlık) ölçerken akıştan çıkarılır; yükseklikleri zaten ayrıldı */
@@ -402,7 +309,7 @@ function pgFit0(box) {
   pins.forEach((c) => c.classList.add("pg-off"));
   for (const c of kids) place(c);
   /* bir kabın yalnızca başı (başlık, etiket) sayfanın dibinde kaldıysa o baş da sonraki sayfaya geçer */
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; pass < 10; pass++) {
     let moved = false;
     for (let i = 0; i < atoms.length - 1; i++) {
       const a = atoms[i], b = atoms[i + 1];
@@ -412,11 +319,14 @@ function pgFit0(box) {
       let c = a.el.parentElement; while (c && c !== box && !c.contains(b.el)) c = c.parentElement;
       if (!c || c === box) continue;
       let j = i; while (j > 0 && atoms[j - 1].pg === a.pg && c.contains(atoms[j - 1].el)) j--;
+      const hd = j > 0 && atoms[j - 1];
+      if (hd && hd.pg === a.pg && hd.el.matches(PG.HEAD) && hd.el.nextElementSibling && hd.el.nextElementSibling.contains(atoms[j].el)) j--;
       const onPage = atoms.filter((x) => x.pg === a.pg).length;
       if (a.bot - atoms[j].top > H * 0.3) continue;
       if (i - j + 1 >= onPage) {
-        /* sayfada yalnız bir başlık kaldıysa ardından geleni yanına al; sığmazsa sayfa biraz küçülür */
-        if (!glue.has(b.el)) { glue.add(b.el); moved = true; }
+        /* sayfada yalnız bir başlık kaldıysa ardından gelen bölünerek yanına alınır; bölünemeyen resim küçülerek sığar */
+        if (!cut.has(b.el) && splittable(b.el, getComputedStyle(b.el))) { cut.add(b.el); moved = true; }
+        else if (!glue.has(b.el) && !cut.has(b.el)) { glue.add(b.el); moved = true; }
         continue;
       }
       breaks.add(atoms[j].el); moved = true;
@@ -424,10 +334,14 @@ function pgFit0(box) {
     if (!moved) {
       /* birkaç satırlık bir artık kendi sayfasında kalmaz: önceki sayfa biraz küçülerek onu da alır */
       const ext = [];
-      for (const x of atoms) { const e = ext[x.pg] || (ext[x.pg] = { t: Infinity, b: -Infinity }); e.t = Math.min(e.t, x.top); e.b = Math.max(e.b, x.bot); }
+      for (const x of atoms) {
+        const e = ext[x.pg] || (ext[x.pg] = { t: Infinity, b: -Infinity, p: 0 }); e.t = Math.min(e.t, x.top - padOf(x.el)[0]); e.b = Math.max(e.b, x.bot + padOf(x.el)[1]);
+        if (x.bot - x.top > H * 0.3) e.p = Math.max(e.p, picH(x.el));
+      }
       for (let k = 1; k < ext.length; k++) {
         const e = ext[k], pv = ext[k - 1];
-        if (!e || !pv || e.b - e.t >= H * 0.12 || (e.b - pv.t) * PG.GLUEZ > H) continue;
+        /* önceki sayfada resim varsa artık için yer, resim küçülerek açılır */
+        if (!e || !pv || e.b - e.t >= H * (pv.p ? 0.3 : 0.16) || (e.b - pv.t - pv.p * 0.45) * PG.GLUEZ > H) continue;
         for (const x of atoms) if (x.pg === k && !glue.has(x.el)) { glue.add(x.el); moved = true; }
       }
     }
@@ -479,6 +393,21 @@ function pgShrink(box, st, kids, H0, fixed) {
   /* sayfanın o anki görünüşü bütünüyle (genişliğiyle) küçültülür; böylece resimler de kısalır */
   const vis = kids.filter((c) => !c.classList.contains("pg-off") && c !== st.bar);
   if (!vis.length) return;
+  /* önce yalnız resim ve sahneler küçülür: yazılar okunur boyda kalır */
+  const pics = [];
+  for (const c of vis) for (const e of c.matches(PG.PIC) ? [c] : c.querySelectorAll(PG.PIC)) if (e.offsetHeight === undefined || e.offsetHeight > 0) { const h = e.getBoundingClientRect().height; if (h > 70 && !pics.some((q) => q.e.contains(e))) pics.push({ e, h }); }
+  if (pics.length) {
+    const br = box.getBoundingClientRect(), s = box.offsetHeight ? br.height / box.offsetHeight : 1, big = pics.reduce((m, q) => (q.h > m.h ? q : m));
+    let f = 1;
+    for (let k = 0; k < 4 && box.scrollHeight > H0 + 1; k++) {
+      const h = big.e.getBoundingClientRect().height / s, g = (h - (box.scrollHeight - H0) - 1) / h;
+      f = Math.floor(f * g * 1000) / 1000; if (!(f >= 0.5)) break;
+      for (const q of pics) { pgSetZoom(q.e, f, f); if (!st.zoomed.includes(q.e)) st.zoomed.push(q.e); }
+    }
+    if (box.scrollHeight <= H0 + 1) return;
+    for (const q of pics) pgClearZoom(q.e);
+    st.zoomed = st.zoomed.filter((e) => !pics.some((q) => q.e === e));
+  }
   const pz = st.pz || 1;
   /* önce yalnız yazılar küçülür (genişlik korunur, satırlar yeniden dizilir) */
   let z = 1;
@@ -508,7 +437,7 @@ PG.lastSz = new WeakMap();
 PG.ep = 0;
 const pgSkipEl = (c) => c.classList.contains("pg-bar") || c.classList.contains("pg-sp");
 /* sonradan eklenen durum sınıfları (ekran dışındaki çizimin duraklaması, vurgu, giriş) düzeni değiştirmez: karşılaştırmaya girmez */
-const PG_VOLATILE = new Set(["paused", "rest", "stuck", "in", "hl", "tut-hl", "idle", "hit", "stamped", "won"]);
+const PG_VOLATILE = new Set(["paused", "rest", "stuck", "in", "hl", "tut-hl", "idle", "hit", "stamped", "won", "onay"]);
 const pgCls = (el) => String(el.getAttribute("class") || "").split(/\s+/).filter((c) => c && !c.startsWith("pg-") && !PG_VOLATILE.has(c)).join(" ");
 const pgElN = (el) => { let n = 0; for (let c = el.firstElementChild; c; c = c.nextElementSibling) if (!pgSkipEl(c)) n++; return n; };
 const pgFsNow = () => document.documentElement.style.getPropertyValue("--fs");
@@ -534,7 +463,7 @@ function pgAtPath(box, p) {
 }
 const pgKidSig = (box) => pgKids(box).filter((c) => !pgSkipEl(c)).map((c) => c.tagName + "." + pgCls(c)).join("|");
 function pgPlanSave(box, st) {
-  if (!box.matches(".panel, .bk-pg") || st.lock || st.flow) return null;
+  if (!box.matches(".panel") || st.lock) return null;
   const idx = new Map(), ents = [];
   for (const [el, set] of st.vis) {
     const p = pgPathOf(box, el); if (!p) return null;
@@ -553,7 +482,7 @@ function pgPlanSave(box, st) {
 /* planı yerleşim hesaplatmadan uygular (yalnız sınıflar); uymazsa hiçbir şeye dokunmaz */
 function pgPlanPrep(box) {
   const L = PG.plans.get(box);
-  if (!L || !L.length || !box.isConnected || box.matches(".bk-cols.flow")) return null;
+  if (!L || !L.length || !box.isConnected) return null;
   const bc = pgCls(box), fs = pgFsNow(), sz = PG.lastSz.get(box);
   let ks = null;
   /* son ölçülen boydaki plan önce denenir */
@@ -580,6 +509,7 @@ function pgPlanPrep(box) {
     st.i = i;
     /* önce gizlenecekler gizlenir, sonra küçültülür: biçim yalnız görünen sayfa için hesaplanır */
     for (const [el, set] of st.vis) el.classList.toggle("pg-off", !set.has(i));
+    pgTop(box, st, i);
     if (st.pz < 1) for (const c of pgKids(box)) if (c !== bar) { pgSetZoom(c, st.pz); st.zoomed.push(c); }
     return P;
   }
@@ -604,21 +534,22 @@ function pgPlanOk(box, P) {
   return true;
 }
 
+/* sayfanın ilk parçası ve kapları: üst boşlukları atılır */
+function pgTop(box, st, i) {
+  if (st.tops) for (const el of st.tops) el.classList.remove("pg-top");
+  st.tops = [];
+  const a = st.atoms.find((x) => x.pg === i); if (!a) return;
+  for (let n = a.el; n && n !== box; n = n.parentElement) { n.classList.add("pg-top"); st.tops.push(n); }
+}
 function pgShow(box, i, dir) {
   const st = PG.state.get(box); if (!st || !st.bar) return;
   i = Math.max(0, Math.min(st.n - 1, i));
   st.i = i; pgRemember(box, i);
-  if (st.flow) {
-    st.flow.scrollLeft = Math.round(i * st.spread);
-    pgBarState(st, i); pgMeasured(box, st);
-    if (dir && !(typeof fxReduced === "function" && fxReduced()) && st.flow.animate) st.flow.animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: 200, easing: "ease-out" });
-    if (box.pgHook) try { box.pgHook(i); } catch (e) { console.warn(e); }
-    return;
-  }
   for (const el of st.zoomed) pgClearZoom(el);
   st.zoomed = [];
   if (st.pz < 1) for (const c of pgKids(box)) if (c !== st.bar) { pgSetZoom(c, st.pz); st.zoomed.push(c); }
   for (const [el, set] of st.vis) el.classList.toggle("pg-off", !set.has(i));
+  pgTop(box, st, i);
   pgFitInner(box);
   /* güvenlik: sayfa yine de taşarsa o sayfayı biraz küçült */
   { const thaw = pgFreeze(box);
@@ -649,15 +580,10 @@ function pgGo(box, d) {
 }
 /* bir öğenin bulunduğu sayfaya geç (öğretici vurgusu, "göster" bağlantıları) */
 function pgReveal(el) {
+  /* kart başka bir alt sekmedeyse önce o alt sekme açılır ve hemen sayfalanır */
+  const g = el.closest("#panel > .sg-off"); if (g && typeof sgShow === "function") { sgShow(g.dataset.sg, true); PG.mo && PG.mo.takeRecords(); pgFit(document.getElementById("panel")); }
   for (let box = el.closest(".pg-on"); box; box = box.parentElement && box.parentElement.closest(".pg-on")) {
     const st = PG.state.get(box); if (!st) continue;
-    if (st.flow) {
-      const r = el.getBoundingClientRect(), cs = getComputedStyle(st.flow);
-      const x = r.left - st.flow.getBoundingClientRect().left - (parseFloat(cs.paddingLeft) || 0) + st.flow.scrollLeft;
-      const sp = Math.floor((x + 2) / st.spread);
-      if (sp >= 0 && sp < st.n && sp !== st.i) pgShow(box, sp);
-      continue;
-    }
     let p = -1;
     for (let n = el; n && n !== box; n = n.parentElement) { const v = st.atomOf.get(n); if (v != null) { p = v; break; } }
     if (p < 0) for (const a of st.atoms) if (el.contains(a.el)) { p = a.pg; break; }
@@ -668,12 +594,6 @@ function pgReveal(el) {
 function pgPageOf(el, box) {
   box = box || el.closest(".pg-on"); if (!box) return 0;
   const st = PG.state.get(box); if (!st || !st.bar) return 0;
-  if (st.flow) {
-    const r = el.getClientRects()[0]; if (!r) return -1;
-    const cs = getComputedStyle(st.flow);
-    const x = r.left - st.flow.getBoundingClientRect().left - (parseFloat(cs.paddingLeft) || 0) + st.flow.scrollLeft;
-    return Math.max(0, Math.min(st.n - 1, Math.floor((x + 2) / st.spread)));
-  }
   for (let n = el; n && n !== box; n = n.parentElement) { const v = st.atomOf.get(n); if (v != null) return v; }
   for (const a of st.atoms) if (el.contains(a.el)) return a.pg;
   return -1;
@@ -794,7 +714,7 @@ if (document.fonts && document.fonts.ready) { document.fonts.ready.then(() => pg
    yeniden sığdırılır ve yazılar bir an kayar: açılıştan kısa süre sonra, boşta, kullanılan bütün yüzler önceden yüklenir */
 if (document.fonts && document.fonts.load) setTimeout(() => {
   const txt = "Aa Ğğ Üü Şş İı Öö Çç 0123456789 %";
-  const F = ["500", "600", "700", "800"].map((w) => `${w} 16px Manrope`)
+  const F = ["500", "600", "700", "800"].map((w) => `${w} 16px Figtree`)
     .concat(["600", "700", "800"].map((w) => `${w} 16px "Barlow Condensed"`))
     .concat(["500", "600"].flatMap((w) => [`${w} 16px "EB Garamond"`, `italic ${w} 16px "EB Garamond"`]));
   for (const f of F) document.fonts.load(f, txt).catch(() => {});

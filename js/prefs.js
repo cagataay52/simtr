@@ -8,8 +8,9 @@ const patOn = () => prefGet("pat", "0") === "1";
 const FONT_STEPS = [["1", "Normal"], ["1.12", "Büyük"], ["1.25", "Çok büyük"]];
 const fontScale = () => { const v = prefGet("fs", "1"); return FONT_STEPS.some((f) => f[0] === v) ? v : "1"; };
 const fontName = () => FONT_STEPS.find((f) => f[0] === fontScale())[1];
-const THEMES = [["koyu", "Koyu"], ["acik", "Açık"], ["sistem", "Sisteme uy"]];
-const themePref = () => { const v = prefGet("theme", "koyu"); return THEMES.some((t) => t[0] === v) ? v : "koyu"; };
+const THEMES = [["acik", "Açık"], ["koyu", "Koyu"], ["sistem", "Sisteme uy"]];
+/* yeni arayüz açık temayla başlar (eski sürümün "theme" kaydı kullanılmaz); koyu tema ayarlardan seçilir */
+const themePref = () => { const v = prefGet("tema", "acik"); return THEMES.some((t) => t[0] === v) ? v : "acik"; };
 const themeName = () => THEMES.find((t) => t[0] === themePref())[1];
 function themeNow() {
   const t = themePref();
@@ -25,7 +26,7 @@ function applyPrefs() {
 }
 function cyclePref(k) {
   if (k === "fs") { const i = FONT_STEPS.findIndex((f) => f[0] === fontScale()); prefSet("fs", FONT_STEPS[(i + 1) % FONT_STEPS.length][0]); }
-  if (k === "theme") { const i = THEMES.findIndex((t) => t[0] === themePref()); prefSet("theme", THEMES[(i + 1) % THEMES.length][0]); }
+  if (k === "theme") { const i = THEMES.findIndex((t) => t[0] === themePref()); prefSet("tema", THEMES[(i + 1) % THEMES.length][0]); }
   if (k === "pat") prefSet("pat", patOn() ? "0" : "1");
   applyPrefs();
 }

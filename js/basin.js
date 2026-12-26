@@ -249,7 +249,7 @@ function manifestoHTML() {
 function openManifesto() {
   const a = NATIONAL_ACTIONS.find((x) => x.id === "beyanname"), c = costNational(a);
   openModal(`<div class="modal-hero"><div class="mi">${icon("news", 32)}</div><div><small>Ulusal eylem · ${fmtMoney(c)} · ${a.ap} eylem</small><h2>Seçim beyannamesi</h2></div></div>
-    <div class="modal-body"><div class="br-wrap">${manifestoHTML()}</div><p class="muted" style="margin:10px 0 0;font-size:14px">Broşürler 81 ilde kapı kapı dağıtılır. Gündemi programınla örtüşen illerde etkisi daha büyük olur.</p></div>
+    <div class="modal-body"><div class="br-wrap">${manifestoHTML()}</div><p class="muted" style="margin:10px 0 0;font-size:max(14px,var(--fm))">Broşürler 81 ilde kapı kapı dağıtılır. Gündemi programınla örtüşen illerde etkisi daha büyük olur.</p></div>
     <div class="modal-foot"><button class="btn" data-close>Vazgeç</button><button class="btn primary" data-go ${canPay(c, a.ap) ? "" : "disabled"}>${icon("megaphone", 16)} 81 ile dağıt</button></div>`, (root) => {
     root.classList.add("wide");
     root.querySelector("[data-close]").addEventListener("click", closeModal);

@@ -196,14 +196,14 @@ function crParti() {
   <div class="field"><label for="sloganIn">Slogan <span class="hint">· isteğe bağlı</span></label><input class="inp" id="sloganIn" data-in="slogan" value="${esc(P.slogan)}" maxlength="48" placeholder="Örneğin: Herkes için adalet" autocomplete="off"></div>
   <div class="field"><span class="lab">Renk paleti</span><div class="palettes">${PARTY_PALETTES.map((p, i) => `<button class="pal ${i === palIdx ? "on" : ""}" data-k="pal" data-v="${i}" aria-label="Palet ${i + 1}"><span style="background:${p[0]};flex:2"></span><span style="background:${p[1]}"></span><span style="background:${p[2]}"></span></button>`).join("")}</div></div>
   <div class="field"><span class="lab">Özel renkler <span class="hint">· ana, ikincil, amblem</span></span><div class="swatches">${colorInput("c1", P.color, "Ana renk")}${colorInput("c2", P.c2, "İkincil renk")}${colorInput("c3", P.c3, "Amblem rengi")}</div></div>
-  <p class="muted" style="font-size:14px">Rakip partiler, senin rengine benzemeyen renkleri otomatik seçer.</p>`;
+  <p class="muted" style="font-size:max(14px,var(--fm))">Rakip partiler, senin rengine benzemeyen renkleri otomatik seçer.</p>`;
 }
 
 function crBayrak() {
   const P = CR.party, cols = [P.color, P.c2, P.c3];
   return `
   <div class="field"><span class="lab">Desen</span><div class="tiles">${FLAG_PATTERNS.map(([k, n]) => `<button class="tile ${P.flag.pattern === k ? "on" : ""}" data-k="pattern" data-v="${k}" title="${n}" aria-label="${n}">${renderFlag({ ...P.flag, pattern: k, emblem: "yok" }, cols, { round: 2 })}</button>`).join("")}</div></div>
-  <div class="field"><span class="lab">Amblem</span><div class="tiles">${EMBLEMS.map(([k, n]) => `<button class="tile em ${P.flag.emblem === k ? "on" : ""}" data-k="emblem" data-v="${k}" title="${n}" aria-label="${n}" style="background:${P.color}">${k === "yok" ? `<span style="color:${readableOn(P.color)};font-size:13px;font-weight:700">Yok</span>` : `<svg viewBox="0 0 100 100">${emblemSVG(k, P.c3 === P.color ? readableOn(P.color) : P.c3)}</svg>`}</button>`).join("")}</div></div>
+  <div class="field"><span class="lab">Amblem</span><div class="tiles">${EMBLEMS.map(([k, n]) => `<button class="tile em ${P.flag.emblem === k ? "on" : ""}" data-k="emblem" data-v="${k}" title="${n}" aria-label="${n}" style="background:${P.color}">${k === "yok" ? `<span style="color:${readableOn(P.color)};font-size:max(13px,var(--fm));font-weight:700">Yok</span>` : `<svg viewBox="0 0 100 100">${emblemSVG(k, P.c3 === P.color ? readableOn(P.color) : P.c3)}</svg>`}</button>`).join("")}</div></div>
   <div class="row2"><div class="field"><span class="lab">Amblem konumu</span>${chipRow("emPos", [["merkez", "Merkez"], ["sol", "Sol"], ["kanton", "Köşe"]], P.flag.emPos)}</div>
   <div class="field"><label for="emSizeIn">Amblem boyutu</label><input type="range" id="emSizeIn" data-in="emSize" min="0.5" max="1.5" step="0.05" value="${P.flag.emSize}"></div></div>`;
 }
@@ -213,7 +213,7 @@ function crIdeoloji() {
   const P = CR.party;
   return `
   ${IDEO_AXES.map(([t, a, b], i) => `<div class="ideo-row"><div class="t">${t}</div><input type="range" data-in="ideo${i}" min="-100" max="100" step="5" value="${Math.round(P.ideo[i] * 100)}" aria-label="${t}"><div class="ends"><span>${a}</span><span>${b}</span></div></div>`).join("")}
-  <div class="row2" style="align-items:center"><div id="compass"></div><div id="ideoInfo" class="muted" style="font-size:15px"></div></div>
+  <div class="row2" style="align-items:center"><div id="compass"></div><div id="ideoInfo" class="muted" style="font-size:max(15px,var(--fm))"></div></div>
   <div class="field" style="margin-top:14px"><span class="lab">Program başlıkların <span class="hint">· en fazla 3; bu sorunları önemseyen illerde bonus</span></span><div class="chips">${Object.keys(ISSUES).map((k) => `<button class="chip ${P.issues.includes(k) ? "on" : ""}" data-k="issue" data-v="${k}">${ISSUES[k]}</button>`).join("")}</div></div>`;
 }
 function updateIdeoInfo() {
@@ -258,7 +258,7 @@ function crBasla() {
   </div>
   <div class="field" style="margin-top:18px"><span class="lab">Zorluk</span>${chipRow("diff", Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name]), CR.difficulty)}</div>
   <div class="field"><span class="lab">Öğretici</span>${chipRow("tut", [["on", "İlk aylarda yol göster"], ["off", "Kapalı"]], CR.tutorial || "on")}</div>
-  <p class="muted" style="font-size:15px">Oyun Ocak 2027'de, Aralık 2026'daki gerçek siyasi tabloyla başlar. Genel seçim ve cumhurbaşkanlığı seçimi Mayıs 2028, yerel seçim Mart 2029.</p>
+  <p class="muted" style="font-size:max(15px,var(--fm))">Oyun Ocak 2027'de, Aralık 2026'daki gerçek siyasi tabloyla başlar. Genel seçim ve cumhurbaşkanlığı seçimi Mayıs 2028, yerel seçim Mart 2029.</p>
   ${errs.length ? `<div class="lockline" style="color:var(--warn)">${icon("info", 16)}${errs.join(" ")}</div>` : ""}`;
 }
 
@@ -313,7 +313,7 @@ function crBaslaReal() {
   </div>
   <div class="field" style="margin-top:18px"><span class="lab">Zorluk <span class="hint">· rakiplerin ne kadar sert oynadığı</span></span>${chipRow("diff", Object.entries(DIFFICULTY).map(([k, d]) => [k, d.name]), CR.difficulty)}</div>
   <div class="field"><span class="lab">Öğretici</span>${chipRow("tut", [["on", "İlk aylarda yol göster"], ["off", "Kapalı"]], CR.tutorial || "on")}</div>
-  <p class="muted" style="font-size:15px">Oyun Ocak 2027'de başlar. Cumhurbaşkanlığı ve milletvekili seçimi Mayıs 2028, yerel seçim Mart 2029. Meclis 360 oyla erken seçim kararı alabilir.</p>`;
+  <p class="muted" style="font-size:max(15px,var(--fm))">Oyun Ocak 2027'de başlar. Cumhurbaşkanlığı ve milletvekili seçimi Mayıs 2028, yerel seçim Mart 2029. Meclis 360 oyla erken seçim kararı alabilir.</p>`;
 }
 function startRealGame() {
   newGame({ real: CR.real, difficulty: CR.difficulty, tutorial: CR.tutorial !== "off" });

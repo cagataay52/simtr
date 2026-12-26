@@ -189,7 +189,7 @@ function mayorSectionHTML(id) {
   return `<div class="mayor-head">${personRow(M, id, `${M.vekil ? " · başkanvekili" : ""}${M.mp ? " · milletvekili adayı" : ""}`)}</div>${statsBlock(M)}
   <button class="kn-mini" data-a="mayCard" data-id="${id}">${gradeChip(k)}<span><b>Dönem karnesi</b><small>Puan ${Math.round(k.score)}/100 · terfi, görevden alma</small></span>${icon("chev", 18)}</button>
   <div class="seg" role="group" aria-label="Yönetim"><button class="${M.manual ? "" : "on"}" data-a="mayMode" data-v="auto">Başkan yönetsin</button><button class="${M.manual ? "on" : ""}" data-a="mayMode" data-v="manual">Elle yönet</button></div>
-  <p class="muted" style="font-size:14px;margin:8px 0 0">${M.manual ? "Politikayı ve belediye projelerini sen seçiyorsun. Başkanın yetenekleri gelir ve memnuniyeti yine etkiler." : `Başkan politikayı ve belediye projelerini kendisi seçiyor. Parti ilkesi: <b>${MUN_DOCS.find((d) => d.id === S.munDoc).name}</b>.`}</p>${dir}
+  <p class="muted" style="font-size:max(14px,var(--fm));margin:8px 0 0">${M.manual ? "Politikayı ve belediye projelerini sen seçiyorsun. Başkanın yetenekleri gelir ve memnuniyeti yine etkiler." : `Başkan politikayı ve belediye projelerini kendisi seçiyor. Parti ilkesi: <b>${MUN_DOCS.find((d) => d.id === S.munDoc).name}</b>.`}</p>${dir}
   ${last.length ? `<div class="mlog">${last.map((x) => `<div><small>${logDate(x.t)}</small>${logLine(x)}</div>`).join("")}</div>` : ""}`;
 }
 /* il dosyası: aday kartı (aday belirleme döneminde) */
@@ -199,7 +199,7 @@ function candCardHTML(id) {
   if (!ps.cand) return "";
   const c = ps.cand, inc = ps.may && ps.may.uid === c.uid;
   return `<div class="card"><h3>${icon("ballot")} Belediye başkan adayı</h3><div class="mayor-head">${personRow(c, id, ` · oy etkisi <b class="${candVote(c, id) >= 1 ? "up" : "down"}">${fmtVote(candVote(c, id))}</b>`)}</div>
-  <p class="muted" style="font-size:14px;margin:6px 0 10px">${inc ? "Görevdeki başkanın yeniden aday. " : ""}${mayorType(c).desc} Yerel seçim ${fmtDate(S.nextLocal.y, S.nextLocal.m)}.</p>
+  <p class="muted" style="font-size:max(14px,var(--fm));margin:6px 0 10px">${inc ? "Görevdeki başkanın yeniden aday. " : ""}${mayorType(c).desc} Yerel seçim ${fmtDate(S.nextLocal.y, S.nextLocal.m)}.</p>
   <div class="row-btns"><button class="btn small" data-a="candChg" data-id="${id}">Adayı değiştir</button><button class="btn small ghost" data-a="candList">Tüm adaylar</button></div></div>`;
 }
 function openCandChooser(id, back) {
@@ -227,7 +227,7 @@ function openCandChooser(id, back) {
 function openCandList() {
   const ids = PLATES.filter((id) => S.prov[id].cand).sort((a, b) => PROVS[b].pop - PROVS[a].pop);
   openModal(`<div class="modal-hero"><div class="mi">${icon("ballot", 34)}</div><div><small>Yerel seçim · ${fmtDate(S.nextLocal.y, S.nextLocal.m)}</small><h2>Belediye başkan adayları</h2></div></div>
-  <div class="modal-body"><p class="muted" style="font-size:14.5px">Teşkilatların ${ids.length} ilde aday önerdi. Önerileri olduğu gibi bırakabilir, önemsediğin illerde adayı değiştirebilirsin. Seçimi kazandığın illerde aday başkan olur ve belediyeyi o yönetir.</p>
+  <div class="modal-body"><p class="muted" style="font-size:max(14.5px,var(--fm))">Teşkilatların ${ids.length} ilde aday önerdi. Önerileri olduğu gibi bırakabilir, önemsediğin illerde adayı değiştirebilirsin. Seçimi kazandığın illerde aday başkan olur ve belediyeyi o yönetir.</p>
   <div class="cand-list">${ids.map((id) => { const c = S.prov[id].cand; return `<div class="cand-row">${personRow(c, id, ` · <b>${esc(PROVS[id].name)}</b> · ${fmtVote(candVote(c, id))}`)}<button class="btn small ghost" data-id="${id}">Değiştir</button></div>`; }).join("") || `<div class="empty">Teşkilatın olan il yok.</div>`}</div></div>
   <div class="modal-foot"><button class="btn primary" data-close>Tamam</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
@@ -370,7 +370,7 @@ function munOverviewHTML() {
   const hap = ids.reduce((t, id) => t + S.prov[id].hap, 0) / ids.length, bud = ids.reduce((t, id) => t + S.prov[id].bud, 0);
   let h = `<div class="card mun-card"><h3>${icon("office")} Belediyelerimiz · ${ids.length}</h3>
   <div class="kv k3 mrep"><div><div class="k">Memnuniyet</div><div class="v" style="color:${hapCol(hap)}">%${Math.round(hap)}${R && R.hapD ? ` <small class="${R.hapD >= 0 ? "up" : "down"}">${R.hapD >= 0 ? "▲" : "▼"}${nfTR1.format(Math.abs(R.hapD))}</small>` : ""}</div></div><div><div class="k">Toplam kasa</div><div class="v">${fmtMoney(bud)}</div></div><div><div class="k">Geçen ay</div><div class="v">${R ? `${R.proj} proje` : "-"}</div></div></div>
-  <div class="row-btns">${R ? `<button class="btn small ghost" data-a="munRep">${icon("news", 16)} ${MONTHS[R.m]} raporu</button>` : `<span class="muted" style="font-size:13.5px">İlk rapor ay sonunda hazırlanır.</span>`}<button class="btn small ghost" data-a="munBulk">${icon("users", 16)} Toplu yönetim</button></div>
+  <div class="row-btns">${R ? `<button class="btn small ghost" data-a="munRep">${icon("news", 16)} ${MONTHS[R.m]} raporu</button>` : `<span class="muted" style="font-size:max(13.5px,var(--fm))">İlk rapor ay sonunda hazırlanır.</span>`}<button class="btn small ghost" data-a="munBulk">${icon("users", 16)} Toplu yönetim</button></div>
   <h4>Dikkat isteyenler${rows.length ? " · " + rows.length : ""}</h4>`;
   if (rows.length) {
     h += `<div class="al-list">${rows.slice(0, 6).map((id) => { const a = al[id], f = a.find((x) => x.fix); return `<div class="al-row ${lvlOf(a)}"><button class="al-main" data-a="sel" data-dt="belediye" data-id="${id}"><i class="lv"></i><span><b>${esc(PROVS[id].name)}</b><small>${a.map((x) => esc(x.t)).join(" · ")}</small></span></button>${f ? fixBtn(id, f.fix) : ""}</div>`; }).join("")}</div>`;

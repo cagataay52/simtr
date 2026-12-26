@@ -1,5 +1,5 @@
 /* SANDIK — hafif eskimiş görünüm: kâğıt dokusu, köşelerde kararma ve sıcak ton.
-   Ekranın üstünde tıklamayı geçiren tek bir sabit katman; doku bir kez tuvalde üretilip döşenir.
+   Haritanın üstünde tıklamayı geçiren tek bir katman; doku bir kez tuvalde üretilip döşenir.
    Haritalarda biraz daha belirgin: katlanmış kâğıt izleri ve yer yer lekeler. Menüden kapatılabilir. */
 
 const agedOn = () => prefGet("aged", "1") === "1";
@@ -65,7 +65,7 @@ function applyAged() {
   if (!document.getElementById("aged")) {
     const el = document.createElement("div");
     el.id = "aged"; el.setAttribute("aria-hidden", "true");
-    document.body.appendChild(el);
+    const m = document.getElementById("wmap"); if (m) m.after(el); // yalnız haritanın üstünde: dosyalar ve pencereler temiz kalır
   }
 }
 applyAged();

@@ -99,7 +99,7 @@ function albumCardHTML() {
   if (!it.length) return "";
   const last = it.slice(-3);
   return `<div class="card alb-card"><h3>${icon("star")} Anı albümü</h3><button class="alb-stack" data-a="album" aria-label="Anı albümünü aç">${last.map((x, i) => polaroidHTML(x, it.length - last.length + i)).join("")}</button>
-    <p class="muted" style="margin:8px 0 0;font-size:14px">${it.length} anı biriktirdin. Albümü açıp sayfaları çevirebilirsin.</p></div>`;
+    <p class="muted" style="margin:8px 0 0;font-size:max(14px,var(--fm))">${it.length} anı biriktirdin. Albümü açıp sayfaları çevirebilirsin.</p></div>`;
 }
 
 /* ---------- Genel başkanlar galerisi ----------

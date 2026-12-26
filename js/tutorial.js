@@ -27,8 +27,7 @@ function tutCur() {
   return null;
 }
 
-/* yatay telefonda kitap açıkken zaman düğmesi kitabın üst çubuğundadır */
-function tutClock() { return typeof bookMode === "function" && bookMode() && UI.book ? "#bookBar .bb-tc" : "#tclock"; }
+const tutClock = () => "#tclock";
 function tutActive() { return S && S.tut && S.tut.s < TUT_STEPS.length; }
 
 function tutEvent(key) {

@@ -109,7 +109,7 @@ function lawCardHTML(law, cp) {
   return `<button class="lcard ${ok ? "" : "off"}" data-a="law" data-l="${law.id}" style="--ic:${ISSUE_COL[law.issue]}">
     <span class="lc-art">${lawArtSVG(law)}${tag}</span>
     <span class="lc-body"><b>${esc(law.name)}</b><span class="lc-fx">${impactBadges(law, null, true)}</span>
-    ${pr ? `<span class="lc-pr ${pr.pass ? "ok" : "no"}">${pr.pass ? "Geçer" : "Zor"} · ${pr.evet} evet</span>` : ""}</span></button>`;
+    ${pr ? `<span class="lc-pr ${pr.pass ? "ok" : "no"}">${pr.pass ? "Geçer" : "Zor"} <i>·</i> ${pr.evet} evet</span>` : ""}</span></button>`;
 }
 
 /* ---------- Canlı Meclis: oy rengine boyanmış 600 sandalye ---------- */

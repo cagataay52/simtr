@@ -444,7 +444,7 @@ function wxCountryCardHTML(cid) {
       <button class="w-act ${aidOff ? "off" : ""}" data-a="wxaid" data-id="${cid}"><span class="wa-ic">${icon("cross", 20)}</span><span class="wa-t"><b>İnsani yardım</b><small>AFAD ile gıda, ilaç ve barınma malzemesi gönder: ${esc(wName(cid))} ile ilişki +6.</small></span><span class="wa-c">${aidCd ? `<em>${aidCd} ay bekle</em>` : `<i>${icon("coin", 13)}${fmtMoney(wxAidCost())}</i><i>${icon("bolt", 13)}${WX_AID_AP}</i>`}</span></button></div>`;
     }
     return `<div class="card wx-cc lv${lv}"><h3>${icon("swords")} ${esc(C.n)} <span class="wx-lv">${WX_LV[lv]}</span></h3>
-      <p class="muted" style="margin:0 0 6px;font-size:13.5px">Karşı taraf: ${flagSVG(other, 12)} ${esc(wName(other))} · ${Math.max(1, S.turn - S.wx.c[C.id].t)} aydır bu düzeyde${mk.length && lv >= 2 ? ` · Etkilenen piyasalar: ${mk.join(", ")}` : ""}.</p>
+      <p class="muted" style="margin:0 0 6px;font-size:max(13.5px,var(--fm))">Karşı taraf: ${flagSVG(other, 12)} ${esc(wName(other))} · ${Math.max(1, S.turn - S.wx.c[C.id].t)} aydır bu düzeyde${mk.length && lv >= 2 ? ` · Etkilenen piyasalar: ${mk.join(", ")}` : ""}.</p>
       <div class="wx-meter">${[1, 2, 3].map((i) => `<i class="${i <= lv ? "on" : ""}"></i>`).join("")}</div>${acts}</div>`;
   }).join("");
 }

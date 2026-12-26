@@ -15,7 +15,7 @@
   <title>Sandık Siyaset Simülasyonu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Barlow:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap&subset=latin-ext" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Figtree:wght@500;600;700;800&display=swap&subset=latin-ext" rel="stylesheet">
   <script>
   /* Açılış koruması: bir dosya yüklenemez ya da oyun açılırken hata olursa önbellek temizlenip sayfa bir kez
      yeniden yüklenir; yine olmazsa boş ekran yerine ne olduğunu söyleyen bir pencere çıkar. Kayıtlara dokunulmaz. */
@@ -64,6 +64,7 @@
   })();
   </script>
   <link rel="stylesheet" href="css/style.css?v=52">
+  <link rel="stylesheet" href="css/modern.css?v=52">
   <style>
     body { padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
     #boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(ellipse at 50% 45%, #0e2f42, #061723 70%); color: #a7b8c3; font: 600 14px/1.4 "Barlow", system-ui, sans-serif; z-index: 100; transition: opacity 0.35s ease; }
@@ -122,7 +123,7 @@
     <header class="hud">
       <button class="hud-party" id="hud-party" aria-label="Parti bilgileri"></button>
       <div class="hud-stats" id="hud-stats"></div>
-      <div class="hud-right"><button class="iconbtn" id="menuBtn" aria-label="Menü"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+      <div class="hud-right"><button class="iconbtn" id="menuBtn" aria-label="Menü"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menü</span></button></div>
     </header>
     <main class="stage">
       <div id="wmap"></div>
