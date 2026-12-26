@@ -152,7 +152,7 @@ function fiscCardHTML() {
   ${f.defR > 6 || f.debtR > 50 ? `<div class="fs-warn">${icon("info", 16)}<span><b>Borç sarmalı riski.</b> Açık ve borç yükseldikçe faiz gideri büyüyor, risk primi ve kur baskısı artıyor. Harcamaları kıs ya da vergileri artır.</span></div>` : ""}
   <div class="fs-bars"><div class="fs-bl"><span>Gelir</span>${fiscBar(revP, f.R, max)}</div><div class="fs-bl"><span>Gider</span>${fiscBar(spP, f.G, max)}</div></div>`;
   if (!me) {
-    h += `<p class="muted" style="margin:8px 0 0;font-size:13.5px">Bütçeyi hükümet yönetiyor · faiz gideri yıllık ${fmtTn(f.sp.faiz)}${dvL ? ` · ${dvL}` : ""}. Cumhurbaşkanı olursan vergileri ve harcamaları sen belirlersin.</p></div>`;
+    h += `<p class="muted" style="margin:8px 0 0;font-size:max(13.5px,var(--fm))">Bütçeyi hükümet yönetiyor · faiz gideri yıllık ${fmtTn(f.sp.faiz)}${dvL ? ` · ${dvL}` : ""}. Cumhurbaşkanı olursan vergileri ve harcamaları sen belirlersin.</p></div>`;
     return h;
   }
   const ctl = (a, id, can) => `<div class="bud-ctl"><button class="iconbtn sm ${can[0] ? "" : "off"}" data-a="${a}" data-c="${id}" data-d="-1" aria-label="Azalt">${icon("minus", 16)}</button><button class="iconbtn sm ${can[1] ? "" : "off"}" data-a="${a}" data-c="${id}" data-d="1" aria-label="Artır">${icon("plus", 16)}</button></div>`;

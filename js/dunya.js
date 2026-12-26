@@ -283,7 +283,7 @@ function worldTurn() {
 const W_PAL = ["#d6a596", "#dcc58c", "#a9c191", "#bfa9c7", "#e0b48e", "#9cc1b6", "#cbbd9d"];
 const W_TR_FILL = "#c8443c";
 /* Yazı genişliği ölçümü (1px yazı boyunda); yazı tipi yüklenince ölçüler yenilenir */
-const W_LBLW = new Map();
+const W_LBLW = new Map(), W_FAM = new Map();
 const W_FONTS = { cty: ["600", "--disp", true], sea: ["italic 500", "--atlas", false], cap: ["600", "--disp", false], rg: ["italic 600", "--atlas", false] };
 let wLblCtx = null;
 function lblWidth(name, kind = "cty", ls = 0.04) {
@@ -292,7 +292,9 @@ function lblWidth(name, kind = "cty", ls = 0.04) {
   if (w != null) return w;
   if (!wLblCtx) wLblCtx = document.createElement("canvas").getContext("2d");
   const [wt, v, up] = W_FONTS[kind] || W_FONTS.cty;
-  const fam = getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "sans-serif";
+  /* yazı tipi adı bir kez okunur: her etikette stil okumak, araya giren her değişiklikte sayfayı yeniden hesaplatırdı */
+  let fam = W_FAM.get(v);
+  if (!fam) W_FAM.set(v, (fam = getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "sans-serif"));
   const t = up ? name.toLocaleUpperCase("tr") : name;
   if (wLblCtx) wLblCtx.font = `${wt} 100px ${fam}`;
   w = wLblCtx ? (wLblCtx.measureText(t).width + t.length * ls * 100) / 100 : t.length * 0.55;
@@ -558,11 +560,13 @@ function createWorldMap(host) {
     const step = (now) => { const u = clamp((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - u, 3); view = { k: lerp(from.k, t.k, e), x: lerp(from.x, t.x, e), y: lerp(from.y, t.y, e) }; if (u < 1) { gStart(); gMove(true); anim = requestAnimationFrame(step); } else { anim = 0; clampView(); busy = false; if (!gEnd()) apply(); drawLabels(); } };
     anim = requestAnimationFrame(step);
   }
+  /* açık dosya haritanın bir bölümünü örtüyorsa odak, görünen bölümün ortasına kayar */
+  const shiftX = () => (typeof mapShift === "function" ? mapShift() / screenA() : 0);
   function focus(cid, k) {
     const c = geo[cid]; if (!c) return;
     const el = pathById[cid], bb = el && el.getBBox ? el.getBBox() : { width: 4, height: 4 };
     const nk = clamp(k || Math.min(W / (Math.max(bb.width, 3) * 3.2), H / (Math.max(bb.height, 3) * 3.2)), Math.max(view.k, 1.6), 10);
-    animateTo({ k: nk, x: W / 2 - c.x * nk, y: H / 2 - c.y * nk });
+    animateTo({ k: nk, x: W / 2 - c.x * nk + shiftX(), y: H / 2 - c.y * nk });
   }
   function reset() { animateTo({ k: 1, x: 0, y: 0 }); }
   function center(x, y, k) { animateTo({ k, x: W / 2 - x * k, y: H / 2 - y * k }); }
@@ -711,7 +715,7 @@ function createWorldMap(host) {
     const d = BOLGE[cid]; if (!d || !d.r[i]) return;
     const bb = d.bb[i], q = meet(), vw = q.a ? q.w / q.a : W, vh = q.a ? q.h / q.a : H;
     const nk = clamp(Math.min(vw / (Math.max(bb[2] - bb[0], 1) * 2.6), vh / (Math.max(bb[3] - bb[1], 1) * 2.6)), Math.max(view.k, 2), KMAX);
-    animateTo({ k: nk, x: W / 2 - d.r[i][2] * nk, y: H / 2 - d.r[i][3] * nk });
+    animateTo({ k: nk, x: W / 2 - d.r[i][2] * nk + shiftX(), y: H / 2 - d.r[i][3] * nk });
   }
   function labelOrder() {
     const pri = (c) => (c.id === W_TR ? -3 : c.id === selected ? -2 : c.id === "CYN" ? -1 : c.r);
@@ -828,7 +832,7 @@ function createWorldMap(host) {
   function forceRegions(set) { rgForce = new Set(set || []); for (const c of rgForce) if (!BOLGE[c]) bolgeLoad(c, rgLoaded); drawLabels(); }
   /* il katmanı Türkiye'nin adını ve Ankara yıldızını kendi yazdığında dünya adları onları atlar */
   function setTrQuiet(on) { on = !!on; if (on === trQuiet) return; trQuiet = on; if (!busy) drawLabels(); }
-  return { svg, host, layer, hooks, meet, setTrQuiet, kmax: KMAX, forceRegions, unitScale: zoomStyle, setFills, setProvFills, setMode, select, selectRegion, focusRegion, regionsShown: (cid) => rgShown.has(cid), focus, reset, center, setMarkers, fly, flyTo, setView, viewFor, trRect, visW, stop, zoom(f) { zoomAt(W / 2, H / 2, f); }, on(ev, f) { listeners[ev].push(f); }, get view() { return view; }, get busy() { return !!anim; }, path: (cid) => pathById[cid], redraw: drawLabels };
+  return { svg, host, layer, hooks, meet, setTrQuiet, kmax: KMAX, forceRegions, shiftX, unitScale: zoomStyle, setFills, setProvFills, setMode, select, selectRegion, focusRegion, regionsShown: (cid) => rgShown.has(cid), focus, reset, center, setMarkers, fly, flyTo, setView, viewFor, trRect, visW, stop, zoom(f) { zoomAt(W / 2, H / 2, f); }, on(ev, f) { listeners[ev].push(f); }, get view() { return view; }, get busy() { return !!anim; }, path: (cid) => pathById[cid], redraw: drawLabels };
 }
 
 /* ---------- Arayüz bağlantıları ----------
@@ -1034,13 +1038,16 @@ function worldHTML() {
   const near = ids.slice().sort((a, b) => wRel(b) - wRel(a)).slice(0, 6), far = ids.slice().sort((a, b) => wRel(a) - wRel(b)).slice(0, 4);
   const chip = (id) => `<button class="chip w-chip" data-a="wsel" data-id="${id}">${flagSVG(id, 14) || `<i style="background:${wRelColor(wRel(id))}"></i>`}${esc(wName(id))}<em class="num">${Math.round(wRel(id))}</em></button>`;
   const gn = gurbetNat(), reps = Object.keys(W.rep);
-  let h = `<div class="card w-head"><h3>${icon("globe")} Dünya</h3><p class="muted w-long" style="margin:0">Haritada bir ülkeye dokun. Yurt dışındaki ${nfTR1.format(gurbetTotal() / 1000)} milyon kayıtlı seçmen genel seçimde oy kullanır; ${S.president === "p" ? "cumhurbaşkanı olarak dış ilişkileri sen yürütüyorsun." : "dış ilişkileri hükümet yürütür, sen gurbetçi seçmene ulaşabilirsin."}</p><p class="muted w-short" style="margin:0">Bir ülkeye dokun · ${nfTR1.format(gurbetTotal() / 1000)} milyon gurbetçi seçmen</p></div>`;
-  if (typeof mktCardHTML === "function") h += mktCardHTML() + wxCardHTML();
-  h += `<div class="card"><h3>${icon("users")} Yurt dışı seçmeni</h3>${wShareBars(gn)}<p class="muted" style="margin:8px 0 0;font-size:13.5px">Katılım genelde %${Math.round(W_TURNOUT * 100)} civarı: yaklaşık ${nfTR1.format(gurbetTotal() * W_TURNOUT / 1000)} milyon oy. ${reps.length ? `Temsilciliklerin: ${reps.map((id) => esc(wName(id))).join(", ")}.` : "Henüz yurt dışı temsilciliğin yok."}</p></div>`;
-  h += `<div class="card"><h3>${icon("flag")} Gurbetçilerin yoğun olduğu ülkeler</h3><div class="w-list">${wDiaspora().slice(0, 8).map((id) => { const s = gurbetShares(id); return `<button class="w-row" data-a="wsel" data-id="${id}"><b>${flagSVG(id, 14)}${esc(wName(id))}${W.rep[id] ? ` ${icon("office", 13)}` : ""}</b><small class="num">${wKey(id).v >= 1000 ? nfTR1.format(wKey(id).v / 1000) + " Mn" : fmtInt(wKey(id).v) + " bin"}</small><span class="w-me" style="--c:${P.color}"><i style="width:${Math.min(100, (s.p || 0) / 0.6 * 100).toFixed(0)}%"></i></span><em class="num">${fmtPct(s.p || 0, 0)}</em></button>`; }).join("")}</div></div>`;
-  h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:13.5px">Ticaret ve ilişkilerin büyümeye etkisi: <b class="num">${ecoShiftTxt(worldEcoBonus())}</b></p></div>`;
+  let h = "";
+  if (typeof mktCardHTML === "function") h += sg("piyasa", "Piyasalar") + mktCardHTML() + wxCardHTML();
+  h += sg("ulke", "Ülkeler");
+  h += `<div class="card"><h3>${icon("hand")} Dış ilişkiler</h3><h4>En yakın</h4><div class="w-chips">${near.map(chip).join("")}</div><h4>En gergin</h4><div class="w-chips">${far.map(chip).join("")}</div><p class="muted" style="margin:8px 0 0;font-size:max(13.5px,var(--fm))">Ticaret ve ilişkilerin büyümeye etkisi: <b class="num">${ecoShiftTxt(worldEcoBonus())}</b></p></div>`;
   if (typeof agOverviewHTML === "function") h += agOverviewHTML();
   if (typeof ittOverviewHTML === "function") h += ittOverviewHTML();
+  h += sg("gurbet", "Gurbetçi");
+  h += `<div class="card"><h3>${icon("users")} Yurt dışı seçmeni</h3>${wShareBars(gn)}<p class="muted" style="margin:8px 0 0;font-size:max(13.5px,var(--fm))">Katılım genelde %${Math.round(W_TURNOUT * 100)} civarı: yaklaşık ${nfTR1.format(gurbetTotal() * W_TURNOUT / 1000)} milyon oy. ${reps.length ? `Temsilciliklerin: ${reps.map((id) => esc(wName(id))).join(", ")}.` : "Henüz yurt dışı temsilciliğin yok."}</p></div>`;
+  h += `<div class="card"><h3>${icon("flag")} Gurbetçilerin yoğun olduğu ülkeler</h3><div class="w-list">${wDiaspora().slice(0, 8).map((id) => { const s = gurbetShares(id); return `<button class="w-row" data-a="wsel" data-id="${id}"><b>${flagSVG(id, 14)}${esc(wName(id))}${W.rep[id] ? ` ${icon("office", 13)}` : ""}</b><small class="num">${wKey(id).v >= 1000 ? nfTR1.format(wKey(id).v / 1000) + " Mn" : fmtInt(wKey(id).v) + " bin"}</small><span class="w-me" style="--c:${P.color}"><i style="width:${Math.min(100, (s.p || 0) / 0.6 * 100).toFixed(0)}%"></i></span><em class="num">${fmtPct(s.p || 0, 0)}</em></button>`; }).join("")}</div></div>`;
+  h += sg("piyasa", "Piyasalar");
   const wn = S.news.filter((n) => n.kind === "dunya").slice(0, 4);
   if (wn.length) h += `<div class="card"><h3>${icon("news")} Dünya gündemi</h3><div class="ts-news">${wn.map((n) => { const nc = newsCountry(n.txt); return `<div><span class="ni">${nc ? flagSVG(nc, 12) : icon("globe", 15)}</span><span>${esc(n.txt)}</span></div>`; }).join("")}</div></div>`;
   return h;
@@ -1057,7 +1064,7 @@ function countryDossierHTML(cid) {
   h += regionCardsHTML(cid);
   if (k.v) {
     const s = gurbetShares(cid);
-    h += `<div class="card"><h3>${icon("users")} Gurbetçi seçmen</h3><p style="margin:0 0 8px;font-size:14.5px"><b class="num">${fmtInt(k.v * 1000)}</b> kayıtlı seçmen${W.rep[cid] ? ` · ${icon("office", 14)} temsilciliğin var` : ""}</p>${wShareBars(s)}</div>`;
+    h += `<div class="card"><h3>${icon("users")} Gurbetçi seçmen</h3><p style="margin:0 0 8px;font-size:max(14.5px,var(--fm))"><b class="num">${fmtInt(k.v * 1000)}</b> kayıtlı seçmen${W.rep[cid] ? ` · ${icon("office", 14)} temsilciliğin var` : ""}</p>${wShareBars(s)}</div>`;
   }
   const acts = W_ACTS.filter((a) => a.ok(cid) || (a.id === "temsil" && k.v && W.rep[cid]));
   if (acts.length) {
@@ -1082,14 +1089,14 @@ function regionCardsHTML(cid) {
       <div class="w-reg-st"><div><b class="num">${fmtInt(r[5])}</b><small>km²</small></div><div><b class="num">%${nfTR1.format(r[5] / (tot || 1) * 100)}</b><small>ülke yüzölçümü</small></div><div><b class="num">${rank}.</b><small>büyüklükte</small></div></div>
       ${typeof regionResHTML === "function" ? regionResHTML(cid, ri) : ""}</div>`;
   }
-  const top = d.r.map((r, i) => i).slice(0, 10);
-  h += `<div class="card w-adm"><h3>${icon("pin")} İdari yapı <small class="muted">${esc(bolgeSummary(cid))}</small></h3><div class="w-chips">${top.map((i) => `<button class="chip${i === ri ? " on" : ""}" data-a="wreg" data-id="${cid}" data-i="${i}">${esc(d.r[i][0])}</button>`).join("")}${d.r.length > top.length ? `<span class="chip ghost">+${d.r.length - top.length}</span>` : ""}</div><p class="muted" style="margin:6px 0 0;font-size:13px">Haritada yaklaşınca sınırlar görünür; bir bölgeye dokunarak seç.</p></div>`;
+  const top = d.r.map((r, i) => i).slice(0, sheetMode() || bookMode() ? 7 : 10);
+  h += `<div class="card w-adm"><h3>${icon("pin")} İdari yapı <small class="muted">${esc(bolgeSummary(cid))}</small></h3><div class="w-chips">${top.map((i) => `<button class="chip${i === ri ? " on" : ""}" data-a="wreg" data-id="${cid}" data-i="${i}">${esc(d.r[i][0])}</button>`).join("")}${d.r.length > top.length ? `<span class="chip ghost">+${d.r.length - top.length}</span>` : ""}</div><p class="muted" style="margin:6px 0 0;font-size:max(13px,var(--fm))">Haritada yaklaşınca sınırlar görünür; bir bölgeye dokunarak seç.</p></div>`;
   return h;
 }
 /* seçim gecesi: yurt dışı sandıklarının sonucu */
 function gurbetResultCard(sh) {
   const n = S.world && S.world.gv ? S.world.gv.n : 0;
-  return `<div class="card"><h3>${icon("globe")} Yurt dışı ve gümrük oyları</h3>${wShareBars(sh, 5)}<p class="muted" style="margin:8px 0 0;font-size:13.5px">${n ? `Yaklaşık ${nfTR1.format(n / 1e6)} milyon oy ` : ""}ulusal toplama eklendi; sandalye hesabında illere geçerli oy payları oranında dağıtıldı.</p></div>`;
+  return `<div class="card"><h3>${icon("globe")} Yurt dışı ve gümrük oyları</h3>${wShareBars(sh, 5)}<p class="muted" style="margin:8px 0 0;font-size:max(13.5px,var(--fm))">${n ? `Yaklaşık ${nfTR1.format(n / 1e6)} milyon oy ` : ""}ulusal toplama eklendi; sandalye hesabında illere geçerli oy payları oranında dağıtıldı.</p></div>`;
 }
 function worldClick(a, b) {
   if (typeof ecoClick === "function" && ecoClick(a, b)) return true;

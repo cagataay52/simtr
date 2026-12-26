@@ -2,9 +2,9 @@
 
 /* ---------- Rakip kişilikleri ---------- */
 const PERSONALITIES = {
-  agresif: { name: "Sert üslup", desc: "Sert söylem; senin güçlü olduğun illere yüklenir, karşı kampanya yapar.", rally: 1.25, noise: 1.3 },
-  temkinli: { name: "Temkinli", desc: "Kalelerini korur, teşkilatını sessizce büyütür; anketlerde istikrarlı.", rally: 0.8, noise: 0.6 },
-  populist: { name: "Kitle odaklı", desc: "Geniş kesimlere vaatlerle seslenir, gelişmekte olan illerde kampanya yapar; seçim yaklaştıkça yükselir.", rally: 1.05, noise: 1 },
+  agresif: { name: "Sert üslup", desc: "Sert söylem; güçlü olduğun illere yüklenir.", rally: 1.25, noise: 1.3 },
+  temkinli: { name: "Temkinli", desc: "Kalelerini korur; anketlerde istikrarlı.", rally: 0.8, noise: 0.6 },
+  populist: { name: "Kitle odaklı", desc: "Vaatlerle seslenir; seçim yaklaştıkça yükselir.", rally: 1.05, noise: 1 },
 };
 const persOf = (P) => PERSONALITIES[P.leader.pers] || PERSONALITIES.temkinli;
 function persWeight(P, pid) {
@@ -16,7 +16,7 @@ function persWeight(P, pid) {
 const persTag = (P) => P.ai ? `<span class="pers p-${P.leader.pers || "temkinli"}">${persOf(P).name}</span>` : "";
 function rivalsHTML() {
   const list = S.parties.filter((p) => p.ai).sort((a, b) => (S.polls[S.polls.length - 1].s[b.id] || 0) - (S.polls[S.polls.length - 1].s[a.id] || 0));
-  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival"><span class="mava">${renderAvatar(leaderLook(P), { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)}${P.leader.co ? ` · Eş Genel Başkan: ${esc(P.leader.co)}` : ""} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""} · ${seatsOf(P.id)} vekil</small><small class="muted">${persOf(P).desc}</small>${typeof rivalPlanTag === "function" ? rivalPlanTag(P) : ""}</div></div>`).join("")}</div></div>`;
+  return `<div class="card"><h3>${icon("users")} Rakip liderler</h3><div class="rivals">${list.map((P) => `<div class="rival pg-atom"><span class="mava">${renderAvatar(leaderLook(P), { crop: "head", w: 44, h: 44, bg: P.color, img: true })}</span><div class="mp-n"><b>${esc(P.leader.name)} ${persTag(P)}</b><small>${esc(P.short)}${P.leader.co ? ` · Eş Genel Başkan: ${esc(P.leader.co)}` : ""} · ${P.leader.age} yaşında${S.president === P.id ? " · Cumhurbaşkanı" : ""} · ${seatsOf(P.id)} vekil</small><small class="muted">${persOf(P).desc}</small>${typeof rivalPlanTag === "function" ? rivalPlanTag(P) : ""}</div></div>`).join("")}</div></div>`;
 }
 const pickPers = (k) => { const l = S.parties.filter((p) => p.ai && p.leader.pers === k); return l.length ? l.sort((a, b) => b.brand - a.brand)[0] : null; };
 
@@ -74,7 +74,7 @@ function trackCareer() {
 }
 function careerChart() {
   const d = (S.cpolls || []).slice(); if (S.polls.length) d.push([S.turn, S.polls[S.polls.length - 1].s.p || 0]);
-  if (d.length < 2) return `<p class="muted" style="font-size:14px">Grafik için biraz daha zaman gerekiyor.</p>`;
+  if (d.length < 2) return `<p class="muted" style="font-size:max(14px,var(--fm))">Grafik için biraz daha zaman gerekiyor.</p>`;
   const W = 520, H = 150, ml = 30, mr = 8, mt = 8, mb = 20, t0 = d[0][0], t1 = d[d.length - 1][0] || 1;
   const max = Math.max(0.1, Math.ceil(Math.max(...d.map((x) => x[1])) * 10) / 10);
   const X = (t) => ml + ((t - t0) / Math.max(1, t1 - t0)) * (W - ml - mr), Y = (v) => mt + (1 - v / max) * (H - mt - mb);
@@ -116,7 +116,7 @@ function careerHTML(final, reason = "") {
   const tl = careerTimeline();
   return `<div class="modal-hero"><div class="mi">${icon(final ? "flag" : "trophy", 34)}</div><div><small>${fmtDate(S.date.y, S.date.m)} · ${final ? "Kariyerin sonu" : "Kariyer özeti"}</small><h2>${final ? `${esc(P.leader.name)} siyaseti bıraktı` : esc(P.name)}</h2></div></div>
   <div class="modal-body"><div class="career-top"><span class="mava big">${renderAvatar(leaderLook(P), { crop: "head", w: 84, h: 84, bg: P.color })}</span><div><b>${esc(P.leader.name)}</b> · ${esc(P.short)}<p class="muted" style="margin:2px 0 0">${final ? esc(reason) + " " : ""}${final ? `${c.years || c.months ? durTxt(c) : "Bir aydan kısa"} süren siyasi yolculuğun burada bitiyor.` : (c.years || c.months ? `${durTxt(c, true)} siyasetin içindesin.` : "Siyasete bu ay adım attın.")}${c.leaders > 1 ? ` Parti ${c.leaders} genel başkan gördü.` : ""}</p></div></div>
-  <div class="kv career-kv">${row("Zirve anket", fmtPct(c.peakPoll))}${row("En çok vekil", c.peakSeats)}${row("En çok belediye", c.peakMayors)}${row("Cumhurbaşkanlığı", c.wins ? c.wins + " dönem" : "—")}${row("Yasalaşan teklif", c.laws)}${row("Başlatılan proje", c.projects)}${row("Miting", c.rallies)}${row("Başarım", c.ach + "/" + ACHIEVEMENTS.length)}${row("Zirve üye", fmtInt(c.peakMembers))}</div>
+  <div class="kv career-kv">${row("Zirve anket", fmtPct(c.peakPoll))}${row("Milletvekili", c.peakSeats)}${row("Belediye", c.peakMayors)}${row("Başkanlık", c.wins ? c.wins + " dönem" : "—")}${row("Kanun", c.laws)}${row("Yatırım", c.projects)}${row("Miting", c.rallies)}${row("Başarım", c.ach + "/" + ACHIEVEMENTS.length)}${row("Zirve üye", fmtInt(c.peakMembers))}</div>
   <h4>Anketteki yolculuğun</h4>${careerChart()}
   <h4>Önemli anlar</h4><div class="timeline">${tl.length ? tl.slice(-40).map((x) => `<div class="tl ${x.hi ? "hi" : ""}"><span class="ti">${icon(x.ic, 16)}</span><div><small>${fmtDate(x.y, x.m)}</small>${esc(x.t)}</div></div>`).join("") : `<div class="empty">Henüz kayda değer bir an yok.</div>`}</div></div>
   <div class="modal-foot career-foot"><button class="btn" data-album>${icon("star", 16)} Anı albümü</button><button class="btn" data-card>${icon("arrowR", 16)} Paylaşım kartı</button><button class="btn" data-copy>${icon("news", 16)} Özeti kopyala</button>${final ? `<button class="btn primary" data-end>Ana menüye dön</button>` : `<button class="btn primary" data-close>Kapat</button>`}</div>`;
@@ -221,7 +221,7 @@ function openSaves(mode = "load", onPick) {
   };
   openModal(`<div class="modal-hero"><div class="mi">${icon("ballot", 34)}</div><div><small>3 kayıt yuvası</small><h2>${mode === "new" ? "Yeni oyun için yuva seç" : "Kayıtlar"}</h2></div></div>
   <div class="modal-body"><div class="slots">${slots.map(slotRow).join("")}</div>
-  <p class="muted" style="font-size:14px;margin:10px 0 0">${mode === "new" ? "Tüm yuvalar dolu. Üzerine yazılan kayıt silinir; önce dışa aktarabilirsin." : "Kayıtlar bu tarayıcıda saklanır. Dışa aktardığın dosyayı başka bir cihazda içe alarak oyuna devam edebilirsin."}</p></div>
+  <p class="muted" style="font-size:max(14px,var(--fm));margin:10px 0 0">${mode === "new" ? "Tüm yuvalar dolu. Üzerine yazılan kayıt silinir; önce dışa aktarabilirsin." : "Kayıtlar bu tarayıcıda saklanır. Dışa aktardığın dosyayı başka bir cihazda içe alarak oyuna devam edebilirsin."}</p></div>
   <div class="modal-foot"><button class="btn" data-close>Kapat</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
     const re = () => openSaves(mode, onPick);
@@ -284,5 +284,5 @@ function achShowcaseHTML() {
   const item = (a, i) => { const g = S.ach[a.id] !== undefined; return `<button class="vt-it ${g ? "got" : ""} ${UI.achSel === a.id ? "on" : ""}" data-a="achSel" data-id="${a.id}" style="--gd:${(i * 0.83) % 7}s" aria-label="${esc(a.name)}${g ? " (kazanıldı)" : ""}">${trophySVG(a.id, g)}<small>${esc(a.name).replace("Cumhurbaşkanı", "Cumhur&shy;başkanı")}</small></button>`; };
   return `<div class="card vt-card"><h3>${icon("trophy")} Başarımlar vitrini <span class="vt-n">${got.length}/${ACHIEVEMENTS.length}</span></h3>${VT_DEFS}
     <div class="vt"><div class="vt-glass">${rows.map((r, j) => `<div class="vt-shelf">${r.map((a, k) => item(a, j * 5 + k)).join("")}</div>`).join("")}</div></div>
-    <div class="vt-plate">${achPlate(UI.achSel)}</div></div>`;
+    <div class="vt-plate pg-atom">${achPlate(UI.achSel)}</div></div>`;
 }

@@ -211,7 +211,7 @@ function tcHeadCard() {
     h += `<div class="tc-cur"><span class="tc-ic" style="--c:${TC[k].c}">${icon(TC[k].ic, 18)}</span><div><small class="muted">${esc(TC[k].n)} · ${tcLv(k) + 1}. kademe</small><b>${esc(L.n)}</b></div><em class="num">${tcMonthsLeft()} ay</em></div>
       ${dvBar(T.pr, L.m, TC[k].c)}
       <p class="tc-sp muted">${tcSpeedParts(k).map(([n, x]) => `${esc(n)} ×${nfTR1.format(x)}`).join(" · ")}${T.stall ? ` · <span class="down">ödenek yetmedi</span>` : ""}</p>`;
-  } else h += `<p class="muted" style="margin:4px 0 0;font-size:13.5px">${me ? "Yürüyen proje yok: bir alan seçip Araştır’a dokun." : "Hükümet yeni projeyi seçiyor."}</p>`;
+  } else h += `<p class="muted" style="margin:4px 0 0;font-size:max(13.5px,var(--fm))">${me ? "Yürüyen proje yok: bir alan seçip Araştır’a dokun." : "Hükümet yeni projeyi seçiyor."}</p>`;
   h += `<div class="tc-fund" role="group" aria-label="Ar-Ge bütçesi">${TC_FUND.map((f, i) => `<button class="chip${T.fund === i ? " on" : ""}" data-a="tcfund" data-i="${i}"${me ? "" : " disabled"}>${esc(f.n)} <small>${fmtMoney(TLD(f.c))}/ay</small></button>`).join("")}</div>`;
   return h + `</div>`;
 }

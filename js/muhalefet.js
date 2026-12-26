@@ -201,7 +201,7 @@ function mhElestir(id) {
 /* ---------- Harekât sekmesi (muhalefetteyken, savaşta) ---------- */
 function mhWatchHTML() {
   const me = DS.me, us = DS.units.filter((u) => u.o === me), tot = us.reduce((t, u) => t + u.n, 0);
-  let h = `<div class="card mh-head"><h3>${icon("eye")} Harekâtı izliyorsun</h3><p class="muted" style="margin:0 0 8px;font-size:13.5px">Ordu ${esc(mhGovName())} hükümetinin komutasında. Haritada birlikleri ve cepheyi izler, gelişmeleri yorumlarsın.</p>
+  let h = `<div class="card mh-head"><h3>${icon("eye")} Harekâtı izliyorsun</h3><p class="muted" style="margin:0 0 8px;font-size:max(13.5px,var(--fm))">Ordu ${esc(mhGovName())} hükümetinin komutasında. Haritada birlikleri ve cepheyi izler, gelişmeleri yorumlarsın.</p>
     <div class="w-reg-st dv-st4">${dvStat(dvK(tot), "asker")}${dvStat(Math.round(DS.ww || 0), "savaş yorgunluğu")}${dvStat(Math.round(DS.stab), "istikrar")}${dvStat(dvWarsOf(me).length, "savaş")}</div></div>`;
   for (const w of dvWarsOf(me)) {
     const t = dvWarLead(w), sc = dvScore(w), { mine, them } = dvSides(w);
@@ -214,7 +214,7 @@ function mhWatchHTML() {
   if (DV.sel >= 0) {
     const p = DV.sel, o = dvOwner(p), k = dvCtl(p), at = dvUnitsAt(p);
     h += `<div class="card dv-reg"><div class="w-reg-h">${flagSVG(o, 30, "w-dflag")}<div><small class="muted">${esc(wName(o))}${k !== o ? ` · ${esc(wName(k))} denetiminde` : ""} · ${esc(dvTer(p).n)}</small><h3 style="margin:0">${esc(dvPName(p))}</h3></div><button class="iconbtn" data-a="dvdesel" aria-label="Bölge seçimini kaldır">${icon("close", 16)}</button></div>
-      ${at.length ? `<div class="w-chips">${at.slice(0, 6).map((u) => `<span class="chip">${flagSVG(u.o, 16)} ${esc(u.nm)} <em>${dvK(u.n)}</em></span>`).join("")}</div>` : `<p class="muted" style="margin:6px 0 0;font-size:13.5px">Bu bölgede birlik yok.</p>`}</div>`;
+      ${at.length ? `<div class="w-chips">${at.slice(0, 6).map((u) => `<span class="chip">${flagSVG(u.o, 16)} ${esc(u.nm)} <em>${dvK(u.n)}</em></span>`).join("")}</div>` : `<p class="muted" style="margin:6px 0 0;font-size:max(13.5px,var(--fm))">Bu bölgede birlik yok.</p>`}</div>`;
   }
   const M = ensureMh(), done = M.yT === S.turn;
   h += `<div class="card mh-yorum"><h3>${icon("megaphone")} Muhalefetin sesi</h3><div class="choices mh-ch">${MH_YORUM.map((Y) => `<button class="choice" data-a="dvmhy" data-k="${Y.k}"${done ? " disabled" : ""}><span><b>${esc(Y.t)}</b><small>${esc(Y.sub)} · 1 eylem</small></span></button>`).join("")}</div>${done ? `<small class="muted">Bu ay açıklamanı yaptın.</small>` : ""}</div>`;
@@ -224,7 +224,7 @@ function mhWatchHTML() {
 function mhArasCard() {
   if (S.president === "p" || !seatsOf("p")) return "";
   const cd = mhArasCd(), list = MH_ARAS.filter((T) => T.ok());
-  return `<div class="card mh-aras"><h3>${icon("scale")} Meclis araştırması önergesi</h3><p class="muted" style="margin:0 0 8px;font-size:13.5px">Bir konuda araştırma komisyonu kurulmasını iste. Kabul edilirse hükümet yıpranır; reddedilse de konu gündeme gelir. ${MH_ARAS_AP} eylem puanı.</p>
+  return `<div class="card mh-aras"><h3>${icon("scale")} Meclis araştırması önergesi</h3><p class="muted" style="margin:0 0 8px;font-size:max(13.5px,var(--fm))">Bir konuda araştırma komisyonu kurulmasını iste. Kabul edilirse hükümet yıpranır; reddedilse de konu gündeme gelir. ${MH_ARAS_AP} eylem puanı.</p>
     <div class="w-chips">${list.map((T) => `<button class="chip" data-a="dvmha" data-k="${T.k}"${cd ? " disabled" : ""}>${esc(T.n)}</button>`).join("")}</div>${cd ? `<small class="muted">${cd} ay sonra yeni bir önerge verebilirsin.</small>` : ""}</div>`;
 }
 /* Meclis sekmesinde (muhalefetteyken) */

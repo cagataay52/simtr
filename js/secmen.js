@@ -223,10 +223,10 @@ function groupsCardHTML() {
     const rivals = Object.keys(sh).filter((k) => k !== "p").sort((a, b) => sh[b] - sh[a]);
     const top = rivals[0], T = party(top);
     const stv = standing(PL(), g.id), tone = stv > 0.25 ? "up" : stv < -0.25 ? "down" : "";
-    return `<div class="grp-row"><span class="grp-ic">${icon(g.icon, 16)}</span><div class="grp-main"><b>${g.name}</b><div class="grp-bar"><i style="width:${Math.max(1.5, me * 100).toFixed(1)}%;background:${PL().color}"></i><i class="gr" style="width:${(sh[top] * 100).toFixed(1)}%;background:${T.color}"></i></div><small>Sen ${fmtPct(me)} · ${esc(T.short)} ${fmtPct(sh[top])}</small></div><span class="grp-st ${tone}" title="Grubun sana bakışı">${stv > 0.25 ? "Olumlu" : stv < -0.25 ? "Mesafeli" : "Nötr"}</span></div>`;
+    return `<div class="grp-row pg-atom"><span class="grp-ic">${icon(g.icon, 16)}</span><div class="grp-main"><b>${g.name}</b><div class="grp-bar"><i style="width:${Math.max(1.5, me * 100).toFixed(1)}%;background:${PL().color}"></i><i class="gr" style="width:${(sh[top] * 100).toFixed(1)}%;background:${T.color}"></i></div><small>Sen ${fmtPct(me)} · ${esc(T.short)} ${fmtPct(sh[top])}</small></div><span class="grp-st ${tone}" title="Grubun sana bakışı">${stv > 0.25 ? "Olumlu" : stv < -0.25 ? "Mesafeli" : "Nötr"}</span></div>`;
   }).join("");
-  return `<div class="card grp-card"><h3>${icon("users")} Seçmen grupları</h3><p class="muted grp-note">Ülke genelinde ${fmtPct(ns.p)} oyun var. Gruplar kesişir; çubuklar grubun içindeki payları gösterir.</p>${rows}
-    <button class="btn block" data-a="stances" style="margin-top:10px">${icon("scale", 16)} Tutumlarını belirle</button></div>`;
+  return `<div class="card grp-card"><h3>${icon("users")} Seçmen grupları</h3><p class="muted grp-note">Ülke genelinde ${fmtPct(ns.p)} oyun var. Gruplar kesişir; çubuklar grubun içindeki payları gösterir.</p>
+    <button class="btn block" data-a="stances" style="margin-bottom:6px">${icon("scale", 16)} Tutumlarını belirle</button>${rows}</div>`;
 }
 
 function openStances() {

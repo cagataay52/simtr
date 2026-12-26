@@ -213,16 +213,15 @@ function cabinetTableSVG() {
 }
 function cabinetCardHTML() {
   if (S.president !== "p" || !S.cabinet) return "";
-  return `<div class="card"><h3>${icon("users")} Kabine</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Yetkin bakanlar ilgili konuda bütün illerde itibar kazandırır; sadakati ve yetkinliği düşük bakanlar skandal üretir. Bir bakana dokunup değiştirebilirsin (1 eylem).</p>
-  <div class="cab-pic">${cabinetTableSVG()}</div>
+  return `<div class="card"><h3>${icon("users")} Kabine</h3><div class="cab-pic">${cabinetTableSVG()}</div>
   <div class="hq-legend cab-legend"><span><i style="background:#3ddc97"></i>Yetkin</span><span><i style="background:#ffc857"></i>Orta</span><span><i style="background:#ff5a66"></i>Zayıf</span><span><i class="amb">!</i>Sadakati düşük</span><span><i style="background:#7c8b96;border-radius:50%"></i>Teknokrat</span></div>
-  <details class="cab-list"><summary>Bakan listesi</summary><div class="cabinet">${MINISTRIES.map((m) => { const x = S.cabinet[m.id]; const tag = x.from === "tek" ? "Teknokrat" : x.from === "p" ? PL().short : party(x.from).short; return `<div class="minister"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 44, h: 44, bg: x.from === "tek" ? "#5b6b77" : party(x.from === "p" ? "p" : x.from).color, img: true })}</span><div class="mp-n"><small>${m.name}</small><b>${esc(x.name)}</b><small>${tag} · Yetkinlik ${pips(x.comp)} Sadakat ${pips(x.loy)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="minChange" data-m="${m.id}">Değiştir</button></div>`; }).join("")}</div></details></div>`;
+  <details class="cab-list"><summary>Bakan listesi</summary><div class="cabinet">${MINISTRIES.map((m) => { const x = S.cabinet[m.id]; const tag = x.from === "tek" ? "Teknokrat" : x.from === "p" ? PL().short : party(x.from).short; return `<div class="minister"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 44, h: 44, bg: x.from === "tek" ? "#5b6b77" : party(x.from === "p" ? "p" : x.from).color, img: true })}</span><div class="mp-n"><small>${m.name}</small><b>${esc(x.name)}</b><small>${tag} · Yetkinlik ${pips(x.comp)} Sadakat ${pips(x.loy)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="minChange" data-m="${m.id}">Değiştir</button></div>`; }).join("")}</div></details><p class="muted" style="font-size:max(14px,var(--fm));margin:8px 0 0">Yetkin bakanlar ilgili konuda bütün illerde itibar kazandırır; sadakati ve yetkinliği düşük bakanlar skandal üretir. Bir bakana dokunup değiştirebilirsin (1 eylem).</p></div>`;
 }
 function budgetCardHTML() {
   if (typeof fiscCardHTML === "function") return fiscCardHTML();
   if (S.president !== "p") return "";
   const inc = stateIncome();
-  return `<div class="card"><h3>${icon("coin")} Bütçe dağılımı</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Aylık devlet geliri <b class="num">${fmtMoney(inc)}</b>. Dağılım her ay uygulanır. Tamamlanan devlet yatırımlarının bakımı yatırım payından düşer: aylık <b class="num">${fmtMoney(stateUpkeep())}</b>.</p>
+  return `<div class="card"><h3>${icon("coin")} Bütçe dağılımı</h3><p class="muted" style="font-size:max(14px,var(--fm));margin:0 0 8px">Aylık devlet geliri <b class="num">${fmtMoney(inc)}</b>. Dağılım her ay uygulanır. Tamamlanan devlet yatırımlarının bakımı yatırım payından düşer: aylık <b class="num">${fmtMoney(stateUpkeep())}</b>.</p>
   <div class="budget">${BUDGET_CATS.map((c) => `<div class="bud-row"><span class="ai">${icon(c.icon, 18)}</span><div class="mp-n"><b>${c.name} · %${S.budget[c.id]}</b><small>${c.desc} · ${fmtMoney((inc * S.budget[c.id]) / 100)}</small></div><div class="bud-ctl"><button class="iconbtn sm" data-a="bud" data-c="${c.id}" data-d="-1" aria-label="Azalt">${icon("minus", 16)}</button><button class="iconbtn sm" data-a="bud" data-c="${c.id}" data-d="1" aria-label="Artır">${icon("plus", 16)}</button></div><span class="bud-bar"><i style="width:${S.budget[c.id]}%"></i></span></div>`).join("")}</div></div>`;
 }
 function munCardHTML(id) {
@@ -239,7 +238,7 @@ function openMinisterModal(mid) {
   const cands = ministerCandidates();
   const kindName = (x) => (x.from === "tek" ? "Teknokrat" : x.from === "p" ? (x.loy >= 8 ? "Sadık parti kadrosu" : "Parti kadrosu") : `${party(x.from).short} kontenjanı`);
   openModal(`<div class="modal-hero"><div class="mi">${icon(M.icon, 34)}</div><div><small>Kabine değişikliği · 1 eylem</small><h2>${M.name} Bakanlığı</h2></div></div>
-  <div class="modal-body"><p class="muted" style="font-size:15px">Şu anki bakan: <b>${esc(cur.name)}</b> (yetkinlik ${cur.comp}, sadakat ${cur.loy})</p>
+  <div class="modal-body"><p class="muted" style="font-size:max(15px,var(--fm))">Şu anki bakan: <b>${esc(cur.name)}</b> (yetkinlik ${cur.comp}, sadakat ${cur.loy})</p>
   <div class="choices">${cands.map((x, i) => `<button class="choice cand-min" data-i="${i}"><span class="mava">${renderAvatar(x.look, { crop: "head", w: 48, h: 48, bg: x.from === "tek" ? "#5b6b77" : party(x.from).color , img: true})}</span><span><b>${esc(x.name)}</b><small>${kindName(x)} · Yetkinlik ${x.comp} · Sadakat ${x.loy}</small></span></button>`).join("")}</div></div>
   <div class="modal-foot"><button class="btn" data-close>Vazgeç</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);

@@ -4,7 +4,7 @@
 /* gelir boruları kasaya akar, kasadan gider boruları çıkar; boru kalınlığı tutarla orantılı */
 function finFlowHTML(fin) {
   const ins = [["Üye aidatları", fin.aidat], ["Bağışlar", fin.bagis], ["Hazine yardımı", fin.hazine]];
-  const outs = [["Personel ve binalar", fin.gider], ["Tesis bakımı", fin.bakim], ["Tanıtım ekibi", fin.reklam || 0]].filter((x) => x[1] >= 0.01);
+  const outs = [["Personel, bina", fin.gider], ["Tesis bakımı", fin.bakim], ["Tanıtım ekibi", fin.reklam || 0]].filter((x) => x[1] >= 0.01);
   const inc = ins.reduce((t, x) => t + x[1], 0), out = outs.reduce((t, x) => t + x[1], 0);
   const T = Math.max(inc, out, 0.1), K = 60; // kasaya giren/çıkan bant toplam yüksekliği (en fazla)
   const W = 340, H = 196, kx = 142, kw = 56, ky = 46, kh = 116, cy = ky + kh / 2, L = 88, R = 252;
@@ -48,7 +48,7 @@ function finFlowHTML(fin) {
   let bars = "";
   if (hist.length > 1) {
     const m = Math.max(...hist.map((v) => Math.abs(v)), 0.5);
-    bars = `<div class="kf-hist" title="Son ${hist.length} ayın neti">${hist.map((v) => `<i class="${v >= 0 ? "up" : "down"}" style="height:${Math.max(6, (Math.abs(v) / m) * 100).toFixed(0)}%"></i>`).join("")}<small>son ${hist.length} ay</small></div>`;
+    bars = `<div class="kf-hist" title="Son ${hist.length} ayın neti">${hist.map((v) => `<i class="${v >= 0 ? "up" : "down"}" style="--h:${Math.max(3, (Math.abs(v) / m) * 26).toFixed(0)}px"></i>`).join("")}<small>son ${hist.length} ay</small></div>`;
   }
   return `<div class="kf"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Geçen ayın gelir ve giderleri">${defs}${s}</svg>
     <div class="kf-foot"><span class="kf-net ${net >= 0 ? "up" : "down"}">${icon(net >= 0 ? "up" : "down", 15)}<b>${net >= 0 ? "+" : "−"}${nfTR1.format(Math.abs(net))} Mn</b><small>bu ay net</small></span>${bars}</div></div>`;
@@ -189,21 +189,7 @@ function applySeason() {
    Oyuna girerken perde açılır; diğer ekranlar yumuşakça belirir; sekmeler gidilen yönden kayar. */
 function panelEnter(dir, px = 18) {
   const pn = $("#panel"); if (!pn || !dir || !sceneAnimOn()) return;
-  if (typeof bookMode === "function" && bookMode() && UI.book) { bookFlip(pn, dir); return; }
   pn.animate([{ transform: `translateX(${dir > 0 ? px : -px}px)`, opacity: 0.35 }, { transform: "none", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.2,1)" });
-}
-/* kitapta sekme değişince boş bir yaprak sırttan öbür yana döner */
-function bookFlip(pn, dir) {
-  pn.querySelector(".bk-flap")?.remove();
-  const f = document.createElement("i"), one = !!pn.querySelector(".bk-cols.one");
-  f.className = "bk-flap" + (dir > 0 ? " fw" : " bw") + (one ? " one" : "");
-  pn.appendChild(f);
-  const a = f.animate(one
-    ? [{ transform: `perspective(1400px) rotateY(0deg)`, opacity: 1 }, { transform: `perspective(1400px) rotateY(${dir > 0 ? -90 : 90}deg)`, opacity: 0.6 }]
-    : [{ transform: "perspective(1600px) rotateY(0deg)", filter: "brightness(1)" }, { transform: `perspective(1600px) rotateY(${dir > 0 ? -90 : 90}deg)`, filter: "brightness(1.25)", offset: 0.5 }, { transform: `perspective(1600px) rotateY(${dir > 0 ? -180 : 180}deg)`, filter: "brightness(0.85)", opacity: 1, offset: 0.92 }, { transform: `perspective(1600px) rotateY(${dir > 0 ? -180 : 180}deg)`, opacity: 0 }],
-    { duration: one ? 260 : 480, easing: "cubic-bezier(.35,.1,.25,1)" });
-  a.onfinish = a.oncancel = () => f.remove();
-  pn.querySelectorAll(".bk-pg").forEach((g) => g.animate([{ opacity: 0.25 }, { opacity: 1 }], { duration: one ? 260 : 420, easing: "ease-out" }));
 }
 function screenEnter(id) {
   if (fxReduced()) return;

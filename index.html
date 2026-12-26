@@ -15,7 +15,7 @@
   <title>Sandık Siyaset Simülasyonu</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Barlow:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap&subset=latin-ext" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=EB+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Figtree:wght@500;600;700;800&display=swap&subset=latin-ext" rel="stylesheet">
   <script>
   /* Açılış koruması: bir dosya yüklenemez ya da oyun açılırken hata olursa önbellek temizlenip sayfa bir kez
      yeniden yüklenir; yine olmazsa boş ekran yerine ne olduğunu söyleyen bir pencere çıkar. Kayıtlara dokunulmaz. */
@@ -63,7 +63,8 @@
     }, true);
   })();
   </script>
-  <link rel="stylesheet" href="css/style.css?v=52">
+  <link rel="stylesheet" href="css/style.css?v=53">
+  <link rel="stylesheet" href="css/modern.css?v=53">
   <style>
     body { padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
     #boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(ellipse at 50% 45%, #0e2f42, #061723 70%); color: #a7b8c3; font: 600 14px/1.4 "Barlow", system-ui, sans-serif; z-index: 100; transition: opacity 0.35s ease; }
@@ -122,7 +123,7 @@
     <header class="hud">
       <button class="hud-party" id="hud-party" aria-label="Parti bilgileri"></button>
       <div class="hud-stats" id="hud-stats"></div>
-      <div class="hud-right"><button class="iconbtn" id="menuBtn" aria-label="Menü"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div>
+      <div class="hud-right"><button class="iconbtn" id="menuBtn" aria-label="Menü"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menü</span></button></div>
     </header>
     <main class="stage">
       <div id="wmap"></div>
@@ -163,68 +164,68 @@
   <div id="modal-root"></div>
   <div id="toasts" aria-live="polite"></div>
 
-  <script src="js/geo.js?v=52"></script>
-  <script src="js/data.js?v=52"></script>
-  <script src="js/gercek.js?v=52"></script>
-  <script src="js/util.js?v=52"></script>
-  <script src="js/sayfa.js?v=52"></script>
-  <script src="js/avatar.js?v=52"></script>
-  <script src="js/flag.js?v=52"></script>
-  <script src="js/map.js?v=52"></script>
-  <script src="js/sim.js?v=52"></script>
-  <script src="js/secmen.js?v=52"></script>
-  <script src="js/events.js?v=52"></script>
-  <script src="js/politics.js?v=52"></script>
-  <script src="js/gov.js?v=52"></script>
-  <script src="js/party.js?v=52"></script>
-  <script src="js/mayor.js?v=52"></script>
-  <script src="js/strateji.js?v=52"></script>
-  <script src="js/media.js?v=52"></script>
-  <script src="js/invest.js?v=52"></script>
-  <script src="js/anim.js?v=52"></script>
-  <script src="js/summary.js?v=52"></script>
-  <script src="js/feel.js?v=52"></script>
-  <script src="js/prefs.js?v=52"></script>
-  <script src="js/grafik.js?v=52"></script>
-  <script src="js/eskitme.js?v=52"></script>
-  <script src="js/scene.js?v=52"></script>
-  <script src="js/fx.js?v=52"></script>
-  <script src="js/music.js?v=52"></script>
-  <script src="js/meta.js?v=52"></script>
-  <script src="js/ui.js?v=52"></script>
-  <script src="js/zaman.js?v=52"></script>
-  <script src="js/pencere.js?v=52"></script>
-  <script src="js/hedef.js?v=52"></script>
-  <script src="js/dunya-geo.js?v=52"></script>
-  <script src="js/bayrak-veri.js?v=52"></script>
-  <script src="js/bolge-index.js?v=52"></script>
-  <script src="js/bolge.js?v=52"></script>
-  <script src="js/kaynak.js?v=52"></script>
-  <script src="js/kaynak-nokta.js?v=52"></script>
-  <script src="js/dunya.js?v=52"></script>
-  <script src="js/ekonomi.js?v=52"></script>
-  <script src="js/butce.js?v=52"></script>
-  <script src="js/diplomasi.js?v=52"></script>
-  <script src="js/meclis.js?v=52"></script>
-  <script src="js/kanun.js?v=52"></script>
-  <script src="js/genelkurul.js?v=52"></script>
-  <script src="js/olay.js?v=52"></script>
-  <script src="js/basin.js?v=52"></script>
-  <script src="js/gorsel.js?v=52"></script>
-  <script src="js/album.js?v=52"></script>
-  <script src="js/tutorial.js?v=52"></script>
-  <script src="js/creator.js?v=52"></script>
-  <script src="js/election.js?v=52"></script>
-  <script src="js/komsu.js?v=52"></script>
-  <script src="js/devlet-veri.js?v=52"></script>
-  <script src="js/devlet.js?v=52"></script>
-  <script src="js/ordu.js?v=52"></script>
-  <script src="js/savas.js?v=52"></script>
-  <script src="js/ittifak.js?v=52"></script>
-  <script src="js/teknoloji.js?v=52"></script>
-  <script src="js/kuvvet.js?v=52"></script>
-  <script src="js/muhalefet.js?v=52"></script>
-  <script src="js/devlet-ui.js?v=52"></script>
-  <script src="js/main.js?v=52"></script>
+  <script src="js/geo.js?v=53"></script>
+  <script src="js/data.js?v=53"></script>
+  <script src="js/gercek.js?v=53"></script>
+  <script src="js/util.js?v=53"></script>
+  <script src="js/sayfa.js?v=53"></script>
+  <script src="js/avatar.js?v=53"></script>
+  <script src="js/flag.js?v=53"></script>
+  <script src="js/map.js?v=53"></script>
+  <script src="js/sim.js?v=53"></script>
+  <script src="js/secmen.js?v=53"></script>
+  <script src="js/events.js?v=53"></script>
+  <script src="js/politics.js?v=53"></script>
+  <script src="js/gov.js?v=53"></script>
+  <script src="js/party.js?v=53"></script>
+  <script src="js/mayor.js?v=53"></script>
+  <script src="js/strateji.js?v=53"></script>
+  <script src="js/media.js?v=53"></script>
+  <script src="js/invest.js?v=53"></script>
+  <script src="js/anim.js?v=53"></script>
+  <script src="js/summary.js?v=53"></script>
+  <script src="js/feel.js?v=53"></script>
+  <script src="js/prefs.js?v=53"></script>
+  <script src="js/grafik.js?v=53"></script>
+  <script src="js/eskitme.js?v=53"></script>
+  <script src="js/scene.js?v=53"></script>
+  <script src="js/fx.js?v=53"></script>
+  <script src="js/music.js?v=53"></script>
+  <script src="js/meta.js?v=53"></script>
+  <script src="js/ui.js?v=53"></script>
+  <script src="js/zaman.js?v=53"></script>
+  <script src="js/pencere.js?v=53"></script>
+  <script src="js/hedef.js?v=53"></script>
+  <script src="js/dunya-geo.js?v=53"></script>
+  <script src="js/bayrak-veri.js?v=53"></script>
+  <script src="js/bolge-index.js?v=53"></script>
+  <script src="js/bolge.js?v=53"></script>
+  <script src="js/kaynak.js?v=53"></script>
+  <script src="js/kaynak-nokta.js?v=53"></script>
+  <script src="js/dunya.js?v=53"></script>
+  <script src="js/ekonomi.js?v=53"></script>
+  <script src="js/butce.js?v=53"></script>
+  <script src="js/diplomasi.js?v=53"></script>
+  <script src="js/meclis.js?v=53"></script>
+  <script src="js/kanun.js?v=53"></script>
+  <script src="js/genelkurul.js?v=53"></script>
+  <script src="js/olay.js?v=53"></script>
+  <script src="js/basin.js?v=53"></script>
+  <script src="js/gorsel.js?v=53"></script>
+  <script src="js/album.js?v=53"></script>
+  <script src="js/tutorial.js?v=53"></script>
+  <script src="js/creator.js?v=53"></script>
+  <script src="js/election.js?v=53"></script>
+  <script src="js/komsu.js?v=53"></script>
+  <script src="js/devlet-veri.js?v=53"></script>
+  <script src="js/devlet.js?v=53"></script>
+  <script src="js/ordu.js?v=53"></script>
+  <script src="js/savas.js?v=53"></script>
+  <script src="js/ittifak.js?v=53"></script>
+  <script src="js/teknoloji.js?v=53"></script>
+  <script src="js/kuvvet.js?v=53"></script>
+  <script src="js/muhalefet.js?v=53"></script>
+  <script src="js/devlet-ui.js?v=53"></script>
+  <script src="js/main.js?v=53"></script>
 </body>
 </html>

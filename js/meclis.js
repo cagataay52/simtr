@@ -25,30 +25,29 @@ function lawEffects(law) {
 
 function meclisHTML() {
   const P = PL();
-  let h = "";
+  let h = sg("koltuk", "Koltuklar");
   // hükümet tasarısı: kanun kartı görünümü ve canlı oy dağılımı
   if (S.govBill) {
     const law = lawById(S.govBill.id), G = party(S.govBill.by), pv = seatsOf("p") ? S.govBill.pv || "cekimser" : null;
     const t = tallyLaw(law, S.govBill.by, false, {}, false, pv);
     h += `<div class="card bill-card gb" style="--ic:${ISSUE_COL[law.issue]}"><div class="gb-top"><div class="gb-art">${lawArtSVG(law)}</div><div><small class="muted">Meclis gündemi · hükümet tasarısı · ${esc(G.short)}</small><h4>${esc(law.name)}</h4><p>${esc(law.desc)}</p></div></div>
     <div class="fx-row">${impactBadges(law, null)}</div>
-    <div class="gb-vote"><div class="gb-hemi">${hemiVoteSVG(t, { label: t.pass ? "evet · geçer" : "evet · yetmez" })}</div><div class="gb-side">${tallyBar(t)}<p class="muted" style="font-size:13px;margin:6px 0 0">Oylama ay sonunda.</p></div></div>
-    ${pv ? `<div class="vote-btns">${["evet", "cekimser", "hayir"].map((v) => `<button class="vbtn ${pv === v ? "on" : ""}" data-a="gbv" data-v="${v}" style="--vc:${VOTE_COL[v]}">${VOTE_TXT[v]}</button>`).join("")}</div><p class="muted" style="font-size:13.5px;margin:8px 0 0">${seatsOf("p")} milletvekilin bu tutumla oy kullanacak. Çizgine uygun oy marka kazandırır; tutarsızlık kaybettirir.</p>` : `<p class="muted" style="font-size:14px;margin:8px 0 0">Meclis'te milletvekilin olmadığı için oy kullanamıyorsun.</p>`}</div>`;
+    <div class="gb-vote"><div class="gb-hemi">${hemiVoteSVG(t, { label: t.pass ? "evet · geçer" : "evet · yetmez" })}</div><div class="gb-side">${tallyBar(t)}<p class="muted" style="font-size:max(13px,var(--fm));margin:6px 0 0">Oylama ay sonunda.</p></div></div>
+    ${pv ? `<div class="vote-btns">${["evet", "cekimser", "hayir"].map((v) => `<button class="vbtn ${pv === v ? "on" : ""}" data-a="gbv" data-v="${v}" style="--vc:${VOTE_COL[v]}">${VOTE_TXT[v]}</button>`).join("")}</div><p class="muted" style="font-size:max(13.5px,var(--fm));margin:8px 0 0">${seatsOf("p")} milletvekilin bu tutumla oy kullanacak. Çizgine uygun oy marka kazandırır; tutarsızlık kaybettirir.</p>` : `<p class="muted" style="font-size:max(14px,var(--fm));margin:8px 0 0">Meclis'te milletvekilin olmadığı için oy kullanamıyorsun.</p>`}</div>`;
   }
   // meclis dağılımı
   const ids = allIds().filter((k) => seatsOf(k) > 0).sort((a, b) => seatsOf(b) - seatsOf(a));
   h += `<div class="card"><h3>${icon("scale")} TBMM · 600 sandalye</h3>${hemicycleSVG(S.parliament)}
-  <p class="muted" style="margin:6px 0 10px;font-size:14px">Hükümetin ${govSeats()} sandalyesi var; çoğunluk 301. Çubuklar partilerin sana bakışını gösterir.${S.parliament.x ? ` Gri koltuklar: ${S.parliament.x} bağımsız, küçük parti ve boş sandalye.` : ""}</p>
+  <p class="muted" style="margin:6px 0 10px;font-size:max(14px,var(--fm))">Hükümetin ${govSeats()} sandalyesi var; çoğunluk 301. Çubuklar partilerin sana bakışını gösterir.${S.parliament.x ? ` Gri koltuklar: ${S.parliament.x} bağımsız, küçük parti ve boş sandalye.` : ""}</p>
   <div class="mp-list">${ids.map((k) => { const X = party(k); return `<div class="mp-row ${k === "p" ? "me" : ""}"><span class="mp-logo">${renderLogo(X, 30)}</span><div class="mp-n"><b>${esc(X.short)} ${persTag(X)}</b><small>${roleOf(k)}</small></div>${k === "p" ? `<span></span>` : relBar(S.rel[k] || 0)}<span class="mp-s num">${seatsOf(k)}</span></div>`; }).join("")}</div>
 </div>`;
-  h += earlyCardHTML();
   // kanun teklifleri
   const cp = canPropose();
-  h += `<div class="card"><h3>${icon("pen")} Kanun teklifleri</h3>${cp.ok ? `<p class="muted" style="font-size:14px;margin:0 0 10px">Bir yasa seç: maddelerini yaz, partilerle pazarlık et, kürsüye çık. Teklif 2 eylem puanı ister.</p>` : `<div class="lockline">${icon("lock", 16)}${cp.why}</div>`}
+  h += sg("kanun", "Kanunlar") + `<div class="card"><h3>${icon("pen")} Kanun teklifleri</h3>${cp.ok ? `<p class="muted" style="font-size:max(14px,var(--fm));margin:0 0 10px">Bir yasa seç: maddelerini yaz, partilerle pazarlık et, kürsüye çık. Teklif 2 eylem puanı ister.</p>` : `<div class="lockline">${icon("lock", 16)}${cp.why}</div>`}
   <div class="lcards">${LAWS.map((l) => lawCardHTML(l, cp)).join("")}</div></div>`;
   // yürürlükteki yasalar: Resmî Gazete sayfalarından bir kitaplık
   h += libraryHTML();
-  h += allianceCardHTML() + coalitionCardHTML();
+  h += sg("ittifak", "İttifak") + allianceCardHTML() + coalitionCardHTML() + earlyCardHTML();
   // muhalefetteyken araştırma önergesi (js/muhalefet.js)
   if (typeof mhMeclisCard === "function") h += mhMeclisCard();
   return h;
@@ -59,13 +58,13 @@ function allianceCardHTML() {
   if (S.alliance) {
     const R = party(S.alliance.with), lead = party(allianceLead());
     h += `<div class="mayor-line"><div class="ava">${renderLogo(R, 40)}</div><div><b>${esc(R.name)}</b><small>Ortak cumhurbaşkanı adayı: ${esc(lead.leader.name)}</small></div></div>
-    <p style="font-size:14.5px;margin:4px 0 8px">Cumhurbaşkanlığı seçiminde ${allianceLead() === "p" ? `${esc(R.short)} aday çıkarmaz, seçmeninin çoğu sana gelir` : `sen aday çıkarmazsın, ${esc(R.short)} adayını desteklersin`}. Milletvekili seçiminde %7 barajını birlikte aşarsınız.</p>
+    <p style="font-size:max(14.5px,var(--fm));margin:4px 0 8px">Cumhurbaşkanlığı seçiminde ${allianceLead() === "p" ? `${esc(R.short)} aday çıkarmaz, seçmeninin çoğu sana gelir` : `sen aday çıkarmazsın, ${esc(R.short)} adayını desteklersin`}. Milletvekili seçiminde %7 barajını birlikte aşarsınız.</p>
     <div class="statrow" style="border:0;padding:4px 0"><span>İlişki</span>${relBar(S.rel[R.id] || 0)}</div>
     <button class="btn" data-a="allyBreak" style="margin-top:8px">İttifakı boz</button>`;
   } else {
     const ns = nationalShares();
     const list = S.parties.filter((p) => p.ai).sort((a, b) => allianceOffer(b.id).chance - allianceOffer(a.id).chance);
-    h += `<p class="muted" style="font-size:14px;margin:0 0 10px">İttifak, küçük partileri barajdan kurtarır ve cumhurbaşkanlığında oyları birleştirir. Teklif 1 eylem puanı ister.</p><div class="ally-list">${list.map((R) => { const o = allianceOffer(R.id); return `<div class="ally-row"><span class="mp-logo">${renderLogo(R, 30)}</span><div class="mp-n"><b>${esc(R.short)} · ${fmtPct(ns[R.id])}</b><small>Aday: ${esc(party(o.lead).leader.name)} · kabul %${Math.round(o.chance * 100)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="allyAsk" data-p="${R.id}">Teklif et</button></div>`; }).join("")}</div>`;
+    h += `<p class="muted" style="font-size:max(14px,var(--fm));margin:0 0 10px">İttifak, küçük partileri barajdan kurtarır ve cumhurbaşkanlığında oyları birleştirir. Teklif 1 eylem puanı ister.</p><div class="ally-list">${list.map((R) => { const o = allianceOffer(R.id); return `<div class="ally-row"><span class="mp-logo">${renderLogo(R, 30)}</span><div class="mp-n"><b>${esc(R.short)} · ${fmtPct(ns[R.id])}</b><small>Aday: ${esc(party(o.lead).leader.name)} · kabul %${Math.round(o.chance * 100)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="allyAsk" data-p="${R.id}">Teklif et</button></div>`; }).join("")}</div>`;
   }
   return h + `</div>`;
 }
@@ -73,7 +72,7 @@ function allianceCardHTML() {
 function coalitionCardHTML() {
   if (S.president === "p") {
     const parts = S.coalition ? S.coalition.partners : [];
-    let h = `<div class="card"><h3>${icon("crown")} Hükümet</h3><p style="font-size:14.5px;margin:0 0 8px">${parts.length ? `Koalisyon ortakların: <b>${parts.map((k) => esc(party(k).short)).join(", ")}</b>.` : "Tek parti hükümetisin."} Hükümetin Meclis'te ${govSeats()} sandalyesi var.</p>`;
+    let h = `<div class="card"><h3>${icon("crown")} Hükümet</h3><p style="font-size:max(14.5px,var(--fm));margin:0 0 8px">${parts.length ? `Koalisyon ortakların: <b>${parts.map((k) => esc(party(k).short)).join(", ")}</b>.` : "Tek parti hükümetisin."} Hükümetin Meclis'te ${govSeats()} sandalyesi var.</p>`;
     if (govSeats() < 301) {
       const c = coalitionCandidates("p").filter((k) => !parts.includes(k)).slice(0, 4);
       h += `<div class="ally-list">${c.map((k) => `<div class="ally-row"><span class="mp-logo">${renderLogo(party(k), 30)}</span><div class="mp-n"><b>${esc(party(k).short)} · ${seatsOf(k)} sandalye</b><small>Kabul %${Math.round(coalitionAccept(k) * 100)}</small></div><button class="btn small ${S.ap >= 1 ? "" : "off"}" data-a="coalAsk" data-p="${k}">Davet et</button></div>`).join("")}</div>`;
@@ -81,7 +80,7 @@ function coalitionCardHTML() {
     return h + `</div>`;
   }
   if (inCoalition("p")) {
-    return `<div class="card"><h3>${icon("crown")} Hükümet ortağısın</h3><p style="font-size:14.5px;margin:0 0 8px">${esc(party(S.president).name)} hükümetinde bakanlığın var. Bakanlık bütçesi <b class="num">${fmtMoney(S.minBud)}</b>; bir ile girip devlet yatırımı başlatabilirsin. Hükümetin onayı (%${Math.round(S.eco.appr * 100)}) senin oylarını da etkiler.</p><button class="btn" data-a="coalLeave">Koalisyondan çekil</button></div>`;
+    return `<div class="card"><h3>${icon("crown")} Hükümet ortağısın</h3><p style="font-size:max(14.5px,var(--fm));margin:0 0 8px">${esc(party(S.president).name)} hükümetinde bakanlığın var. Bakanlık bütçesi <b class="num">${fmtMoney(S.minBud)}</b>; bir ile girip devlet yatırımı başlatabilirsin. Hükümetin onayı (%${Math.round(S.eco.appr * 100)}) senin oylarını da etkiler.</p><button class="btn" data-a="coalLeave">Koalisyondan çekil</button></div>`;
   }
   return "";
 }

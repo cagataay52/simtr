@@ -109,7 +109,7 @@ function lawCardHTML(law, cp) {
   return `<button class="lcard ${ok ? "" : "off"}" data-a="law" data-l="${law.id}" style="--ic:${ISSUE_COL[law.issue]}">
     <span class="lc-art">${lawArtSVG(law)}${tag}</span>
     <span class="lc-body"><b>${esc(law.name)}</b><span class="lc-fx">${impactBadges(law, null, true)}</span>
-    ${pr ? `<span class="lc-pr ${pr.pass ? "ok" : "no"}">${pr.pass ? "Geçer" : "Zor"} · ${pr.evet} evet</span>` : ""}</span></button>`;
+    ${pr ? `<span class="lc-pr ${pr.pass ? "ok" : "no"}">${pr.pass ? "Geçer" : "Zor"} <i>·</i> ${pr.evet} evet</span>` : ""}</span></button>`;
 }
 
 /* ---------- Canlı Meclis: oy rengine boyanmış 600 sandalye ---------- */
@@ -146,7 +146,7 @@ function hemiVoteSVG(t, opts = {}) {
   }).join("");
   const band = blocks.map((B) => `<path class="hb-band" d="${wedgePath(B.t0 + 0.004, B.t1 - 0.004, 104, 109)}" fill="${party(B.pid).color}"/>`).join("");
   const hit = opts.pick ? blocks.map((B) => `<path class="hb-hit ${opts.sel === B.pid ? "on" : ""}" data-hp="${B.pid}" d="${wedgePath(B.t0 + 0.004, B.t1 - 0.004, 32, 112)}" role="button" aria-label="${esc(party(B.pid).short)}"><title>${esc(party(B.pid).short)} · ${seatsOf(B.pid)}</title></path>`).join("") : "";
-  return `<svg class="hemi hv ${opts.cls || ""}" viewBox="-114 -114 228 122" role="img" aria-label="Meclis oy dağılımı">${band}<g class="hv-dots">${dots}</g>${hit}<text class="hv-n" x="0" y="-8" text-anchor="middle">${t ? t.evet : ""}</text><text class="hv-l" x="0" y="4" text-anchor="middle">${t ? (opts.label || (t.pass ? "evet · geçer" : "evet · yetmez")) : ""}</text></svg>`;
+  return `<svg class="hemi hv ${opts.cls || ""}" viewBox="-114 -114 228 122" role="img" aria-label="Meclis oy dağılımı">${band}<g class="hv-dots">${dots}</g>${hit}<text class="hv-n" x="0" y="-9" text-anchor="middle">${t ? t.evet : ""}</text><text class="hv-l" x="0" y="3" text-anchor="middle">${t ? (opts.label || (t.pass ? "evet · geçer" : "evet · yetmez")) : ""}</text></svg>`;
 }
 /* sandalyeleri yeniden çizmeden yeni oy renklerine geçir (dalga) */
 function hemiPaint(svg, t, sel) {
@@ -261,11 +261,11 @@ function openBillStudio(lawId) {
     const m = root.querySelector("#bsMsg"); m.innerHTML = st.msg; m.classList.toggle("hidden", !st.msg);
     if (docToo) { root.querySelector("#bsDoc").innerHTML = docHTML(); }
   };
-  const select = (k) => { st.sel = st.sel === k ? null : k; SFX.click(); refresh(); if (st.sel && sheetMode()) root.querySelector("#bsParty").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+  const select = (k) => { st.sel = st.sel === k ? null : k; SFX.click(); refresh(); };
   const bind = (r) => {
     root = r; r.classList.add("wide", "bs-modal");
     r.addEventListener("click", (e) => {
-      const bv = e.target.closest("[data-bsv]"); if (bv) { st.view = bv.dataset.bsv; SFX.click(); r.querySelectorAll("[data-bsv]").forEach((x) => x.classList.toggle("on", x === bv)); r.querySelector(".bs-grid").dataset.v = st.view; r.scrollTop = 0; return; }
+      const bv = e.target.closest("[data-bsv]"); if (bv) { st.view = bv.dataset.bsv; SFX.click(); r.querySelectorAll("[data-bsv]").forEach((x) => x.classList.toggle("on", x === bv)); r.querySelector(".bs-grid").dataset.v = st.view; r.scrollTop = 0; pgNow(r.querySelector(st.view === "doc" ? ".bs-doc" : ".bs-hall")); return; }
       const hp = e.target.closest("[data-hp]"); if (hp) { select(hp.dataset.hp); return; }
       const kb = e.target.closest("[data-k]"); if (kb && r.contains(kb) && kb.closest(".dseg")) { st.k = +kb.dataset.k; SFX.click(); refresh(true); return; }
       const fb = e.target.closest("[data-f]"); if (fb && fb.closest(".dseg")) { st.f = fb.dataset.f; SFX.click(); refresh(true); return; }

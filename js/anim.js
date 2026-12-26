@@ -127,7 +127,7 @@ function playAdFilm() {
     if (P.song) playSong(P.song, { from: 0, bars: 2, vol: 0.3 }); else SFX.good();
   };
   openModal(`<div class="modal-hero"><div class="mi">${icon("tv", 34)}</div><div><small>Kampanya filmi · ${esc(T.name)}</small><h2>Reklam filmi</h2></div></div>
-  <div class="modal-body"><div class="adfilm ${anim ? "anim" : ""}"></div><p class="muted" style="font-size:14px;margin:10px 0 0">Film televizyonda, sosyal medyada ve panolarda dönüyor. ${P.song ? "Fonda seçim şarkın çalıyor." : "Şarkı stüdyosunda bir seçim şarkısı bestelersen filmin fonunda çalar."}</p></div>
+  <div class="modal-body"><div class="adfilm ${anim ? "anim" : ""}"></div><p class="muted" style="font-size:max(14px,var(--fm));margin:10px 0 0">Film televizyonda, sosyal medyada ve panolarda dönüyor. ${P.song ? "Fonda seçim şarkın çalıyor." : "Şarkı stüdyosunda bir seçim şarkısı bestelersen filmin fonunda çalar."}</p></div>
   <div class="modal-foot"><button class="btn" data-again>${icon("reset", 16)} Tekrar izle</button><button class="btn primary" data-close>Kapat</button></div>`, (root) => {
     run(root);
     root.querySelector("[data-again]").addEventListener("click", () => run(root));

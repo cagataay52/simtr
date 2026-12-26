@@ -22,7 +22,7 @@ function renderCityScene(id, opts = {}) {
   const mayorP = ps.mayor ? party(ps.mayor) : null;
   const pop = st.pop, dev = ps.dev;
 
-  let s = `<svg class="scene${sceneAnimOn() && opts.anim !== false ? " anim" : ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(st.name)} silüeti"><defs>
+  let s = `<svg class="scene${sceneAnimOn() && opts.anim !== false ? " anim" : ""}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(st.name)} silüeti"><defs>
   <linearGradient id="${sid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sk1}"/><stop offset="1" stop-color="${sk2}"/></linearGradient>
   <linearGradient id="${sid}sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f7fa8"/><stop offset="1" stop-color="#174a66"/></linearGradient>
   <linearGradient id="${sid}bld" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9e4da"/><stop offset="1" stop-color="#b9b3a8"/></linearGradient>

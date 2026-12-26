@@ -370,14 +370,14 @@ function ittOverviewHTML() {
   const pk = ittPacts(), so = Object.keys(I.o), si = Object.keys(I.i);
   const eco = ittEcoBonus(), risk = ittRisk(), last = I.bm[0];
   let h = `<div class="card itt-card"><h3>${icon("shield")} İttifaklar ve yaptırımlar</h3>`;
-  h += `<h4>Savunma paktları <small class="muted">NATO üyeliğine ek olarak</small></h4><div class="w-chips">${pk.length ? pk.map((c) => ittChip(c)).join("") : `<span class="muted" style="font-size:13.5px">Yok</span>`}</div>`;
+  h += `<h4>Savunma paktları <small class="muted">NATO üyeliğine ek olarak</small></h4><div class="w-chips">${pk.length ? pk.map((c) => ittChip(c)).join("") : `<span class="muted" style="font-size:max(13.5px,var(--fm))">Yok</span>`}</div>`;
   if (so.length || si.length) {
     h += `<h4>Yaptırımlar</h4><div class="w-chips">${so.map((c) => ittChip(c, "uyguluyoruz")).join("")}${si.map((c) => ittChip(c, `${I.i[c].end - S.turn} ay`)).join("")}</div>`;
     h += `<div class="mk-tr"><div><small>Büyüme etkisi</small><b class="num">${ecoShiftTxt(eco)}</b></div><div><small>Risk primi</small><b class="num">+${Math.round(risk)} bp</b></div></div>`;
   }
   if (I.goc) h += `<p class="itt-goc">${icon("users", 15)} <span>${esc(wName(I.goc.c))} sınırında göç: ${["kapılar açık", "kontrollü kabul", "sınır kapalı"][I.goc.o]} · ${I.goc.end - S.turn} ay${I.goc.m ? ` · aylık ${fmtMoney(I.goc.m)}` : ""}</span></p>`;
   if (last) h += `<p class="muted itt-bm">${icon("globe", 14)} <span>Son BM oyu: “${esc(ittBm(last.b).n)}” · <b>${ITT_VOTE[last.v]}</b></span></p>`;
-  if (!pk.length && !so.length && !si.length && !I.goc && !last) h += `<p class="muted" style="margin:0;font-size:13.5px">Cumhurbaşkanı olunca müzakere masasından savunma paktı imzalayabilir, ülke dosyasından yaptırım uygulayabilirsin.</p>`;
+  if (!pk.length && !so.length && !si.length && !I.goc && !last) h += `<p class="muted" style="margin:0;font-size:max(13.5px,var(--fm))">Cumhurbaşkanı olunca müzakere masasından savunma paktı imzalayabilir, ülke dosyasından yaptırım uygulayabilirsin.</p>`;
   return h + `</div>`;
 }
 /* ülke dosyası: pakt ve yaptırım durumu */

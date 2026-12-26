@@ -12,6 +12,8 @@ try { const v = +localStorage.getItem("sandik_spd"); if (TIME_SPEEDS.includes(v)
 const monthDays = (y, m) => new Date(y, m + 1, 0).getDate();
 const timeDay = () => (S && S.day ? S.day : 1);
 const fmtDay = () => `${timeDay()} ${fmtDate(S.date.y, S.date.m)}`;
+/* telefonda yıl gizlenir */
+const dayHTML = () => fmtDay().replace(/ (\d{4})$/, `<span class="yr"> $1</span>`);
 const pauseAtMonth = () => { try { return localStorage.getItem("sandik_mpause") === "1"; } catch (e) { return false; } };
 const setPauseAtMonth = (on) => { try { localStorage.setItem("sandik_mpause", on ? "1" : "0"); } catch (e) {} };
 
@@ -45,7 +47,7 @@ function setSpeed(v, quiet) {
   timeSync();
 }
 const timeToggle = () => setSpeed(TM.spd ? 0 : TM.last);
-/* kitap çubuğundaki tek düğme hızları sırayla gezer: 1× → 2× → 3× → 5× → 1× */
+/* yatay telefondaki tek düğme hızları sırayla gezer: 1× → 2× → 3× → 5× → 1× */
 const timeNext = (v) => TIME_SPEEDS[(TIME_SPEEDS.indexOf(v) + 1) % TIME_SPEEDS.length];
 
 function timeStep() {
@@ -76,14 +78,14 @@ function timeSync() {
   if (typeof S === "undefined" || !S || !S.date) return;
   const dim = monthDays(S.date.y, S.date.m), d = timeDay(), run = TM.spd > 0, blocked = run && timeBlocked();
   const day = fmtDay();
-  const sd = document.querySelector("#hud-stats .s-date .v"); if (sd && sd.textContent !== day) sd.textContent = day;
+  const sd = document.querySelector("#hud-stats .s-date .v"); if (sd && sd.textContent !== day) sd.innerHTML = dayHTML();
   const tb = document.getElementById("tbDate"); if (tb && tb.textContent !== day) tb.textContent = day;
   const pr = document.getElementById("tbProg"); if (pr) pr.style.transform = `scaleX(${(d / dim).toFixed(4)})`;
-  document.querySelectorAll(".tclock, .bb-tc").forEach((tc) => {
+  document.querySelectorAll(".tclock").forEach((tc) => {
     tc.classList.toggle("run", run); tc.classList.toggle("hold", blocked);
     const pp = tc.querySelector(".tc-pp");
     /* gün değişiminde yalnız değişen parça yazılır: aynı simgeyi her gün yeniden yazmak sığdırmayı boşuna tetikler */
-    if (pp && pp.dataset.run !== String(run)) { pp.dataset.run = String(run); pp.innerHTML = icon(run ? "pause" : "play", 18, 2.2); pp.setAttribute("aria-label", run ? "Zamanı durdur" : "Zamanı başlat"); pp.title = run ? "Durdur (Boşluk)" : "Başlat (Boşluk)"; }
+    if (pp && pp.dataset.run !== String(run)) { pp.dataset.run = String(run); pp.innerHTML = ppHTML(run); pp.setAttribute("aria-label", run ? "Zamanı durdur" : "Zamanı başlat"); pp.title = run ? "Durdur (Boşluk)" : "Başlat (Boşluk)"; }
     tc.querySelectorAll("[data-spd]").forEach((b) => { const on = TM.spd === +b.dataset.spd; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
     const cy = tc.querySelector(".tc-cy"), cyt = (TM.spd || TM.last) + "×"; if (cy && cy.textContent !== cyt) cy.textContent = cyt;
   });
@@ -91,8 +93,9 @@ function timeSync() {
   if (st) { st.textContent = !run ? "Durdu" : blocked ? "Bekliyor" : TM.spd + "× hız"; st.className = "tb-st" + (run ? (blocked ? " hold" : " run") : ""); }
 }
 
+const ppHTML = (run) => `${icon(run ? "pause" : "play", 22, 2.2)}<span>${run ? "Durdur" : "Oynat"}</span>`;
 function timeClockHTML() {
-  return `<button class="tc-pp" type="button" data-tc="pp" aria-label="Zamanı başlat">${icon("play", 18, 2.2)}</button>
+  return `<button class="tc-pp" type="button" data-tc="pp" aria-label="Zamanı başlat">${ppHTML(false)}</button>
     <span class="tc-seg" role="group" aria-label="Zaman hızı">${TIME_SPEEDS.map((v) => `<button type="button" data-spd="${v}" aria-pressed="false" title="${v}× hız (${v})">${v}×</button>`).join("")}</span>
     <button class="tc-cy" type="button" data-tc="cy" aria-label="Hızı değiştir">1×</button>`;
 }
@@ -101,11 +104,8 @@ function bindTime() {
   if (TM.bound) return; TM.bound = true;
   const tc = document.getElementById("tclock");
   if (tc) tc.innerHTML = timeClockHTML();
-  /* kitap çubuğunda (yatay telefon) küçük kopya: oynat ve hız */
-  const bb = document.querySelector("#bookBar [data-bk=prev]");
-  if (bb) bb.insertAdjacentHTML("beforebegin", `<span class="bb-tc" role="group" aria-label="Zaman akışı"><button class="iconbtn tc-pp" type="button" data-tc="pp" aria-label="Zamanı başlat">${icon("play", 18, 2.2)}</button><button class="tc-cy" type="button" data-tc="cy" aria-label="Hızı değiştir">1×</button></span>`);
   document.addEventListener("click", (e) => {
-    const b = e.target.closest(".tclock button, .bb-tc button"); if (!b) return;
+    const b = e.target.closest(".tclock button"); if (!b) return;
     if (b.dataset.tc === "pp") timeToggle();
     else if (b.dataset.tc === "cy") setSpeed(timeNext(TM.spd || TM.last));
     else if (b.dataset.spd) setSpeed(TM.spd === +b.dataset.spd ? 0 : +b.dataset.spd);

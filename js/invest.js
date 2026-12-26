@@ -227,7 +227,7 @@ function ribbonCardHTML(id) {
 function ribbonHomeHTML() {
   const L = ribbonList();
   if (!L.length) return "";
-  return `<div class="card"><h3>${icon("scissors")} Açılış bekleyen yatırımlar</h3><p class="muted" style="font-size:14px;margin:0 0 8px">Törene gidersen ilde ve komşularında görünürlüğün artar.</p>${ribbonCardHTML(null)}</div>`;
+  return `<div class="card"><h3>${icon("scissors")} Açılış bekleyen yatırımlar</h3><p class="muted" style="font-size:max(14px,var(--fm));margin:0 0 8px">Törene gidersen ilde ve komşularında görünürlüğün artar.</p>${ribbonCardHTML(null)}</div>`;
 }
 function projScore(pr, id, w) {
   const av = projectAvailable(pr, id); if (!av.ok) return av.why === "Tamamlandı" ? -3 : -1;

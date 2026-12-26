@@ -124,7 +124,7 @@ function celebrate() { const s = S && PL().song; if (s && SFX.on) playSong(s, { 
 /* ---------- Stüdyo ---------- */
 function songCardHTML() {
   const P = PL(), s = P.song;
-  return `<div class="card"><h3>${icon("music")} Seçim şarkısı</h3>${s ? `<div class="song-row"><button class="iconbtn" data-a="songPlay" aria-label="Çal">${icon("play", 18)}</button><div><b>${esc(s.lyric)}</b><small class="muted">${songStyle(s.style).name} · ${s.bpm} BPM · ${KEY_NAMES[s.key]}</small></div></div><p class="muted" style="font-size:14px;margin:8px 0">Mitinglerde nakaratın çalar; mitingler %4 daha etkili.</p>` : `<p class="muted" style="font-size:14px;margin:0 0 10px">Kendi seçim şarkını besteleyip kaydet. Mitinglerde çalar ve kalabalığı coşturur.</p>`}<button class="btn ${s ? "ghost" : "primary"} wide" data-a="songStudio">${icon("music", 16)} Şarkı stüdyosu</button></div>`;
+  return `<div class="card"><h3>${icon("music")} Seçim şarkısı</h3>${s ? `<div class="song-row"><button class="iconbtn" data-a="songPlay" aria-label="Çal">${icon("play", 18)}</button><div><b>${esc(s.lyric)}</b><small class="muted">${songStyle(s.style).name} · ${s.bpm} BPM · ${KEY_NAMES[s.key]}</small></div></div><p class="muted" style="font-size:max(14px,var(--fm));margin:8px 0">Mitinglerde nakaratın çalar; mitingler %4 daha etkili.</p>` : `<p class="muted" style="font-size:max(14px,var(--fm));margin:0 0 10px">Kendi seçim şarkını besteleyip kaydet. Mitinglerde çalar ve kalabalığı coşturur.</p>`}<button class="btn ${s ? "ghost" : "primary"} wide" data-a="songStudio">${icon("music", 16)} Şarkı stüdyosu</button></div>`;
 }
 function openSongStudio() {
   const P = PL(), song = { ...(P.song || defaultSong(P)) };

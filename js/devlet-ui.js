@@ -311,8 +311,8 @@ function dvRenderPanel() {
   if (DV.last.panel === html && el.childElementCount) return;
   DV.last.panel = html;
   el.innerHTML = html;
+  panelKey(el);
   mwBuild(el);
-  if (bookMode()) { bookify(el); bookBarSync(); }
   mwAfter(el);
   renderTut();
   watchOffscreen(el);
@@ -327,15 +327,15 @@ function dvPanelHTML() {
   const t = ["savas", "sanayi", "filo"].includes(UI.dvt) ? UI.dvt : "birlik", nW = dvWarsOf(DS.me).length;
   const tabs = `<div class="dtabs dv-sub" role="tablist">${DV_SUB.map(([k, ic, n]) => `<button role="tab" aria-selected="${t === k}" class="${t === k ? "on" : ""}" data-a="dvt" data-k="${k}">${icon(ic, 16)}<span>${n}</span>${k === "savas" && nW ? `<em>${nW}</em>` : ""}</button>`).join("")}</div>`;
   // Sanayi: Ar-Ge ve savunma ihracatı (js/teknoloji.js)
-  if (t === "sanayi") return bookMode() ? tcHeadCard() + tabs + tcHTML() : tabs + tcHeadCard() + tcHTML();
+  if (t === "sanayi") return tabs + tcHeadCard() + tcHTML();
   // Filolar: deniz ve hava kuvvetleri (js/kuvvet.js)
-  if (t === "filo") return bookMode() ? flHeadCard() + tabs + flHTML() : tabs + flHeadCard() + flHTML();
+  if (t === "filo") return tabs + flHeadCard() + flHTML();
   const sel = t === "savas" ? dvNbCard() : dvRegionHTML() + dvUnitSelHTML(), head = t === "savas" ? dvWwCard() : dvArmyCard(), rest = t === "savas" ? dvSavasHTML() : dvOrduHTML();
-  // yatay kitapta özet sol sayfada, alt sekmeler ve ayrıntı sağ sayfada; başka yerde önce seçim kartları, sonra özet
-  return bookMode() ? head + tabs + sel + rest : tabs + sel + (t === "savas" ? rest + head : head + rest);
+  // önce haritada seçilen bölge ya da birlik, sonra özet
+  return tabs + sel + (t === "savas" ? rest + head : head + rest);
 }
 function dvTabDots() {
-  document.querySelectorAll("#tabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === UI.tab));
+  navSync();
   const ot = $('#tabs [data-tab="ordu"]'); if (ot) ot.classList.toggle("dot", dvWarsOf(DS.me).length > 0);
 }
 /* haritada seçilen bölge */
@@ -345,7 +345,7 @@ function dvRegionHTML() {
   let h = `<div class="card dv-reg"><div class="w-reg-h">${flagSVG(o, 30, "w-dflag")}<div><small class="muted">${esc(wName(o))}${k !== o ? ` · ${esc(wName(k))} işgalinde` : ""} · ${esc(dvTer(p).n)}</small><h3 style="margin:0">${esc(dvPName(p))}</h3></div><button class="iconbtn" data-a="dvdesel" aria-label="Bölge seçimini kaldır">${icon("close", 16)}</button></div>`;
   if (DS.unr[p]) h += `<div class="dv-mp"><span>Huzursuzluk</span>${dvBar(DS.unr[p], 100, "#d08a1e")}<small class="muted">Yeni katılan bölge: zamanla sakinleşir. Vergi ve asker vermez, oy kullanmaz.</small></div>`;
   if (us.length) h += `<div class="dv-ugrid">${us.slice().sort((a, b) => b.n - a.n).map(dvUnitRow).join("")}</div>`;
-  else h += `<p class="muted" style="margin:6px 0 0;font-size:13.5px">Bu bölgede birlik yok.</p>`;
+  else h += `<p class="muted" style="margin:6px 0 0;font-size:max(13.5px,var(--fm))">Bu bölgede birlik yok.</p>`;
   h += `</div>`;
   return h + (mine ? dvBuildCard(p) : dvForeignProvCard(p));
 }
@@ -357,7 +357,7 @@ function dvNbCard() {
   const st = war ? "Savaştasınız" : DS.sub[c] === DS.me ? "Kukla hükümet" : tr ? `Ateşkes: ${tr} ay` : `İlişki: ${dvRelLabel(dvRel(c))}`;
   return `<div class="card dv-nb"><div class="w-reg-h">${flagSVG(c, 30, "w-dflag")}<div><small class="muted">${esc(st)}</small><h3 style="margin:0">${esc(dvGovName(c))}</h3></div><button class="iconbtn" data-a="dvnbx" aria-label="Ülke seçimini kaldır">${icon("close", 16)}</button></div>
     <div class="w-reg-st dv-st4">${dvStat("×" + nfTR1.format(r), "ordu oranımız")}${dvStat(dvK(dvArmyPow(c)), "ordusu")}${dvStat(dvOwned(c).length, "bölge")}${dvStat(Math.round(dvRel(c)), "ilişki")}</div>
-    ${!war && !ok.ok ? `<p class="muted" style="margin:6px 0 0;font-size:13px">${esc(ok.why)}</p>` : ""}
+    ${!war && !ok.ok ? `<p class="muted" style="margin:6px 0 0;font-size:max(13px,var(--fm))">${esc(ok.why)}</p>` : ""}
     <div class="dv-btns">${war ? "" : `<button class="btn small primary danger" data-a="dvwar" data-c="${c}"${ok.ok ? "" : " disabled"}>${icon("swords", 15)} Savaş ilan et</button>`}<button class="btn small" data-a="dvcty" data-c="${c}">${icon("globe", 15)} Dış ilişkiler</button></div></div>`;
 }
 /* gün içinde panel en çok saniyede bir yenilenir */
@@ -460,10 +460,10 @@ function dvSavasHTML() {
       <div class="dv-sc-h"><span>Savaş skoru</span>${dvScoreBar(sc)}</div>
       <div class="w-reg-st dv-st4">${dvStat(occT, "ele geçirilen bölge")}${dvStat(occM, "kaybedilen bölge")}${dvStat(dvK(lm), "kaybımız")}${dvStat(dvK(lt), "karşı kayıp")}</div>
       ${typeof flWarLine === "function" ? flWarLine(w) : ""}
-      ${them.length > 1 || mine.length > 1 ? `<p class="muted" style="margin:6px 0 0;font-size:13px">${mine.length > 1 ? `Yanımızda: ${mine.filter((c) => c !== me).map((c) => esc(wName(c))).join(", ")}${them.length > 1 ? " · " : ""}` : ""}${them.length > 1 ? `Karşı taraf: ${them.map((c) => esc(wName(c))).join(", ")}` : ""}</p>` : ""}
+      ${them.length > 1 || mine.length > 1 ? `<p class="muted" style="margin:6px 0 0;font-size:max(13px,var(--fm))">${mine.length > 1 ? `Yanımızda: ${mine.filter((c) => c !== me).map((c) => esc(wName(c))).join(", ")}${them.length > 1 ? " · " : ""}` : ""}${them.length > 1 ? `Karşı taraf: ${them.map((c) => esc(wName(c))).join(", ")}` : ""}</p>` : ""}
       <div class="dv-btns"><button class="btn small primary" data-a="dvpeace" data-w="${w.id}">${icon("dove", 15)} Barış masası</button><button class="btn small" data-a="dvcty" data-c="${t}">${icon("globe", 15)} Ülke</button></div></div>`;
   }
-  if (!wars.length) h += `<div class="card"><h3>${icon("dove")} Barış</h3><p class="muted" style="margin:0;font-size:14px">Ülken savaşta değil. Bir komşuna savaş açmak için gerekçe gerekir: toprak talebi hazırla ya da kaybettiğin toprakları geri iste. ${DV_GOV[DS.gov].tez ? "Savaş için Meclis'ten tezkere çıkması gerekir." : ""}</p></div>`;
+  if (!wars.length) h += `<div class="card"><h3>${icon("dove")} Barış</h3><p class="muted" style="margin:0;font-size:max(14px,var(--fm))">Ülken savaşta değil. Bir komşuna savaş açmak için gerekçe gerekir: toprak talebi hazırla ya da kaybettiğin toprakları geri iste. ${DV_GOV[DS.gov].tez ? "Savaş için Meclis'ten tezkere çıkması gerekir." : ""}</p></div>`;
   const nb = dvNeighbors(me).filter((c) => c !== me && !DV_PARENT[c]).sort((a, b) => dvSidePow(b) - dvSidePow(a));
   if (nb.length) {
     const myP = dvSidePow(me);
@@ -471,7 +471,7 @@ function dvSavasHTML() {
       const r = dvSidePow(c) / Math.max(1, myP), tr = DS.truce[c] !== undefined && DS.truce[c] > S.turn ? DS.truce[c] - S.turn : 0;
       const st = dvAtWar(me, c) ? "Savaşta" : DS.sub[c] === me ? "Kukla hükümet" : tr ? `Ateşkes ${tr} ay` : dvRelLabel(dvRel(c));
       return `<button class="w-row dv-row${DV.nb === c ? " on" : ""}" data-a="dvnb" data-c="${c}"><b>${flagSVG(c, 14)}${esc(wName(c))}</b><small>${esc(st)}</small><em class="num ${r > 1.2 ? "down" : r < 0.8 ? "up" : ""}">${r >= 10 ? "×" + fmtInt(r) : "×" + nfTR1.format(r)}</em></button>`;
-    }).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:13px">Sağdaki sayı, ordusunun seninkine oranı.</p></div>`;
+    }).join("")}</div><p class="muted" style="margin:6px 0 0;font-size:max(13px,var(--fm))">Sağdaki sayı, ordusunun seninkine oranı.</p></div>`;
   }
   const cl = Object.keys(DS.clm);
   if (cl.length) h += `<div class="card"><h3>${icon("doc")} Toprak talepleri</h3><div class="w-list">${cl.map((k) => `<button class="w-row dv-row" data-a="dvsel" data-p="${k}"><b>${flagSVG(dvOwner(+k), 13)}${esc(dvPName(+k))}</b><small>${esc(wName(dvOwner(+k)))}</small><em>${DS.clm[k] ? Math.ceil(DS.clm[k] / 30) + " ay" : "Hazır"}</em></button>`).join("")}</div></div>`;
@@ -547,7 +547,7 @@ function dvWarModal(t) {
   const ratio = dvSidePow(DS.me) / Math.max(1, dvSidePow(t));
   const body = () => `<div class="choices">${cbs.map((k) => `<button class="choice ${cb === k ? "on" : ""}" data-cb="${k}"><b>${DV_CB[k].n}</b><small>${DV_CB[k].d}${DV_CB[k].stab ? ` İstikrar ${DV_CB[k].stab}.` : ""}</small></button>`).join("")}</div>
     <div class="dv-wm-st">${tez ? `<div><span>Tezkere desteği (tahmin)</span><b class="num">%${Math.round(dvTezOdds(t, cb) * 100)}</b>${dvBar(dvTezOdds(t, cb), 1, dvTezOdds(t, cb) >= 0.5 ? "#159a63" : "#d63c3c")}</div>` : ""}<div><span>Ordu gücü oranı</span><b class="num">×${nfTR1.format(ratio)}</b>${dvBar(Math.min(ratio, 2), 2, ratio >= 1 ? "#159a63" : "#d63c3c")}</div></div>
-    <p class="muted" style="font-size:13.5px;margin:8px 0 0">${dvWarSide(t).length > 1 || DS.sub[t] ? "Bağlı yönetimleri de savaşa katılır. " : ""}Savaş süresince ordu bakımına %25 harekât gideri eklenir ve savaş yorgunluğu birikir.</p>`;
+    <p class="muted" style="font-size:max(13.5px,var(--fm));margin:8px 0 0">${dvWarSide(t).length > 1 || DS.sub[t] ? "Bağlı yönetimleri de savaşa katılır. " : ""}Savaş süresince ordu bakımına %25 harekât gideri eklenir ve savaş yorgunluğu birikir.</p>`;
   openModal(`<div class="modal-hero dv-hero-war"><div class="mi">${flagSVG(t, 34) || icon("swords", 34)}</div><div><small>Savaş ilanı</small><h2>${esc(dvGovName(t))}</h2></div></div>
   <div class="modal-body" id="dvwm">${body()}</div>
   <div class="modal-foot"><button class="btn" data-close>Vazgeç</button><button class="btn primary danger" data-go>${tez ? "Tezkereyi Meclis'e sun" : "Savaş ilan et"}</button></div>`, (root) => {
@@ -756,7 +756,7 @@ function dvCmdCheck() {
   dvNews(`${S.presName || "Cumhurbaşkanı"} Türk Silahlı Kuvvetleri'nin başkomutanı oldu.`, "ordu");
   const nW = dvWarsOf(DS.me).length;
   dvWhenFree(() => openModal(`<div class="modal-hero"><div class="mi">${icon("shield", 34)}</div><div><small>Başkomutanlık</small><h2>Ordu artık senin emrinde</h2></div></div>
-    <div class="modal-body"><p style="margin:0 0 8px">Cumhurbaşkanı olarak Türk Silahlı Kuvvetleri'nin başkomutanısın. Ordu sekmesinden birlikleri yönetir, tümen toplar, savaş ve barış kararlarını verirsin.</p><p class="muted" style="margin:0;font-size:13.5px">Ordunun bakımı devlet bütçesinden ödenir. Savaş için Meclis'ten tezkere çıkması gerekir; kayıplar ve savaş yorgunluğu anketlere yansır.${nW ? ` Ülke şu an ${nW} savaşta.` : ""}</p></div>
+    <div class="modal-body"><p style="margin:0 0 8px">Cumhurbaşkanı olarak Türk Silahlı Kuvvetleri'nin başkomutanısın. Ordu sekmesinden birlikleri yönetir, tümen toplar, savaş ve barış kararlarını verirsin.</p><p class="muted" style="margin:0;font-size:max(13.5px,var(--fm))">Ordunun bakımı devlet bütçesinden ödenir. Savaş için Meclis'ten tezkere çıkması gerekir; kayıplar ve savaş yorgunluğu anketlere yansır.${nW ? ` Ülke şu an ${nW} savaşta.` : ""}</p></div>
     <div class="modal-foot"><button class="btn" data-close>Sonra</button><button class="btn primary" data-ok>Ordu'ya git</button></div>`, (root) => {
     root.querySelector("[data-close]").addEventListener("click", closeModal);
     root.querySelector("[data-ok]").addEventListener("click", () => { closeModal(); UI.tab = "ordu"; UI.dvt = nW ? "savas" : "birlik"; sheetForTab(); renderPanel(); dvFocusHome(); });

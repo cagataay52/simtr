@@ -106,20 +106,31 @@ function popDelta(host, txt, up) {
   setTimeout(() => el.remove(), 1400);
 }
 
+/* onaylanan eylemin düğmesine kısa süre kırmızı "Onaylandı" mührü basılır (panel yeniden çizildikten sonra aynı düğme bulunur) */
+const stampSel = (b) => (/^(nat|rally|door|ad|office)$/.test(b.dataset.a || "") ? `#panel [data-a="${b.dataset.a}"]${b.dataset.n ? `[data-n="${b.dataset.n}"]` : ""}` : "");
+function stampOk(sel) {
+  if (!sel) return;
+  setTimeout(() => {
+    const b = document.querySelector(sel); if (!b) return;
+    b.classList.add("onay"); setTimeout(() => b.classList.remove("onay"), 1500);
+  }, 60);
+}
+
 /* onPanelClick çevresinde: eylemden önce durum alınır, sonra farklar gösterilir */
 function feelBefore(b) {
   const id = UI.sel;
-  return { money: S.money, ap: S.ap, rect: b ? b.getBoundingClientRect() : null, id, sh: id ? S.prov[id].sh.p : null };
+  return { money: S.money, ap: S.ap, sel: b ? stampSel(b) : "", rect: b ? b.getBoundingClientRect() : null, id, sh: id ? S.prov[id].sh.p : null };
 }
 function feelAfter(pre, ok, quiet) {
   if (!ok) { buzz([30, 50, 30]); return; }
   const spent = pre.money - S.money;
   if (quiet && spent <= 0.01 && pre.ap === S.ap) return;
   buzz(14);
+  stampOk(pre.sel);
   if (spent > 0.01) flyChip(pre.rect, `−${fmtMoney(spent)}`, "#hud-stats .s-money .v");
   else if (pre.ap > S.ap) flyChip(pre.rect, `−${pre.ap - S.ap} eylem`, "#hud-stats .s-ap .ap-dots", "ap");
   if (pre.id && UI.sel === pre.id && UI.tab === "il") {
     const d = S.prov[pre.id].sh.p - pre.sh;
-    if (Math.abs(d) >= 0.0005) popDelta(document.querySelector("#panel .dkv > div:first-child"), `${d > 0 ? "+" : "−"}${nfTR1.format(Math.abs(d * 100))}`, d > 0);
+    if (Math.abs(d) >= 0.0005) popDelta(document.querySelector("#panel .dkv > .hl"), `${d > 0 ? "+" : "−"}${nfTR1.format(Math.abs(d * 100))}`, d > 0);
   }
 }

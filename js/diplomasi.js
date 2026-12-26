@@ -246,10 +246,10 @@ function agCardHTML(cid) {
   const l = agOf(cid), me = S.president === "p";
   const avail = me ? AG_ORDER.filter((k) => !agWhy(cid, k)) : [];
   let h = `<div class="card ag-card"><h3>${icon("handshake")} Anlaşmalar</h3>`;
-  h += l.length ? `<div class="ag-list">${l.map(agRowHTML).join("")}</div>` : `<p class="muted" style="margin:0 0 6px;font-size:14px">Bu ülkeyle yürürlükte anlaşma yok.</p>`;
-  if (isEU(cid)) h += `<p class="muted" style="margin:6px 0 0;font-size:13px">Türkiye ile AB arasında 1996'dan beri Gümrük Birliği var; ticaret anlaşmaları AB ile yapılır.</p>`;
+  h += l.length ? `<div class="ag-list">${l.map(agRowHTML).join("")}</div>` : `<p class="muted" style="margin:0 0 6px;font-size:max(14px,var(--fm))">Bu ülkeyle yürürlükte anlaşma yok.</p>`;
+  if (isEU(cid)) h += `<p class="muted" style="margin:6px 0 0;font-size:max(13px,var(--fm))">Türkiye ile AB arasında 1996'dan beri Gümrük Birliği var; ticaret anlaşmaları AB ile yapılır.</p>`;
   if (me) h += `<button class="btn ag-open ${avail.length ? "" : "off"}" data-a="agopen" data-id="${cid}">${icon("handshake", 16)} Müzakere masası${avail.length ? ` <em>${avail.length} anlaşma türü</em>` : ""}</button>`;
-  else h += `<p class="muted" style="margin:6px 0 0;font-size:13px">Anlaşmaları hükümet imzalar. Cumhurbaşkanı olursan müzakere masasına sen oturursun.</p>`;
+  else h += `<p class="muted" style="margin:6px 0 0;font-size:max(13px,var(--fm))">Anlaşmaları hükümet imzalar. Cumhurbaşkanı olursan müzakere masasına sen oturursun.</p>`;
   return h + `</div>`;
 }
 /* Dünya sekmesi: anlaşmaların özeti */
@@ -259,7 +259,7 @@ function agOverviewHTML() {
   const en = S.mkt && typeof trEnergy === "function" ? trEnergy() : null;
   return `<div class="card ag-ov"><h3>${icon("handshake")} Anlaşmalar <small class="muted">${live.length} yürürlükte</small></h3><div class="ag-types">${AG_ORDER.filter((k) => by[k]).map((k) => `<span class="chip"><i style="background:${AG_TYPES[k].c}"></i>${AG_TYPES[k].s}<em class="num">${by[k]}</em></span>`).join("")}</div>
   <div class="mk-tr"><div><small>Büyüme etkisi</small><b class="num">${ecoShiftTxt(clamp(agEcoBonus(), 0, 0.12))}</b></div>${en ? `<div><small>Kontratlı enerji</small><b class="num">%${Math.round(en.cov.gaz * 100)} gaz · %${Math.round(en.cov.petrol * 100)} petrol</b></div>` : ""}<div><small>Swap hatları</small><b class="num">$${nfTR1.format(agSwapTotal())} milyar</b></div></div>
-  ${mine.length ? "" : `<p class="muted" style="margin:6px 0 0;font-size:13px">${S.president === "p" ? "Bir ülke seç ve müzakere masasını aç. Haritada “Anlaşmalar” görünümü kimlerle anlaşman olduğunu gösterir." : "Hükümet yeni anlaşmalar imzaladıkça burada görünür."}</p>`}</div>`;
+  ${mine.length ? "" : `<p class="muted" style="margin:6px 0 0;font-size:max(13px,var(--fm))">${S.president === "p" ? "Bir ülke seç ve müzakere masasını aç. Haritada “Anlaşmalar” görünümü kimlerle anlaşman olduğunu gösterir." : "Hükümet yeni anlaşmalar imzaladıkça burada görünür."}</p>`}</div>`;
 }
 
 /* ---------- Müzakere masası ---------- */
