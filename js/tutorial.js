@@ -47,6 +47,8 @@ function renderTut() {
   if (!c) { box.classList.add("hidden"); box.innerHTML = ""; return; }
   const L = c.L, T = c.T, i = T.s, st = L[i];
   box.classList.remove("hidden");
+  // dikey telefonda dosya tam boyken öğretici kutusu arkada kalır: yeni adımda dosya yarıya iner
+  if (T.sh !== i) { T.sh = i; if (typeof sheetMode === "function" && sheetMode() && UI.sheet === "full") setSheet("half"); }
   box.innerHTML = `<div class="tut-top"><span class="tut-n">${c.k === "dvTut" ? "Ordu · " : ""}${i + 1}/${L.length}</span><button class="tut-skip" data-tut="skip">Öğreticiyi kapat</button></div>
     <b>${st.t}</b><p>${st.x()}</p>
     <div class="tut-bar"><i style="width:${((i / (L.length - 1)) * 100).toFixed(0)}%"></i></div>
@@ -57,6 +59,8 @@ function renderTut() {
     // telefonda: kapalı harita modu menüsü ya da kapalı alt sayfa
     if (el && el.closest("#mapmodes") && !document.getElementById("mapmodes").classList.contains("open") && getComputedStyle(el.parentNode).display === "none") el = document.querySelector("#mapmodes .mm-cur");
     if (el && el.closest("#panel") && typeof openSheet === "function") openSheet();
+    // dikey telefonda harita kipi düğmesi dosya açıkken gizlidir: bu adımda dosya iner
+    if (el && el.closest("#mapmodes") && typeof sheetMode === "function" && sheetMode() && UI.sheet !== "min" && T.bk !== i) setSheet("min");
     // yatay telefonda yeni adım haritayı gösteriyorsa açık kitap kapanır
     if (el && el.closest(".stage") && typeof bookMode === "function" && bookMode() && UI.book && T.bk !== i) setBook(false);
     T.bk = i;

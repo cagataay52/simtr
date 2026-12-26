@@ -160,33 +160,34 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
   özeti ve gündem olayları gelir. Bir pencere ya da karar ekranı açıkken zaman kendiliğinden bekler, sekme
   arka plana geçince durur. Ayın bitmesine beş gün kala kullanılmamış eylem puanı varsa kısa bir uyarı çıkar.
   Klavyede boşluk tuşu durdurur / başlatır, 1, 2, 3 ve 5 tuşları hızı seçer. Menüden "Her ay başında durdur" açılırsa
-  her ay sonunda zaman kendiliğinden durur. Yatay telefonda düğmeler haritanın altında yüzen bir kapsülde,
-  kitap açıkken kitabın üst çubuğunda durur.
+  her ay sonunda zaman kendiliğinden durur. Yatay telefonda oynat düğmesi ve hız (dokundukça 1×, 2×, 3×, 5×)
+  haritanın sol altında yüzer.
 - **Görünüm:** yatırımlar katmanına göre renklenir (parti rengi, belediye yeşili, devlet kırmızısı). Liderler
   duruma göre yüz ifadesi takınır (anket yükselince gülümser, seçim kaybında üzülür, gündemde düşünceli).
   Gündem olayları haber kanalı çerçevesinde, canlı yayın etiketi ve kayan haber bandıyla gelir. Açılış ekranı
   hareketlidir; kayıt yuvaları bayrak, lider, anket eğrisi ve makamla birer kart olarak görünür.
 - **Büyük strateji görünümü:** harita bir atlas gibi çizilir: koyu deniz üzerinde ince dalgalar, kıyı
   boyunca sığ su şeridi, bej-gri komşu ülkeler, koyu kıyı çizgisi, büyük harfli il adları, komşu ülke ve deniz
-  adları; seçili il altın renkli bir çizgiyle belirir. Arayüz haritanın üstünde yüzen yarı saydam cam
-  kapsüllerden oluşur: üst çubukta parti ve kaynaklar, sağda (telefonda altta) cam panel, parti renginde
-  zaman düğmesi. Yatay telefonda sekmeler haritanın üstünde yüzen bir cam dokta durur, harita dokun
-  altından ekranın kenarına kadar uzanır. Menüden hava ve gece efektleri kapatılınca cam bulanıklığı da kapanır.
-- **Kaydırmasız arayüz:** oyunda hiçbir panel, pencere ya da liste kaydırılmaz. İçerik biraz taşıyorsa yazılar
-  ve çizimler orantılı olarak küçülür; çok taşıyorsa içerik sayfalara bölünür ve altta "‹ • • • ›" sayfa çubuğu
-  belirir. Sayfa düğmeyle, fare tekerleğiyle ya da parmakla yukarı-aşağı kaydırma hareketiyle değişir. Başlıklar
-  ve alt sekmeler her sayfada kalır, bir bölümün başlığı sayfa dibinde yalnız kalmaz, onay düğmeleri her zaman
-  görünür. Ekran boyutu değişince, panel büyüyünce ya da içerik yenilenince sayfalar yeniden hesaplanır;
-  öğretici bir düğmeyi gösterirken o düğmenin sayfası kendiliğinden açılır. Sayfalar bölüm bölüm kurulur:
-  bir kart (ör. Meclis dağılımı ve partilerin listesi) sayfa ortasında ikiye bölünmez; gerekirse yeni sayfaya
-  geçer ve yazıları biraz küçülerek tek sayfaya sığar. Yalnızca hiçbir sayfaya sığmayacak kadar uzun listeler
-  bölünür.
-- **Menü penceresi:** bir sekmeye dokununca açılan pencerenin üstünde sekmenin simgesi, adı ve o sayfadaki
-  bölüm yazar; sağdaki "Bölümler" düğmesi sekmedeki bütün bölümlerin listesini açar, her bölümün yanında hangi
-  sayfada olduğu görünür ve dokununca o sayfaya gidilir. Kısa bölümler aynı sayfada birlikte durur, boş sayfa
-  kalmaz. Masaüstünde, dikey telefonda ve yatay telefonun kitap görünümünde aynı düzen kullanılır. Hiçbir yazı
-  kutusundan ya da ekrandan taşmaz: uzun adlar alt satıra geçer, kısaltma yerine kartlar küçülür ya da sayfa
-  eklenir.
+  adları; seçili il altın renkli bir çizgiyle belirir.
+- **Modern dosya arayüzü:** harita bütün ekranı kaplar, arayüz onun üstünde duran bir dosya gibi çalışır. Her
+  bölümün kendi renginde bir ayracı vardır: İl kırmızı, Ülke yeşil, Meclis mor, Parti kehribar, Anket mavi, Dünya
+  bordo, Ordu haki. Ayraca dokununca o renkteki dosya açılır; "Harita" ayracı ya da çarpı dosyayı kapatır.
+  Bilgisayarda ve yatay telefonda ayraçlar sağda, dikey telefonda alttadır. Tarih, hazine, eylem puanı ve anket
+  haritanın üstünde beyaz haplarda durur; hapa dokununca ayrıntısı açılır. Dosyanın içi üç dört alt sekmeye
+  bölünür (ör. Ülke: Eylemler, Hedef, Yönetim, Haber; Meclis: Koltuklar, Kanunlar, İttifak). Pencereler, açılış
+  ekranı, parti kurma ve seçim gecesi aynı düzeni kullanır.
+- **Okunur yazılar:** arayüz yazıları yatay telefonda 15, öteki ekranlarda 14 pikselin altına inmez. Sığmayan
+  içerik küçülmek yerine sonraki sayfaya geçer; yalnız çizimler küçülebilir.
+- **Kaydırmasız arayüz:** oyunda hiçbir panel, pencere ya da liste kaydırılmaz. İçerik biraz taşıyorsa önce
+  çizimler küçülür (yazılar en çok %3); yine sığmazsa içerik sayfalara bölünür ve "‹ • • • ›" sayfa düğmeleri
+  belirir (yatay telefonda başlığın yanında). Sayfa düğmeyle, fare tekerleğiyle ya da parmakla yukarı-aşağı
+  kaydırma hareketiyle değişir. Başlıklar ve alt sekmeler her sayfada kalır, bir bölümün başlığı sayfa dibinde
+  yalnız kalmaz, onay düğmeleri her zaman görünür. Ekran boyutu değişince, panel büyüyünce ya da içerik
+  yenilenince sayfalar yeniden hesaplanır; öğretici bir düğmeyi gösterirken o düğmenin sayfası kendiliğinden
+  açılır.
+- **Bölümler listesi:** dosyanın başlığındaki "Bölümler" düğmesi sekmedeki bütün bölümleri listeler, her bölümün
+  yanında hangi sayfada olduğu görünür ve dokununca o sayfaya gidilir. Kısa bölümler aynı sayfada birlikte durur.
+  Hiçbir yazı kutusundan ya da ekrandan taşmaz: uzun adlar alt satıra geçer ya da sayfa eklenir.
 - **Erişilebilirlik ve tema:** menüden renk körü desenleri (her parti haritada ayrı bir taramayla), üç yazı
   boyutu ve koyu / açık / sistem teması seçilir.
 - **Eskitme efekti:** oyun hafifçe eskimiş bir kâğıt gibi görünür: ince kâğıt dokusu ve lifler, köşelerde hafif
@@ -362,22 +363,13 @@ Adımlar bir kez tutturulunca işaretli kalır. Gerçek bir partiyle başlarsan 
 - **Uygulama olarak kurulabilir (PWA):** telefonda ana ekrana eklenir, internet olmadan çalışır.
 - **3 kayıt yuvası:** her ay otomatik kayıt; oyunu başka yuvaya kaydetme, kayıtları `.json` dosyası olarak
   dışa aktarma ve başka cihazda içe alma.
-- **Telefon için ayrı düzen:** ince üst çubuk (hazine, eylem, anket), haritanın altında sürüklenerek
-  açılıp kapanan panel, en altta sekmeler; harita modları açılır menüde, pencereler alttan açılır.
-  Çift dokunmayla ya da iki parmakla sayfa büyümez (haritanın kendi yakınlaştırması çalışır).
-  Ay çubuğu, sekmeler, Meclis, kanun masası, ay sonu özeti, kariyer ve tutumlar telefonda sıkılaşır;
-  kanun masası ve ay sonu özeti kaydırmadan sığar. Kısa telefonlarda seçim gecesi ve parti kurma ekranında
-  önizleme kısalır, sonuçlara ve forma yer açılır.
-  Yatay telefonda harita bütün ekranı kaplar, sekmeler sağda dikey bir şeritte durur; bir sekmeye ya da ile
-  dokununca panel haritanın ortasında iki sayfalı bir kitap gibi açılır (il dosyasında sahne ve özet sol
-  sayfada, alt sekmeler sağ sayfada; oklarla ya da kaydırarak sayfa çevrilir, dışına dokununca kapanır).
-  Kitap ekranın bütün yüksekliğini kullanır; para ve eylem puanı kitabın üst çubuğunda görünür. Ülke, Meclis,
-  Parti, Anket ve Haber sekmelerinde içerik gerçek bir kitap gibi soldan sağa akar: bir kart iki sayfalık
-  açılıma sığıyorsa açılımın başından başlar (ör. solda Meclis yarım dairesi, sağda bütün partiler).
-  Dikey telefonda bu bilgi sekmeleri neredeyse tam ekran açılır; İl sekmesi haritayla birlikte yarım açılır.
-  Dar ekranlarda kitap tek sayfa açılır. Pencereler iki sütuna geçer: kanun masasında Meclis ve
-  teklif metni yan yana, olaylarda ve kürsüde çizim solda, seçenekler sağda; Genel Kurul, ay sonu özeti, yeni oyun
-  ve seçim gecesi ekranları da yatay ekrana göre dizilir. Onay ve imza düğmeleri her zaman görünür.
+- **Telefon için ayrı düzen:** dikey telefonda haplar üstte, ayraçlar altta durur; dosya alttan açılır ve
+  tutamacından sürüklenerek yarım ya da tam boy olur. İl dosyası haritayla birlikte yarım, bilgi dosyaları
+  neredeyse tam ekran açılır. Çift dokunmayla ya da iki parmakla sayfa büyümez (haritanın kendi yakınlaştırması
+  çalışır). Yatay telefonda haplar solda alt alta, ayraçlar sağda dizilir; dosya ikisinin arasında açılır ve
+  haplar görünür kalır. Kanun masasında bölümler (metin, partiler, pazarlık) tek tek açılır, seçilen partinin
+  kartı Meclis çiziminin yerine geçer. Olaylarda ve kürsüde çizim solda, seçenekler sağda durur; sayfa düğmeleri
+  pencerenin başlık satırındadır. Onay ve imza düğmeleri her zaman görünür.
 - 3 zorluk seviyesi, masaüstü ve mobil uyumlu arayüz.
 
 Partiler, genel başkanlar, sandalye sayıları, belediyeler ve anketler kamuya açık kaynaklardan Aralık 2026

@@ -12,7 +12,7 @@ const PG = {
   /* bölünmeyen parçalar */
   ATOM: "svg, canvas, img, video, button, input, select, textarea, label, figure, table, a, .scene, .avatar, .pg-atom, .kv > div, .w-reg-st > div, .mk-t, .mk-tr > div, .ag-grp, .ts-item, .ts-stat",
   /* yer açmak gerekince yazılardan önce küçülen resimler */
-  PIC: ".party-banner, .gl-wall, .alb-stack, .scene, .dossier-head, .cab-stage, .hq-stage, svg.avatar, svg, img, canvas",
+  PIC: ".cab-pic, .hq-pic, .party-banner, .gl-wall, .alb-stack, .scene, .dossier-head, .cab-stage, .hq-stage, svg.avatar, svg, img, canvas",
   /* ara başlıklar: sayfanın dibinde tek başına kalmaz */
   HEAD: "h2, h3, h4, h5, .pg-head, .nf-month",
   /* yalnız küçültme ile sığdırılacak en düşük oran; daha fazlası gerekirse sayfalara bölünür */
@@ -251,8 +251,8 @@ function pgFit0(box) {
     for (let n = 0; n < 4 && splittable(el, cs); n++) { const c = [...el.children].find((x) => flow(x, getComputedStyle(x))); if (!c) break; el = c; cs = getComputedStyle(c); }
     return (el.getBoundingClientRect().bottom - t0) / s;
   };
-  /* parçanın içindeki en yüksek resim: yer açmak için bunun üçte biri kadar küçülebilir */
-  const picH = (el) => { let h = 0; for (const e of el.matches(PG.PIC) ? [el] : el.querySelectorAll(PG.PIC)) h = Math.max(h, e.getBoundingClientRect().height / s); return h > 70 ? h : 0; };
+  /* parçanın içindeki en yüksek geniş resim: yer açmak için yarıya kadar küçülebilir (yazının yanındaki portre yer açmaz) */
+  const picH = (el) => { let h = 0; const w = el.getBoundingClientRect().width; for (const e of el.matches(PG.PIC) ? [el] : el.querySelectorAll(PG.PIC)) { const r = e.getBoundingClientRect(); if (r.width > w * 0.5) h = Math.max(h, r.height / s); } return h > 70 ? h : 0; };
   const breaks = new Set(), glue = new Set(), cut = new Set(), kwn = new Set(), taken = new Set();
   /* menü pencerelerinde (pg-pack) sığmayan bölüm yeni sayfaya geçerken sayfanın kalan boşluğu
      sonraki küçük bölümlerle doldurulur: yarısı boş sayfa kalmaz */

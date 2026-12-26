@@ -57,7 +57,7 @@ function sheetFullH() {
 function syncSheetFull() { const gs = document.getElementById("scr-game"); if (gs && sheetMode()) gs.style.setProperty("--sheet-full", sheetFullH() + "px"); }
 /* telefonda bilgi sekmeleri (Ülke, Meclis, Parti, Anket, Haber) tam ekran, il dosyası haritayla birlikte yarım açılır */
 /* haritayla çalışılan sekmeler (İl, Dünya) yarım açılır, bilgi sekmeleri tam ekran */
-const sheetForTab = () => { if (sheetMode()) setSheet(UI.tab === "il" || UI.tab === "dunya" || UI.tab === "ordu" ? "half" : "full"); else openSheet(); };
+const sheetForTab = () => { if (sheetMode()) setSheet(UI.tab === "il" || UI.tab === "dunya" || UI.tab === "ordu" || tutCur() ? "half" : "full"); else openSheet(); };
 /* Dosya düzeni: harita bütün ekranı kaplar, bölümler sağ kenarda renkli ayraçlardır; bölümün içeriği ayraca bağlı beyaz
    bir dosyada açılır. Yatay telefonda dosya kapalı başlar (UI.book), bilgisayarda açık. Dik telefonda dosya alttan açılır. */
 const BOOK_MQ = "(max-width: 1000px) and (max-height: 520px)";

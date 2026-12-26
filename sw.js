@@ -1,7 +1,7 @@
 /* SANDIK — çevrimdışı çalışma için service worker.
    Ağ varken güncel dosyalar, ağ yokken önbellek kullanılır. Yeni sürümde numara tools/surum.js ile artırılır:
    index.html betikleri ?v=N ile çağırır, böylece eski ve yeni dosyalar karışmaz. */
-const VERSION = "sandik-v52";
+const VERSION = "sandik-v53";
 const SHELL = [
   "./", "index.html", "css/style.css", "css/modern.css", "manifest.webmanifest",
   "js/geo.js", "js/data.js", "js/gercek.js", "js/util.js", "js/sayfa.js", "js/avatar.js", "js/flag.js", "js/map.js", "js/sim.js", "js/secmen.js", "js/events.js", "js/politics.js", "js/gov.js", "js/party.js", "js/mayor.js", "js/strateji.js",

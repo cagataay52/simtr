@@ -115,7 +115,7 @@ svg { --disp: var(--dar); }
 .sg-off { display: none !important; }
 .panel > .mw-head { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 0; border: 0; }
 .mw-t { flex: 1; min-width: 0; line-height: 1.1; }
-.mw-t b { display: block; font: 800 28px/1.1 var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mw-t b { display: block; font: 800 28px/1.25 var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mw-t small { display: block; min-height: 0; font: 600 var(--fm)/1.2 var(--text); color: var(--muted); }
 .mw-pl { flex: none; display: inline-flex; align-items: center; height: 28px; padding-right: 8px; overflow: hidden; border-radius: 6px; border: 2px solid var(--ink); font-weight: 800; font-size: 17px; line-height: 1; color: var(--ink); }
 .mw-pl i { align-self: stretch; display: grid; align-items: end; padding: 0 3px 2px; margin-right: 6px; background: #1259e0; color: #fff; font: 700 9px/1 var(--text); font-style: normal; }
@@ -154,7 +154,7 @@ svg { --disp: var(--dar); }
 .panel .kv, .panel .dkv { gap: 8px; margin: 2px 0 8px; }
 .panel .card .kv { margin: 0 0 8px; }
 .panel .kv > div, .panel .dkv > div.hl { padding: 6px 12px 7px; border: 0; border-radius: 12px; background: var(--tile); box-shadow: none; }
-.panel .kv .k { font: 600 var(--fm)/1.25 var(--text); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel .kv .k { font: 600 var(--fm)/1.2 var(--text); color: var(--muted); letter-spacing: -0.01em; }
 .panel .kv .v { font: 800 21px/1.2 var(--text); letter-spacing: -0.02em; }
 .panel .kv .v small { font: 700 var(--fm) var(--text); }
 .pdot { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
@@ -211,8 +211,8 @@ svg { --disp: var(--dar); }
 .mw-head > .w-dh { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; margin: 0; }
 .mw-head .w-back { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--tile2); color: var(--ink); box-shadow: none; }
 .mw-head .w-dh > div { min-width: 0; }
-.mw-head .w-dh h3 { font: 800 24px/1.1 var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mw-head .w-dh small { display: block; font: 600 var(--fm)/1.2 var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mw-head .w-dh h3 { font: 800 24px/1.25 var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mw-head .w-dh small { display: block; margin: 0; font: 600 var(--fm)/1.2 var(--text); letter-spacing: -0.01em; }
 
 .cd-m { white-space: nowrap; }
 .party-banner .pb-txt b { color: #fff; }
@@ -387,6 +387,7 @@ svg { --disp: var(--dar); }
 }
 /* dar yatay telefon: dosya açıkken haplar küçülür, oynat düğmesi yuvarlak olur */
 @media (max-width: 770px) and (max-height: 520px) {
+  #scr-game.screen { --fw: min(460px, calc(100vw - var(--dock) - 112px)); }
   #scr-game.screen[data-book="open"] .tut { display: none; }
   #scr-game.screen .hud .stat { padding: 0 12px; gap: 6px; }
   #scr-game.screen .tc-pp { padding: 0 18px 0 14px; gap: 6px; }
@@ -811,3 +812,59 @@ svg { --disp: var(--dar); }
   .alb-pg { gap: 12px; padding: 14px 20px 26px; }
   .alb-pg .pol { width: min(100%, 23vh); }
 }
+/* ---------- seçim gecesi: her zaman koyu stüdyo; telefonda adaylar tek satır, hepsi bir arada görünür ---------- */
+#scr-election { --panel: #131e27; --tile: #1b2832; --tile2: #24333f; --ink: #f3f7fa; --muted: #b4c3ce; --line: rgba(255, 255, 255, 0.12); --mavi: #2f6ff0; color: var(--ink); }
+#scr-election h1, #scr-election .el-prog .pt b, #scr-election .cand .cv, .el-banner h2 { font-family: var(--text); font-weight: 800; letter-spacing: -0.03em; }
+#scr-election .cand .cv { font-size: 30px; }
+.el-prog .pt span, .el-prog .pt small { font-size: var(--fm); }
+.el-live { border-radius: 10px; font: 800 16px/1.2 var(--text); }
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) {
+  .el-head h1 { font-size: 21px; line-height: 1.1; }
+  .el-banner { width: min(420px, 92%); padding: 16px 20px; border-radius: 18px; }
+  .el-banner h2 { font-size: 27px; }
+  .el-res { padding: 9px 10px 6px; }
+}
+@media (max-width: 860px), (max-height: 819px) {
+  #scr-election .cand { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 0 11px; min-height: 0; margin-bottom: 4px; padding: 4px 11px 5px 5px; border: 0; border-radius: 12px; background: var(--tile); }
+  #scr-election .cand .ava { width: 36px; height: 36px; border-radius: 9px; grid-row: 1; }
+  #scr-election .cand .ava > * { display: block; width: 44px; height: 50px; margin: 0 -4px; }
+  #scr-election .cand > div:last-child { display: contents; }
+  #scr-election .cand .cn { grid-column: 2; grid-row: 1; align-self: center; padding-bottom: 4px; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #scr-election .cand .cp { display: none; }
+  #scr-election .cand .cv { grid-column: 3; grid-row: 1; padding-bottom: 4px; font-size: 21px; }
+  #scr-election .cand .cb { position: absolute; left: 52px; right: 11px; bottom: 4px; height: 4px; margin: 0; }
+  #scr-election .cand.win { box-shadow: inset 0 0 0 2px #fff; }
+  #scr-election .cand.win::after { content: none; }
+}
+/* çok dar telefonda piyasa kutusu iki satır: üç sıra bir sayfaya sığar */
+@media (max-width: 860px) and (min-height: 521px) and (max-height: 700px) {
+  .panel .pp-lead { gap: 7px; } .panel .pp-lead .pp-ph { width: 100%; height: 104px; aspect-ratio: auto; } .panel .paper .mast { gap: 10px; } .panel .paper .mast b { font-size: 22px; } .panel .pp-lead .pp-ph > svg { width: 100%; height: 100%; }
+  .panel .gl-row { padding: 26px 10px 8px; } .panel .gl-fr .gl-gold { width: 84px; margin: 0 auto; } .panel .gl-fr .gl-why { display: none; }
+  .panel .mk-s small { display: none; }
+  .panel .mk-t { padding: 5px 8px 15px; }
+  .panel .mk-t > b { font-size: 17px; }
+  .panel .mk-sp { height: 13px; }
+}
+@media (max-width: 860px) and (min-height: 521px) { #scr-election { grid-template-rows: auto minmax(150px, 30%) minmax(0, 1fr) auto; } }
+@media (max-width: 374px) { .panel .mk-n .ic { display: none; } .panel .mk-n span { white-space: nowrap; letter-spacing: -0.03em; } }
+@media (max-width: 400px) {
+  .panel .dv-st4.dv-st4 > div { flex-direction: column-reverse; align-items: flex-start; gap: 0; }
+}
+/* tarayıcının <small> küçültmesi en küçük yazı sınırının altına inmesin (sınıf kuralları bunu ezer) */
+small { font-size: max(0.86em, var(--fm)); }
+/* sosyal medya telefonu başlığıyla aynı sayfaya sığsın */
+@media (min-height: 521px) { #scr-game .panel .ph-scr { height: clamp(180px, calc(100cqh - 262px), 560px); } }
+.kf-hist { height: auto; align-items: flex-end; padding: 0; }
+.kf-hist i { flex: none; height: var(--h, 30px); max-height: 30px; }
+.kf-hist small { position: static; margin-left: 5px; font-size: var(--fm); color: var(--muted); }
+.panel .phone .sm-app { gap: 9px; padding: 6px 11px 8px; }
+.panel .phone .sm-app .sm-sim { font-family: var(--dar); }
+.panel .phone .sm-logo { font-size: 17px; gap: 5px; } .panel .phone .sm-logo i { flex: none; }
+/* küçük kanun resminde yazı okunmaz, kesik görünür */
+@media (max-width: 860px), (max-width: 1000px) and (max-height: 520px) { .panel .lc-art text { display: none; } }
+/* en dar yatay telefon: başlık kısalmasın diye bölüm listesi düğmesi gizlenir (sayfa düğmeleri durur) */
+@media (max-width: 620px) and (max-height: 520px) { .panel.pg-on > .mw-head .mw-tb { display: none; } .panel.pg-on > .mw-head { padding-right: 176px; } }
+@media (max-width: 400px) { #scr-game.screen .tabs > * { letter-spacing: -0.045em; } }
+html.pt .eot-pre .btn.primary, html.pt .eot-pre .btn.primary:hover:not(:disabled), html.pt #scr-election .btn.primary, html.pt #scr-election .btn.primary:hover:not(:disabled) { background: var(--mavi); border-color: var(--mavi); color: #fff; }
+/* bilgisayarda özel gün etiketi hapların altında kalmasın: üst sırada, dosyanın solunda durur */
+@media (min-width: 1001px), (min-width: 861px) and (min-height: 521px) { #scr-game.screen .sd-tag { top: 22px; left: calc(100% - var(--yan) - 98px); } }
