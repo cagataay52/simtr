@@ -254,7 +254,7 @@ svg { --disp: var(--dar); }
   #scr-game.screen > .stage { position: absolute; inset: 0; background: var(--sea); }
   #scr-game.screen .stage > .map-host { right: var(--dock); }
   #scr-game.screen .stage > .map-host > .map-svg { overflow: visible; }
-  #scr-game.screen .stage > .map-host > .map-sky { right: calc(-1 * var(--dock)); }
+  #scr-game.screen .stage > .map-host > .map-sky { right: calc(-1 * var(--yan, var(--dock))); } /* gece karartması dosyanın ve ayraçların arkasını da kapsar */
   #scr-game.screen > .side { display: contents; }
   #scr-game.screen .grab { display: none; }
   #scr-game.screen > .hud { position: absolute; z-index: 5; left: var(--sol); top: 12px; right: calc(var(--dock) + 4px); display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; padding: 0; }
