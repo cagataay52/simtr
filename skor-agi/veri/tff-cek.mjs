@@ -136,6 +136,10 @@ function zaman(tarih, saat) {
   return Date.UTC(+t[3], +t[2] - 1, +t[1], (s ? +s[1] : 12) - 3, s ? +s[2] : 0);
 }
 
+// TFF golleri skordan saatler, bazen bir gün sonra yazar: gol sayısı skoru tutana kadar maç eksik sayılır
+const golTam = (d) => d.es != null && d.ds != null && d.gol?.[0]?.length === d.es && d.gol?.[1]?.length === d.ds;
+const GOL_BEKLE = 14 * 86400000, GOL_ARA = 3 * 3600000; // en çok 14 gün, 3 saatte bir yeniden bakılır (hükmen biten maçta gol hiç yazılmaz)
+
 async function ligCek(anahtar, lig, eski) {
   const s = await getir(`default.aspx?pageID=${lig.sayfa}`);
   const tablo = puanTablosu(s), program = haftaninMaclari(s), haftalar = fiksturListesi(s);
@@ -159,6 +163,7 @@ async function ligCek(anahtar, lig, eski) {
     const bas = e ? zaman(e.tarih, e.saat) : zaman(f.tarih, f.saat);
     const bitti = oynandi && bas != null && simdi > bas + 150 * 60000;
     let gerek = !e || (bitti && !e.tam) || (!oynandi && simdi - (e.alindi || 0) > 12 * 3600000) || (oynandi && !bitti && simdi - (e.alindi || 0) > 20 * 60000);
+    if (!gerek && bitti && !golTam(e) && simdi - bas < GOL_BEKLE && simdi - (e.alindi || 0) > GOL_ARA) gerek = true;
     if (!oynandi && bas != null && bas - simdi > 8 * 86400000 && e) gerek = false;
     if (!gerek) { maclar[id] = e; continue; }
     try {

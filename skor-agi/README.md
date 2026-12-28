@@ -23,14 +23,20 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 - Ana ekrandan açılınca adres çubuğu olmadan, tam ekran açılır. İnternet yoksa son açılan sürüm açılır (canlı veri, logolar ve yazı tipleri için internet gerekir).
 - Dosyalar: `manifest.json` (ad, renkler, simgeler), `ikon/` (simgeler), `sw.js` (her açılışta önce yeni sürümü alır, yalnızca bu klasördeki dosyaları saklar).
 
-## Şablonlar (25)
+## Şablonlar (31)
 - **Maç:** maç günü · kadroda olmayacaklar (sakat, cezalı, şüpheli oyuncular) · ilk 11 (kadro, forma numaraları, yedekler) · anlık kart (gol, penaltı, kırmızı kart, ilk yarı, maç başladı, sakatlık, VAR, değişiklik) · maç sonucu (maçın oyuncusu isteğe bağlı) · maç istatistikleri · rakiple geçmiş (genel tablo, son 5 maç, iki takımın formu) · skor tahmini (boş tahmin, anket sonucu ya da kazanma ihtimali)
-- **Lig:** haftanın sonuçları · maç takvimi · puan tablosu (genel, iç saha, deplasman, son 5 maç) · takım karnesi (sıra, puan, hafta hafta sonuçlar, iç saha ve deplasman, en uzun seriler, en farklı skorlar) · zirve yarışı (puan farkı, form, sıradaki maçlar) · gol krallığı · haftanın 11'i · haftanın golü anketi (oylama ya da sonuç)
+- **Lig:** haftanın sonuçları · maç takvimi · puan tablosu (genel, iç saha, deplasman, son 5 maç) · puan hesabı ("kazanırsa ne olur?") · haftanın ve sezonun enleri · devre arası özeti (kaydırmalı gönderi) · takım karnesi (sıra, puan, hafta hafta sonuçlar, iç saha ve deplasman, en uzun seriler, en farklı skorlar) · zirve yarışı (puan farkı, form, sıradaki maçlar) · gol krallığı · haftanın 11'i
 - **Kupa · Avrupa:** kupa ağacı (Türkiye Kupası, Şampiyonlar Ligi eleme turları; penaltı ve rövanş skorları) · UEFA ülke puanı (sıralama ve haftalık katkı)
 - **Gündem:** son dakika · transfer (gerçekleşme ihtimali ölçeğiyle) · transfer özeti · söz · biliyor muydunuz / rekor · oyuncu karşılaştırma · oyuncu sezon kartı (büyük rakamlar ve çubuklar)
+- **Etkileşim:** bil bakalım (soru ve cevap kartı) · o mu, bu mu? (iki oyuncu ya da iki takım) · haftanın golü anketi (oylama ya da sonuç)
 - **Basketbol:** maç sonucu, çeyrek skorları ve öne çıkan oyuncular
 
 ## Özellikler
+- **Bugün ne paylaşsam?** Editör açılınca üstte o günün önerileri çıkar: günün maçları, maç günü kartları, dünün sonuçları, haftanın enleri, devre arası özeti gibi. Dokununca kart dolu gelir, hazırlananlar işaretlenir. Öneriler TFF verisinden (Süper Lig ve 1. Lig) kurulur; veri yoksa yalnızca her gün paylaşılabilecek kartlar önerilir. Başlığa dokununca liste kapanır.
+- **Puan hesabı:** sıradaki haftanın maçlarına skor yaz, tablo o anda yeniden dizilir; takım seçilince başlık ve cümle ("5. sıradan 3. sıraya yükseliyor") kendiliğinden yazılır. Eşit puanda averaja, sonra atılan gole bakılır; ikili averaj hesaba katılmaz.
+- **Devre arası özeti:** lider, gol kralı, en iyi hücum, en iyi savunma, son 5 maçın en formdası, sezonun enleri ve soru sayfası tek ZIP olarak iner. Sayfalar metin alanındaki `# Başlık` satırlarıyla ayrılır; silinebilir, eklenebilir.
+- **Bil bakalım:** kariyer yolu ya da siluet. Arka planı silinmiş (saydam) fotoğraf gerçek siluete döner, normal fotoğraf buzlanır. "Soru ve cevap birlikte (ZIP)" düğmesi soru kartını, cevap kartını, cevabın hikâye boyunu ve açıklama metinlerini indirir.
+- **O mu, bu mu?** Oylama bitince "Sonuç" seçilip yüzdeler yazılabilir.
 - Boyutlar: 1080×1350 (4:5 gönderi), 1080×1080 (kare), 1080×1920 (Hikâye / Reels / TikTok)
 - **Hareketli video:** "Video indir" düğmesi gönderiyi 6, 10 ya da 15 saniyelik video olarak kaydeder. Logolar içeri kayar, skorlar sayarak artar, satırlar sırayla gelir. Chrome, Edge ve güncel Safari MP4 verir; MP4 kaydedemeyen tarayıcılar WebM verir. Kayıt sırasında sekmeyi açık tut.
 - **Videoya ses:** "Videoya ses ekle" ile kendi müziğini ya da tribün sesini seç; başlangıç saniyesini ayarla. Ses videoya karışır, sonunda yavaşça kısılır, kısa dosyalar başa sarar. Dosya yalnızca açık sayfada durur, kaydedilmez. Telifli müzik Instagram'da sessize alınabilir; kendi kaydını ya da telifsiz ses kullan.
@@ -69,11 +75,12 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 - Puan tablosu (bölge renkleriyle), haftanın sonuçları (günlere ayrılmış), sıradaki haftanın programı (gün ve saatiyle)
 - Gol krallığı (ilk 10), zirve yarışı (ilk 4, son 5 maçlık form, sıradaki 3 maç, kalan hafta)
 - Maç günü ve skor tahmini: bu haftanın maçlarından birini seç; takımlar, tarih, saat ve stadyum dolar
-- Maç sonucu: son oynanan maçlardan birini seç; skor, ilk yarı skoru, goller (dakika, penaltı, kendi kalesine) ve stadyum dolar
+- Maç sonucu: son oynanan maçlardan birini seç; skor, ilk yarı skoru, goller (dakika, penaltı, kendi kalesine) ve stadyum dolar. TFF golleri skordan saatler sonra yazabilir; o ana kadar ilk yarı skoru boş kalır
+- Haftanın ve sezonun enleri, puan hesabı, devre arası özeti; "O mu, bu mu?" için iki takımın ya da iki golcünün karşılaştırması
 
 Nasıl çalışır:
 - GitHub'daki "TFF verisi" işi (`.github/workflows/tff-veri.yml`) Türkiye saatiyle 09.00 - 01.00 arası yarım saatte bir TFF'nin sitesini okur ve `skor-agi/veri/tff.json` dosyasına yazar. Veri değişmediyse dosyaya dokunmaz. Hemen güncellemek için GitHub'da Actions → TFF verisi → Run workflow.
-- Okuyan betik `skor-agi/veri/tff-cek.mjs`. İlk çalışmada yaklaşık 40 sayfa, sonraki her çalışmada genelde 4 sayfa okur; biten maçların ayrıntısını bir kez alır.
+- Okuyan betik `skor-agi/veri/tff-cek.mjs`. İlk çalışmada yaklaşık 40 sayfa, sonraki her çalışmada genelde 4 sayfa okur; biten maçların ayrıntısını bir kez alır. Gol sayısı skoru tutmuyorsa maç 14 gün boyunca 3 saatte bir yeniden okunur.
 - Yalnızca bilgi alınır (skor, puan, tarih, gol atan, stadyum); TFF'nin fotoğraf, logo ve yazıları alınmaz. TFF'nin telif notu siteyi kişisel ve ticari olmayan kullanıma açıyor.
 - Oyuncu adları TFF'deki resmî tam addan kısaltılır ("MASON WILL JOHN GREENWOOD" → "M. Greenwood"); arada düzeltmek gerekebilir. Sponsorlu takım adları ("TÜMOSAN KONYASPOR") editördeki adlara çevrilir.
 - TFF istatistik, ilk 11 dizilişi, anlık olay ve oyuncu puanı yayımlamaz; bu şablonlar için kaynağı API-Football yap ya da elle doldur. Yayın kanalı da TFF'de yok, elle eklenir.
