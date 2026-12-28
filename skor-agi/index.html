@@ -192,10 +192,10 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 #kur-serit .kt small{color:var(--mut);font-size:13px}
 #kur-serit .btn{min-height:42px;padding:0 14px}
 #kur-serit #kur-kapat{width:42px;padding:0;background:transparent;border-color:transparent;color:var(--mut)}
-#kur-pencere{border:1px solid var(--ln);border-radius:16px;background:var(--p);color:var(--ink);padding:0;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
-#kur-pencere::backdrop{background:rgba(0,0,0,.65)}
+#kur-pencere,#pay-pencere{border:1px solid var(--ln);border-radius:16px;background:var(--p);color:var(--ink);padding:0;width:min(420px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+#kur-pencere::backdrop,#pay-pencere::backdrop{background:rgba(0,0,0,.65)}
 #kur-pencere form{display:grid;gap:16px;padding:22px 20px}
-#kur-pencere h2{margin:0;font:800 28px/1.1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.3px}
+#kur-pencere h2,#pay-pencere h2{margin:0;font:800 28px/1.1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.3px}
 #kur-adim{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:a}
 #kur-adim li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;counter-increment:a;line-height:1.45}
 #kur-adim li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--ac);color:var(--acy);display:grid;place-items:center;font-weight:700;font-size:14px}
@@ -203,6 +203,30 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 .kur-ik svg{width:17px;height:17px}
 #kur-not{margin:0;color:var(--mut);font-size:14px;border-top:1px solid var(--ln);padding-top:14px}
 #kur-pencere .btn{width:100%}
+#pay-ic{display:grid;gap:14px;padding:18px 20px 20px}
+#pay-ic [hidden]{display:none}
+#pay-ic header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#pay-ic h2{outline:0}
+#pay-kapat{width:44px;min-height:44px;padding:0;margin-right:-10px;background:transparent;border-color:transparent;color:var(--mut)}
+#pay-sec{display:grid;gap:10px}
+#pay-fmt{display:flex;margin-bottom:4px}#pay-fmt button{flex:1 1 auto;min-height:44px;padding:0 8px;font-size:14px;white-space:nowrap}
+.pay-s{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:center;width:100%;min-height:76px;padding:14px 16px;border:1px solid var(--ln);border-radius:12px;background:var(--p2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pay-s svg{width:28px;height:28px;color:var(--ac)}
+.pay-s b{display:block;font-size:17px;line-height:1.25}
+.pay-s small{display:block;margin-top:3px;color:var(--mut);font-size:14px;line-height:1.35}
+.pay-s:hover:not(:disabled){border-color:var(--ac)}
+.pay-s:disabled{opacity:.55;cursor:default}
+#pay-kayit{display:grid;gap:10px;padding:8px 0}
+#pay-kayit b{font-size:17px}
+#pay-kayit small{color:var(--mut);font-size:14px}
+#pay-kayit progress{appearance:none;-webkit-appearance:none;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--p2)}
+#pay-kayit progress::-webkit-progress-bar{background:var(--p2)}
+#pay-kayit progress::-webkit-progress-value{background:var(--ac)}
+#pay-kayit progress::-moz-progress-bar{background:var(--ac)}
+#pay-hazir{display:grid;gap:12px}
+#pay-hazir video{display:block;max-width:100%;max-height:min(46dvh,420px);margin:0 auto;border-radius:10px;background:#000}
+#pay-hazir .btn{width:100%;min-height:48px}
+#pay-not{margin:0;color:var(--mut);font-size:14px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -369,6 +393,20 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
   <p id="kur-not"></p>
   <button class="btn pri" value="tamam">Tamam</button>
  </form>
+</dialog>
+<dialog id="pay-pencere" aria-labelledby="pay-baslik">
+ <div id="pay-ic">
+  <header><h2 id="pay-baslik" tabindex="-1" autofocus>Paylaş</h2><button class="btn" id="pay-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="pay-sec">
+   <div class="seg" id="pay-fmt" role="group" aria-label="Boyut"><button type="button" data-v="4x5">Gönderi 4:5</button><button type="button" data-v="1x1">Kare 1:1</button><button type="button" data-v="9x16">TikTok · Reels 9:16</button></div>
+   <button class="pay-s" id="pay-gorsel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5.5-5 3.5 3 3-2.5L20.5 18"/></svg><span><b>Görseli paylaş</b><small></small></span></button>
+   <button class="pay-s" id="pay-video" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span><b>Video hazırla</b><small></small></span></button>
+  </div>
+  <div id="pay-kayit" hidden><b>Video hazırlanıyor</b><progress max="1" value="0" aria-label="Video hazırlanıyor"></progress><small></small></div>
+  <div id="pay-hazir" hidden><video muted loop autoplay playsinline></video><button class="btn pri" id="pay-gonder" type="button">Videoyu paylaş</button></div>
+  <button class="btn" id="pay-indir" type="button" hidden>Bunun yerine indir</button>
+  <p id="pay-not" role="status"></p>
+ </div>
 </dialog>
 
 <script>
@@ -3087,7 +3125,7 @@ $("#indir").addEventListener("click", async () => {
 function oynat(sure, adimF) {
  return new Promise((res) => {
   const t0 = performance.now();
-  const adim = (n) => { AN = Math.max(0, (n - t0) / 1000); ciz(); if (adimF) adimF(AN); if (AN < sure) requestAnimationFrame(adim); else { AN = null; ciz(); res(); } };
+  const adim = (n) => { AN = Math.max(0, (n - t0) / 1000); ciz(); if (adimF && adimF(AN) === false) { AN = null; ciz(); res(false); return; } if (AN < sure) requestAnimationFrame(adim); else { AN = null; ciz(); res(); } };
   requestAnimationFrame(adim);
  });
 }
@@ -3102,14 +3140,14 @@ $("#oynat").addEventListener("click", async () => {
  let dur = null;
  try { ciz(); await resimleriBekle(); const sure = SES ? S.vsure || 6 : Math.min(S.vsure || 6, 4.5); if (SES) { await sesBaglam().resume(); dur = sesCal(sure, sesBaglam().destination); } await oynat(sure); } finally { if (dur) dur(); mesgulYap(false); }
 });
-$("#video").addEventListener("click", async () => {
- if (mesgul) return;
+// kartı videoya çevirir. k.dur dolarsa kayıt yarıda kesilir ve null döner
+async function videoYap(ilerle, k = {}) {
  const tip = videoTipi(!!SES);
- if (tip === null) { toast("Bu tarayıcı video kaydedemiyor. Chrome, Edge ya da Safari'nin güncel sürümünü dene."); return; }
- mesgulYap(true, "Video hazırlanıyor…");
- let st = null, sesDur = null;
+ if (tip === null) throw new Error("Bu tarayıcı video kaydedemiyor. Chrome, Edge ya da Safari'nin güncel sürümünü dene.");
+ let st = null, sesDur = null; const gizli = () => { if (document.hidden) k.dur = "gizli"; };
+ document.addEventListener("visibilitychange", gizli);
  try {
-  ciz(); await resimleriBekle();
+  ciz(); await resimleriBekle(); if (k.dur) return null;
   st = cv.captureStream(30);
   let sesDst = null;
   if (SES) { const ac = sesBaglam(); await ac.resume(); sesDst = ac.createMediaStreamDestination(); st.addTrack(sesDst.stream.getAudioTracks()[0]); }
@@ -3119,15 +3157,24 @@ $("#video").addEventListener("click", async () => {
   const durdu = new Promise((r) => (rec.onstop = r)), sure = S.vsure || 6;
   rec.start(500);
   if (sesDst) sesDur = sesCal(sure, sesDst);
-  await oynat(sure, (t) => { $("#prog").textContent = `Kaydediliyor… ${Math.min(sure, Math.floor(t))}/${sure} sn · bu sekmeyi açık tut`; });
-  await new Promise((r) => setTimeout(r, 200));
-  rec.stop(); await durdu;
+  await oynat(sure, (t) => { if (k.dur) return false; ilerle(Math.min(sure, t), sure); });
+  if (!k.dur) await new Promise((r) => setTimeout(r, 200));
+  rec.stop(); await durdu; if (k.dur) return null;
   const mime = (rec.mimeType || tip || "video/webm").split(";")[0], ek = /mp4/.test(mime) ? "mp4" : "webm", blob = new Blob(par, { type: mime });
   if (!blob.size) throw new Error("Boş video");
-  await dosyaKaydet(blob, dosyaAdi(ek), ek === "mp4" ? "MP4 video" : "WebM video");
-  if (ek !== "mp4") setTimeout(() => toast("Tarayıcın MP4 kaydetmiyor, WebM indirildi. TikTok kabul eder; Instagram için Chrome ya da Safari'nin güncel sürümünü kullan."), 3300);
+  return { blob, ek, ad: dosyaAdi(ek) };
+ } finally { document.removeEventListener("visibilitychange", gizli); if (sesDur) sesDur(); if (st) st.getTracks().forEach((t) => t.stop()); AN = null; ciz(); }
+}
+const VID_KESIK = "Kayıt yarıda kaldı: ekran kapandı ya da başka uygulamaya geçildi. Yeniden dene.";
+$("#video").addEventListener("click", async () => {
+ if (mesgul) return; mesgulYap(true, "Video hazırlanıyor…");
+ try {
+  const v = await videoYap((t, sure) => { $("#prog").textContent = `Kaydediliyor… ${Math.floor(t)}/${sure} sn · bu sekmeyi açık tut`; });
+  if (!v) { toast(VID_KESIK); return; }
+  await dosyaKaydet(v.blob, v.ad, v.ek === "mp4" ? "MP4 video" : "WebM video");
+  if (v.ek !== "mp4") setTimeout(() => toast("Tarayıcın MP4 kaydetmiyor, WebM indirildi. TikTok kabul eder; Instagram için Chrome ya da Safari'nin güncel sürümünü kullan."), 3300);
  } catch (e) { console.error(e); toast("Video kaydedilemedi: " + (e && e.message ? e.message : e)); }
- finally { if (sesDur) sesDur(); if (st) st.getTracks().forEach((t) => t.stop()); AN = null; ciz(); mesgulYap(false); }
+ finally { mesgulYap(false); }
 });
 $("#v-sure").addEventListener("change", (e) => { S.vsure = +e.target.value || 6; kaydet(); });
 /* her maç için ayrı kart */
@@ -3255,16 +3302,66 @@ function sesCal(sure, hedef) {
 /* telefonda paylaş */
 const paylasilir = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array([137, 80, 78, 71])], "a.png", { type: "image/png" })] })); } catch (e) { return false; } })();
 $("#paylas").hidden = !paylasilir;
+// Tarayıcı paylaşım listesini yalnızca dokunuşun hemen ardından açar. Bu yüzden dosyalar önce hazırlanır, gönderme ayrı bir dokunuştur.
+const PAY = { gorsel: null, video: null, url: "", k: null };
+const payEkran = (ad) => { for (const x of ["sec", "kayit", "hazir"]) $("#pay-" + x).hidden = x !== ad; };
+const payNot = (m) => { $("#pay-not").textContent = m; };
+const payHazir = (v) => { for (const b of document.querySelectorAll("#pay-sec button")) b.disabled = !v; };
+let payMetin = "";
 $("#paylas").addEventListener("click", async () => {
- if (mesgul) return; mesgulYap(true, "Hazırlanıyor…");
+ const w = $("#pay-pencere"); if (mesgul || w.open) return;
+ payMetin = ""; payEkran("sec"); payNot("");
+ if (w.showModal) w.showModal(); else w.setAttribute("open", "");
+ try { navigator.clipboard.writeText(cap.value).then(() => { payMetin = "Açıklama metni kopyalandı; uygulamada yapıştır."; if (!$("#pay-not").textContent) payNot(payMetin); }, () => {}); } catch (e) {}
+ await payHazirla();
+});
+async function payHazirla() {
+ PAY.gorsel = PAY.video = null; payHazir(false); $("#pay-indir").hidden = true; for (const b of $("#pay-fmt").children) b.setAttribute("aria-pressed", b.dataset.v === S.fmt);
+ const n = karAktif() ? sayfalar().length : 1, k = $("#pay-gorsel small");
+ $("#pay-gorsel b").textContent = n > 1 ? "Sayfaları paylaş" : "Görseli paylaş"; k.textContent = "Hazırlanıyor…";
+ $("#pay-video small").textContent = `${S.vsure || 6} saniye, ${SES ? "seçtiğin sesle" : "sessiz"}.${n > 1 ? " Önizlemede açık olan sayfa." : ""}`;
+ mesgulYap(true, "Hazırlanıyor…");
  try {
-  const F = await sayfaPNGleri(), files = F.map((f) => new File([f.blob], f.ad, { type: "image/png" }));
-  try { await navigator.clipboard.writeText(cap.value); } catch (e) {}
-  if (navigator.canShare && !navigator.canShare({ files })) { toast("Bu cihaz bu dosyaları paylaşamıyor; indir düğmesini kullan."); return; }
-  await navigator.share({ files });
-  toast("Açıklama metni panoya kopyalandı; paylaşırken yapıştır.");
- } catch (e) { if (!(e && e.name === "AbortError")) toast("Paylaşım açılamadı; indir düğmesini kullan."); }
+  const F = await sayfaPNGleri(); if (F.some((f) => !f.blob)) throw new Error("boş görsel");
+  if ($("#pay-pencere").open) PAY.gorsel = F.map((f) => new File([f.blob], f.ad, { type: "image/png" }));
+  k.textContent = n > 1 ? `${n} sayfa birlikte gider.` : "Hareketsiz kart (PNG)."; payHazir(true);
+ } catch (e) { console.error(e); payHazir(true); $("#pay-gorsel").disabled = true; k.textContent = ""; payNot("Görsel hazırlanamadı. Pencereyi kapatıp yeniden dene."); }
  finally { mesgulYap(false); }
+}
+$("#pay-fmt").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || mesgul || b.dataset.v === S.fmt) return; $(`#fmt button[data-v="${b.dataset.v}"]`).click(); payHazirla(); });
+// dokunuşla aynı anda çağrılmalı: navigator.share'den önce await yok
+async function payGonder(files) {
+ if (!files) return; let uygun = true; try { uygun = !navigator.canShare || navigator.canShare({ files }); } catch (e) { uygun = false; }
+ if (!uygun) { payNot("Bu cihaz bu dosyayı paylaşamıyor. İndirip uygulamadan yükleyebilirsin."); $("#pay-indir").hidden = false; return; }
+ try { await navigator.share({ files }); payNot("Uygulamaya gönderildi. İstersen başka bir uygulamaya da gönder. " + payMetin); }
+ catch (e) { if (e && e.name === "AbortError") return; payNot("Paylaşım açılamadı. Yeniden dene ya da indirip uygulamadan yükle."); $("#pay-indir").hidden = false; }
+}
+$("#pay-gorsel").addEventListener("click", () => payGonder(PAY.gorsel));
+$("#pay-gonder").addEventListener("click", () => payGonder(PAY.video && [PAY.video]));
+$("#pay-video").addEventListener("click", async () => {
+ if (mesgul) return; const k = (PAY.k = {}), cb = $("#pay-kayit progress"), yz = $("#pay-kayit small");
+ payEkran("kayit"); payNot(""); $("#pay-indir").hidden = true; cb.value = 0; yz.textContent = "Bu ekranı açık tut."; mesgulYap(true);
+ try {
+  const v = await videoYap((t, sure) => { cb.value = t / sure; yz.textContent = `${Math.floor(t)}/${sure} saniye. Bu ekranı açık tut.`; }, k);
+  if (k.dur === "kapandi") return;
+  if (!v) { payEkran("sec"); payNot(VID_KESIK); return; }
+  PAY.video = new File([v.blob], v.ad, { type: v.blob.type }); PAY.url = URL.createObjectURL(v.blob);
+  const o = $("#pay-hazir video"); o.src = PAY.url; o.play().catch(() => {});
+  payEkran("hazir"); $("#pay-gonder").focus();
+  payNot(v.ek === "mp4" ? payMetin : "Tarayıcın MP4 kaydetmiyor, video WebM oldu. TikTok kabul eder; Instagram için Chrome ya da Safari'nin güncel sürümünü kullan.");
+ } catch (e) { payEkran("sec"); payNot("Video hazırlanamadı: " + (e && e.message ? e.message : e)); }
+ finally { mesgulYap(false); }
+});
+$("#pay-indir").addEventListener("click", async () => {
+ const video = !$("#pay-hazir").hidden, F = PAY.gorsel;
+ if (video && PAY.video) await dosyaKaydet(PAY.video, PAY.video.name, "Video");
+ else if (F) await (F.length === 1 ? dosyaKaydet(F[0], F[0].name, "PNG") : dosyaKaydet(await zipYap(F.map((f) => ({ ad: f.name, blob: f }))), dosyaAdi("zip", "-karusel"), `${F.length} sayfa (ZIP)`));
+ $("#pay-pencere").close();
+});
+$("#pay-kapat").addEventListener("click", () => $("#pay-pencere").close());
+$("#pay-pencere").addEventListener("close", () => {
+ if (PAY.k) PAY.k.dur = "kapandi"; const o = $("#pay-hazir video"); o.removeAttribute("src"); o.load();
+ if (PAY.url) URL.revokeObjectURL(PAY.url); PAY.url = ""; PAY.gorsel = PAY.video = PAY.k = null;
 });
 /* karusel kontrolleri */
 function karUI() {
