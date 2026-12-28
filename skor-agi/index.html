@@ -1287,12 +1287,12 @@ let G = 952, M = 476;
 // alt başlık sağ üst etiketin aynısıysa ikinci kez yazılmaz
 const ayniEt = (t) => S.etiketGoster !== false && norm(t) === norm(S.etiket || temaAd(tema()));
 const altVar = (t) => !!String(t || "").trim() && !ayniEt(t);
-const ustYuk = (d, s = 112) => s * 0.92 + (altVar(d.alt) ? 50 : 0) + 34;
+const ustYuk = (d, s = 100) => s * 0.92 + (altVar(d.alt) ? 56 : 0) + 34;
 function ustBaslik(d, def, th, o = {}) {
- const s = o.s || 112, sag = o.sag || 0;
+ const s = o.s || 100, sag = o.sag || 0;
  c.save(); gir(an(0.1));
  yaz(up(d.baslik || def), 0, s * 0.92, { s, w: "italic 900", max: G - sag });
- if (altVar(d.alt)) yaz(up(d.alt), 2, s * 0.92 + 48, { s: 31, w: "700", f: "b", col: th.yz, ls: 3, max: G - (o.altSag ?? sag) - 12 });
+ if (altVar(d.alt)) yaz(up(d.alt), 2, s * 0.92 + 54, { s: 29, w: "700", f: "b", col: th.yz, ls: 3, max: G - (o.altSag ?? sag) - 12 });
  c.restore();
 }
 function takimAd(ad, x, y, o = {}) {
@@ -1330,31 +1330,31 @@ const CIZ = {
  sonuc(d, th, h) {
   const m = S.mac, E = satir(m.evGol).slice(0, 9), D = satir(m.depGol).slice(0, 9), n = Math.max(E.length, D.length);
   const motm = d.motmGoster !== false ? String(d.motm || "").trim() : "", mH = motm ? 134 : 0;
-  const meta = [m.tarih, m.stad].filter(Boolean).join("  ·  "), bH = 116 + (meta ? 46 : 0), gs = n ? Math.max(30, Math.min(52, (h - bH - 164 - mH - 204) / n)) : 0, gH = n ? 36 + n * gs : 0;
+  const meta = [m.tarih, m.stad].filter(Boolean).join("  ·  "), bH = 104 + (meta ? 52 : 0), gs = n ? Math.max(30, Math.min(52, (h - bH - 164 - mH - 204) / n)) : 0, gH = n ? 36 + n * gs : 0;
   // kalan boşluk önce armaları büyütür, sonra bölümler arasına dağılır
-  let bos = h - (bH + 36 + 232 + 92 + gH + mH); const as = Math.max(180, 232 + Math.min(70, bos > 0 ? bos * 0.4 : bos)); bos -= as - 232;
+  let bos = h - (bH + 36 + 232 + 92 + gH + mH); const as = Math.max(180, 232 + Math.min(34, bos > 0 ? bos * 0.3 : bos)); bos -= as - 232;
   const ar = Math.max(0, Math.min(56, bos / (n || motm ? 4 : 2))), oy = Math.max(0, (bos - ar * 3) / 2);
   c.translate(0, oy);
   c.save(); gir(an(0.12));
-  yaz(up(d.baslik || "Maç sonucu"), M, 104, { s: 124, w: "italic 900", al: "center", max: G });
-  if (meta) yaz(up(meta), M, 154, { s: 29, w: "600", f: "b", col: MUT, al: "center", max: G, ls: 1.5 });
+  yaz(up(d.baslik || "Maç sonucu"), M, 94, { s: 106, w: "italic 900", al: "center", max: G });
+  if (meta) yaz(up(meta), M, 148, { s: 28, w: "600", f: "b", col: MUT, al: "center", max: G, ls: 1.5 });
   c.restore();
-  let y = bH + 36 + ar; const cy = y + as / 2, ax = Math.max(as / 2 + 8, G * 0.185), iy = m.iy ? 1 : 0;
+  let y = bH + 36 + ar; const cy = y + as / 2, ax = Math.max(as / 2 + 8, G * 0.165), iy = m.iy ? 1 : 0;
   renkBandi(m.ev, m.dep, cy + 14, as * 1.9);
   c.save(); buyu(an(0.25, 0.55), ax, cy); arma(m.ev, ax, cy, as); c.restore();
   c.save(); buyu(an(0.32, 0.55), G - ax, cy); arma(m.dep, G - ax, cy, as); c.restore();
-  const [a, b] = skorlar(m.es, m.ds), A = num(a), B = num(b), ps = an(0.5, 1.1), sm = M - ax - as / 2 - 44, ss = skorBoy(a, b, Math.min(270, as * 1.02), sm), sy = cy + ss * 0.36 - iy * 16;
+  const [a, b] = skorlar(m.es, m.ds), A = num(a), B = num(b), ps = an(0.5, 1.1), sm = M - ax - as / 2 - 78, ss = skorBoy(a, b, Math.min(214, as * 0.86), sm), sy = cy + ss * 0.36 - iy * 16;
   c.save(); c.globalAlpha *= Math.min(1, ps * 3);
-  yaz(sayac(a, ps), M - 34, sy, { s: ss, w: "800", al: "right", max: sm, col: A >= B ? INK : ak(.62) });
-  yaz(sayac(b, ps), M + 34, sy, { s: ss, w: "800", max: sm, col: B >= A ? INK : ak(.62) });
-  kutu(M - 16, sy - ss * 0.36 - 8, 32, 16, 8, th.ac);
+  yaz(sayac(a, ps), M - 30, sy, { s: ss, w: "800", al: "right", max: sm, col: A >= B ? INK : ak(.62) });
+  yaz(sayac(b, ps), M + 30, sy, { s: ss, w: "800", max: sm, col: B >= A ? INK : ak(.62) });
+  kutu(M - 13, sy - ss * 0.36 - 7, 26, 14, 7, th.ac);
   if (m.iy) yaz("İLK YARI " + m.iy, M, sy + 54, { s: 27, w: "700", f: "b", col: MUT, al: "center", ls: 2 });
   c.restore();
   y += as + 68;
   c.save(); gir(an(0.4));
   const nm = Math.min(2 * ax, M - 40);
-  takimAd(m.ev?.ad, ax, y, { s: 52, al: "center", max: nm });
-  takimAd(m.dep?.ad, G - ax, y, { s: 52, al: "center", max: nm });
+  takimAd(m.ev?.ad, ax, y, { s: 48, al: "center", max: nm });
+  takimAd(m.dep?.ad, G - ax, y, { s: 48, al: "center", max: nm });
   c.restore();
   y += 24 + ar;
   if (n) {
@@ -1376,10 +1376,10 @@ const CIZ = {
  istat(d, th, h) {
   const m = S.mac, cy = 226, cs = 164, ax = 110;
   renkBandi(m.ev, m.dep, cy + 14, 320);
-  c.save(); gir(an(0.12)); yaz(up(d.baslik || "Maç istatistikleri"), M, 88, { s: 96, w: "italic 900", al: "center", max: G }); c.restore();
+  c.save(); gir(an(0.12)); yaz(up(d.baslik || "Maç istatistikleri"), M, 84, { s: 92, w: "italic 900", al: "center", max: G }); c.restore();
   c.save(); buyu(an(0.2), ax, cy); arma(m.ev, ax, cy, cs); c.restore();
   c.save(); buyu(an(0.26), G - ax, cy); arma(m.dep, G - ax, cy, cs); c.restore();
-  const [a, b] = skorlar(m.es, m.ds), A = num(a), B = num(b), ps = an(0.3, 0.9), ss = skorBoy(a, b, 158, 190);
+  const [a, b] = skorlar(m.es, m.ds), A = num(a), B = num(b), ps = an(0.3, 0.9), ss = skorBoy(a, b, 138, 190);
   c.save(); c.globalAlpha *= Math.min(1, ps * 3);
   yaz(sayac(a, ps), M - 26, cy + ss * 0.355, { s: ss, w: "800", al: "right", max: 190, col: A >= B ? INK : ak(.62) });
   yaz(sayac(b, ps), M + 26, cy + ss * 0.355, { s: ss, w: "800", max: 190, col: B >= A ? INK : ak(.62) });
@@ -1405,42 +1405,42 @@ const CIZ = {
  },
  macgunu(d, th, h) {
   const m = S.mac, hf = altVar(m.hafta), nt = String(d.not || "").trim(), top = hf ? 58 : 0, tt = up(d.baslik || "Maç günü");
-  let ts = 216; while (olc(tt, "italic 900", ts, "h") > G - 30 && ts > 60) ts -= 2;
-  const tH = ts * (/[İÖÜĞ]/.test(tt) ? 0.96 : 0.84), kunye = [m.saat, m.tarih, m.stad, m.kanal].some((x) => String(x || "").trim()), pH = kunye ? 214 : 0;
-  let bos = h - (top + tH + 40 + 250 + 86 + 34 + pH + (nt ? 74 : 0)); const as = 250 + Math.max(0, Math.min(70, bos * 0.45)); bos -= as - 250;
-  const ar = Math.max(0, Math.min(44, bos / 4)); c.translate(0, Math.max(0, (bos - ar * 3) / 2));
-  renkBandi(m.ev, m.dep, top + tH + 40 + ar + as / 2 + 20, as * 2);
+  let ts = 152; while (olc(tt, "italic 900", ts, "h") > G - 30 && ts > 60) ts -= 2;
+  const tH = ts * (/[İÖÜĞ]/.test(tt) ? 0.96 : 0.84), kunye = [m.saat, m.tarih, m.stad, m.kanal].some((x) => String(x || "").trim()), pH = kunye ? 170 : 0;
+  let bos = h - (top + tH + 56 + 250 + 80 + 40 + pH + (nt ? 72 : 0)); const as = 250 + Math.max(0, Math.min(50, bos * 0.3)); bos -= as - 250;
+  const ar = Math.max(0, Math.min(40, bos / 4)); c.translate(0, Math.max(0, (bos - ar * 2) / 2));
+  renkBandi(m.ev, m.dep, top + tH + 56 + ar + as / 2 + 20, as * 2);
   if (hf) { c.save(); gir(an(0.1)); yaz(up(m.hafta), M, 32, { s: 32, w: "700", f: "b", col: th.yz, al: "center", ls: 4, max: G }); c.restore(); }
   let y = top + tH;
   c.save(); buyu(an(0.15, 0.6), M, y - ts * 0.35, 1.4);
-  fnt("italic 900", ts, "h"); c.textAlign = "center"; c.lineWidth = 3.5; c.lineJoin = "round"; c.strokeStyle = hexA(th.ac, 0.95); c.strokeText(tt, M + 9, y + 9);
+  fnt("italic 900", ts, "h"); c.textAlign = "center"; c.lineWidth = 3.5; c.lineJoin = "round"; c.strokeStyle = hexA(th.ac, 0.95); c.strokeText(tt, M + 7, y + 7);
   yaz(tt, M, y, { s: ts, w: "italic 900", al: "center" });
   c.restore();
-  y += 40 + ar; const cy = y + as / 2, ax = Math.max(as / 2 + 20, G * 0.21), nm = Math.min(2 * ax, M - 36);
-  c.save(); gir(an(0.35, 0.6), -140, 0); arma(m.ev, ax, cy, as); takimAd(m.ev?.ad, ax, y + as + 66, { s: 56, al: "center", max: nm }); c.restore();
-  c.save(); gir(an(0.35, 0.6), 140, 0); arma(m.dep, G - ax, cy, as); takimAd(m.dep?.ad, G - ax, y + as + 66, { s: 56, al: "center", max: nm }); c.restore();
-  c.save(); buyu(an(0.6, 0.45), M, cy, 0.3); yaz("VS", M - 4, cy + 34, { s: 104, w: "italic 900", col: ak(.8), al: "center" }); c.restore();
-  y += as + 86 + 34 + ar;
+  y += 56 + ar; const cy = y + as / 2, ax = Math.max(as / 2 + 20, G * 0.2), nm = Math.min(2 * ax, M - 36);
+  c.save(); gir(an(0.35, 0.6), -140, 0); arma(m.ev, ax, cy, as); takimAd(m.ev?.ad, ax, y + as + 62, { s: 50, al: "center", max: nm }); c.restore();
+  c.save(); gir(an(0.35, 0.6), 140, 0); arma(m.dep, G - ax, cy, as); takimAd(m.dep?.ad, G - ax, y + as + 62, { s: 50, al: "center", max: nm }); c.restore();
+  c.save(); buyu(an(0.6, 0.45), M, cy, 0.3); yaz("VS", M - 4, cy + 28, { s: 84, w: "italic 900", col: ak(.8), al: "center" }); c.restore();
+  y += as + 80 + 40 + ar;
   // saat kutusu solda, tarih ve yer sağda
-  const st = String(m.saat || "").trim(), R = [[up(m.tarih), 50, "800", "h", INK], [m.stad, 34, "600", "b", ak(.86)], [m.kanal, 34, "600", "b", ak(.86)]].filter((r) => r[0]), sw = st ? (R.length ? Math.min(G * 0.42, olc(st, "800", 142, "h") + 84) : G) : 0;
+  const st = String(m.saat || "").trim(), R = [[up(m.tarih), 44, "800", "h", INK], [m.stad, 31, "600", "b", ak(.86)], [m.kanal, 31, "600", "b", ak(.86)]].filter((r) => r[0]), sw = st ? (R.length ? Math.min(G * 0.36, olc(st, "800", 88, "h") + 76) : G) : 0;
   c.save(); gir(an(0.8), 0, 40);
   if (kunye) kutu(0, y, G, pH, 26, ak(.09));
-  if (st) { c.save(); yol(0, y, G, pH, 26); c.clip(); c.fillStyle = vurgu(th, 0, y, sw, y + pH); c.fillRect(0, y, sw, pH); c.restore(); yaz(st, sw / 2, y + pH / 2 + 50, { s: 142, w: "800", al: "center", col: on(th.ac), max: sw - 40 }); }
-  let ry = y + pH / 2 - (R.length * 56 - 14) / 2; for (const [t, s, w, f, col] of R) { yaz(t, sw + 44, ry + 38, { s, w, f, col, max: G - sw - 76 }); ry += 58; }
-  if (nt) yaz(nt, M, y + pH + 62, { s: 40, w: "italic 700", al: "center", max: G });
+  if (st) { c.save(); yol(0, y, G, pH, 26); c.clip(); c.fillStyle = vurgu(th, 0, y, sw, y + pH); c.fillRect(0, y, sw, pH); c.restore(); yaz(st, sw / 2, y + pH / 2 + 31, { s: 88, w: "800", al: "center", col: on(th.ac), max: sw - 40 }); }
+  let ry = y + pH / 2 - ((R.length - 1) * 45 + 31) / 2; for (const [t, s, w, f, col] of R) { yaz(t, sw + 36, ry + 30, { s, w, f, col, max: G - sw - 66 }); ry += 45; }
+  if (nt) yaz(nt, M, y + pH + 60, { s: 36, w: "italic 700", al: "center", max: G });
   c.restore();
  },
  transfer(d, th, h, ft) {
   const pH = 244, ky = d.kaynak ? 44 : 0, kartY = h - pH - ky, metaY = kartY - 40;
-  let soyS = 190; while (olc(up(d.soyad), "900", soyS, "h") > G && soyS > 60) soyS -= 2;
-  const soyY = metaY - 54, adY = soyY - soyS * (/[İÖÜĞ]/.test(up(d.soyad)) ? 0.96 : 0.84), rozY = adY - 124;
+  let soyS = 146; while (olc(up(d.soyad), "900", soyS, "h") > G && soyS > 60) soyS -= 2;
+  const soyY = metaY - 54, adY = soyY - soyS * (/[İÖÜĞ]/.test(up(d.soyad)) ? 0.96 : 0.84), rozY = adY - 116;
   if (!ft) {
-   const sz = Math.min(470, rozY - 30);
+   const sz = Math.min(400, rozY - 40);
    if (sz > 120) { const cy = Math.max(sz / 2, (rozY - 20) / 2); c.save(); buyu(an(0.15, 0.7), M, cy, 0.7); arma(d.yeni, M, cy, sz); c.restore(); }
   }
   c.save(); gir(an(0.3), -50, 0);
   const rw = rozet(d.durum || "Transfer", 0, rozY, d.durum === "RESMİ" ? th.ac : d.durum === "AYRILIK" ? "#e5e7eb" : INK, { s: 28, nokta: d.durum !== "RESMİ" });
-  yaz("TRANSFER", rw + 20, rozY + 41, { s: 44, w: "italic 800", col: th.yz, ls: 2 });
+  yaz("TRANSFER", rw + 20, rozY + 37, { s: 36, w: "italic 800", col: th.yz, ls: 2 });
   c.restore();
   const ih = String(d.ihtimal ?? "").trim();
   if (ih !== "") {
@@ -1449,11 +1449,11 @@ const CIZ = {
    yaz("İHTİMAL", bx, rozY + 14, { s: 22, w: "700", f: "b", col: ak(.8), ls: 3 });
    kutu(bx, rozY + 28, bw, 14, 7, ak(.16));
    if (v > 0) kutu(bx, rozY + 28, Math.max(14, (bw * v * g) / 100), 14, 7, renk);
-   yaz("%" + Math.round(v * g), G, rozY + 46, { s: 58, w: "800", al: "right", col: AYDIN ? INK : renk });
+   yaz("%" + Math.round(v * g), G, rozY + 43, { s: 50, w: "800", al: "right", col: AYDIN ? INK : renk });
    c.restore();
   }
   c.save(); gir(an(0.4), -60, 0);
-  yaz(up(d.ad), 4, adY, { s: 68, w: "700", max: G - 8 });
+  yaz(up(d.ad), 3, adY, { s: 58, w: "700", max: G - 8 });
   yaz(up(d.soyad), 0, soyY, { s: soyS, w: "900" });
   yaz([d.mevki, d.yas ? d.yas + " yaş" : "", d.uyruk].filter(Boolean).join("  ·  "), 4, metaY, { s: 34, w: "600", f: "b", col: ak(.8), max: G - 8 });
   c.restore();
@@ -1466,20 +1466,21 @@ const CIZ = {
   oklar(tx + 128, kartY + 94, 20, th); oklar(G - tx - 128, kartY + 94, 20, th);
   const sz = d.sozlesme ? 0 : 16;
   yaz("BONSERVİS", M, kartY + 60 + sz, { s: 25, w: "700", f: "b", col: ak(.8), al: "center", ls: 3 });
-  yaz(d.bonservis || "—", M, kartY + 142 + sz, { s: 82, w: "800", al: "center", max: G - 620 });
+  yaz(d.bonservis || "—", M, kartY + 134 + sz, { s: 68, w: "800", al: "center", max: G - 620 });
   if (d.sozlesme) yaz("Sözleşme: " + d.sozlesme, M, kartY + 200, { s: 30, w: "600", f: "b", col: th.yz, al: "center", max: G - 540 });
   c.restore();
   if (d.kaynak) { c.save(); gir(an(0.9)); yaz("Kaynak: " + d.kaynak, 0, h - 6, { s: 26, w: "500", f: "b", col: MUT, max: G }); c.restore(); }
  },
  haber(d, th, h, ft) {
-  const sub = d.ozet ? sigdir(d.ozet, G, 5, ft ? 40 : 42, 28, "500", "b") : { s: 0, ls: [] };
+  const sub = d.ozet ? sigdir(d.ozet, G, 5, ft ? 36 : 38, 28, "500", "b") : { s: 0, ls: [] };
   const meta = [d.saat, d.kaynak].filter(Boolean).join("  ·  "), metaH = meta ? 62 : 0, subH = sub.ls.length ? sub.ls.length * sub.s * 1.36 + 30 : 0;
-  const hd = sigdir(d.baslik || "", G, 5, ft ? 116 : 148, 58, "800", "h");
+  const hd = sigdir(d.baslik || "", G, 5, ft ? 92 : 104, 54, "800", "h");
   while (!ft && hd.s > 70 && 90 + hd.ls.length * hd.s + subH + metaH > h * 0.84) Object.assign(hd, sigdir(d.baslik || "", G, 6, hd.s - 6, 58, "800", "h"));
   const hdH = hd.ls.length * hd.s, blok = 96 + hdH + subH + metaH;
-  let y = Math.max(0, h - blok);
+  const filH = ft || h - blok < 190 ? 0 : 176;
+  let y = ft ? Math.max(0, h - blok) : filH + Math.max(0, (h - blok - filH) / 2);
   const kirmizi = /SON DAKİKA|SAKATLIK|CEZA/.test(d.etiket || "");
-  if (!ft) filYazi(up(d.etiket || "Gündem"), y - 24, th);
+  if (filH) { c.save(); c.translate(0, y - filH - 14); filYazi(up(d.etiket || "Gündem"), filH, th); c.restore(); }
   c.save(); gir(an(0.12), -40, 0); rozet(d.etiket || "Gündem", 0, y, kirmizi ? "#e10600" : th.ac, { s: 32, nokta: kirmizi }); c.restore();
   y += 96;
   hd.ls.forEach((l, i) => { sira(i, 0.3, 0.1, 0.5); yaz(l, 0, y + hd.s * 0.8 + i * hd.s, { s: hd.s, w: "800" }); c.restore(); });
@@ -1491,18 +1492,18 @@ const CIZ = {
   c.restore();
  },
  alinti(d, th, h, ft) {
-  const kH = d.unvan ? 118 : 84; let q = sigdir(d.soz || "", G, 8, ft ? 78 : 124, 42, "italic 800", "h");
-  while (q.s > 44 && q.ls.length * q.s * 1.08 + 176 + kH + 56 > h * (ft ? 0.62 : 0.98)) q = sigdir(d.soz || "", G, 9, q.s - 4, 42, "italic 800", "h");
-  const qh = q.ls.length * q.s * 1.08, blok = 176 + qh + 56 + kH;
+  const kH = d.unvan ? 118 : 84; let q = sigdir(d.soz || "", G, 8, ft ? 70 : 88, 42, "italic 800", "h");
+  while (q.s > 44 && q.ls.length * q.s * 1.08 + 140 + kH + 56 > h * (ft ? 0.62 : 0.98)) q = sigdir(d.soz || "", G, 9, q.s - 4, 42, "italic 800", "h");
+  const qh = q.ls.length * q.s * 1.08, blok = 140 + qh + 56 + kH;
   let y = ft ? h - blok : Math.max(0, (h - blok) / 2);
-  c.save(); buyu(an(0.1, 0.5), 80, y + 90, 0.3); yaz("“", -10, y + 268, { s: 420, w: "900", col: vurgu(th, 0, y, 0, y + 150) }); c.restore();
-  y += 176;
+  c.save(); buyu(an(0.1, 0.5), 60, y + 66, 0.3); yaz("“", -7, y + 198, { s: 310, w: "900", col: vurgu(th, 0, y, 0, y + 110) }); c.restore();
+  y += 140;
   q.ls.forEach((l, i) => { sira(i, 0.3, 0.1, 0.5); yaz(l, 0, y + q.s * 0.82 + i * q.s * 1.08, { s: q.s, w: "italic 800" }); c.restore(); });
   y += qh + 56;
   c.save(); gir(an(0.4 + q.ls.length * 0.1));
   kutu(0, y, 9, kH - 6, 4.5, th.ac);
-  yaz(up(d.kisi), 32, y + 56, { s: 62, w: "800", max: G - 32 });
-  if (d.unvan) yaz(d.unvan, 32, y + 100, { s: 32, w: "600", f: "b", col: ak(.8), max: G - 32 });
+  yaz(up(d.kisi), 32, y + 50, { s: 54, w: "800", max: G - 32 });
+  if (d.unvan) yaz(d.unvan, 32, y + 95, { s: 30, w: "600", f: "b", col: ak(.8), max: G - 32 });
   c.restore();
  },
  takvim(d, th, h) {
@@ -1558,12 +1559,12 @@ const CIZ = {
   const kullanilan = zon.filter((z) => rows.some(([n]) => n >= z.a && n <= z.b)), ls = 26;
   let lx = 0, lsat = kullanilan.length ? 1 : 0;
   for (const z of kullanilan) { const w = olc(z.ad, "600", ls, "b") + 40; if (lx + w > G && lx) { lsat++; lx = 0; } lx += w + 24; }
-  const legH = lsat * 38 + (lsat ? 12 : 0), y0 = ustYuk(d, 100) - 14, hh = 42, olcek = (W - 128) / G;
+  const legH = lsat * 38 + (lsat ? 12 : 0), y0 = ustYuk(d) - 16, hh = 42, olcek = (W - 128) / G;
   // satır tuvalde 38 pikselin altına inerse iki sütuna geç: telefonda okunabilir kalsın
   const tekRh = (h - y0 - hh - legH) / Math.max(1, rows.length), iki = rows.length >= 10 && tekRh * olcek < 38, sut = iki ? 2 : 1, ns = Math.ceil(rows.length / sut);
   const rh = Math.min(74, (h - y0 - hh - legH) / Math.max(1, ns)), fs = Math.min(rh * 0.66, 42), cw = (G - (sut - 1) * 36) / sut;
   const used = y0 + hh + ns * rh + legH; c.translate(0, Math.max(0, (h - used) / 2));
-  ustBaslik(d, "Puan tablosu", th, { s: 100 });
+  ustBaslik(d, "Puan tablosu", th);
   const pw = Math.max(76, fs * 2.5), ax = 66 + rh * 0.42 + 6, nx = ax + rh * 0.42 + 14, enUz = Math.max(...rows.map(([, r]) => olc(up(r[0]), "800", fs, "h")), 60);
   const vg = norm(d.vurgu), adim = Math.max(iki ? 60 : 66, Math.min(iki ? 92 : 122, (cw - pw / 2 - 6 - nx - enUz - 26) / (iki ? 2.5 : 5.41))), fr = rows.some(([, r]) => formHarf(r[7]).length), KOL = fr ? (iki ? [["P", 0]] : [["P", 0], ["AV", 1.12]]) : iki ? [["P", 0], ["AV", 1.05], ["O", 2.05]] : [["P", 0], ["AV", 1.12], ["M", 2.2], ["B", 3.12], ["G", 4.04], ["O", 4.96]], X = {};
   for (const [k, i] of KOL) X[k] = cw - pw / 2 - (i ? adim * i + 6 : 0);
@@ -1621,8 +1622,8 @@ const CIZ = {
  },
  onbir(d, th, h) {
   const sat = [1, ...String(d.dizilis || "4-3-3").split("-").map((x) => parseInt(x, 10) || 0).filter((x) => x > 0)];
-  const P = satir(d.veri).map(parca), td = parca(d.td || ""), tdH = td[0] ? 62 : 0, py = ustYuk(d, 104) - 4;
-  ustBaslik(d, "Haftanın 11'i", th, { s: 104, sag: 230 });
+  const P = satir(d.veri).map(parca), td = parca(d.td || ""), tdH = td[0] ? 62 : 0, py = ustYuk(d);
+  ustBaslik(d, "Haftanın 11'i", th, { sag: 230 });
   dizilisYaz(d.dizilis, altVar(d.alt));
   const ph = h - py - tdH;
   c.save(); c.globalAlpha *= an(0.15, 0.6); saha(0, py, G, ph, th); c.restore();
@@ -1632,39 +1633,47 @@ const CIZ = {
  },
  anlik(d, th, h, ft) {
   const m = S.mac, V = ANLIK[d.tur] || ANLIK.GOL, duz = V.r === "ac" ? th.ac : V.r, soluk_ = kars_(duz, renkAra(th.b1, th.b2, 0.15)) < 3.2, renk = soluk_ ? INK : V.r === "ac" ? vurgu(th, 0, 0, 0, h * 0.6) : V.r;
-  const buyuk = up(V.b), kis = V.k ? up(V.k) : "", oyuncu = V.oy !== false && d.oyuncu ? up(d.oyuncu) : "";
-  const kw = V.kart ? 170 : 0, taraf = V.oy === false ? -1 : d.taraf === "Ev sahibi" ? 0 : d.taraf === "Deplasman" ? 1 : -1;
-  const ust = /[İÖÜĞ]/.test(buyuk), kuy = /[ÇŞ]/.test(buyuk) ? 0.12 : 0, hKis = kis ? 84 : 0, hOy = oyuncu ? 128 : 0, hDet = d.detay ? 58 : 0, sbH = 200, sabit = 100 + hKis + 26 + hOy + hDet + 44 + sbH;
-  let bs = 460; while ((olc(buyuk, "italic 900", bs, "h") > G - 8 - kw || bs * ((ust ? 1 : 0.86) + kuy) > h - sabit) && bs > 70) bs -= 4;
-  const tw = olc(buyuk, "italic 900", bs, "h"), hBig = bs * ((ust ? 1 : 0.86) + kuy), blok = sabit + hBig;
+  const buyuk = up(V.b), kis = V.k ? up(V.k) : "", oyuncu = V.oy !== false && d.oyuncu ? up(d.oyuncu) : "", detay = V.oy === false && /^\s*asist/i.test(d.detay || "") ? "" : d.detay;
+  const kw = V.kart ? 130 : 0, taraf = V.oy === false ? -1 : d.taraf === "Ev sahibi" ? 0 : d.taraf === "Deplasman" ? 1 : -1, tkm = taraf < 0 ? null : taraf ? m.dep : m.ev;
+  const ust = /[İÖÜĞ]/.test(buyuk), kat = (ust ? 1 : 0.8) + (/[ÇŞ]/.test(buyuk) ? 0.16 : 0), ek = ft ? 0 : Math.max(0, Math.min(1, (h - 1010) / 240)), sinir = ft ? 230 : 290 + 50 * ek;
+  let bs = sinir; while (olc(buyuk, "italic 900", bs, "h") > (kw ? G - 20 - kw : G * 0.86) && bs > 70) bs -= 4;
+  // arma: kısa yazının yanında kendi yerinde büyük durur; yazı uzunsa oyuncu adının başına geçer. İkisi hiç üst üste gelmez
+  const tw = olc(buyuk, "italic 900", bs, "h"), yer = G - tw - 70, yanda = !ft && tkm && !kw && !kis && yer >= 240, asB = yanda ? Math.min(300 + 50 * ek, yer) : 0;
+  const hBig = bs * kat, hU = Math.max(hBig, asB), hKis = kis ? 78 : 0, iri = tkm && !yanda && oyuncu, hAd = oyuncu ? (detay ? 142 : 96) : detay ? 50 : 0, sbH = 176;
+  const sabit = 92 + hU + hKis + (hAd ? 36 + hAd : 0) + 44 + sbH, ar = ft ? 0 : Math.max(0, Math.min(34, (h - sabit) / 5)), blok = sabit + ar * 3;
   let y = ft ? Math.max(0, h - blok) : Math.max(0, (h - blok) / 2);
-  if (!ft && taraf >= 0) { const t = taraf ? m.dep : m.ev, s = Math.min(620, h * 0.62); c.save(); c.globalAlpha *= 0.13 * an(0.1, 0.8); arma(t, G - s * 0.3, y + s * 0.42, s); c.restore(); }
   c.save(); gir(an(0.08), -30, 0);
-  rozet("Canlı", 0, y + 6, "#e10600", { s: 30, nokta: true });
-  if (d.dakika) yaz(String(d.dakika).trim().replace(/'+$/, "") + "'", G, y + 74, { s: 112, w: "800", al: "right" });
+  const rw = rozet("Canlı", 0, y, "#e10600", { s: 30, nokta: true });
+  if (d.dakika) yaz(String(d.dakika).trim().replace(/'+$/, "") + "'", rw + 24, y + 51, { s: 72, w: "800" });
   c.restore();
-  y += 100;
-  const by = y + (ust ? bs * 0.94 : bs * 0.8);
-  c.save(); buyu(an(0.2, 0.5), tw / 2, y + hBig / 2, 1.6);
-  if (V.kart) { c.save(); c.translate(Math.min(G - 90, tw + 40 + kw / 2), y + hBig / 2); c.rotate(0.2); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 24; c.shadowOffsetY = 10; const kh = Math.min(200, Math.max(150, hBig * 0.92)); kutu(-kh * 0.34, -kh / 2, kh * 0.68, kh, 14, V.kart); c.restore(); }
-  fnt("italic 900", bs, "h"); c.textAlign = "left"; c.textBaseline = "alphabetic"; c.lineWidth = 3.5; c.lineJoin = "round"; if (soluk_) c.lineWidth = 7; c.strokeStyle = soluk_ ? duz : ak(.55); c.strokeText(buyuk, 11, by + 11);
+  y += 92 + ar;
+  if (yanda) { c.save(); buyu(an(0.3, 0.6), G - asB / 2 - 6, y + hU / 2, 0.7); arma(tkm, G - asB / 2 - 6, y + hU / 2, asB); c.restore(); }
+  const uy = y + (hU - hBig) / 2, by = uy + bs * (ust ? 0.94 : 0.76);
+  c.save(); buyu(an(0.2, 0.5), tw / 2, uy + hBig / 2, 1.6);
+  if (V.kart) { c.save(); c.translate(Math.min(G - 70, tw + 34 + kw / 2), uy + hBig / 2); c.rotate(0.2); c.shadowColor = "rgba(0,0,0,.5)"; c.shadowBlur = 24; c.shadowOffsetY = 10; const kh = Math.min(170, Math.max(130, hBig * 0.92)); kutu(-kh * 0.34, -kh / 2, kh * 0.68, kh, 14, V.kart); c.restore(); }
+  const gl = Math.max(5, bs * 0.024); fnt("italic 900", bs, "h"); c.textAlign = "left"; c.textBaseline = "alphabetic"; c.lineWidth = soluk_ ? 7 : 3.5; c.lineJoin = "round"; c.strokeStyle = soluk_ ? duz : ak(.55); c.strokeText(buyuk, gl, by + gl);
   yaz(buyuk, 0, by, { s: bs, w: "italic 900", col: renk });
   c.restore();
-  y += hBig;
-  if (kis) { c.save(); gir(an(0.45), -40, 0); yaz(kis, 4, y + 68, { s: 72, w: "italic 800", ls: 1, max: G - 8 }); c.restore(); y += hKis; }
-  y += 26;
-  if (oyuncu) { c.save(); gir(an(0.55), -50, 0); yaz(oyuncu, 0, y + 104, { s: 128, w: "900", max: G }); c.restore(); y += hOy; }
-  if (d.detay) { c.save(); gir(an(0.65), -50, 0); yaz(d.detay, 2, y + 42, { s: 40, w: "600", f: "b", col: ak(.8), max: G }); c.restore(); y += hDet; }
-  y += 44;
+  y += hU;
+  if (kis) { c.save(); gir(an(0.45), -40, 0); yaz(kis, 4, y + 62, { s: 62, w: "italic 800", ls: 1, max: G - 8 }); c.restore(); y += hKis; }
+  if (hAd) {
+   y += 36 + ar; const as = iri ? (detay ? 132 : 96) : 0, x0 = iri ? as + 30 : 0;
+   if (iri) { c.save(); buyu(an(0.5, 0.5), as / 2, y + hAd / 2, 0.7); arma(tkm, as / 2 + 2, y + hAd / 2, as); c.restore(); }
+   c.save(); gir(an(0.55), -50, 0);
+   if (oyuncu) yaz(oyuncu, x0, y + 81, { s: 92, w: "900", max: G - x0 });
+   if (detay) yaz(detay, x0 + 2, y + (oyuncu ? 130 : 38), { s: 36, w: "600", f: "b", col: ak(.84), max: G - x0 - 2 });
+   c.restore(); y += hAd;
+  }
+  y += 44 + ar;
   c.save(); gir(an(0.8), 0, 50);
-  kutu(0, y, G, sbH, 28, kara(0.42));
-  if (taraf >= 0) { c.save(); yol(0, y, G, sbH, 28); c.clip(); c.fillStyle = duz; c.fillRect(taraf ? M : 0, y + sbH - 10, M, 10); c.restore(); }
-  c.strokeStyle = ak(.16); c.lineWidth = 2; yol(0, y, G, sbH, 28); c.stroke();
-  const my = y + sbH / 2;
-  arma(m.ev, 94, my, 136); arma(m.dep, G - 94, my, 136);
-  yaz(up(m.ev?.kisa || m.ev?.ad), 184, my + 21, { s: 60, w: "800", max: M - 330, col: taraf === 1 ? ak(.65) : INK });
-  yaz(up(m.dep?.kisa || m.dep?.ad), G - 184, my + 21, { s: 60, w: "800", al: "right", max: M - 330, col: taraf === 0 ? ak(.65) : INK });
-  yaz(`${m.es ?? ""} - ${m.ds ?? ""}`, M, my + 45, { s: 132, w: "800", al: "center", max: 280 });
+  kutu(0, y, G, sbH, 26, kara(0.42));
+  if (taraf >= 0) { c.save(); yol(0, y, G, sbH, 26); c.clip(); c.fillStyle = duz; c.fillRect(taraf ? M : 0, y + sbH - 9, M, 9); c.restore(); }
+  c.strokeStyle = ak(.16); c.lineWidth = 2; yol(0, y, G, sbH, 26); c.stroke();
+  const my = y + sbH / 2 - (taraf >= 0 ? 3 : 0);
+  arma(m.ev, 86, my, 118); arma(m.dep, G - 86, my, 118);
+  yaz(up(m.ev?.kisa || m.ev?.ad), 166, my + 18, { s: 50, w: "800", max: M - 300, col: taraf === 1 ? ak(.65) : INK });
+  yaz(up(m.dep?.kisa || m.dep?.ad), G - 166, my + 18, { s: 50, w: "800", al: "right", max: M - 300, col: taraf === 0 ? ak(.65) : INK });
+  yaz(`${m.es ?? ""} - ${m.ds ?? ""}`, M, my + 36, { s: 104, w: "800", al: "center", max: 260 });
   c.restore();
  },
  kadro(d, th, h) {
@@ -1703,15 +1712,15 @@ const CIZ = {
   renkBandi(m.ev, m.dep, cy, 330);
   c.save(); gir(an(0.1));
   if (hf) yaz(up(m.hafta), M, 28, { s: 29, w: "700", f: "b", col: th.yz, al: "center", ls: 4, max: G });
-  yaz(up(d.baslik || "Rakiple geçmiş"), M, hf + 86, { s: 98, w: "italic 900", al: "center", max: G });
+  yaz(up(d.baslik || "Rakiple geçmiş"), M, hf + 80, { s: 94, w: "italic 900", al: "center", max: G });
   c.restore();
   c.save(); buyu(an(0.2), ax, cy); arma(m.ev, ax, cy, cs); takimAd(m.ev?.ad, ax, cy + 130, { s: 42, al: "center", max: 2 * ax }); c.restore();
   c.save(); buyu(an(0.26), G - ax, cy); arma(m.dep, G - ax, cy, cs); takimAd(m.dep?.ad, G - ax, cy + 130, { s: 42, al: "center", max: 2 * ax }); c.restore();
   const ps = an(0.4, 1.1), dx = Math.min(176, (M - ax - cs / 2) * 0.62);
   c.save(); c.globalAlpha *= Math.min(1, ps * 3);
-  yaz(sayac(String(E), ps), M - dx, cy + 26, { s: 128, w: "800", al: "center", col: E >= Z ? INK : ak(.66) });
+  yaz(sayac(String(E), ps), M - dx, cy + 26, { s: 112, w: "800", al: "center", col: E >= Z ? INK : ak(.66) });
   yaz(sayac(String(B), ps), M, cy + 26, { s: 92, w: "800", al: "center", col: ak(.66) });
-  yaz(sayac(String(Z), ps), M + dx, cy + 26, { s: 128, w: "800", al: "center", col: Z >= E ? INK : ak(.66) });
+  yaz(sayac(String(Z), ps), M + dx, cy + 26, { s: 112, w: "800", al: "center", col: Z >= E ? INK : ak(.66) });
   for (const [x, t] of [[M - dx, "GALİBİYET"], [M, "BERABERE"], [M + dx, "GALİBİYET"]]) yaz(t, x, cy + 62, { s: 23, w: "700", f: "b", col: ak(.82), al: "center", ls: 1, max: dx - 14 });
   const g = an(0.5, 1), bw = dx * 2 + 130, bx = M - bw / 2, by = cy + 84;
   kutu(bx, by, bw, 14, 7, ak(.12));
@@ -1749,30 +1758,30 @@ const CIZ = {
  },
  tahmin(d, th, h) {
   const m = S.mac, mod = d.mod || "Tahmin et", yuzde = mod !== "Tahmin et", hf = altVar(m.hafta) ? 56 : 0, tt = up(d.baslik || "Skor tahmini");
-  let ts = 176; while (olc(tt, "italic 900", ts, "h") > G - 30 && ts > 60) ts -= 2;
+  let ts = 134; while (olc(tt, "italic 900", ts, "h") > G - 30 && ts > 60) ts -= 2;
   const tH = ts * (/[İÖÜĞ]/.test(tt) ? 0.96 : 0.84), meta = [m.tarih, m.saat].filter(Boolean).join("  ·  ");
-  const nt = String(d.not || "").trim(), kay = yuzde && d.kaynak, oH = 212, sbt = hf + tH + 30 + 84 + (meta ? 50 : 0) + (d.soru ? 72 : 0) + 26 + oH + (nt ? 66 : 0) + (kay ? 44 : 0);
-  let bos = h - sbt - 210; const as = Math.max(170, Math.min(280, 210 + bos * 0.45)); bos = h - sbt - as;
+  const nt = String(d.not || "").trim(), kay = yuzde && d.kaynak, oH = yuzde ? 200 : 178, sbt = hf + tH + 48 + 80 + (meta ? 50 : 0) + (d.soru ? 72 : 0) + 26 + oH + (nt ? 66 : 0) + (kay ? 44 : 0);
+  let bos = h - sbt - 210; const as = Math.max(170, Math.min(236, 210 + bos * 0.3)); bos = h - sbt - as;
   const ar = Math.max(0, Math.min(40, bos / 4)); c.translate(0, Math.max(0, (bos - ar * 3) / 2));
-  const cy = hf + tH + 30 + ar + as / 2, ax = Math.max(as / 2 + 20, G * 0.19), nm = Math.min(2 * ax, M - 30);
+  const cy = hf + tH + 48 + ar + as / 2, ax = Math.max(as / 2 + 20, G * 0.17), nm = Math.min(2 * ax, M - 30);
   renkBandi(m.ev, m.dep, cy + 10, as * 2);
   if (hf) { c.save(); gir(an(0.1)); yaz(up(m.hafta), M, 32, { s: 31, w: "700", f: "b", col: th.yz, al: "center", ls: 4, max: G }); c.restore(); }
   let y = hf + tH;
-  c.save(); buyu(an(0.15, 0.6), M, y - ts * 0.35, 1.4); fnt("italic 900", ts, "h"); c.textAlign = "center"; c.lineWidth = 3.5; c.lineJoin = "round"; c.strokeStyle = hexA(th.ac, 0.95); c.strokeText(tt, M + 8, y + 8); yaz(tt, M, y, { s: ts, w: "italic 900", al: "center" }); c.restore();
-  c.save(); gir(an(0.3, 0.6), -120, 0); arma(m.ev, ax, cy, as); takimAd(m.ev?.ad, ax, cy + as / 2 + 62, { s: 52, al: "center", max: nm }); c.restore();
-  c.save(); gir(an(0.3, 0.6), 120, 0); arma(m.dep, G - ax, cy, as); takimAd(m.dep?.ad, G - ax, cy + as / 2 + 62, { s: 52, al: "center", max: nm }); c.restore();
+  c.save(); buyu(an(0.15, 0.6), M, y - ts * 0.35, 1.4); fnt("italic 900", ts, "h"); c.textAlign = "center"; c.lineWidth = 3.5; c.lineJoin = "round"; c.strokeStyle = hexA(th.ac, 0.95); c.strokeText(tt, M + 6, y + 6); yaz(tt, M, y, { s: ts, w: "italic 900", al: "center" }); c.restore();
+  c.save(); gir(an(0.3, 0.6), -120, 0); arma(m.ev, ax, cy, as); takimAd(m.ev?.ad, ax, cy + as / 2 + 58, { s: 48, al: "center", max: nm }); c.restore();
+  c.save(); gir(an(0.3, 0.6), 120, 0); arma(m.dep, G - ax, cy, as); takimAd(m.dep?.ad, G - ax, cy + as / 2 + 58, { s: 48, al: "center", max: nm }); c.restore();
   c.save(); buyu(an(0.5, 0.45), M, cy, 0.3);
   if (!yuzde) {
-   const kw = Math.min(142, (M - ax - as / 2 - 34)), kh = kw * 1.2;
+   const kw = Math.min(116, M - ax - as / 2 - 64), kh = kw * 1.2;
    for (const x of [M - 22 - kw, M + 22]) { kutu(x, cy - kh / 2, kw, kh, 24, kara(.45)); c.strokeStyle = th.ac; c.lineWidth = 4; yol(x, cy - kh / 2, kw, kh, 24); c.stroke(); yaz("?", x + kw / 2, cy + kh * 0.29, { s: kh * 0.8, w: "800", al: "center" }); }
    kutu(M - 11, cy - 6, 22, 12, 6, INK);
-  } else yaz("VS", M - 4, cy + 32, { s: 96, w: "italic 900", col: ak(.8), al: "center" });
+  } else yaz("VS", M - 4, cy + 28, { s: 84, w: "italic 900", col: ak(.8), al: "center" });
   c.restore();
-  y = cy + as / 2 + 84;
+  y = cy + as / 2 + 80;
   c.save(); gir(an(0.6));
   if (meta) { yaz(meta, M, y + 32, { s: 33, w: "600", f: "b", col: ak(.86), al: "center", max: G }); y += 50; }
   y += ar;
-  if (d.soru) { yaz(d.soru, M, y + 52, { s: 56, w: "800", al: "center", max: G }); y += 72; }
+  if (d.soru) { yaz(d.soru, M, y + 50, { s: 50, w: "800", al: "center", max: G }); y += 72; }
   c.restore();
   y += 26;
   const Y = [num(d.y1), num(d.yx), num(d.y2)], mx = Math.max(...Y), et = [m.ev?.kisa || kisalt(m.ev?.ad), "BERABERE", m.dep?.kisa || kisalt(m.dep?.ad)], w = (G - 2 * 30) / 3;
@@ -1784,18 +1793,18 @@ const CIZ = {
    if (yuzde) {
     yaz(L, x + 26, y + 68, { s: 64, w: "italic 900", col: ust ? INK : th.bz });
     yaz(up(et[i]), x + w - 24, y + 60, { s: 32, w: "800", al: "right", col: ak(.86), ls: 1, max: w - 110 });
-    yaz("%" + Math.round(Y[i] * g), x + 26, y + 156, { s: 92, w: "800" });
-    kutu(x + 26, y + 178, w - 52, 14, 7, ak(.16));
-    if (Y[i] > 0) kutu(x + 26, y + 178, Math.max(14, ((w - 52) * Y[i] * g) / 100), 14, 7, ust ? th.ac : ak(.7));
+    yaz("%" + Math.round(Y[i] * g), x + 26, y + 146, { s: 78, w: "800" });
+    kutu(x + 26, y + 168, w - 52, 14, 7, ak(.16));
+    if (Y[i] > 0) kutu(x + 26, y + 168, Math.max(14, ((w - 52) * Y[i] * g) / 100), 14, 7, ust ? th.ac : ak(.7));
    } else {
-    yaz(L, x + w / 2 - 4, y + 116, { s: 122, w: "italic 900", al: "center", col: th.bz });
-    yaz(up(et[i]), x + w / 2, y + 176, { s: 40, w: "800", al: "center", ls: 1, max: w - 30 });
+    yaz(L, x + w / 2 - 3, y + 92, { s: 90, w: "italic 900", al: "center", col: th.bz });
+    yaz(up(et[i]), x + w / 2, y + 146, { s: 36, w: "800", al: "center", ls: 1, max: w - 30 });
    }
    c.restore();
   });
   y += oH + (nt ? 0 : 6);
   c.save(); gir(an(1.2));
-  if (nt) { yaz(nt, M, y + 54, { s: 38, w: "italic 700", al: "center", max: G }); y += 66; }
+  if (nt) { yaz(nt, M, y + 54, { s: 35, w: "italic 700", al: "center", max: G }); y += 66; }
   if (kay) yaz((mod === "Anket sonucu" ? "Anket: " : "Kaynak: ") + d.kaynak, M, y + 34, { s: 26, w: "600", f: "b", col: ak(.8), al: "center", max: G });
   c.restore();
  },
@@ -1820,13 +1829,13 @@ const CIZ = {
  },
  bilgi(d, th, h, ft) {
   const sayi = String(d.sayi || "").trim(), birim = up(d.birim || ""), lim = h * (ft ? 0.74 : 0.97);
-  let f = ft ? 1 : 1.42, ns, hd, mt, us, nH, hdH, mtH; const kH = d.kaynak ? 56 : 0, bos = ft ? 26 : 38;
+  let f = ft ? 0.88 : 1, ns, hd, mt, us, nH, hdH, mtH; const kH = d.kaynak ? 56 : 0, bos = ft ? 26 : 38;
   // sığan en büyük ölçek seçilir
   for (; ; f -= 0.04) {
-   us = 74 * f; ns = 320 * f; const bw = birim ? olc(birim, "italic 800", us, "h") + 24 : 0; while (sayi && olc(sayi, "900", ns, "h") > G - bw && ns > 80) ns -= 4;
-   hd = sigdir(d.baslik || "", G, 3, 80 * f, 44, "800", "h"); mt = d.metin ? sigdir(d.metin, G, 6, 36 * f, 28, "500", "b") : { s: 0, ls: [] };
+   us = 64 * f; ns = 270 * f; const bw = birim ? olc(birim, "italic 800", us, "h") + 24 : 0; while (sayi && olc(sayi, "900", ns, "h") > G - bw && ns > 80) ns -= 4;
+   hd = sigdir(d.baslik || "", G, 3, 76 * f, 44, "800", "h"); mt = d.metin ? sigdir(d.metin, G, 6, 36 * f, 28, "500", "b") : { s: 0, ls: [] };
    nH = sayi ? ns * 0.8 + bos : 0; hdH = hd.ls.length * hd.s * 1.02; mtH = mt.ls.length * mt.s * 1.38;
-   if (78 + bos * 2 + nH + hdH + mtH + kH <= lim || f <= 0.8) break;
+   if (78 + bos * 2 + nH + hdH + mtH + kH <= lim || f <= 0.72) break;
   }
   const tw = sayi ? olc(sayi, "900", ns, "h") : 0, blok = 58 + bos * 2 + nH + hdH + mtH + kH;
   let y = ft ? Math.max(0, h - blok) : Math.max(0, (h - blok) / 2);
@@ -1853,8 +1862,8 @@ const CIZ = {
   const rh = Math.min(96, Math.max(foto ? 64 : 72, (h - pY - (foto ? 420 : 340) - 26) / n)), pH = Math.max(210, Math.min(foto ? 520 : 400, h - pY - 26 - n * rh));
   c.translate(0, Math.max(0, (h - pY - pH - 26 - n * rh) / 2));
   c.save(); gir(an(0.1));
-  yaz(up(d.baslik || "Karşılaştırma"), M, 92, { s: 104, w: "italic 900", al: "center", max: G });
-  if (alt) yaz(up(d.alt), M, 140, { s: 31, w: "700", f: "b", col: th.yz, al: "center", ls: 3, max: G });
+  yaz(up(d.baslik || "Karşılaştırma"), M, 86, { s: 96, w: "italic 900", al: "center", max: G });
+  if (alt) yaz(up(d.alt), M, 140, { s: 29, w: "700", f: "b", col: th.yz, al: "center", ls: 3, max: G });
   c.restore();
   const panel = (x, ad, takim, im, p, dx) => {
    const t = takimBul(takim || ""), r = takim ? takimRenk(t) : "#30333b";
@@ -1862,13 +1871,13 @@ const CIZ = {
    c.save(); yol(x, pY, pw, pH, 26); c.clip();
    const g = c.createLinearGradient(x, pY, x + pw * 0.4, pY + pH); g.addColorStop(0, r); g.addColorStop(1, karis(r, 0.35)); c.fillStyle = g; c.fillRect(x, pY, pw, pH);
    if (im) kapla(im, x, pY, pw, pH, 0.2);
-   else if (takim) { const cs = Math.min(220, pH - 150); arma(t, x + pw / 2, pY + 24 + cs / 2, cs); }
+   else if (takim) { const cs = Math.min(200, pH - 168); arma(t, x + pw / 2, pY + 24 + cs / 2, cs); }
    const g2 = c.createLinearGradient(0, pY + pH * 0.4, 0, pY + pH); g2.addColorStop(0, "rgba(0,0,0,0)"); g2.addColorStop(1, "rgba(0,0,0,.82)"); c.fillStyle = g2; c.fillRect(x, pY, pw, pH);
    c.restore();
    if (im && takim) arma(t, x + 58, pY + 58, 76);
    c.strokeStyle = ak(.2); c.lineWidth = 2; yol(x, pY, pw, pH, 26); c.stroke();
-   yaz(up(ad), x + 26, pY + pH - 62, { s: 64, w: "900", max: pw - 52, col: "#fff" });
-   if (takim) yaz(up(takim), x + 26, pY + pH - 24, { s: 28, w: "700", f: "b", col: "rgba(255,255,255,.88)", ls: 1.5, max: pw - 52 });
+   yaz(up(ad), x + 26, pY + pH - 60, { s: 54, w: "900", max: pw - 52, col: "#fff" });
+   if (takim) yaz(up(takim), x + 26, pY + pH - 24, { s: 26, w: "700", f: "b", col: "rgba(255,255,255,.88)", ls: 1.5, max: pw - 52 });
    c.restore();
   };
   panel(0, d.aAd, d.aTakim, im1, an(0.2, 0.55), -80); panel(G - pw, d.bAd, d.bTakim, im2, an(0.28, 0.55), 80);
@@ -1898,23 +1907,23 @@ const CIZ = {
   const y1 = 408, qH = Q.length ? 190 : 0, rh = P.length ? Math.min(122, Math.max(84, (h - y1 - qH - 52) / P.length)) : 0, pH = P.length ? 52 + P.length * rh : 0;
   const bos = Math.max(0, h - y1 - qH - pH), ar = Math.min(34, bos / 3);
   c.translate(0, Math.max(0, (bos - ar * 2) / 2));
-  const cy = 252, ax = 130, cs = 182;
+  const cy = 256, ax = 130, cs = 172;
   renkBandi(ev, dep, cy + 10, 340);
   c.save(); gir(an(0.1));
-  yaz(up(d.baslik || "Maç sonucu"), M, 86, { s: 100, w: "italic 900", al: "center", max: G });
-  if (d.bilgi) yaz(up(d.bilgi), M, 134, { s: 29, w: "600", f: "b", col: ak(.84), al: "center", max: G, ls: 1.5 });
+  yaz(up(d.baslik || "Maç sonucu"), M, 84, { s: 94, w: "italic 900", al: "center", max: G });
+  if (d.bilgi) yaz(up(d.bilgi), M, 136, { s: 28, w: "600", f: "b", col: ak(.84), al: "center", max: G, ls: 1.5 });
   c.restore();
   c.save(); buyu(an(0.25, 0.55), ax, cy); arma(ev, ax, cy, cs); c.restore();
   c.save(); buyu(an(0.32, 0.55), G - ax, cy); arma(dep, G - ax, cy, cs); c.restore();
-  const A = num(d.es), B = num(d.ds), ps = an(0.45, 1.3), sm = M - ax - cs / 2 - 50, ss = skorBoy(String(d.es ?? ""), String(d.ds ?? ""), 190, sm);
+  const A = num(d.es), B = num(d.ds), ps = an(0.45, 1.3), sm = M - ax - cs / 2 - 50, ss = skorBoy(String(d.es ?? ""), String(d.ds ?? ""), 156, sm);
   c.save(); c.globalAlpha *= Math.min(1, ps * 3);
   yaz(sayac(d.es, ps), M - 28, cy + ss * 0.355, { s: ss, w: "800", al: "right", max: sm, col: A >= B ? INK : ak(.62) });
   yaz(sayac(d.ds, ps), M + 28, cy + ss * 0.355, { s: ss, w: "800", max: sm, col: B >= A ? INK : ak(.62) });
   kutu(M - 12, cy - 6, 24, 12, 6, th.ac);
   c.restore();
   c.save(); gir(an(0.4));
-  takimAd(ev.ad, ax, cy + 138, { s: 44, al: "center", max: 2 * ax });
-  takimAd(dep.ad, G - ax, cy + 138, { s: 44, al: "center", max: 2 * ax });
+  takimAd(ev.ad, ax, cy + 134, { s: 42, al: "center", max: 2 * ax });
+  takimAd(dep.ad, G - ax, cy + 134, { s: 42, al: "center", max: 2 * ax });
   c.restore();
   let y = y1 + ar;
   if (Q.length) {
@@ -2022,7 +2031,7 @@ const CIZ = {
      yaz(sk, sx - ekw, cy2 + fs * 0.42, { s: fs * 1.15, w: "800", al: "right", col: kay ? ak(.6) : INK });
     }
    });
-   if (nt) { const ns = Math.max(24, fs * 0.66), w = olc(nt, "700", ns, "b", 1) + 28; kutu(x + bw / 2 - w / 2, y + bh - ns * 0.45, w, ns * 1.5, ns * 0.75, th.ac); yaz(nt, x + bw / 2, y + bh + ns * 0.32, { s: ns, w: "700", f: "b", al: "center", bl: "middle", col: on(th.ac), ls: 1 }); }
+   if (nt) { const ns = Math.max(23, fs * 0.58), w = olc(nt, "700", ns, "b", 1) + 28, ph = ns * 1.5, py = y + bh + ((A / r.m.length - bh) / 2 > ph + 12 ? 10 : -ns * 0.3); kutu(x + bw / 2 - w / 2, py, w, ph, ph / 2, th.ac); yaz(nt, x + bw / 2, py + ph / 2 + 1, { s: ns, w: "700", f: "b", al: "center", bl: "middle", col: on(th.ac), ls: 1 }); }
    c.restore();
   }));
   const son = RR[nr - 1];
@@ -2040,9 +2049,9 @@ const CIZ = {
   const L = satir(d.veri).map(parca).filter((p) => p[0]).slice(0, 12).map((p, i) => (/^\d+$/.test(p[0]) && p.length >= 3 ? { n: p[0], u: p[1], p: p[2] } : { n: String(i + 1), u: p[0], p: p[1] || "" }));
   const H2 = satir(d.hafta).map(parca).filter((p) => p[0]).slice(0, 6), vg = norm(d.vurgu);
   const secH = H2.length ? 70 : 0, topH = H2.length && H2.every((p) => /\d/.test(p[3] || "")) ? 62 : 0;
-  const y0 = ustYuk(d, 104) - 4, n = L.length + H2.length, rh = Math.min(82, (h - y0 - secH - topH) / Math.max(1, n)), fs = Math.min(42, rh * 0.62);
+  const y0 = ustYuk(d), n = L.length + H2.length, rh = Math.min(82, (h - y0 - secH - topH) / Math.max(1, n)), fs = Math.min(42, rh * 0.62);
   c.translate(0, Math.max(0, (h - (y0 + n * rh + secH + topH)) / 2));
-  ustBaslik(d, "UEFA ülke puanı", th, { s: 104 });
+  ustBaslik(d, "UEFA ülke puanı", th);
   L.forEach((r, i) => {
    const y = y0 + i * rh, v = vg && norm(r.u) === vg, my = y + rh / 2 + fs * 0.36, fh = Math.round(rh * 0.56);
    sira(i, 0.3, 0.05);
@@ -2134,8 +2143,8 @@ const CIZ = {
   const rw = rozet(d.baslik || "Sezon karnesi", 0, 0, th.ac, { s: 28 });
   if (altVar(d.alt)) yaz(up(d.alt), rw + 20, 34, { s: 28, w: "700", f: "b", ls: 1.5, max: sol - rw - 20 });
   c.restore();
-  const hs = 108 + 20 * e, hy = hd - 28, ad = up(t.ad), nok = /[İÖÜĞ]/.test(ad) ? 0.19 : 0, kuy = /[ÇŞ]/.test(ad) ? 0.15 : 0, alan = hy - hs * 0.72 - 49;
-  let ls = [ad], ns = Math.min(150 + 20 * e, (alan - 26) / (0.72 + nok + kuy)); while (olc(ad, "900", ns, "h") > sol && ns > 40) ns -= 2;
+  const hs = 92 + 12 * e, hy = hd - 28, ad = up(t.ad), nok = /[İÖÜĞ]/.test(ad) ? 0.19 : 0, kuy = /[ÇŞ]/.test(ad) ? 0.15 : 0, alan = hy - hs * 0.72 - 49;
+  let ls = [ad], ns = Math.min(132 + 10 * e, (alan - 26) / (0.72 + nok + kuy)); while (olc(ad, "900", ns, "h") > sol && ns > 40) ns -= 2;
   if (ns < 92 && ad.includes(" ")) { const s2 = sigdir(ad, sol, 2, Math.min(84, alan / 1.75), 40, "900", "h"); if (s2.ls.length > 1) { ls = s2.ls; ns = s2.s; } }
   c.save(); gir(an(0.35), -60, 0);
   const nb = ns * (0.72 + nok + kuy + (ls.length - 1) * 0.92), n0 = 49 + (alan - nb) / 2 + ns * (0.72 + nok); ls.forEach((l, i) => yaz(l, 0, n0 + i * ns * 0.92, { s: ns, w: "900", max: sol }));
@@ -2154,7 +2163,7 @@ const CIZ = {
     const X = i * (tw + 16), a = norm(k), r = /galib/.test(a) ? formRenk("G") : /berab/.test(a) ? formRenk("B") : /mağlub|yenil/.test(a) ? formRenk("M") : vurgu(th, X, 0, X + tw, 0);
     c.save(); gir(an(0.5 + i * 0.08), 0, 40);
     kutu(X, y, tw, tH, 18, ak(.1)); c.save(); yol(X, y, tw, tH, 18); c.clip(); c.fillStyle = r; c.fillRect(X, y, tw, 9); c.restore();
-    yaz(sayac(v, an(0.55 + i * 0.08, 0.9)), X + tw / 2, y + tH * 0.66, { s: tH * 0.62, w: "900", al: "center", max: tw - 24 });
+    yaz(sayac(v, an(0.55 + i * 0.08, 0.9)), X + tw / 2, y + tH * 0.62, { s: tH * 0.54, w: "900", al: "center", max: tw - 24 });
     yaz(up(k), X + tw / 2, y + tH - 18, { s: 26, w: "700", f: "b", al: "center", col: ak(.86), ls: 1.5, max: tw - 20 });
     c.restore();
    });
@@ -2198,32 +2207,33 @@ const CIZ = {
   const RK = satir(d.rakam).map(parca).filter((p) => p[0]).slice(0, 4), BR = satir(d.veri).map(parca).filter((p) => p[0]).slice(0, 5);
   const olcu = (e) => {
    const rowH = 66 + 14 * e, barsH = BR.length * rowH, tileH = RK.length ? 184 + 26 * e : 0, tileY = h - barsH - (barsH ? 20 : 0) - tileH;
-   let soyS = 170 + 50 * e; while (olc(up(d.soyad), "900", soyS, "h") > G && soyS > 60) soyS -= 2;
-   const metaY = tileY - (tileH ? 34 : 10), soyY = metaY - 56, adY = soyY - soyS * (/[İÖÜĞ]/.test(up(d.soyad)) ? 0.94 : 0.84);
+   let soyS = 132 + 22 * e; while (olc(up(d.soyad), "900", soyS, "h") > G && soyS > 60) soyS -= 2;
+   const metaY = tileY - (tileH ? 34 : 10), soyY = metaY - 56, adY = soyY - soyS * (/[İÖÜĞ]/.test(up(d.soyad)) ? 0.96 : 0.86);
    return { rowH, barsH, tileH, tileY, soyS, metaY, soyY, adY, rozY: adY - 122 };
   };
   // fotoğraf yoksa ve soyadın sağı boşsa arma yana geçer, yazılar büyür; değilse üstte durur
   let o = olcu(ft ? -0.7 : 0), yan = false;
-  if (!ft) { const b = olcu(1), en = Math.max(olc(up(d.soyad), "900", b.soyS, "h"), olc(up(d.ad), "700", 66, "h")); if (G - en > 330) { yan = G - en - 50; o = b.rozY >= 0 ? b : olcu(Math.max(0, Math.min(1, o.rozY / Math.max(1, o.rozY - b.rozY)))); } }
+  if (!ft) { const b = olcu(1), en = Math.max(olc(up(d.soyad), "900", b.soyS, "h"), olc(up(d.ad), "700", 58, "h")); if (G - en > 330) { yan = G - en - 70; o = b.rozY >= 0 ? b : olcu(Math.max(0, Math.min(1, o.rozY / Math.max(1, o.rozY - b.rozY)))); } }
   const { rowH, barsH, tileH, tileY, soyS, metaY, soyY, adY, rozY } = o;
+  let sol = G;
   if (!ft) {
-   const sz = yan ? Math.min(400, yan, metaY - 40) : Math.min(430, rozY - 24), ax = yan ? G - sz / 2 - 6 : M, ay = yan ? Math.max(sz / 2, rozY + (metaY - rozY) / 2 - 26) : sz / 2;
+   const sz = yan ? Math.min(330, yan, metaY - 40) : Math.min(380, rozY - 36), ax = yan ? G - sz / 2 - 10 : M, ay = yan ? Math.max(sz / 2, rozY + (metaY - rozY) / 2 - 26) : sz / 2;
+   if (yan && sz > 110) sol = G - sz - 44;
    if (yan) c.translate(0, -Math.max(0, Math.min(rozY, ay - sz / 2)) / 2);
    if (sz > 110) {
-    if (d.no) { c.save(); c.globalAlpha *= 0.1 * an(0.1, 0.8); yaz(d.no, yan ? ax - sz * 0.5 : G, yan ? ay + sz * 0.5 : rozY - 6, { s: sz * 1.35, w: "italic 900", al: yan ? "center" : "right" }); c.restore(); }
     c.save(); buyu(an(0.15, 0.7), ax, ay, 0.7); arma(d.takim, ax, ay, sz); c.restore();
    }
   }
   c.save(); gir(an(0.3), -50, 0);
   const rw = rozet(d.baslik || "Sezon karnesi", 0, rozY, th.ac, { s: 29 });
-  if (d.alt) yaz(up(d.alt), rw + 20, rozY + 36, { s: 29, w: "700", f: "b", ls: 1.5, max: G - rw - 20 });
+  if (d.alt) yaz(up(d.alt), rw + 20, rozY + 36, { s: 29, w: "700", f: "b", ls: 1.5, max: sol - rw - 20 });
   c.restore();
   c.save(); gir(an(0.4), -60, 0);
-  yaz(up(d.ad), 4, adY, { s: 66, w: "700", max: G });
+  yaz(up(d.ad), 3, adY, { s: 58, w: "700", max: sol });
   yaz(up(d.soyad), 0, soyY, { s: soyS, w: "900" });
   const meta = [d.takim?.ad, d.mevki, d.no ? `${d.no} numara` : ""].filter(Boolean).join("  ·  ");
   if (d.takim?.ad && ft) arma(d.takim, 24, metaY - 11, 50);
-  yaz(meta, d.takim?.ad && ft ? 62 : 4, metaY, { s: 34, w: "600", f: "b", col: ak(.86), max: G - 66 });
+  yaz(meta, d.takim?.ad && ft ? 62 : 4, metaY, { s: 34, w: "600", f: "b", col: ak(.86), max: sol - 66 });
   c.restore();
   const tw = (G - 16 * (RK.length - 1)) / Math.max(1, RK.length);
   RK.forEach(([k, v], i) => {
@@ -2231,8 +2241,8 @@ const CIZ = {
    c.save(); gir(an(0.5 + i * 0.08), 0, 40);
    kutu(x, tileY, tw, th2, 20, ak(.1));
    c.save(); yol(x, tileY, tw, th2, 20); c.clip(); c.fillStyle = vurgu(th, x, 0, x + tw, 0); c.fillRect(x, tileY, tw, 8); c.restore();
-   yaz(sayac(v, p), x + tw / 2, tileY + 104 + eg * 1.2, { s: 104 + eg, w: "900", al: "center", max: tw - 24 });
-   yaz(up(k), x + tw / 2, tileY + 145 + eg * 1.5, { s: 28, w: "700", f: "b", al: "center", col: ak(.84), ls: 1.5, max: tw - 20 });
+   yaz(sayac(v, p), x + tw / 2, tileY + 98 + eg * 1.2, { s: 88 + eg, w: "900", al: "center", max: tw - 24 });
+   yaz(up(k), x + tw / 2, tileY + 143 + eg * 1.5, { s: 26, w: "700", f: "b", al: "center", col: ak(.84), ls: 1.5, max: tw - 20 });
    c.restore();
   });
   BR.forEach(([k, v, mx], i) => {
@@ -2251,14 +2261,14 @@ const CIZ = {
   const ch = Math.min(230, (h - y0 - ctaH) / Math.max(1, R.length)), bh = ch - 16;
   c.translate(0, Math.max(0, (h - (y0 + ch * R.length + ctaH)) / 2));
   ustBaslik(d, "Haftanın golü", th);
-  if (d.soru) { c.save(); gir(an(0.15)); yaz(d.soru, 0, y0 - 30, { s: 46, w: "700", max: G }); c.restore(); }
+  if (d.soru) { c.save(); gir(an(0.15)); yaz(d.soru, 0, y0 - 30, { s: 42, w: "700", max: G }); c.restore(); }
   R.forEach(([ad, tk, rk, dk, ac, oy], i) => {
    const y = y0 + i * ch, w = kz === i, nw = bh * 0.72;
    sira(i, 0.3, 0.1, 0.5);
    kutu(0, y, G, bh, 22, w ? soluk(th, 0.34) : ak(.09));
    c.save(); yol(0, y, G, bh, 22); c.clip(); c.fillStyle = vurgu(th, 0, y, nw, y + bh); c.beginPath(); c.moveTo(0, y); c.lineTo(nw + bh * 0.1, y); c.lineTo(nw - bh * 0.1, y + bh); c.lineTo(0, y + bh); c.closePath(); c.fill(); c.restore();
    if (w) { c.strokeStyle = th.ac; c.lineWidth = 5; yol(2.5, y + 2.5, G - 5, bh - 5, 20); c.stroke(); }
-   yaz(i + 1, nw * 0.47, y + bh / 2 + 4, { s: bh * 0.72, w: "italic 900", al: "center", bl: "middle", col: on(th.ac) });
+   yaz(i + 1, nw * 0.47, y + bh / 2 + 4, { s: bh * 0.56, w: "italic 900", al: "center", bl: "middle", col: on(th.ac) });
    const cs = bh * 0.56, ax = nw + 30 + cs / 2; arma(takimBul(tk), ax, y + bh / 2, cs);
    const tx = ax + cs / 2 + 26, rw = son ? 190 : 0, mxw = G - tx - rw - 24;
    const alt = [tk && rk ? `${tk} - ${rk}` : tk || rk, dk ? String(dk).replace(/'+$/, "") + "'" : ""].filter(Boolean).join("  ·  ");
