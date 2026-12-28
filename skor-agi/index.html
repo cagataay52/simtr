@@ -1482,7 +1482,7 @@ function ipucuCiz(IP, y, hh, th, t0) {
  const n = IP.length, w = (G - 16 * (n - 1)) / n;
  IP.forEach(([b, v], i) => { const x = i * (w + 16); c.save(); gir(an(t0 + i * 0.08), 0, 36); kutu(x, y, w, hh, 18, ak(.09)); solSerit(x, y, w, hh, 18, vurgu(th, x, y, x, y + hh)); yaz(up(b), x + 28, y + hh * 0.38, { s: 27, w: "700", f: "b", ls: 1.5, col: th.yz, max: w - 44 }); yaz(up(v || ""), x + 28, y + hh * 0.82, { s: Math.min(48, hh * 0.44), w: "800", max: w - 44 }); c.restore(); });
 }
-function cagri(t, y, th, t0, s = 34) { if (!String(t || "").trim()) return; c.save(); gir(an(t0), 0, 24); let b = s; while (olc(up(t), "800", b, "b", 2) + b * 1.4 > G && b > 18) b -= 1; rozet(t, M, y, th.ac, { s: b, al: "center" }); c.restore(); }
+function altDavet(t, y, th, t0, s = 34) { if (!String(t || "").trim()) return; c.save(); gir(an(t0), 0, 24); let b = s; while (olc(up(t), "800", b, "b", 2) + b * 1.4 > G && b > 18) b -= 1; rozet(t, M, y, th.ac, { s: b, al: "center" }); c.restore(); }
 const CIZ = {
  enler(d, th, h) {
   const R = satir(d.veri).map(parca).filter((p) => p[0] || p[1]).slice(0, 6), y0 = ustYuk(d) - 8;
@@ -1527,7 +1527,7 @@ const CIZ = {
    const TL = takimlar(d._soru).filter((x) => x !== "-").slice(0, 4), s = sigdir(up(d.soru), G, 4, 140, 72, "italic 900", "h"), sH = s.ls.length * s.s * 1.12, cH = TL.length ? 330 : 0, kH = String(d.cta || "").trim() ? 92 : 0; let y = Math.max(0, (h - sH - cH - kH) / 2);
    s.ls.forEach((l, i) => { c.save(); gir(an(0.15 + i * 0.1), -60, 0); yaz(l, 0, y + s.s * 0.82 + i * s.s * 1.12, { s: s.s, w: "italic 900", max: G }); c.restore(); }); y += sH + 40;
    const gw = G / Math.max(1, TL.length), cs = Math.min(200, gw * 0.82); TL.forEach((t, i) => { const x = gw * i + gw / 2; c.save(); buyu(an(0.5 + i * 0.1, 0.45), x, y + 100, 0.4); arma(takimBul(t), x, y + 100, cs); yaz(up(t), x, y + 248, { s: 38, w: "800", al: "center", max: gw - 16 }); c.restore(); }); y += cH - 40;
-   cagri(d.cta, y + 28, th, 0.95, 36); return;
+   altDavet(d.cta, y + 28, th, 0.95, 36); return;
   }
   const P = satir(d.veri); if (!P.length) { yaz("Sayfa yok", M, h / 2, { s: 60, w: "800", al: "center", col: ak(.6) }); return; }
   const ad = P[0].replace(/^#+\s*/, ""), R = P.slice(1).map(parca).filter((p) => p[0]);
@@ -1561,7 +1561,7 @@ const CIZ = {
    c.strokeStyle = ak(.18); c.lineWidth = 2; yol(0, 0, G, pH, 28); c.stroke(); c.restore();
    c.save(); gir(an(0.35), -50, 0); rozet("Cevap", 36, 36, th.ac, { s: 34 }); c.restore();
    const am = !foto && R.length ? Math.min(300, pH * 0.6) + 24 : 0, nm = sigdir(ad, G - 80 - am, 2, Math.min(foto ? 128 : 140, (pH - 150) / 1.96), 56, "italic 900", "h"); nm.ls.forEach((l, i) => { c.save(); gir(an(0.45 + i * 0.1), -80, 0); yaz(l, 38, pH - 40 - (nm.ls.length - 1 - i) * nm.s * 0.98, { s: nm.s, w: "italic 900", col: BY, max: G - 80 }); c.restore(); });
-   let y = pH + bos; if (yH) { kariyerYolu(R, y, yH, th, 0.6, 128); y += yH + bos; } if (ipH) { ipucuCiz(IP, y, ipH, th, 0.9); y += ipH + bos; } if (cH) cagri(cta, y, th, 1.1); return;
+   let y = pH + bos; if (yH) { kariyerYolu(R, y, yH, th, 0.6, 128); y += yH + bos; } if (ipH) { ipucuCiz(IP, y, ipH, th, 0.9); y += ipH + bos; } if (cH) altDavet(cta, y, th, 1.1); return;
   }
   const bs = sigdir(up(d.baslik || "Bu oyuncu kim?"), G, 2, 158, 80, "italic 900", "h"), bH = bs.ls.length * bs.s * 0.92, sil = d.mod === "Siluet";
   const alt = [ipH, cH].filter(Boolean).reduce((a, b) => a + b + bos, 0), ust = 56 + bH + 22;
@@ -1578,7 +1578,7 @@ const CIZ = {
    else hazirSiluet(M, ust + a, a - 6, col);
    c.restore(); const qs = Math.min(300, a * 0.42); c.save(); buyu(an(0.6, 0.5), M, qy, 0.3); c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 24; yaz("?", M, qy + qs * 0.36, { s: qs, w: "italic 900", al: "center", col: BY }); c.restore();
   }
-  let y = h - alt + bos; if (ipH) { ipucuCiz(IP, y, ipH, th, 0.85); y += ipH + bos; } if (cH) cagri(cta, y, th, 1.05);
+  let y = h - alt + bos; if (ipH) { ipucuCiz(IP, y, ipH, th, 0.85); y += ipH + bos; } if (cH) altDavet(cta, y, th, 1.05);
  },
  secim(d, th, h) {
   const son = d.mod === "Sonuç", o1 = Math.max(0, num(d.aOy)), o2 = Math.max(0, num(d.bOy)), top = o1 + o2, bs = sigdir(up(d.baslik || "O mu, bu mu?"), G, 1, 150, 60, "italic 900", "h"), sr = String(d.soru || "").trim(), ust = bs.s * 0.86 + (sr ? 58 : 14) + 14, alt = son ? 128 : String(d.cta || "").trim() ? 96 : 0, pH = h - ust - alt, eg = 52, ar = 7;
@@ -1601,7 +1601,7 @@ const CIZ = {
   taraf(false, d.aAd || "", d.aTakim, d.aNot, resim(d.aFoto)); taraf(true, d.bAd || "", d.bTakim, d.bNot, resim(d.bFoto));
   const vy = ust + pH * 0.42; c.save(); buyu(an(0.5, 0.4), M, vy, 0.3); c.beginPath(); c.arc(M, vy, 66, 0, 7); c.fillStyle = vurgu(th, M - 66, 0, M + 66, 0); c.fill(); c.lineWidth = 9; c.strokeStyle = th.b2; c.stroke(); yaz("YA DA", M - 1, vy + 3, { s: 44, w: "italic 900", al: "center", bl: "middle", col: on(th.ac) }); c.restore();
   const y = ust + pH + 24;
-  if (!son) { cagri(d.cta, y + 4, th, 0.8, 38); return; }
+  if (!son) { altDavet(d.cta, y + 4, th, 0.8, 38); return; }
   const p1 = top ? Math.round((o1 / top) * 100) : 50, u = an(0.7, 0.9), x1 = Math.max(130, Math.min(G - 130, (G * p1) / 100)); c.save(); c.globalAlpha *= Math.min(1, u * 1.5); c.save(); yol(0, y, G, 92, 24); c.clip();
   const r1 = vurgu(th, 0, 0, x1, 0), k1 = p1 >= 50, k2 = p1 <= 50; c.fillStyle = k1 ? r1 : ak(.16); c.fillRect(0, y, x1 * u, 92); c.fillStyle = k2 ? vurgu(th, x1, 0, G, 0) : ak(.16); c.fillRect(G - (G - x1) * u, y, G, 92); c.fillStyle = th.b2; c.fillRect(x1 - 4, y, 8, 92); c.restore();
   yaz(top ? `%${p1}` : "%?", 30, y + 66, { s: 66, w: "900", col: k1 ? on(th.ac) : INK }); yaz(top ? `%${100 - p1}` : "%?", G - 30, y + 66, { s: 66, w: "900", al: "right", col: k2 ? on(th.ac) : INK }); c.restore();
