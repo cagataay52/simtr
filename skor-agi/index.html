@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Skor Ağı">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="32x32" href="ikon/favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png">
+<link rel="apple-touch-icon" href="ikon/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="ikon/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="ikon/ikon-192.png?v=2">
 <meta name="claude:search" content="Futbol ve spor sayfaları için Instagram ve TikTok gönderi editörü; API-Football anahtarıyla puan tablosu, sonuçlar, fikstür, gol krallığı, kadro, rakiple geçmiş ve maç detaylarını otomatik çekebilir, RSS'ten son dakika haberi alır. Maç sonucu, maç günü, kadroda olmayacaklar, anlık gol ve kırmızı kart kartı, ilk 11, istatistik, skor tahmini, transfer, transfer özeti, son dakika, söz, biliyor muydunuz, oyuncu karşılaştırma, oyuncu sezon kartı, maç takvimi, haftanın sonuçları, puan tablosu (lige göre renkli bölgeler; iç saha, deplasman ve form tablosu), takım karnesi, zirve yarışı, gol krallığı, haftanın 11'i, haftanın golü anketi, kupa ağacı, UEFA ülke puanı ve basketbol şablonlarını doldurup 4:5, 1:1 veya 9:16 PNG, sesli MP4 video ya da karusel ZIP olarak indirirsin. Hazır stadyum ve çim zeminleri, filigran, hikâye çıkartma alanı, tek tıkla maç paketi, taslak kaydetme, toplu kart üretme ve telefonda doğrudan paylaşma vardır. Sosyal medya şablon oluşturucu, maç kartı tasarımcısı.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,10 +32,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,s
 button,input,select,textarea{font:inherit;color:inherit}
 claude-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:var(--bg);border-bottom:1px solid var(--ln);position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand b{font:italic 900 26px/1 "Barlow Condensed",Arial,sans-serif;letter-spacing:.2px}
-.brand b span{color:var(--ac)}
+.sl{display:block;flex:none;width:169px;height:36px}
 .brand small{color:var(--mut);font-size:14px}
-.mk{width:34px;height:34px;border-radius:9px;background:var(--ac);display:grid;place-items:center}
 .btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--ln);background:var(--p2);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
 .btn:hover{border-color:#454b58}
 .btn.pri{background:var(--ac);border-color:var(--ac);color:var(--acy)}
@@ -157,7 +155,7 @@ body:has(#kur-serit:not([hidden])) .app{padding-bottom:calc(90px + env(safe-area
 @media(max-width:700px){
  .btn .t{display:none}.btn{padding:0 12px}
  claude-header{flex-wrap:nowrap;gap:6px}
- .brand{gap:8px}.brand b{font-size:22px;white-space:nowrap}
+ .sl{width:127px;height:27px}
  .tabs{flex-direction:column;align-items:stretch;gap:8px;padding:10px 0}
  .gr{margin:0 16px;overflow-x:auto;scrollbar-width:none}.gr button{flex:1 0 auto;padding:0 9px;font-size:14px}
  .chips{padding:0 16px;scrollbar-width:none}
@@ -232,7 +230,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 <body>
 <div id="giris">
  <form id="giris-f" novalidate>
-  <div class="brand"><div class="mk"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><path d="M0 6l14 14M0 12l8 8M6 0l14 14M12 0l8 8M20 6L6 20M20 12l-8 8M14 0L0 14M8 0L0 8"/></svg></div><b>SKOR <span>AĞI</span></b></div>
+  <div class="brand"><svg class="sl" viewBox="0 0 169 36" fill="#ff6200" fill-rule="evenodd" role="img" aria-label="Skor Ağı"><path id="sl-i" transform="translate(-25.7 -19.9) scale(.094)" d="M319 212H566L518 318H455L468 288H348V363H504L549 408V549L503 595H273V474H348V519H474V439H319L273 394V258ZM593 212H751V595H676V462H574V410C574 400 570 393 563 387H676V288H560Z"/><path id="sl-y" transform="translate(20.2 -109.3) scale(.1812)" d="M223 655H261A17 17 0 0 1 278 672V684.5H256V676.5A2.5 2.5 0 0 0 253.5 674H231.5A2.5 2.5 0 0 0 229 676.5V683C229 686 231 687.8 234 688.5L264 695.8C275 698.5 280 705 280 716V733A17 17 0 0 1 263 750H223A17 17 0 0 1 206 733V718.5H228.5V728A2.5 2.5 0 0 0 231 730.5H254A2.5 2.5 0 0 0 256.5 728V720C256.5 717 255 714.5 252 713.7L221 706.2C211 703.7 206 698 206 687V672A17 17 0 0 1 223 655ZM296 655H319V697.5L350.7 655H377L348.5 692L379 750H354L332.8 709.8L319 726V750H296ZM403 655H446A17 17 0 0 1 463 672V733A17 17 0 0 1 446 750H403A17 17 0 0 1 386 733V672A17 17 0 0 1 403 655ZM410.5 674A2.5 2.5 0 0 0 408 676.5V727.5A2.5 2.5 0 0 0 410.5 730H437.5A2.5 2.5 0 0 0 440 727.5V676.5A2.5 2.5 0 0 0 437.5 674ZM480 655H539A17 17 0 0 1 556 672V697C556 707 551 713 542.5 715L560 750H535L519 716H503V750H480ZM503 674V697.5H530.5A2.5 2.5 0 0 0 533 695V676.5A2.5 2.5 0 0 0 530.5 674ZM629.5 655H660.7L693 750H668L661 730H628L621.3 750H597ZM644.3 673L632.5 710.5H656.3ZM718 655H761A17 17 0 0 1 778 672V686H755V676.5A2.5 2.5 0 0 0 752.5 674H726.5A2.5 2.5 0 0 0 724 676.5V727.5A2.5 2.5 0 0 0 726.5 730H752.5A2.5 2.5 0 0 0 755 727.5V715H738V696H778V733A17 17 0 0 1 761 750H718A17 17 0 0 1 701 733V672A17 17 0 0 1 718 655ZM714 626H731V629.5C731 633 733 634.5 736 634.5H742C745 634.5 747 633 747 629.5V626H764C764 640 756 647.5 745 647.5H733C722 647.5 714 640 714 626ZM794 655H818V750H794Z"/></svg></div>
   <h1>İçerik editörü</h1>
   <p>Devam etmek için giriş yap.</p>
   <label class="f"><span>Kullanıcı adı</span><input id="g-ad" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
@@ -243,7 +241,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
  </form>
 </div>
 <claude-header>
- <div class="brand"><div class="mk"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><path d="M0 6l14 14M0 12l8 8M6 0l14 14M12 0l8 8M20 6L6 20M20 12l-8 8M14 0L0 14M8 0L0 8"/></svg></div><b>SKOR <span>AĞI</span></b><small>İçerik editörü</small></div>
+ <div class="brand"><svg class="sl" viewBox="0 0 169 36" fill="#ff6200" fill-rule="evenodd" role="img" aria-label="Skor Ağı"><use href="#sl-i"/><use href="#sl-y"/></svg><small>İçerik editörü</small></div>
  <button class="btn" id="geri" title="Geri al (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="t">Geri al</span></button>
  <button class="btn" id="ornek" title="Bu şablonu örnek veriye döndür"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg><span class="t">Örneğe dön</span></button>
  <div class="ana">
@@ -361,7 +359,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
     <label class="f h"><span>Kullanıcı adı</span><input id="m-kul" type="text"></label>
     <label class="f h"><span>Alt bilgi (sağ alt)</span><input id="m-alt" type="text"></label>
     <div class="f h"><span>Marka rengi</span><input id="m-renk" type="color"></div>
-    <div class="row"><span class="thumb" id="m-logo-th"></span><label class="btn file">Logo yükle<input type="file" id="m-logo" accept="image/*"></label><button class="btn" id="m-logo-sil">Yazı logosuna dön</button></div>
+    <div class="row"><span class="thumb" id="m-logo-th"></span><label class="btn file">Logo yükle<input type="file" id="m-logo" accept="image/*"></label><button class="btn" id="m-logo-sil">Skor Ağı logosuna dön</button></div>
     <label class="row chk"><input type="checkbox" id="m-gercek"> Gerçek kulüp logolarını kullan (77 kulüp, Wikipedia'dan yüklenir)</label>
     <label class="f h"><span>Filigran</span><select id="m-fil"><option value="yok">Kapalı</option><option value="kose">Köşede</option><option value="capraz">Çapraz tekrar</option></select></label>
     <label class="f h"><span>Filigran görünürlüğü</span><input id="m-fil-op" type="range" min="4" max="40"></label>
@@ -381,7 +379,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="kur-serit" hidden role="region" aria-label="Ana ekrana ekle">
- <div class="mk"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><path d="M0 6l14 14M0 12l8 8M6 0l14 14M12 0l8 8M20 6L6 20M20 12l-8 8M14 0L0 14M8 0L0 8"/></svg></div>
+ <svg width="45" height="36" viewBox="0 0 45 36" fill="#ff6200" fill-rule="evenodd" aria-hidden="true"><use href="#sl-i"/></svg>
  <div class="kt"><b>Skor Ağı'nı ana ekrana ekle</b><small>Uygulama gibi tam ekran açılır.</small></div>
  <button class="btn pri" id="kur-ekle" type="button">Ekle</button>
  <button class="btn" id="kur-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -1253,22 +1251,21 @@ function ciz() {
  filigran(H);
  if (AN == null) cikKilavuz();
 }
+/* Skor Ağı logosu. Marka rengi değiştirildiyse onu kullanır; zeminle karışacağı temalarda (A Milli Takım kırmızısı gibi) beyaza döner */
+const SKOR = { renk: "#ff6200", isaret: new Path2D("M319 212H566L518 318H455L468 288H348V363H504L549 408V549L503 595H273V474H348V519H474V439H319L273 394V258ZM593 212H751V595H676V462H574V410C574 400 570 393 563 387H676V288H560Z"), yazi: new Path2D("M223 655H261A17 17 0 0 1 278 672V684.5H256V676.5A2.5 2.5 0 0 0 253.5 674H231.5A2.5 2.5 0 0 0 229 676.5V683C229 686 231 687.8 234 688.5L264 695.8C275 698.5 280 705 280 716V733A17 17 0 0 1 263 750H223A17 17 0 0 1 206 733V718.5H228.5V728A2.5 2.5 0 0 0 231 730.5H254A2.5 2.5 0 0 0 256.5 728V720C256.5 717 255 714.5 252 713.7L221 706.2C211 703.7 206 698 206 687V672A17 17 0 0 1 223 655ZM296 655H319V697.5L350.7 655H377L348.5 692L379 750H354L332.8 709.8L319 726V750H296ZM403 655H446A17 17 0 0 1 463 672V733A17 17 0 0 1 446 750H403A17 17 0 0 1 386 733V672A17 17 0 0 1 403 655ZM410.5 674A2.5 2.5 0 0 0 408 676.5V727.5A2.5 2.5 0 0 0 410.5 730H437.5A2.5 2.5 0 0 0 440 727.5V676.5A2.5 2.5 0 0 0 437.5 674ZM480 655H539A17 17 0 0 1 556 672V697C556 707 551 713 542.5 715L560 750H535L519 716H503V750H480ZM503 674V697.5H530.5A2.5 2.5 0 0 0 533 695V676.5A2.5 2.5 0 0 0 530.5 674ZM629.5 655H660.7L693 750H668L661 730H628L621.3 750H597ZM644.3 673L632.5 710.5H656.3ZM718 655H761A17 17 0 0 1 778 672V686H755V676.5A2.5 2.5 0 0 0 752.5 674H726.5A2.5 2.5 0 0 0 724 676.5V727.5A2.5 2.5 0 0 0 726.5 730H752.5A2.5 2.5 0 0 0 755 727.5V715H738V696H778V733A17 17 0 0 1 761 750H718A17 17 0 0 1 701 733V672A17 17 0 0 1 718 655ZM714 626H731V629.5C731 633 733 634.5 736 634.5H742C745 634.5 747 633 747 629.5V626H764C764 640 756 647.5 745 647.5H733C722 647.5 714 640 714 626ZM794 655H818V750H794Z") };
+function logoRenk(th) { const m = S.marka.renk, r = m && m.toLowerCase() !== MARKA0 ? m : SKOR.renk; return !th.acik && kars_(r, th.b1) < 2.4 ? "#ffffff" : r; }
 function baslikCiz(th, mt) {
  const m = S.marka, lg = resim(m.logo), y = mt, et = S.etiketGoster === false ? "" : up(S.etiket || temaAd(tema()));
  const pw = et ? Math.min(520, olc(et, "700", 24, "b", 2) + 48) : 0, yer = W - 64 - pw - 40 - 64;
  if (lg) { const k = Math.min(Math.min(320, yer) / lg.naturalWidth, 76 / lg.naturalHeight); c.drawImage(lg, 64, y + 38 - (lg.naturalHeight * k) / 2, lg.naturalWidth * k, lg.naturalHeight * k); }
  else {
-  c.save(); yol(64, y + 6, 64, 64, 15); c.fillStyle = m.renk || MARKA0; c.fill(); c.clip();
-  const pr = c.createLinearGradient(64, y + 6, 128, y + 70); pr.addColorStop(0, "rgba(255,255,255,.28)"); pr.addColorStop(0.55, "rgba(255,255,255,0)"); pr.addColorStop(1, "rgba(0,0,0,.18)"); c.fillStyle = pr; c.fillRect(64, y + 6, 64, 64);
-  c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = 2.4;
-  for (let i = -64; i <= 64; i += 16) { c.beginPath(); c.moveTo(64 + i, y + 6); c.lineTo(64 + i + 64, y + 70); c.stroke(); c.beginPath(); c.moveTo(64 + i + 64, y + 6); c.lineTo(64 + i, y + 70); c.stroke(); }
+  // yüklenmiş logo yoksa Skor Ağı logosu: işaret + yazı. Sayfa adı değiştirildiyse yazının yerine o ad yazılır
+  const r = logoRenk(th), bizim = norm(m.ad || "Skor Ağı") === norm("Skor Ağı"), f = bizim ? Math.min(1, yer / 342) : 1;
+  c.save(); c.translate(64, y + 38); c.scale(f, f); c.fillStyle = r;
+  c.save(); c.scale(0.162, 0.162); c.translate(-273, -403.5); c.fill(SKOR.isaret, "evenodd"); c.restore();
+  if (bizim) { c.translate(95, 0); c.scale(0.4, 0.4); c.translate(-203, -702.5); c.fill(SKOR.yazi, "evenodd"); }
   c.restore();
-  const ad = up(m.ad || "Skor Ağı").trim(), sp = ad.lastIndexOf(" ");
-  const a1 = sp > 0 ? ad.slice(0, sp + 1) : ad, a2 = sp > 0 ? ad.slice(sp + 1) : "";
-  let s = 52; while (olc(a1 + a2, "italic 900", s, "h") > yer - 82 && s > 20) s -= 1;
-  yaz(a1, 146, y + 58, { s, w: "italic 900" });
-  fnt("italic 900", s, "h"); const w1 = c.measureText(a1).width;
-  if (a2) yaz(a2, 146 + w1, y + 58, { s, w: "italic 900", col: m.renk || MARKA0 });
+  if (!bizim) { const ad = up(m.ad).trim(); let s = 52; while (olc(ad, "italic 900", s, "h") > yer - 95 && s > 20) s -= 1; yaz(ad, 159, y + 57, { s, w: "italic 900" }); }
  }
  if (et) {
   const s = 24, X = W - 64 - pw;

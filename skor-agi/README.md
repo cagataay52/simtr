@@ -61,7 +61,7 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 - Vurgu rengi zeminde soluk kalan temalarda (ör. Süper Lig) küçük yazılar aynı rengin daha açık tonuyla yazılır; okunurluk en az 4,5:1 tutulur.
 - Maçın üst satırı ya da listenin alt başlığı sağ üst etiketle aynıysa ikinci kez yazılmaz.
 - Bütün şablonlara isteğe bağlı arka plan fotoğrafı; fotoğrafın dikey konumu ve karartması ayarlanabilir. Transfer, son dakika, söz ve biliyor muydunuz kartlarında fotoğraf üstte durur ya da "Fotoğraf yerleşimi" ile tam arka plana alınır.
-- Marka: sayfa adı, kullanıcı adı, alt bilgi, marka rengi, kendi logon
+- Marka: sayfa adı, kullanıcı adı, alt bilgi, marka rengi, kendi logon. Logo yüklemezsen kartlarda Skor Ağı logosu çıkar; zeminle karışacağı temalarda (A Milli Takım) beyaza döner
 - Sağ üst etiket isteğe bağlı: "Sağ üst etiketi göster" kutucuğu kapatılınca görselde etiket çıkmaz.
 - Gönderi verilerinden hazırlanan açıklama metni ve hashtag'ler (Kopyala düğmesi)
 - Geri al (Ctrl+Z), örneğe dön, tarayıcıda otomatik kayıt

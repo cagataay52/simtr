@@ -1,0 +1,1834 @@
+{
+ "guncel": "2026-12-28T21:02:08.930Z",
+ "ligler": {
+  "superlig": {
+   "sezon": "2026-27",
+   "kaynak": "https://tr.wikipedia.org/wiki/2026-27_S%C3%BCper_Lig_transferleri",
+   "surum": 38821239,
+   "eksik": [
+    "Alanyaspor",
+    "Amed",
+    "Çaykur Rizespor",
+    "Eyüpspor",
+    "Gaziantep",
+    "Gençlerbirliği",
+    "Göztepe",
+    "İstanbul Başakşehir",
+    "Kocaelispor"
+   ],
+   "takimlar": {
+    "Beşiktaş": {
+     "gelen": [
+      {
+       "ad": "Orkun Kökçü",
+       "kulup": "Benfica",
+       "bedel": "€30 mn"
+      },
+      {
+       "ad": "Leandro Trossard",
+       "kulup": "Arsenal",
+       "bedel": "€18 mn"
+      },
+      {
+       "ad": "Kassoum Ouattara",
+       "kulup": "AS Monaco",
+       "bedel": "€8 mn"
+      },
+      {
+       "ad": "Ümit Akdağ",
+       "kulup": "Alanyaspor",
+       "bedel": "€7 mn"
+      },
+      {
+       "ad": "Alexander Nübel",
+       "kulup": "Bayern München",
+       "bedel": "€6,3 mn"
+      },
+      {
+       "ad": "Ernest Poku",
+       "kulup": "Bayer Leverkusen",
+       "bedel": "Kiralık, €3 mn"
+      },
+      {
+       "ad": "İlhan Fakılı",
+       "kulup": "Clermont Foot",
+       "bedel": "€2,7 mn"
+      },
+      {
+       "ad": "Fabio Miretti",
+       "kulup": "Juventus",
+       "bedel": "Kiralık, €2,1 mn"
+      },
+      {
+       "ad": "Doğan Alemdar",
+       "kulup": "İstanbul Başakşehir",
+       "bedel": "€2 mn"
+      },
+      {
+       "ad": "Salih Özcan",
+       "kulup": "Borussia Dortmund",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Dušan Vlahović",
+       "kulup": "Juventus",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Élan Ricardo",
+       "kulup": "Deportes Tolima",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "El-Musrati",
+       "kulup": "Hellas Verona",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Jean Onana",
+       "kulup": "Genoa",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "João Mário",
+       "kulup": "AEK Atina",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Amir Hadžiahmetović",
+       "kulup": "Hull City",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ernest Muçi",
+       "kulup": "Trabzonspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Can Keleş",
+       "kulup": "Kasımpaşa",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Göktuğ Baytekin",
+       "kulup": "Sakaryaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Semih Kılıçsoy",
+       "kulup": "Cagliari Calcio",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Yakup Arda Kılıç",
+       "kulup": "Karşıyaka",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Fahri Kerem Ay",
+       "kulup": "İstanbulspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Tayyip Talha Sanuç",
+       "kulup": "Gaziantep",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Emrecan Terzi",
+       "kulup": "Sakaryaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Emrecan Uzunhan",
+       "kulup": "İstanbulspor",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Ernest Muçi",
+       "kulup": "Trabzonspor",
+       "bedel": "€8,5 mn"
+      },
+      {
+       "ad": "Felix Uduokhai",
+       "kulup": "Union Berlin",
+       "bedel": "€1,5 mn"
+      },
+      {
+       "ad": "Gökhan Sazdağı",
+       "kulup": "Çorum",
+       "bedel": "€200 bin"
+      },
+      {
+       "ad": "Emrecan Terzi",
+       "kulup": "Iğdır",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Göktuğ Baytekin",
+       "kulup": "Sakaryaspor"
+      },
+      {
+       "ad": "Adnan Karahisar",
+       "kulup": "Aliağa FK"
+      },
+      {
+       "ad": "Tayyip Talha Sanuç",
+       "kulup": "Çaykur Rizespor"
+      },
+      {
+       "ad": "Kartal Cengizer",
+       "kulup": "Bodrumspor"
+      },
+      {
+       "ad": "Devrim Şahin",
+       "kulup": "Bodrumspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Emre Bilgin",
+       "kulup": "Eyüpspor"
+      },
+      {
+       "ad": "Fahri Kerem Ay",
+       "kulup": "Çorluspor 1947",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Doruk Tuğrul",
+       "kulup": "Željezničar"
+      },
+      {
+       "ad": "Yakup Arda Kılıç",
+       "kulup": "Kırklarelispor"
+      },
+      {
+       "ad": "Élan Ricardo",
+       "kulup": "Győri ETO",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Emrecan Uzunhan",
+       "kulup": "İstanbulspor"
+      },
+      {
+       "ad": "Asım Efe Işık",
+       "kulup": "Çorluspor 1947",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Cumali Gürsel",
+       "kulup": "Bandırmaspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Necip Uysal",
+       "bedel": "Futbolu bıraktı"
+      },
+      {
+       "ad": "Ersin Destanoğlu",
+       "kulup": "Al Jazira",
+       "bedel": "Sözleşmesi bitti"
+      },
+      {
+       "ad": "Salih Uçan",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Sözleşmesi bitti"
+      },
+      {
+       "ad": "Jean Onana",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Amir Hadžiahmetović",
+       "kulup": "Ludogorets",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "El-Musrati",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "João Mário",
+       "kulup": "AEK Atina",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Orkun Kökçü",
+       "kulup": "Benfica",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Yasin Özcan",
+       "kulup": "Aston Villa",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Cengiz Ünder",
+       "kulup": "Fenerbahçe",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Kristjan Asllani",
+       "kulup": "Internazionale",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "El Bilal Touré",
+       "kulup": "Atalanta",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Jota Silva",
+       "kulup": "Nottingham Forest",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Devis Vásquez",
+       "kulup": "Roma",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    },
+    "Çorum": {
+     "gelen": [
+      {
+       "ad": "Mohamed Diomandé",
+       "kulup": "Rangers",
+       "bedel": "€5,3 mn"
+      },
+      {
+       "ad": "Ermin Mahmić",
+       "kulup": "Slovan Liberec",
+       "bedel": "€5 mn"
+      },
+      {
+       "ad": "Jesús Ramírez",
+       "kulup": "Nacional",
+       "bedel": "€4,3 mn"
+      },
+      {
+       "ad": "Andrei Borza",
+       "kulup": "Rapid Bükreş",
+       "bedel": "€2,2 mn"
+      },
+      {
+       "ad": "Aleksandros Kiziridis",
+       "kulup": "Hearts",
+       "bedel": "€1,9 mn"
+      },
+      {
+       "ad": "Markus Karlsbakk",
+       "kulup": "Lillestrøm",
+       "bedel": "€1,8 mn"
+      },
+      {
+       "ad": "Hrvoje Smolčić",
+       "kulup": "Eintracht Frankfurt",
+       "bedel": "€1,2 mn"
+      },
+      {
+       "ad": "Ylber Ramadani",
+       "kulup": "Lecce",
+       "bedel": "€1 mn"
+      },
+      {
+       "ad": "Arif Şimşir",
+       "kulup": "Altınordu",
+       "bedel": "€750 bin"
+      },
+      {
+       "ad": "Serdar Saatçı",
+       "kulup": "Trabzonspor",
+       "bedel": "€500 bin"
+      },
+      {
+       "ad": "Marcos Felipe",
+       "kulup": "Eyüpspor",
+       "bedel": "€500 bin"
+      },
+      {
+       "ad": "Gökhan Sazdağı",
+       "kulup": "Beşiktaş",
+       "bedel": "€200 bin"
+      },
+      {
+       "ad": "Göktan Gürpüz",
+       "kulup": "Trabzonspor",
+       "bedel": "Kiralık, €200 bin"
+      },
+      {
+       "ad": "Emircan Gürlük",
+       "kulup": "Orenburg",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Erhan Erentürk",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Hüseyin Bulut",
+       "kulup": "Ankara Keçiörengücü",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Hasan Emre Yeşilyurt",
+       "kulup": "Sarıyer",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Alexandre Penetra",
+       "kulup": "AZ Alkmaar",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Berat Özdemir",
+       "kulup": "İstanbul Başakşehir"
+      },
+      {
+       "ad": "Hasan Abdulkareem",
+       "kulup": "Al-Zawraa",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Cengiz Ünder",
+       "kulup": "Fenerbahçe",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Youssoufa Moukoko",
+       "kulup": "Kopenhag",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Emeka Eze",
+       "kulup": "Sarıyer",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Hasanege Akdoğan",
+       "kulup": "Ankara Demirspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Kenan Fakılı",
+       "kulup": "Kahramanmaraş İstiklalspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Osman Şahin",
+       "kulup": "12 Bingölspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Polat Abay",
+       "kulup": "Amasyaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Semih Akyıldız",
+       "kulup": "Kütahyaspor",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Emeka Eze",
+       "kulup": "Sarıyer",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Mert Aktaş",
+       "kulup": "Güzide Gebzespor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Hasan Akınay",
+       "kulup": "Kütahyaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Osman Şahin",
+       "kulup": "Erciyes 38",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Ahmet Kıvanç",
+       "kulup": "Bursaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Kerem Kalafat",
+       "kulup": "Pendikspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Yusuf Erdoğan",
+       "kulup": "Esenler Erokspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Joseph Attamah",
+       "kulup": "Sarıyer",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Oğuz Gürbulak",
+       "kulup": "Batman Petrolspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Ibrahim Šehić",
+       "kulup": "Sarıyer",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Braian Samudio",
+       "kulup": "Esenler Erokspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Erkan Kaş",
+       "kulup": "Esenler Erokspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Hasan Emre Yeşilyurt",
+       "kulup": "Sarıyer",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Eren Karadağ",
+       "kulup": "Sarıyer",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Ferhat Yazgan",
+       "kulup": "Esenler Erokspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Sinan Osmanoğlu",
+       "kulup": "Vanspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Burak Çoban",
+       "kulup": "Esenler Erokspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Pedrinho",
+       "kulup": "Antalyaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Üzeyir Ergün",
+       "kulup": "Sarıyer",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Hasan Abdulkareem",
+       "kulup": "Al-Zawraa",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Semih Akyıldız",
+       "kulup": "Ankara Demirspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Berkay Arı",
+       "kulup": "Kırıkkale",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Serdar Gürler",
+       "kulup": "Iğdır"
+      },
+      {
+       "ad": "Danijel Aleksić",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Polat Abay",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Taha Rençber",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Efe Sarıkaya",
+       "kulup": "Grenoble",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ibrahim Zubairu",
+       "kulup": "Partizan",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    },
+    "Erzurumspor": {
+     "gelen": [
+      {
+       "ad": "Nihad Mujakic",
+       "kulup": "FK Partizan",
+       "bedel": "€400 bin"
+      },
+      {
+       "ad": "Miguel Cardoso",
+       "kulup": "Kayserispor",
+       "bedel": "€125 bin"
+      },
+      {
+       "ad": "Elisha Owusu",
+       "kulup": "AJ Auxerre",
+       "bedel": "1 M €"
+      },
+      {
+       "ad": "Gyrano Kerk",
+       "kulup": "Royal Antwerp FC",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Ertuğrul Taşkıran",
+       "kulup": "Alanyaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Kerem Erener",
+       "kulup": "Erzurum BBSK",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Festy Ebosele",
+       "kulup": "İstanbul Başakşehir",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Neriman Ahundzade",
+       "kulup": "Columbus Crew",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Enes Karakaş",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Yiğit Baran Karaoğlan",
+       "kulup": "Erzurumspor U-19",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Serkan Köse",
+       "kulup": "Ankaraspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Emre Erdem",
+       "kulup": "Artvin Hopaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Gürkan Varlık",
+       "kulup": "Tokat Belediyespor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Hüseyin Mevlütoğlu",
+       "kulup": "Etimesgutspor",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Giovanni Crociata",
+       "kulup": "Iğdır FK",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Cheikne Sylla",
+       "kulup": "Manisa FK",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Salih Sarıkaya",
+       "kulup": "Sakaryaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Gürkan Varlık",
+       "kulup": "Tokat Belediyespor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Ali Ülgen",
+       "kulup": "Bandırmaspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Hüseyin Mevlütoğlu",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Hüsamettin Yener",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Kağan Moradaoğlu",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Fırat Şaşi",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Benhur Keser",
+       "kulup": "Çaykur Rizespor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Adem Eren Kabak",
+       "kulup": "Konyaspor",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    },
+    "Fenerbahçe": {
+     "gelen": [
+      {
+       "ad": "Mason Greenwood",
+       "kulup": "Olympique de Marseille",
+       "bedel": "€39 mn"
+      },
+      {
+       "ad": "Sidiki Chérif",
+       "kulup": "Angers",
+       "bedel": "€18 mn"
+      },
+      {
+       "ad": "Vedat Muriqi",
+       "kulup": "Real Mallorca",
+       "bedel": "€15,5 mn"
+      },
+      {
+       "ad": "Kojo Peprah Oppong",
+       "kulup": "Nice",
+       "bedel": "€12 mn"
+      },
+      {
+       "ad": "Nathan Aké",
+       "kulup": "Manchester City",
+       "bedel": "€8,2 mn"
+      },
+      {
+       "ad": "Romelu Lukaku",
+       "kulup": "Napoli",
+       "bedel": "€6 mn"
+      },
+      {
+       "ad": "Adem Yeşilyurt",
+       "kulup": "Karşıyaka",
+       "bedel": "€500 bin"
+      },
+      {
+       "ad": "Amara Diouf",
+       "kulup": "Génération Foot",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Emre Demir",
+       "kulup": "Sakaryaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Yiğit Fidan",
+       "kulup": "Pendikspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ömer Feyid",
+       "kulup": "Arouca",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Bartuğ Elmaz",
+       "kulup": "Fatih Karagümrük",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "İrfan Can Eğribayat",
+       "kulup": "Samsunspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Rodrigo Becão",
+       "kulup": "Kasımpaşa",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "İrfan Can Kahveci",
+       "kulup": "Kasımpaşa",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ognjen Mimović",
+       "kulup": "Pafos",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Dominik Livaković",
+       "kulup": "Dinamo Zagreb",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Cengiz Ünder",
+       "kulup": "Beşiktaş",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Diego Carlos",
+       "kulup": "Como 1907",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Sofyan Amrabat",
+       "kulup": "Real Betis",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Sidiki Chérif",
+       "kulup": "Coventry City",
+       "bedel": "€24,5 mn"
+      },
+      {
+       "ad": "Fred",
+       "kulup": "Atletico Miniero",
+       "bedel": "€2 mn"
+      },
+      {
+       "ad": "Dominik Livaković",
+       "kulup": "FC Barcelona",
+       "bedel": "€2 mn"
+      },
+      {
+       "ad": "Ömer Feyid",
+       "kulup": "Frosinone Calcio",
+       "bedel": "€500 bin"
+      },
+      {
+       "ad": "Anthony Musaba",
+       "kulup": "Norwich City",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Emre Demir",
+       "kulup": "Alanyaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Engin Can Biterge",
+       "kulup": "Adana 01 FK",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Yiğit Fidan",
+       "kulup": "Muğlaspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Çağrı Fedai",
+       "kulup": "Kütahyaspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Yağız Şen",
+       "kulup": "Sarıyer",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Mustafa Akyıldız",
+       "kulup": "Elazığspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Diego Carlos",
+       "kulup": "Parma Calcio",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Rodrigo Becão",
+       "kulup": "Rodina Moskova",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Emre Mor",
+       "kulup": "NEC Nijmegen",
+       "bedel": "Sözleşmesi bitti"
+      },
+      {
+       "ad": "İrfan Can Eğribayat",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Cengiz Ünder",
+       "kulup": "Çorum FK",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Sofyan Amrabat",
+       "kulup": "Ajax",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Anderson Talisca",
+       "kulup": "El-Cezire",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Sidiki Chérif",
+       "kulup": "Angers",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Edson Álvarez",
+       "kulup": "West Ham United",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    },
+    "Galatasaray": {
+     "gelen": [
+      {
+       "ad": "Rafael Leão",
+       "kulup": "Milan",
+       "bedel": "€38 mn"
+      },
+      {
+       "ad": "Aleksey Batrakov",
+       "kulup": "Lokomotiv Moskova",
+       "bedel": "€25 mn"
+      },
+      {
+       "ad": "Deniz Gül",
+       "kulup": "Porto",
+       "bedel": "€10 mn"
+      },
+      {
+       "ad": "Lesley Ugochukwu",
+       "kulup": "Burnley",
+       "bedel": "Kiralık, €3,5 mn"
+      },
+      {
+       "ad": "El Chadaille Bitshiabu",
+       "kulup": "RB Leipzig",
+       "bedel": "Kiralık, €2 mn"
+      },
+      {
+       "ad": "Umut Erdem",
+       "kulup": "Manisa",
+       "bedel": "€91 bin"
+      },
+      {
+       "ad": "Nicolò Zaniolo",
+       "kulup": "Udinese Calcio",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Victor Nelsson",
+       "kulup": "Hellas Verona",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Przemysław Frankowski",
+       "kulup": "Rennes",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Elias Jelert",
+       "kulup": "Southampton",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Wilfried Zaha",
+       "kulup": "Charlotte FC",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Kazımcan Karataş",
+       "kulup": "İstanbul Başakşehir",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Halil Dervişoğlu",
+       "kulup": "Çaykur Rizespor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Eyüp Aydın",
+       "kulup": "Kasımpaşa",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Jankat Yılmaz",
+       "kulup": "Eyüpspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ali Turap Bülbül",
+       "kulup": "Ümraniyespor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Sıraçhan Nas",
+       "kulup": "Kahramanmaraş İstiklalspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ali Efe Çördek",
+       "kulup": "Arnavutköy Belediyespor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ali Yeşilyurt",
+       "kulup": "Yalova FK 77 SK",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Carlos Cuesta",
+       "kulup": "Vasco da Gama",
+       "bedel": "Kiradan döndü",
+       "not": "ara transfer"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Nicolò Zaniolo",
+       "kulup": "Udinese",
+       "bedel": "€5 mn"
+      },
+      {
+       "ad": "Umut Erdem",
+       "kulup": "Çaykur Rizespor",
+       "bedel": "€454 bin"
+      },
+      {
+       "ad": "Ali Turap Bülbül",
+       "kulup": "Amed",
+       "bedel": "€90 bin"
+      },
+      {
+       "ad": "Batuhan Şen",
+       "kulup": "Fatih Karagümrük",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Gökdeniz Gürpüz",
+       "kulup": "Saarbrücken",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Ali Yeşilyurt",
+       "kulup": "Elazığspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Ahmed Kutucu",
+       "kulup": "Çaykur Rizespor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Berat Yılmaz",
+       "kulup": "Ümraniyespor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Yalın Dilek",
+       "kulup": "Bandırmaspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Ali Efe Çördek",
+       "kulup": "12 Bingölspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Halil Dervişoğlu",
+       "kulup": "Gaziantep",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Elias Jelert",
+       "kulup": "Le Havre",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Metehan Baltacı",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Wilfried Zaha",
+       "bedel": "Sözleşmesi bitti"
+      },
+      {
+       "ad": "Mauro Icardi",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Victor Nelsson",
+       "kulup": "Nordsjælland",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Noa Lang",
+       "kulup": "Napoli",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Sacha Boey",
+       "kulup": "Bayern München",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Yáser Asprilla",
+       "kulup": "Girona",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    },
+    "Kasımpaşa": {
+     "gelen": [
+      {
+       "ad": "Adrian Benedyczak",
+       "kulup": "Parma",
+       "bedel": "€4 mn"
+      },
+      {
+       "ad": "Kévin Mouanga",
+       "kulup": "Lausanne-Sport",
+       "bedel": "€2,1 mn"
+      },
+      {
+       "ad": "Thiemoko Diarra",
+       "kulup": "Reims",
+       "bedel": "€1,5 mn"
+      },
+      {
+       "ad": "Ayberk Karapo",
+       "kulup": "Manisa",
+       "bedel": "€1,4 mn"
+      },
+      {
+       "ad": "Elson Mendes",
+       "kulup": "Sochaux",
+       "bedel": "€900 bin"
+      },
+      {
+       "ad": "Marcus Rafferty",
+       "kulup": "Degerfors",
+       "bedel": "€900 bin"
+      },
+      {
+       "ad": "Matei Ilie",
+       "kulup": "Cluj",
+       "bedel": "€500 bin"
+      },
+      {
+       "ad": "Kenan Kurtović",
+       "kulup": "Mura",
+       "bedel": "€400 bin"
+      },
+      {
+       "ad": "Emirhan Boz",
+       "kulup": "Ayvalıkgücü Belediyespor",
+       "bedel": "€300 bin"
+      },
+      {
+       "ad": "Sercan Deniz",
+       "kulup": "Bucaspor 1928",
+       "bedel": "€300 bin"
+      },
+      {
+       "ad": "Stann Élysée Dalo",
+       "kulup": "USC Bassam",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Jakob Jessen",
+       "kulup": "Fredericia",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Güven Yalçın",
+       "kulup": "Alanyaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Muhammed Emin Bektaş",
+       "kulup": "Bursa Yıldırımspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Adnan Aktaş",
+       "kulup": "Yozgat Belediyesi Bozokspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Atakan Müjde",
+       "kulup": "Amed",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Berk Can Yıldızlı",
+       "kulup": "Galata",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Mamadou Fall",
+       "kulup": "Bandırmaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Oğuzhan Yılmaz",
+       "kulup": "Çayelispor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ramazan Özkanlı",
+       "kulup": "Artvin Hopaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Sarp Yavrucu",
+       "kulup": "Artvin Hopaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Yasin Eratilla",
+       "kulup": "Isparta 32 Spor",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": []
+    },
+    "Konyaspor": {
+     "gelen": [
+      {
+       "ad": "Rajmund Tóth",
+       "kulup": "Győri ETO",
+       "bedel": "€1,8 mn"
+      },
+      {
+       "ad": "Chidozie Awaziem",
+       "kulup": "Nantes",
+       "bedel": "€1 mn"
+      },
+      {
+       "ad": "Mustafa Muhammed",
+       "kulup": "Nantes",
+       "bedel": "€750 bin"
+      },
+      {
+       "ad": "Arif Boşluk",
+       "kulup": "Trabzonspor",
+       "bedel": "€550 bin"
+      },
+      {
+       "ad": "Da Mata",
+       "kulup": "Flamengo",
+       "bedel": "€264 bin"
+      },
+      {
+       "ad": "Ebrima Colley",
+       "kulup": "Young Boys",
+       "bedel": "Kiralık, €200 bin"
+      },
+      {
+       "ad": "Eric Konaté",
+       "kulup": "Max United",
+       "bedel": "€30 bin"
+      },
+      {
+       "ad": "Mohamed Fofana",
+       "kulup": "Max United",
+       "bedel": "€30 bin"
+      },
+      {
+       "ad": "Melih Bostan",
+       "kulup": "Sakaryaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Kaan Akyazı",
+       "kulup": "Bandırmaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Alpha Fofana",
+       "kulup": "Siak Foot"
+      },
+      {
+       "ad": "Ibrahima Bah",
+       "kulup": "Académie Déco"
+      },
+      {
+       "ad": "Arthur Masuaku",
+       "kulup": "Sunderland",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Enis Destan",
+       "kulup": "Hull City",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Jean-Luc Dompé",
+       "kulup": "Hamburger SV",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Ahmet Oğuz",
+       "kulup": "Kocaelispor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Utku Eriş",
+       "kulup": "Batman Petrolspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Rıdvan Dönmez",
+       "kulup": "Isparta 32",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ahmet Daş",
+       "kulup": "Sebat Gençlikspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Metehan Mert",
+       "kulup": "Sarıyer",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Mehmet Ali Büyüksayar",
+       "kulup": "Kırklarelispor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Adem Eren Kabak",
+       "kulup": "Erzurumspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Abdurrahman Üresin",
+       "kulup": "Boluspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Emir Bars",
+       "kulup": "Vanspor",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Blaž Kramer",
+       "kulup": "Celje",
+       "bedel": "€300 bin"
+      },
+      {
+       "ad": "Rıdvan Dönmez",
+       "kulup": "Sebat Gençlikspor",
+       "bedel": "€65 bin"
+      },
+      {
+       "ad": "Ahmet Daş",
+       "kulup": "Sebat Gençlikspor",
+       "bedel": "€46 bin"
+      },
+      {
+       "ad": "Marius Ștefănescu",
+       "kulup": "Universitatea Cluj",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Metehan Mert",
+       "kulup": "Batman Petrolspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Esat Buğa",
+       "kulup": "Elazığspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Abdurrahman Üresin",
+       "kulup": "Güzide Gebzespor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Yasir Subaşı",
+       "kulup": "Batman Petrolspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Jin-ho Jo",
+       "kulup": "Batman Petrolspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Melih Bostan",
+       "kulup": "Ümraniyespor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Adem Eren Kabak",
+       "kulup": "Mardin 1969",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Sander Svendsen",
+       "kulup": "Kristiansund",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Tunahan Taşçı",
+       "kulup": "Ümraniyespor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Berkan Kutlu",
+       "kulup": "Kocaelispor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Mehmet Ali Büyüksayar",
+       "kulup": "Adana 01",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Ufuk Akyol",
+       "kulup": "Antalyaspor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Eren Yağmur",
+       "kulup": "KF Laçi",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Eric Konaté",
+       "kulup": "KF Laçi",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Mohamed Fofana",
+       "kulup": "Kukësi",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Ibrahima Bah",
+       "kulup": "Kukësi",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Utku Eriş",
+       "kulup": "Kırklarelispor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Kaan Akyazı",
+       "kulup": "İnegölspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Guilherme",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Riechedly Bazoer",
+       "bedel": "Sözleşmesi bitti"
+      },
+      {
+       "ad": "Josip Ćalušić",
+       "bedel": "Sözleşmesi bitti"
+      },
+      {
+       "ad": "Morten Bjørlo",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Arif Boşluk",
+       "kulup": "Trabzonspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Kazeem Olaigbe",
+       "kulup": "Trabzonspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Adamo Nagalo",
+       "kulup": "PSV",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    },
+    "Samsunspor": {
+     "gelen": [
+      {
+       "ad": "Fatih Kaya",
+       "kulup": "Wehen Wiesbaden"
+      },
+      {
+       "ad": "Bilal Bayazıt",
+       "kulup": "Kayserispor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Samed Onur",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Cheick Diabaté",
+       "kulup": "Korhogo",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Elliot Watt",
+       "kulup": "Motherwell"
+      },
+      {
+       "ad": "Antoine Sekongo",
+       "kulup": "Dunkerque"
+      },
+      {
+       "ad": "Igor Drapiński",
+       "kulup": "Piast"
+      },
+      {
+       "ad": "Gabriele Guarino",
+       "kulup": "Empoli"
+      },
+      {
+       "ad": "Oskar Øhlenschlæger",
+       "kulup": "Fredrikstad"
+      },
+      {
+       "ad": "Strahinja Eraković",
+       "kulup": "Zenit",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Mohamed Bayo",
+       "kulup": "Lille"
+      },
+      {
+       "ad": "Arbnor Muja",
+       "kulup": "Sint-Truidense",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Haluk Mustafa Tan",
+       "kulup": "Elazığspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Richie Omorowa",
+       "kulup": "Olimpiakos Lefkosias",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Marius Mouandilmadji",
+       "kulup": "Olimpiakos",
+       "bedel": "€7 mn"
+      },
+      {
+       "ad": "Franck Atoen",
+       "kulup": "Dunkerque",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Rick van Drongelen",
+       "kulup": "Panathinaikos"
+      },
+      {
+       "ad": "Muhammet Ali Özbaskıcı",
+       "kulup": "Sakaryaspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Carlo Holse",
+       "kulup": "St. Louis City"
+      },
+      {
+       "ad": "Arbnor Muja",
+       "kulup": "Sint-Truidense"
+      },
+      {
+       "ad": "Cherif Ndiaye",
+       "kulup": "PAOK",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Antoine Makoumbou",
+       "kulup": "Sampdoria",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Richie Omorowa",
+       "kulup": "Jong Utrecht",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Toni Borevković",
+       "kulup": "Vitória",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Ebrima Ceesay",
+       "kulup": "Sivasspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Cheick Diabaté",
+       "kulup": "Rudeš",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Tahsin Bülbül",
+       "kulup": "Şanlıurfaspor",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Ali Badra Diabaté",
+       "kulup": "El-Kadisiye"
+      },
+      {
+       "ad": "Zeki Yavru",
+       "kulup": "Bursaspor",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Soner Gönül",
+       "kulup": "Iğdır",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Olivier Ntcham",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "Ľubomír Šatka",
+       "kulup": "Omonia",
+       "bedel": "Sözleşme feshi"
+      },
+      {
+       "ad": "İrfan Can Eğribayat",
+       "kulup": "Fenerbahçe",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    },
+    "Trabzonspor": {
+     "gelen": [
+      {
+       "ad": "Aral Şimşir",
+       "kulup": "Midtjylland",
+       "bedel": "€13 mn"
+      },
+      {
+       "ad": "Ernest Muçi",
+       "kulup": "Beşiktaş",
+       "bedel": "€8,5 mn"
+      },
+      {
+       "ad": "Noah Saviolo",
+       "kulup": "Vitória Guimarães",
+       "bedel": "€8,5 mn"
+      },
+      {
+       "ad": "Sidny Lopes Cabral",
+       "kulup": "Benfica",
+       "bedel": "€7 mn"
+      },
+      {
+       "ad": "Cenk Özkacar",
+       "kulup": "Valencia",
+       "bedel": "€1,8 mn"
+      },
+      {
+       "ad": "Melih Kabasakal",
+       "kulup": "Gaziantep FK",
+       "bedel": "€422 bin"
+      },
+      {
+       "ad": "Ruslan Malinovski",
+       "kulup": "Genoa",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Samet Akaydin",
+       "kulup": "Çaykur Rizespor",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Metehan Mimaroğlu",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Thierry Karadeniz",
+       "kulup": "Köln",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Muhammed Salah",
+       "kulup": "Liverpool",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Batista Mendy",
+       "kulup": "Sevilla",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Kazeem Olaigbe",
+       "kulup": "Konyaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Muhammed Cham",
+       "kulup": "Slavia Praha",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Denis Drăguș",
+       "kulup": "Gaziantep FK",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Cihan Çanak",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "John Lundstram",
+       "kulup": "Hull City",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Serdar Saatçı",
+       "kulup": "En-Nasr",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Göktan Gürpüz",
+       "kulup": "Gençlerbirliği",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Poyraz Yıldırım",
+       "kulup": "Sakaryaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Arif Boşluk",
+       "kulup": "Konyaspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Ali Şahin Yılmaz",
+       "kulup": "İstanbulspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Veysel Sönmezsoy",
+       "kulup": "Sebat Gençlikspor",
+       "bedel": "Kiradan döndü"
+      },
+      {
+       "ad": "Zekeriya Bulut",
+       "kulup": "Sebat Gençlikspor",
+       "bedel": "Kiradan döndü"
+      }
+     ],
+     "giden": [
+      {
+       "ad": "Christ Inao Oulaï",
+       "kulup": "Fiorentina",
+       "bedel": "€26 mn"
+      },
+      {
+       "ad": "Felipe Augusto",
+       "kulup": "Zenit",
+       "bedel": "€15 mn"
+      },
+      {
+       "ad": "Oleksandr Zubkov",
+       "kulup": "AEK",
+       "bedel": "€4 mn"
+      },
+      {
+       "ad": "Mathias Løvik",
+       "kulup": "Molde",
+       "bedel": "€2,5 mn"
+      },
+      {
+       "ad": "Arif Boşluk",
+       "kulup": "Konyaspor",
+       "bedel": "€550 bin"
+      },
+      {
+       "ad": "Serdar Saatçı",
+       "kulup": "Çorum",
+       "bedel": "€500 bin"
+      },
+      {
+       "ad": "Kazeem Olaigbe",
+       "kulup": "Basel",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Muhammed Cham",
+       "kulup": "Crvena zvezda",
+       "bedel": "Kiralık"
+      },
+      {
+       "ad": "Edin Višća",
+       "kulup": "Başakşehir",
+       "bedel": "Bedelsiz"
+      },
+      {
+       "ad": "Onuralp Çakıroğlu",
+       "kulup": "Pendikspor"
+      },
+      {
+       "ad": "Anthony Nwakaeme",
+       "bedel": "Sözleşmesi bitti"
+      },
+      {
+       "ad": "Ernest Muçi",
+       "kulup": "Beşiktaş",
+       "bedel": "Kiradan döndü"
+      }
+     ]
+    }
+   }
+  }
+ }
+}
