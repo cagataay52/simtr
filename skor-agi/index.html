@@ -365,9 +365,10 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
     <label class="f h"><span>Sayfa adı</span><input id="m-ad" type="text"></label>
     <label class="f h"><span>Kullanıcı adı</span><input id="m-kul" type="text"></label>
     <label class="f h"><span>Alt bilgi (sağ alt)</span><input id="m-alt" type="text"></label>
-    <div class="f h"><span>Marka rengi</span><input id="m-renk" type="color"></div>
+    <label class="f h"><span>Logo rengi</span><select id="m-lr"><option value="tema">Temaya göre</option><option value="turuncu">Hep turuncu</option><option value="beyaz">Hep beyaz</option><option value="ozel">Kendi rengim</option></select></label>
+    <div class="f h" id="m-renk-alan"><span>Kendi rengim</span><input id="m-renk" type="color"></div>
     <div class="row"><span class="thumb" id="m-logo-th"></span><label class="btn file">Logo yükle<input type="file" id="m-logo" accept="image/*"></label><button class="btn" id="m-logo-sil">Skor Ağı logosuna dön</button></div>
-    <label class="row chk"><input type="checkbox" id="m-gercek"> Gerçek kulüp logolarını kullan (77 kulüp, Wikipedia'dan yüklenir)</label>
+    <label class="row chk"><input type="checkbox" id="m-gercek"> Gerçek kulüp logolarını kullan (internetten yüklenir)</label>
     <label class="f h"><span>Filigran</span><select id="m-fil"><option value="yok">Kapalı</option><option value="kose">Köşede</option><option value="capraz">Çapraz tekrar</option></select></label>
     <label class="f h"><span>Filigran görünürlüğü</span><input id="m-fil-op" type="range" min="4" max="40"></label>
     <label class="row chk"><input type="checkbox" id="m-fil-logo"> Filigranda yüklediğim logoyu kullan (yoksa kullanıcı adı yazılır)</label>
@@ -518,25 +519,26 @@ const W = 1080;
 const FMT = { "4x5": [1350, 64, 64], "1x1": [1080, 56, 56], "9x16": [1920, 150, 300] };
 const HF = '"Barlow Condensed","Arial Narrow",Arial,sans-serif', BF = 'Barlow,Arial,sans-serif';
 
+// lg: Skor Ağı logosunun o temadaki rengi; yazılmayan temada kendi turuncusu kalır
 const TEMA = [
  { id: "skor", ad: "Skor Ağı (genel)", et: "Gündem", grup: "Genel", b1: "#1f2024", b2: "#09090b", ac: "#ff7300", ac2: "#ffae1a", ust: "#0b0b0c", stil: "skor", tag: [] },
  { id: "acik", ad: "Açık (beyaz)", et: "Gündem", grup: "Genel", b1: "#ffffff", b2: "#eff0f2", ac: "#f05a00", ac2: "#ff9a1a", ust: "#111216", stil: "skor", acik: true, tag: [] },
- { id: "superlig", ad: "Süper Lig", b1: "#9a0f22", b2: "#1c0307", ac: "#ff3347", tag: ["#SüperLig"] },
- { id: "ucl", ad: "Şampiyonlar Ligi", b1: "#16307e", b2: "#030820", ac: "#7fd3ff", tag: ["#ŞampiyonlarLigi", "#UCL"] },
+ { id: "superlig", ad: "Süper Lig", b1: "#9a0f22", b2: "#1c0307", ac: "#ff3347", lg: "#ffffff", tag: ["#SüperLig"] },
+ { id: "ucl", ad: "Şampiyonlar Ligi", b1: "#16307e", b2: "#030820", ac: "#7fd3ff", lg: "#ffffff", tag: ["#ŞampiyonlarLigi", "#UCL"] },
  { id: "uel", ad: "Avrupa Ligi", b1: "#4a2306", b2: "#0e0703", ac: "#ff7a12", tag: ["#AvrupaLigi", "#UEL"] },
- { id: "uecl", ad: "Konferans Ligi", b1: "#0b4a2a", b2: "#020f08", ac: "#21d47a", tag: ["#KonferansLigi", "#UECL"] },
- { id: "pl", ad: "Premier Lig", b1: "#45105a", b2: "#10031a", ac: "#2cf598", tag: ["#PremierLig", "#PremierLeague"] },
- { id: "laliga", ad: "La Liga", b1: "#3a0d0f", b2: "#0b0b0d", ac: "#ff5148", tag: ["#LaLiga"] },
- { id: "seriea", ad: "Serie A", b1: "#0a3366", b2: "#020b19", ac: "#26c6ff", tag: ["#SerieA"] },
- { id: "bundes", ad: "Bundesliga", b1: "#5b070b", b2: "#0c0c0c", ac: "#ff2a36", tag: ["#Bundesliga"] },
- { id: "ligue1", ad: "Ligue 1", b1: "#152a4d", b2: "#04070e", ac: "#d8ff2e", tag: ["#Ligue1"] },
- { id: "milli", ad: "A Milli Takım", b1: "#d90a18", b2: "#4b0006", ac: "#ffffff", tag: ["#AMilliTakım", "#BizimÇocuklar"] },
- { id: "kupa", ad: "Türkiye Kupası", b1: "#173f7a", b2: "#040e20", ac: "#ff3b45", tag: ["#TürkiyeKupası"] },
+ { id: "uecl", ad: "Konferans Ligi", b1: "#0b4a2a", b2: "#020f08", ac: "#21d47a", lg: "#ffffff", tag: ["#KonferansLigi", "#UECL"] },
+ { id: "pl", ad: "Premier Lig", b1: "#45105a", b2: "#10031a", ac: "#2cf598", lg: "#ffffff", tag: ["#PremierLig", "#PremierLeague"] },
+ { id: "laliga", ad: "La Liga", b1: "#3a0d0f", b2: "#0b0b0d", ac: "#ff5148", lg: "#ffffff", tag: ["#LaLiga"] },
+ { id: "seriea", ad: "Serie A", b1: "#0a3366", b2: "#020b19", ac: "#26c6ff", lg: "#ffffff", tag: ["#SerieA"] },
+ { id: "bundes", ad: "Bundesliga", b1: "#5b070b", b2: "#0c0c0c", ac: "#ff2a36", lg: "#ffffff", tag: ["#Bundesliga"] },
+ { id: "ligue1", ad: "Ligue 1", b1: "#152a4d", b2: "#04070e", ac: "#d8ff2e", lg: "#ffffff", tag: ["#Ligue1"] },
+ { id: "milli", ad: "A Milli Takım", b1: "#d90a18", b2: "#4b0006", ac: "#ffffff", lg: "#ffffff", tag: ["#AMilliTakım", "#BizimÇocuklar"] },
+ { id: "kupa", ad: "Türkiye Kupası", b1: "#173f7a", b2: "#040e20", ac: "#ff3b45", lg: "#ffffff", tag: ["#TürkiyeKupası"] },
  { id: "basket", ad: "Basketbol", b1: "#5a2a0c", b2: "#120803", ac: "#ff9a3c", tag: ["#Basketbol"] },
- { id: "gs", ad: "Galatasaray", grup: "Kulüp", b1: "#8f0b24", b2: "#1d0309", ac: "#fdb912", tag: ["#Galatasaray", "#GS"] },
- { id: "fb", ad: "Fenerbahçe", grup: "Kulüp", b1: "#123785", b2: "#040b1f", ac: "#ffe100", tag: ["#Fenerbahçe", "#FB"] },
- { id: "bjk", ad: "Beşiktaş", grup: "Kulüp", b1: "#2e2e33", b2: "#060606", ac: "#ffffff", tag: ["#Beşiktaş", "#BJK"] },
- { id: "ts", ad: "Trabzonspor", grup: "Kulüp", b1: "#7a1630", b2: "#18040a", ac: "#5bb8ea", tag: ["#Trabzonspor", "#TS"] },
+ { id: "gs", ad: "Galatasaray", grup: "Kulüp", b1: "#8f0b24", b2: "#1d0309", ac: "#fdb912", lg: "#fdb912", tag: ["#Galatasaray", "#GS"] },
+ { id: "fb", ad: "Fenerbahçe", grup: "Kulüp", b1: "#123785", b2: "#040b1f", ac: "#ffe100", lg: "#ffe100", tag: ["#Fenerbahçe", "#FB"] },
+ { id: "bjk", ad: "Beşiktaş", grup: "Kulüp", b1: "#2e2e33", b2: "#060606", ac: "#ffffff", lg: "#ffffff", tag: ["#Beşiktaş", "#BJK"] },
+ { id: "ts", ad: "Trabzonspor", grup: "Kulüp", b1: "#7a1630", b2: "#18040a", ac: "#5bb8ea", lg: "#5bb8ea", tag: ["#Trabzonspor", "#TS"] },
  { id: "ozel", ad: "Özel renkler", et: "Gündem", grup: "Kulüp", b1: "#083c21", b2: "#020b06", ac: "#ffffff", tag: [] },
 ];
 // özel tema: ana renkten koyu zemin, vurgu renginden çizgi ve yazılar
@@ -1259,9 +1261,13 @@ function ciz() {
  filigran(H);
  if (AN == null) cikKilavuz();
 }
-/* Skor Ağı logosu. Marka rengi değiştirildiyse onu kullanır; zeminle karışacağı temalarda (A Milli Takım kırmızısı gibi) beyaza döner */
+/* Skor Ağı logosu. Rengi temaya göre değişir (TEMA içindeki lg); "Logo rengi" ayarıyla hep turuncu, hep beyaz ya da özel renk olur. Zeminde kaybolacaksa beyaza, açık temada siyaha döner */
 const SKOR = { renk: "#ff6200", isaret: new Path2D("M319 212H566L518 318H455L468 288H348V363H504L549 408V549L503 595H273V474H348V519H474V439H319L273 394V258ZM593 212H751V595H676V462H574V410C574 400 570 393 563 387H676V288H560Z"), yazi: new Path2D("M223 655H261A17 17 0 0 1 278 672V684.5H256V676.5A2.5 2.5 0 0 0 253.5 674H231.5A2.5 2.5 0 0 0 229 676.5V683C229 686 231 687.8 234 688.5L264 695.8C275 698.5 280 705 280 716V733A17 17 0 0 1 263 750H223A17 17 0 0 1 206 733V718.5H228.5V728A2.5 2.5 0 0 0 231 730.5H254A2.5 2.5 0 0 0 256.5 728V720C256.5 717 255 714.5 252 713.7L221 706.2C211 703.7 206 698 206 687V672A17 17 0 0 1 223 655ZM296 655H319V697.5L350.7 655H377L348.5 692L379 750H354L332.8 709.8L319 726V750H296ZM403 655H446A17 17 0 0 1 463 672V733A17 17 0 0 1 446 750H403A17 17 0 0 1 386 733V672A17 17 0 0 1 403 655ZM410.5 674A2.5 2.5 0 0 0 408 676.5V727.5A2.5 2.5 0 0 0 410.5 730H437.5A2.5 2.5 0 0 0 440 727.5V676.5A2.5 2.5 0 0 0 437.5 674ZM480 655H539A17 17 0 0 1 556 672V697C556 707 551 713 542.5 715L560 750H535L519 716H503V750H480ZM503 674V697.5H530.5A2.5 2.5 0 0 0 533 695V676.5A2.5 2.5 0 0 0 530.5 674ZM629.5 655H660.7L693 750H668L661 730H628L621.3 750H597ZM644.3 673L632.5 710.5H656.3ZM718 655H761A17 17 0 0 1 778 672V686H755V676.5A2.5 2.5 0 0 0 752.5 674H726.5A2.5 2.5 0 0 0 724 676.5V727.5A2.5 2.5 0 0 0 726.5 730H752.5A2.5 2.5 0 0 0 755 727.5V715H738V696H778V733A17 17 0 0 1 761 750H718A17 17 0 0 1 701 733V672A17 17 0 0 1 718 655ZM714 626H731V629.5C731 633 733 634.5 736 634.5H742C745 634.5 747 633 747 629.5V626H764C764 640 756 647.5 745 647.5H733C722 647.5 714 640 714 626ZM794 655H818V750H794Z") };
-function logoRenk(th) { const m = S.marka.renk, r = m && m.toLowerCase() !== MARKA0 ? m : SKOR.renk; return !th.acik && kars_(r, th.b1) < 2.4 ? "#ffffff" : r; }
+const logoAyar = (m) => m.lr || (m.renk && m.renk.toLowerCase() !== MARKA0 ? "ozel" : "tema"); // eskiden marka rengi seçenin rengi korunur
+function logoRenk(th) {
+ const m = S.marka, r = { turuncu: SKOR.renk, beyaz: "#ffffff", ozel: m.renk }[logoAyar(m)] || (th.id === "ozel" ? th.ac : th.lg) || SKOR.renk;
+ return kars_(r, th.b1) < 2.4 ? (th.acik ? th.ust : "#ffffff") : r;
+}
 function baslikCiz(th, mt) {
  const m = S.marka, lg = resim(m.logo), y = mt, et = S.etiketGoster === false ? "" : up(S.etiket || temaAd(tema()));
  const pw = et ? Math.min(520, olc(et, "700", 24, "b", 2) + 48) : 0, yer = W - 64 - pw - 40 - 64;
@@ -2911,7 +2917,7 @@ function formCiz() {
  $("#tema").value = S.tema; $("#etiket").value = S.etiket;
  $("#ozel-renk").hidden = S.tema !== "ozel"; $("#oz-ana").value = (S.ozel && S.ozel.ana) || "#0f6d3b"; $("#oz-vurgu").value = (S.ozel && S.ozel.vurgu) || "#ffffff";
  $("#etiket-goster").checked = S.etiketGoster !== false; $("#etiket").disabled = S.etiketGoster === false;
- $("#m-ad").value = S.marka.ad; $("#m-kul").value = S.marka.kul; $("#m-alt").value = S.marka.alt; $("#m-renk").value = S.marka.renk;
+ $("#m-ad").value = S.marka.ad; $("#m-kul").value = S.marka.kul; $("#m-alt").value = S.marka.alt; $("#m-renk").value = S.marka.renk; $("#m-lr").value = logoAyar(S.marka); $("#m-renk-alan").hidden = logoAyar(S.marka) !== "ozel"; $("#m-lr").disabled = !!IMG[S.marka.logo];
  $("#m-gercek").checked = S.marka.gercekLogo !== false;
  $("#m-fil").value = S.marka.fil || "yok"; $("#m-fil-op").value = S.marka.filOp ?? 14; $("#m-fil-logo").checked = S.marka.filLogo !== false;
  $("#m-fil-op").disabled = $("#m-fil-logo").disabled = (S.marka.fil || "yok") === "yok";
@@ -3046,6 +3052,7 @@ $("#fmt").addEventListener("click", (e) => { const b = e.target.closest("button"
 for (const [id, k] of [["m-ad", "ad"], ["m-kul", "kul"], ["m-alt", "alt"], ["m-renk", "renk"]]) $("#" + id).addEventListener("input", (e) => { S.marka[k] = e.target.value; yenile(); });
 $("#m-logo").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const id = await yukle(f, 800, true); if (id) { S.marka.logo = id; yenile(true); } e.target.value = ""; });
 $("#m-logo-sil").addEventListener("click", () => { S.marka.logo = ""; yenile(true); });
+$("#m-lr").addEventListener("change", (e) => { S.marka.lr = e.target.value; yenile(true); });
 $("#m-gercek").addEventListener("change", (e) => { S.marka.gercekLogo = e.target.checked; yenile(true); });
 $("#m-fil").addEventListener("change", (e) => { S.marka.fil = e.target.value; yenile(true); });
 $("#m-fil-op").addEventListener("input", (e) => { S.marka.filOp = +e.target.value; yenile(); });
