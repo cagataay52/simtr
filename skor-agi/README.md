@@ -63,6 +63,7 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 - Bütün şablonlara isteğe bağlı arka plan fotoğrafı; fotoğrafın dikey konumu ve karartması ayarlanabilir. Transfer, son dakika, söz ve biliyor muydunuz kartlarında fotoğraf üstte durur ya da "Fotoğraf yerleşimi" ile tam arka plana alınır.
 - Marka: sayfa adı, kullanıcı adı, alt bilgi, kendi logon. Logo yüklemezsen kartlarda Skor Ağı logosu çıkar
 - Logo rengi: "Temaya göre" seçiliyken genel, açık, Avrupa Ligi ve basketbol temalarında turuncu; öteki lig ve kupa temalarında beyaz; Galatasaray temasında sarı, Fenerbahçe'de sarı, Beşiktaş'ta beyaz, Trabzonspor'da mavi olur; özel renklerde vurgu rengini alır. İstersen hep turuncu, hep beyaz ya da kendi rengin yapılır. Zeminde kaybolacak renk koyu temada beyaza, açık temada siyaha döner
+- Kendi logon: çevresindeki boşluk kırpılır. Tek renkli ve arka planı saydamsa o da temaya göre boyanır; çok renkliyse olduğu gibi kalır
 - Sağ üst etiket isteğe bağlı: "Sağ üst etiketi göster" kutucuğu kapatılınca görselde etiket çıkmaz.
 - Gönderi verilerinden hazırlanan açıklama metni ve hashtag'ler (Kopyala düğmesi)
 - Geri al (Ctrl+Z), örneğe dön, tarayıcıda otomatik kayıt
