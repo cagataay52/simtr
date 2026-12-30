@@ -93,6 +93,11 @@ fieldset legend{padding:0 6px;font-weight:700;font-size:15px}
 .row.chk{flex-wrap:nowrap;gap:10px}
 .chk input{flex:none;width:22px;height:22px;accent-color:var(--ac);margin:0}
 input:disabled{opacity:.45;cursor:not-allowed}
+.lsec{display:flex;gap:8px;margin-top:6px}
+.lsec button{flex:1 1 0;min-width:0;padding:5px 5px 8px;border-radius:12px;border:1px solid var(--ln);background:var(--p2);color:var(--mut);font-weight:600;font-size:15px;cursor:pointer}
+.lsec button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ink)}
+.lsec i{display:flex;align-items:center;justify-content:center;height:68px;margin-bottom:7px;border-radius:8px;background:center/auto 48px no-repeat}
+.lsec svg{height:48px;max-width:84%}.lsec [data-v=yan] svg{height:26px}
 .logos{display:flex;flex-wrap:wrap;gap:8px}
 .logo{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:10px;padding:4px 4px 4px 4px;background:var(--p2);font-size:14px}
 .logo button{min-height:36px;min-width:36px;border:0;background:transparent;color:var(--mut);cursor:pointer;border-radius:8px}
@@ -305,13 +310,23 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 
  <aside class="side">
   <div class="sec">
-   <h2>Turnuva ve etiket</h2>
+   <h2>Tema, logo ve etiket</h2>
    <div class="grid">
     <label class="f h"><span>Renk teması</span><select id="tema"></select></label>
     <label class="f h"><span>Sağ üst etiket</span><input id="etiket" type="text" placeholder="Süper Lig · 16. Hafta"></label>
    </div>
    <div class="row" id="ozel-renk" hidden><span class="lbl">Özel tema renkleri</span><input type="color" id="oz-ana" aria-label="Zemin rengi" title="Zemin rengi"><input type="color" id="oz-vurgu" aria-label="Vurgu rengi" title="Vurgu rengi"><span class="lbl">zemin · vurgu</span></div>
    <label class="row chk"><input type="checkbox" id="etiket-goster"> Sağ üst etiketi göster</label>
+   <div class="lsec" id="m-tip" role="group" aria-label="Kartlardaki logo">
+    <button type="button" data-v="yan"><i><svg viewBox="0 0 169 36" fill-rule="evenodd" aria-hidden="true"><use href="#sl-i"/><use href="#sl-y"/></svg></i>Yan yana</button>
+    <button type="button" data-v="alt"><i><svg viewBox="200 206 624 550" fill-rule="evenodd" aria-hidden="true"><path/><path/></svg></i>Alt alta</button>
+    <button type="button" data-v="yuk" hidden><i></i>Yüklediğin</button>
+   </div>
+   <div class="grid" style="margin-top:12px">
+    <label class="f h"><span>Logo rengi</span><select id="m-lr"><option value="tema">Temaya göre</option><option value="turuncu">Hep turuncu</option><option value="beyaz">Hep beyaz</option><option value="ozel">Kendi rengim</option></select></label>
+    <div class="f h" id="m-renk-alan"><span>Kendi rengim</span><input id="m-renk" type="color"></div>
+   </div>
+   <p class="note" id="m-lr-not" hidden>Yüklediğin logo çok renkli ya da arka planı saydam değil; rengi değişmez, olduğu gibi kullanılır.</p>
    <div class="grid" style="margin-top:4px">
     <label class="f"><span>Hazır zemin</span><select id="zemin"></select><em>Fotoğraf yoksa kullanılır. Kodla çizilir, telif sorunu yoktur.</em></label>
    </div>
@@ -365,10 +380,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
     <label class="f h"><span>Sayfa adı</span><input id="m-ad" type="text"></label>
     <label class="f h"><span>Kullanıcı adı</span><input id="m-kul" type="text"></label>
     <label class="f h"><span>Alt bilgi (sağ alt)</span><input id="m-alt" type="text"></label>
-    <label class="f h"><span>Logo rengi</span><select id="m-lr"><option value="tema">Temaya göre</option><option value="turuncu">Hep turuncu</option><option value="beyaz">Hep beyaz</option><option value="ozel">Kendi rengim</option></select></label>
-    <div class="f h" id="m-renk-alan"><span>Kendi rengim</span><input id="m-renk" type="color"></div>
-    <div class="row"><span class="thumb" id="m-logo-th"></span><label class="btn file">Logo yükle<input type="file" id="m-logo" accept="image/*"></label><button class="btn" id="m-logo-sil">Skor Ağı logosuna dön</button></div>
-    <p class="note" id="m-lr-not" hidden>Yüklediğin logo çok renkli ya da arka planı saydam değil; rengi değişmez, olduğu gibi kullanılır.</p>
+    <div class="row"><span class="thumb" id="m-logo-th"></span><label class="btn file">Başka logo yükle<input type="file" id="m-logo" accept="image/*"></label><button class="btn" id="m-logo-sil" type="button" hidden>Yüklediğim logoyu sil</button></div>
     <label class="row chk"><input type="checkbox" id="m-gercek"> Gerçek kulüp logolarını kullan (internetten yüklenir)</label>
     <label class="f h"><span>Filigran</span><select id="m-fil"><option value="yok">Kapalı</option><option value="kose">Köşede</option><option value="capraz">Çapraz tekrar</option></select></label>
     <label class="f h"><span>Filigran görünürlüğü</span><input id="m-fil-op" type="range" min="4" max="40"></label>
@@ -1182,7 +1194,7 @@ function zeminHazirla(n, tip, th, H) {
 /* filigran: hafif kullanıcı adı ya da logo */
 function filigran(H) {
  const m = S.marka, tip = m.fil; if (!tip || tip === "yok") return;
- const lg = m.filLogo !== false ? sayfaLogo(tema()) : null, t = String(m.kul || m.ad || "@skoragi"), a = Math.max(0.03, Math.min(0.6, (m.filOp ?? 14) / 100));
+ const lg = m.filLogo !== false ? yukLogo(tema()) : null, t = String(m.kul || m.ad || "@skoragi"), a = Math.max(0.03, Math.min(0.6, (m.filOp ?? 14) / 100));
  const ciz1 = (x, y, s, al = "center") => {
   if (lg) { const k = s / yuk(lg), w = gen(lg) * k; c.drawImage(lg, al === "right" ? x - w : x - w / 2, y - s / 2, w, s); return w; }
   yaz(t, x, y, { s: s * 0.62, w: "800", f: "b", al, bl: "middle", ls: 1 }); return olc(t, "800", s * 0.62, "b", 1);
@@ -1264,7 +1276,9 @@ function ciz() {
 }
 /* Skor Ağı logosu. Rengi temaya göre değişir (TEMA içindeki lg); "Logo rengi" ayarıyla hep turuncu, hep beyaz ya da özel renk olur. Zeminde kaybolacaksa beyaza, açık temada siyaha döner */
 const SKOR = { renk: "#ff6200", isaret: new Path2D("M319 212H566L518 318H455L468 288H348V363H504L549 408V549L503 595H273V474H348V519H474V439H319L273 394V258ZM593 212H751V595H676V462H574V410C574 400 570 393 563 387H676V288H560Z"), yazi: new Path2D("M223 655H261A17 17 0 0 1 278 672V684.5H256V676.5A2.5 2.5 0 0 0 253.5 674H231.5A2.5 2.5 0 0 0 229 676.5V683C229 686 231 687.8 234 688.5L264 695.8C275 698.5 280 705 280 716V733A17 17 0 0 1 263 750H223A17 17 0 0 1 206 733V718.5H228.5V728A2.5 2.5 0 0 0 231 730.5H254A2.5 2.5 0 0 0 256.5 728V720C256.5 717 255 714.5 252 713.7L221 706.2C211 703.7 206 698 206 687V672A17 17 0 0 1 223 655ZM296 655H319V697.5L350.7 655H377L348.5 692L379 750H354L332.8 709.8L319 726V750H296ZM403 655H446A17 17 0 0 1 463 672V733A17 17 0 0 1 446 750H403A17 17 0 0 1 386 733V672A17 17 0 0 1 403 655ZM410.5 674A2.5 2.5 0 0 0 408 676.5V727.5A2.5 2.5 0 0 0 410.5 730H437.5A2.5 2.5 0 0 0 440 727.5V676.5A2.5 2.5 0 0 0 437.5 674ZM480 655H539A17 17 0 0 1 556 672V697C556 707 551 713 542.5 715L560 750H535L519 716H503V750H480ZM503 674V697.5H530.5A2.5 2.5 0 0 0 533 695V676.5A2.5 2.5 0 0 0 530.5 674ZM629.5 655H660.7L693 750H668L661 730H628L621.3 750H597ZM644.3 673L632.5 710.5H656.3ZM718 655H761A17 17 0 0 1 778 672V686H755V676.5A2.5 2.5 0 0 0 752.5 674H726.5A2.5 2.5 0 0 0 724 676.5V727.5A2.5 2.5 0 0 0 726.5 730H752.5A2.5 2.5 0 0 0 755 727.5V715H738V696H778V733A17 17 0 0 1 761 750H718A17 17 0 0 1 701 733V672A17 17 0 0 1 718 655ZM714 626H731V629.5C731 633 733 634.5 736 634.5H742C745 634.5 747 633 747 629.5V626H764C764 640 756 647.5 745 647.5H733C722 647.5 714 640 714 626ZM794 655H818V750H794Z") };
-const logoAyar = (m) => m.lr || (!m.logo && m.renk && m.renk.toLowerCase() !== MARKA0 ? "ozel" : "tema"); // eskiden marka rengi seçenin rengi korunur
+// kartın sol üstündeki logo: yan = işaret + yazı, alt = yazı işaretin altında, yuk = sayfanın yüklediği
+const logoTip = (m) => (m.logoTip && (m.logoTip !== "yuk" || m.logo) ? m.logoTip : m.logo ? "yuk" : "yan");
+const logoAyar = (m) => m.lr || (logoTip(m) !== "yuk" && m.renk && m.renk.toLowerCase() !== MARKA0 ? "ozel" : "tema"); // eskiden marka rengi seçenin rengi korunur
 function logoRenk(th, kendi = SKOR.renk) {
  const m = S.marka, r = { turuncu: SKOR.renk, beyaz: "#ffffff", ozel: m.renk }[logoAyar(m)] || (th.id === "ozel" ? th.ac : th.lg) || kendi;
  return kars_(r, th.b1) < 2.4 ? (th.acik ? th.ust : "#ffffff") : r;
@@ -1286,7 +1300,8 @@ function logoCoz(id) {
  // koyu: arka planı silinen logoda harf içlerinde kalan karartı
  return (LB[id] = { cv, siyah, R, renk: "#" + R.map((v) => v.toString(16).padStart(2, "0")).join(""), tek: dolu > 0 && dolu < kw * kh * 0.95 && yakin > (dolu - koyu) * 0.93 && koyu < dolu * 0.3, boya: {} });
 }
-function sayfaLogo(th) {
+const sayfaLogo = (th) => (logoTip(S.marka) === "yuk" ? yukLogo(th) : null);
+function yukLogo(th) {
  const q = logoCoz(S.marka.logo); if (!q) return null; if (!q.tek) return q.cv;
  const r = logoRenk(th, q.renk), B = rgb3(r); if (B.every((v, i) => Math.abs(v - q.R[i]) < 24)) return q.cv;
  if (q.boya[r]) return q.boya[r];
@@ -1302,10 +1317,14 @@ function baslikCiz(th, mt) {
  else {
   // yüklenmiş logo yoksa Skor Ağı logosu: işaret + yazı. Sayfa adı değiştirildiyse yazının yerine o ad yazılır
   const r = logoRenk(th), bizim = norm(m.ad || "Skor Ağı") === norm("Skor Ağı"), f = bizim ? Math.min(1, yer / 342) : 1;
-  c.save(); c.translate(64, y + 38); c.scale(f, f); c.fillStyle = r;
+  c.save(); c.translate(64, y + 38); c.fillStyle = r;
+  if (bizim && logoTip(m) === "alt") { c.scale(104 / 538, 104 / 538); c.translate(-206, -481); c.fill(SKOR.isaret, "evenodd"); c.fill(SKOR.yazi, "evenodd"); c.restore(); }
+  else {
+  c.scale(f, f);
   c.save(); c.scale(0.162, 0.162); c.translate(-273, -403.5); c.fill(SKOR.isaret, "evenodd"); c.restore();
   if (bizim) { c.translate(95, 0); c.scale(0.4, 0.4); c.translate(-203, -702.5); c.fill(SKOR.yazi, "evenodd"); }
   c.restore();
+  }
   if (!bizim) { const ad = up(m.ad).trim(); let s = 52; while (olc(ad, "italic 900", s, "h") > yer - 95 && s > 20) s -= 1; yaz(ad, 159, y + 57, { s, w: "italic 900" }); }
  }
  if (et) {
@@ -2945,7 +2964,7 @@ function formCiz() {
  $("#tema").value = S.tema; $("#etiket").value = S.etiket;
  $("#ozel-renk").hidden = S.tema !== "ozel"; $("#oz-ana").value = (S.ozel && S.ozel.ana) || "#0f6d3b"; $("#oz-vurgu").value = (S.ozel && S.ozel.vurgu) || "#ffffff";
  $("#etiket-goster").checked = S.etiketGoster !== false; $("#etiket").disabled = S.etiketGoster === false;
- $("#m-ad").value = S.marka.ad; $("#m-kul").value = S.marka.kul; $("#m-alt").value = S.marka.alt; $("#m-renk").value = S.marka.renk; $("#m-lr").value = logoAyar(S.marka); $("#m-renk-alan").hidden = logoAyar(S.marka) !== "ozel"; logoNot();
+ $("#m-ad").value = S.marka.ad; $("#m-kul").value = S.marka.kul; $("#m-alt").value = S.marka.alt; $("#m-renk").value = S.marka.renk; $("#m-lr").value = logoAyar(S.marka); $("#m-renk-alan").hidden = logoAyar(S.marka) !== "ozel"; $("#m-logo-sil").hidden = !S.marka.logo; logoSec();
  $("#m-gercek").checked = S.marka.gercekLogo !== false;
  $("#m-fil").value = S.marka.fil || "yok"; $("#m-fil-op").value = S.marka.filOp ?? 14; $("#m-fil-logo").checked = S.marka.filLogo !== false;
  $("#m-fil-op").disabled = $("#m-fil-logo").disabled = (S.marka.fil || "yok") === "yok";
@@ -2955,13 +2974,25 @@ function formCiz() {
  logolarCiz(); apiAlaniCiz(); karUI();
  $("#hint").textContent = S.fmt === "9x16" ? "1080×1920 · Hikâye, Reels ve TikTok. İçerik, uygulama düğmelerinin kapatmadığı orta alanda durur." : S.fmt === "1x1" ? "1080×1080 · Kare gönderi." : "1080×1350 · Instagram akışında en çok yer kaplayan gönderi boyutu.";
 }
-function logoNot() { const q = LB[S.marka.logo]; $("#m-lr-not").hidden = !q || q.tek; }
+// logo düğmeleri kartta çıkacak rengi, temanın zemini üstünde gösterir
+function logoSec() {
+ const m = S.marka, th = tema(), tip = logoTip(m), r = logoRenk(th), id = m.logo;
+ for (const b of document.querySelectorAll("#m-tip button")) {
+  const v = b.dataset.v, i = b.firstElementChild; b.setAttribute("aria-pressed", v === tip);
+  i.style.backgroundColor = renkAra(th.b1, th.b2, 0.25);
+  if (v !== "yuk") { i.firstElementChild.setAttribute("fill", r); continue; }
+  b.hidden = !IMG[id]; if (b.hidden) continue;
+  const k = yukLogo(th); i.style.backgroundImage = `url(${k ? k.url || (k.url = k.toDataURL()) : IMG[id]})`;
+  if (!k && IM[id]) IM[id].addEventListener("load", logoSec, { once: true });
+ }
+ const q = LB[id]; $("#m-lr-not").hidden = tip !== "yuk" || !q || q.tek;
+}
 function logolarCiz() {
  const e = Object.entries(S.logos).filter(([, id]) => IMG[id]);
  $("#logos").innerHTML = e.length ? e.map(([ad, id]) => `<span class="logo"><span class="thumb" style="background-image:url(${IMG[id]})"></span>${esc(up(ad))}<button type="button" data-logo="${esc(ad)}" aria-label="Logoyu sil">✕</button></span>`).join("") : `<span class="note" style="margin:0">Henüz logo yok.</span>`;
 }
 let rafId = 0;
-function yenile(formDa) { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => { ciz(); acikYaz(); }); kaydet(); gecmis(); if (formDa) formCiz(); }
+function yenile(formDa) { cancelAnimationFrame(rafId); rafId = requestAnimationFrame(() => { ciz(); acikYaz(); logoSec(); }); kaydet(); gecmis(); if (formDa) formCiz(); }
 
 function takimAyarla(k, p, v) {
  const t = { ...(get(k) || {}) }; t[p] = v;
@@ -3079,8 +3110,10 @@ for (const [id, k] of [["oz-ana", "ana"], ["oz-vurgu", "vurgu"]]) $("#" + id).ad
 $("#etiket-goster").addEventListener("change", (e) => { S.etiketGoster = e.target.checked; $("#etiket").disabled = !e.target.checked; yenile(); });
 $("#fmt").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.fmt = b.dataset.v; yenile(true); });
 for (const [id, k] of [["m-ad", "ad"], ["m-kul", "kul"], ["m-alt", "alt"], ["m-renk", "renk"]]) $("#" + id).addEventListener("input", (e) => { S.marka[k] = e.target.value; yenile(); });
-$("#m-logo").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const id = await yukle(f, 800, true); if (id) { S.marka.logo = id; for (let i = 0; i < 40 && !logoCoz(id); i++) await new Promise((r) => setTimeout(r, 50)); yenile(true); } e.target.value = ""; });
-$("#m-logo-sil").addEventListener("click", () => { S.marka.logo = ""; yenile(true); });
+$("#m-logo").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; const id = await yukle(f, 800, true); if (id) { S.marka.logo = id; S.marka.logoTip = "yuk"; for (let i = 0; i < 40 && !logoCoz(id); i++) await new Promise((r) => setTimeout(r, 50)); yenile(true); } e.target.value = ""; });
+$("#m-logo-sil").addEventListener("click", () => { S.marka.logo = ""; if (S.marka.logoTip === "yuk") S.marka.logoTip = ""; yenile(true); });
+["#sl-i", "#sl-y"].forEach((s, i) => $("#m-tip [data-v=alt] svg").children[i].setAttribute("d", $(s).getAttribute("d")));
+$("#m-tip").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.marka.logoTip = b.dataset.v; yenile(true); });
 $("#m-lr").addEventListener("change", (e) => { S.marka.lr = e.target.value; yenile(true); });
 $("#m-gercek").addEventListener("change", (e) => { S.marka.gercekLogo = e.target.checked; yenile(true); });
 $("#m-fil").addEventListener("change", (e) => { S.marka.fil = e.target.value; yenile(true); });
