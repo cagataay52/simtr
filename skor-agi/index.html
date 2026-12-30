@@ -858,11 +858,20 @@ const T = {
    ["soru","Son sayfadaki soru","text","Boş bırakırsan son sayfa eklenmez."],["cta","Son sayfadaki çağrı","text"]],
   ornek: { baslik: "Devre arası özeti", alt: "Süper Lig · 16. Hafta sonunda", soru: "İkinci yarıda şampiyonluğu kim alır?", cta: "Yorumlara yaz",
    veri: "# Lider\nGalatasaray | 39 | puan | 12 galibiyet, 3 beraberlik, 1 mağlubiyet\nFenerbahçe | 34\nTrabzonspor | 34\nBeşiktaş | 28\nGöztepe | 28\n# Gol krallığı\nK. Yılmaz | 14 | gol | Zirvede 2 gol farkla | Galatasaray\nA. Kaya | 12 | | | Fenerbahçe\nM. Şahin | 11 | | | Trabzonspor\nE. Demir | 9 | | | Beşiktaş\nO. Çelik | 9 | | | Göztepe\n# En iyi hücum\nGalatasaray | 36 | gol attı | Maç başına 2,3 gol\nFenerbahçe | 33\nTrabzonspor | 31\nBeşiktaş | 27\nBaşakşehir | 24\n# En iyi savunma\nGalatasaray | 11 | gol yedi | 8 maçta kalesini kapattı\nFenerbahçe | 15\nTrabzonspor | 16\nGöztepe | 16\nSamsunspor | 17\n# Sezonun enleri\nEn farklı galibiyet | 5-0 | Galatasaray, Kasımpaşa | 6. hafta\nEn gollü maç | 4-4 | Konyaspor, Başakşehir | 9. hafta\nEn uzun seri | 9 maç | Galatasaray | Üst üste kazandı\nEn çok gol atan | 36 gol | Galatasaray | Maç başına 2,3 gol" } },
+ yaris: { ad: "Puan yarışı", tema: "superlig", foto: "tam", minH: 980,
+  alan: [["baslik","Başlık","text",1],["alt","Alt başlık","text",1],["adet","Görünen takım sayısı","select",["8","10","12"]],
+   ["veri","Haftalara göre puanlar","area","\"Videosunu hazırla\" düğmesi burayı doldurur. Her satır: Takım | 1. haftadan başlayarak toplam puanlar. Sondaki üçüncü bölüm haftalık sıradır, eşit puanda kimin önde olduğunu belirler; boş kalabilir."]],
+  ornek: { baslik: "Puan yarışı", alt: "1. haftadan bugüne", adet: "10", veri: "Galatasaray | 1 4 7 10 13 13 16 19 22 25 28 31 32 35 38 39 | 9 2 1 1 1 2 1 1 1 1 1 1 1 1 1 1\nBeşiktaş | 3 3 6 9 12 12 15 15 18 19 22 25 26 29 32 35 | 4 12 3 2 2 3 2 5 4 4 4 3 3 3 3 2\nTrabzonspor | 1 4 4 7 7 10 13 16 19 22 25 28 31 34 34 34 | 13 4 11 4 9 7 5 4 3 3 2 2 2 2 2 3\nAmedspor | 3 3 6 7 10 13 14 17 20 23 23 23 26 27 30 33 | 1 9 5 5 3 1 3 2 2 2 3 4 4 4 4 4\nKocaelispor | 0 3 6 9 9 12 12 12 15 16 19 20 23 24 27 30 | 17 11 6 3 5 4 7 8 7 8 7 8 8 8 7 5\nFenerbahçe | 0 3 6 6 7 10 13 16 16 16 19 20 23 24 27 28 | 14 8 4 9 11 6 4 3 5 6 6 6 5 5 5 6\nKasımpaşa | 1 4 5 6 9 10 10 13 16 17 20 23 23 24 27 28 | 12 7 8 10 4 8 9 7 6 5 5 5 7 7 6 7\nBaşakşehir | 3 3 4 4 4 7 8 11 11 14 17 20 23 24 24 25 | 2 10 9 12 13 12 11 10 12 10 8 7 6 6 8 8\nRizespor | 3 3 6 6 9 10 10 10 10 11 14 17 20 20 23 23 | 5 13 7 11 6 9 10 12 13 13 11 10 9 9 9 9\nGöztepe | 1 1 1 1 2 3 6 9 12 15 15 18 18 19 22 22 | 6 14 15 17 18 17 15 13 10 9 10 9 10 10 10 10\nGençlerbirliği | 3 6 7 7 7 7 8 8 8 11 11 14 14 15 15 18 | 3 1 2 8 12 13 13 15 16 14 14 12 12 12 12 11\nKonyaspor | 0 0 0 0 3 4 5 5 8 8 8 8 11 14 14 17 | 16 17 18 18 16 15 16 16 14 15 15 15 15 14 14 12\nÇorum FK | 1 1 1 4 7 7 10 13 13 16 16 16 16 16 16 16 | 8 15 16 14 10 11 8 6 9 7 9 11 11 11 11 13\nErzurumspor | 0 0 1 4 4 7 8 11 14 14 14 14 14 15 15 16 | 18 18 17 15 15 14 14 11 8 11 12 13 13 13 13 14\nAlanyaspor | 1 4 4 7 8 11 12 12 12 12 12 12 12 13 13 14 | 10 5 12 7 8 5 6 9 11 12 13 14 14 15 15 15\nSamsunspor | 1 4 4 4 4 4 4 4 4 4 7 7 10 10 13 14 | 7 3 10 13 14 16 17 17 17 17 17 17 16 16 16 16\nGaziantep FK | 1 4 4 7 8 8 8 8 8 8 8 8 8 8 8 9 | 11 6 13 6 7 10 12 14 15 16 16 16 17 17 17 17\nEyüpspor | 0 0 3 3 3 3 3 3 3 3 3 3 3 4 4 4 | 15 16 14 16 17 18 18 18 18 18 18 18 18 18 18 18" } },
  bil: { ad: "Bil bakalım", tema: "skor", foto: "tam", minH: 1000,
   alan: [["kart","Gösterilen kart","select",["Soru","Cevap"],1],["mod","Soru tipi","select",["Kariyer yolu","Siluet"],1],["baslik","Soru","text"],["oyuncu","Cevap: oyuncu adı","text","Yalnızca cevap kartında görünür."],
    ["kisi","Oyuncu fotoğrafı","img"],["veri","Kariyer yolu","area","Her satır: Takım | Yıllar. Eskiden yeniye, en fazla 12 takım."],["ipucu","İpuçları","area","Her satır: Başlık | Değer. En fazla 3 ipucu."],
    ["cta","Soru kartındaki çağrı","text"],["cevapNot","Cevap kartındaki yazı","text"]],
   ornek: { kart: "Soru", mod: "Kariyer yolu", baslik: "Bu oyuncu kim?", oyuncu: "Kerem Yılmaz", kisi: "", veri: "Altay | 2014-2017\nGöztepe | 2017-2019\nTrabzonspor | 2019-2022\nBenfica | 2022-2024\nGalatasaray | 2024-bugün", ipucu: "Mevki | Santrfor\nUyruk | Türkiye\nYaş | 29", cta: "Cevabını yorumlara yaz", cevapNot: "Kaçıncı takımda bildin?" } },
+ arma: { ad: "Bu arma kimin?", tema: "skor", foto: "tam", minH: 900,
+  alan: [["kart","Gösterilen kart","select",["Soru","Cevap"],1],["ulke","Takımlar nereden?","select",["Karışık","Türkiye","İngiltere","İspanya","İtalya","Almanya"],1],["armasec","","armasec"],
+   ["t1","1. arma","takim",1],["t2","2. arma","takim",1],["t3","3. arma","takim",1],["t4","4. arma","takim",1],
+   ["baslik","Soru","text"],["alt","Soru kartındaki yazı","text"],["cevapNot","Cevap kartındaki yazı","text"]],
+  ornek: { kart: "Soru", ulke: "Karışık", baslik: "Bu arma kimin?", alt: "Dördünü de bilen yoruma yazsın", cevapNot: "Kaçını bildin?", t1: "Galatasaray", t2: "Barcelona", t3: "Roma", t4: "Union Berlin" } },
  secim: { ad: "O mu, bu mu?", tema: "skor", foto: "tam", minH: 1000,
   alan: [["baslik","Başlık","text",1],["mod","Görünüm","select",["Oylama","Sonuç"],1],["soru","Soru","text"],
    ["aAd","1. seçenek","text",1],["bAd","2. seçenek","text",1],["aTakim","1. seçeneğin takımı","text",1],["bTakim","2. seçeneğin takımı","text",1],["aNot","1. alt yazı","text",1],["bNot","2. alt yazı","text",1],
@@ -894,7 +903,7 @@ for (const t of Object.values(T)) {
  if (t.ornek.odak == null) t.ornek.odak = 40;
  if (t.ornek.karart == null) t.ornek.karart = t.foto === "ust" ? 70 : 80;
 }
-const GRUP = [["Maç", ["macgunu", "eksik", "kadro", "anlik", "sonuc", "istat", "h2h", "tahmin"]], ["Lig", ["sonuclar", "takvim", "tablo", "hesap", "enler", "devre", "karne", "zirve", "gol", "onbir"]], ["Kupa · Avrupa", ["kupa", "uefa"]], ["Gündem", ["haber", "transfer", "transferler", "alinti", "bilgi", "kars", "oyuncu"]], ["Etkileşim", ["bil", "secim", "golanket"]], ["Basketbol", ["basket"]]];
+const GRUP = [["Maç", ["macgunu", "eksik", "kadro", "anlik", "sonuc", "istat", "h2h", "tahmin"]], ["Lig", ["sonuclar", "takvim", "tablo", "yaris", "hesap", "enler", "devre", "karne", "zirve", "gol", "onbir"]], ["Kupa · Avrupa", ["kupa", "uefa"]], ["Gündem", ["haber", "transfer", "transferler", "alinti", "bilgi", "kars", "oyuncu"]], ["Etkileşim", ["bil", "arma", "secim", "golanket"]], ["Basketbol", ["basket"]]];
 const MAC0 = { ev: { ad: "Galatasaray", kisa: "GS", r1: "#a90432", r2: "#fdb912", logo: "" }, dep: { ad: "Fenerbahçe", kisa: "FB", r1: "#0b2a6f", r2: "#ffe100", logo: "" },
  es: "2", ds: "1", iy: "1-0", evGol: "K. Yılmaz 23'\nE. Demir 71' (P)", depGol: "A. Kaya 58'", tarih: "Cumartesi, 19 Aralık 2026", saat: "20:00", stad: "RAMS Park", kanal: "beIN SPORTS 1", hafta: "Süper Lig · 16. Hafta" };
 
@@ -1041,6 +1050,8 @@ const ak = (a) => (AYDIN ? `rgba(21,23,28,${+(a * 0.9).toFixed(3)})` : `rgba(255
 const kara = (a) => (AYDIN ? `rgba(255,255,255,${Math.min(0.92, a * 1.8).toFixed(3)})` : `rgba(0,0,0,${a})`);
 function murekkep(th) { AYDIN = !!th.acik; INK = AYDIN ? "#15171c" : "#fff"; MUT = AYDIN ? "rgba(21,23,28,.64)" : "rgba(255,255,255,.68)"; }
 
+// puan yarışı videosu kendi süresini tutar; seçilmezse hafta sayısına göre belirlenir
+const vSure = () => { if (S.tpl !== "yaris") return S.vsure || 6; const n = S.vyar ? 0 : yarisVeri(S.d.yaris).n; return S.vyar || (n <= 20 ? 11 : n <= 30 ? 15 : 20); };
 /* animasyon: AN saniye cinsinden zaman; null ise durağan görsel */
 let AN = null;
 const kolay = (x) => 1 - Math.pow(1 - x, 3);
@@ -1227,7 +1238,7 @@ function ciz() {
  const sy = P ? P[sayfaNo] : null; SAYFA = P ? { i: sayfaNo, n: P.length, kapak: !!(sy && sy.kapak) } : null;
  if (P) $("#kar-no").textContent = `${sayfaNo + 1}/${P.length}`;
  const d = sy && !sy.kapak ? { ...S.d[S.tpl], ...sy } : S.d[S.tpl];
- const z = AN != null ? 1 + 0.07 * Math.min(1, AN / (S.vsure || 6)) : 1;
+ const z = AN != null ? 1 + 0.07 * Math.min(1, AN / vSure()) : 1;
  if (cv.height !== H) cv.height = H;
  c = cv.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H);
  // zemin
@@ -1485,6 +1496,61 @@ const takimAnahtar = (ad) => { let k = norm(ad); k = ALIAS[k] || ALIAS_K[kok(k)]
 const skorAl = (s) => { const m = String(s || "").match(/^\s*(\d{1,2})\s*[-–:.]\s*(\d{1,2})\s*$/); return m ? [+m[1], +m[2]] : null; };
 const takimlar = (s) => String(s || "").split(/\s*,\s*/).filter(Boolean);
 // takım renginde zemin: yazılar her temada beyaz kalır
+/* puan yarışı. Satır: Takım | haftalara göre toplam puan | haftalara göre sıra. Sıra yalnız eşit puanı çözer */
+let YV = null;
+function yarisVeri(d) {
+ if (AN != null && YV && YV.k === d.veri) return YV; // video sırasında her karede yeniden okuma
+ const say = (s) => (String(s || "").match(/-?\d+/g) || []).map(Number), L = satir(d.veri).map(parca).filter((p) => p[0]).map(([ad, p, s]) => ({ ad, o: takimBul(ad), p: say(p), s: say(s), r: [] })).filter((t) => t.p.length), n = Math.max(0, ...L.map((t) => t.p.length));
+ for (const t of L) while (t.p.length < n) t.p.push(t.p[t.p.length - 1]);
+ for (let w = 0; w < n; w++) [...L].sort((x, y) => y.p[w] - x.p[w] || (x.s[w] || 99) - (y.s[w] || 99)).forEach((t, i) => (t.r[w] = i + 1));
+ return (YV = { k: d.veri, n, T: L });
+}
+// ligin bütün maçlarından haftalık puan ve sıra. Son hafta resmî tablonun kendisidir
+function haftaPuan(L, n) {
+ const T_ = L.tablo.map((t) => ({ ad: tffTakim(t.t), t, p: [], r: [], x: [0, 0, 0] })), K = new Map(T_.map((t) => [norm(t.ad), t]));
+ for (let w = 1; w <= n; w++) {
+  for (const m of tffMaclar(L, w)) if (m.es != null && m.ds != null) for (const [ad, a, y] of [[m.ev, m.es, m.ds], [m.dep, m.ds, m.es]]) { const t = K.get(norm(tffTakim(ad))); if (t) { t.x[0] += a > y ? 3 : a === y ? 1 : 0; t.x[1] += a - y; t.x[2] += a; } }
+  for (const t of T_) t.p.push(w === n ? t.t.p : t.x[0]);
+  if (w === n) T_.forEach((t, i) => t.r.push(i + 1)); else [...T_].sort((a, b) => b.x[0] - a.x[0] || b.x[1] - a.x[1] || b.x[2] - a.x[2] || a.ad.localeCompare(b.ad, "tr")).forEach((t, i) => t.r.push(i + 1));
+ }
+ return T_;
+}
+// video sırasında arma her karede gölgesiyle yeniden çizilmesin: bir kez çizilip saklanır
+const AO = new Map();
+function armaHizli(t, cx, cy, s) {
+ const lid = t.logo || takimBul(t.ad).logo; if (AN == null || !resim(lid)) { arma(t, cx, cy, s); return; }
+ const b = Math.ceil(s * 1.3), k = `${lid}|${b}|${S.marka.gercekLogo}`; let r = AO.get(k);
+ if (!r) { r = document.createElement("canvas"); r.width = r.height = b * 1.5; const c0 = c; c = r.getContext("2d"); c.scale(1.5, 1.5); arma(t, b / 2, b / 2, s); c = c0; if (AO.size > 80) AO.clear(); AO.set(k, r); }
+ c.drawImage(r, cx - b / 2, cy - b / 2, b, b);
+}
+/* bu arma kimin: Takım,x,y,genişlik[,dosya]. x ve y yakın çekimin ortası, genişlik görünen kesit; hepsi armanın yüzdesi. Adı okutmayan yerler elle seçildi, bilinenden az bilinene */
+const ARMA_ULKE = {
+ "Türkiye": "Galatasaray,50,46,24,galatasaray;Fenerbahçe,50,55,26,fenerbahce;Beşiktaş,50,58,26,besiktas;Trabzonspor,45,60,28,trabzonspor;Bursaspor,20,18,24,bursaspor;Göztepe,50,58,28,goztepe;Başakşehir,28,40,24,basaksehir;Samsunspor,50,48,26,samsunspor;Konyaspor,50,42,28,konyaspor;Sivasspor,50,60,26,sivasspor;Antalyaspor,50,45,26,antalyaspor;Kayserispor,50,22,26,kayserispor;Eskişehirspor,30,42,26,eskisehirspor;Ankaragücü,24,62,24,ankaragucu;Rizespor,50,50,28,rizespor;Kocaelispor,75,30,24,kocaelispor;Gençlerbirliği,50,38,30,genclerbirligi;Gaziantep FK,47,45,28,gaziantep;Alanyaspor,50,44,28,alanyaspor;Adana Demirspor,20,44,26,adana-demirspor;Kasımpaşa,35,72,24,kasimpasa;Sakaryaspor,40,57,28,sakaryaspor;Eyüpspor,40,17,24,eyupspor;Fatih Karagümrük,50,38,30,karagumruk;Amedspor,33,47,26,amed;Erzurumspor,50,45,28,erzurumspor;İstanbulspor,48,55,28,istanbulspor;Boluspor,52,80,24,boluspor;Çorum FK,50,40,28,corum;Bodrum FK,56,45,26,bodrum;Vanspor,30,68,26,van-spor;Keçiörengücü,70,40,30,keciorengucu;Bandırmaspor,75,48,26,bandirma;Sarıyer,50,50,28,sariyer;Pendikspor,50,50,28,pendikspor;Esenler Erokspor,50,50,28,erokspor",
+ "İngiltere": "Liverpool,50,70,24;Manchester United,50,52,26;Arsenal,50,56,30;Chelsea,52,48,32;Manchester City,50,43,26;Tottenham,50,62,26;Newcastle,22,30,28;Aston Villa,50,35,30;Everton,50,35,28;Leeds United,50,23,24;Nottingham Forest,50,60,30;Crystal Palace,55,45,30;Brighton,62,50,32;Fulham,50,42,30;Sunderland,17,55,26;Brentford,50,52,30;Bournemouth,60,40,30;Hull City,48,42,28;Ipswich Town,38,36,30;Coventry City,50,36,26",
+ "İspanya": "Barcelona,47,27,30;Real Madrid,64,70,28;Atlético Madrid,26,25,26;Valencia,50,15,28;Sevilla,45,42,26;Real Betis,28,52,28;Athletic Bilbao,38,33,24;Villarreal,50,78,26;Real Sociedad,50,50,28;Celta Vigo,50,36,26;Espanyol,50,16,26;Deportivo,48,60,26;Malaga,28,28,26;Getafe,42,45,26;Osasuna,50,50,26;Levante,50,73,24;Rayo Vallecano,28,37,24;Alaves,72,47,28;Elche,50,52,22;Racing Santander,52,64,26",
+ "İtalya": "Juventus,45,75,30;Inter,36,64,30;Milan,60,48,30;Roma,45,38,28;Napoli,35,35,26;Lazio,55,20,28;Fiorentina,50,33,30;Atalanta,62,48,36;Torino,55,58,30;Parma,45,42,30;Genoa,55,52,30;Udinese,50,55,28;Bologna,62,58,30;Cagliari,33,38,26;Sassuolo,50,70,28;Lecce,50,70,24;Venezia,45,55,30;Monza,50,62,26;Como,50,70,26;Frosinone,50,35,30",
+ "Almanya": "Bayern Münih,50,50,30;Borussia Dortmund,50,45,24;Bayer Leverkusen,16,40,26;RB Leipzig,22,32,28;Schalke 04,52,38,32;Frankfurt,36,48,28;Hamburg,42,45,30;Werder Bremen,50,45,28;Mönchengladbach,50,38,26;Stuttgart,50,68,26;Köln,35,17,28;Union Berlin,43,50,24;Freiburg,38,28,28;Mainz,35,50,30;Hoffenheim,80,22,28;Augsburg,50,48,28;Elversberg,50,50,28",
+};
+const ARMA_HAVUZ = {}, KESIT = new Map();
+for (const [u, s] of Object.entries(ARMA_ULKE)) ARMA_HAVUZ[u] = s.split(";").map((x) => { const [ad, a, b, v, ds] = x.split(","), dosya = ds || (TAKIM.find((t) => t[0] === ad) || [])[4]; KESIT.set(takimAnahtar(ad), { x: +a, y: +b, v: +v, u, im: dosya ? `u:https://cagataay52.github.io/cg/site/logo/${dosya}.webp` : "" }); return ad; });
+const armaAdlar = (d) => ["t1", "t2", "t3", "t4"].map((k) => String(d[k] || "").trim()).filter(Boolean);
+// hazır yazı dört arma içindir; arma sayısı değişince yanlış kalmasın
+const armaAlt = (d, n) => (n !== 4 && norm(d.alt) === norm(T.arma.ornek.alt) ? "Cevabını yoruma yaz" : d.alt);
+// tek: yalnız o sıradaki armayı değiştirir. Son paylaşılanlar tekrar gelmesin diye seçilenler hatırlanır
+function armaSec(tek = -1) {
+ const d = S.d.arma, son = Array.isArray(S.armaSon) ? S.armaSon : [], U = Object.keys(ARMA_HAVUZ), kar = !ARMA_HAVUZ[d.ulke], sec = [], ks = (a) => takimAnahtar(a);
+ const al = (H, disi) => { const A = H.filter((a) => !disi.includes(ks(a))).sort((a, b) => son.lastIndexOf(a) - son.lastIndexOf(b)), T_ = A.filter((a) => !son.includes(a)), B = T_.length ? T_ : A.slice(0, Math.ceil(A.length / 2)); return B[Math.floor(Math.random() * B.length)]; };
+ if (tek >= 0) { const k = "t" + (tek + 1), e = KESIT.get(ks(d[k])), a = al(kar ? ARMA_HAVUZ[e ? e.u : U[Math.floor(Math.random() * U.length)]] : ARMA_HAVUZ[d.ulke], armaAdlar(d).map(ks)); d[k] = a; sec.push(a); }
+ else {
+  // dört armadan en az biri bilinen bir kulüp; sıralama kolaydan zora
+  const Y = U.slice(1); while (Y.length > 3) Y.splice(Math.floor(Math.random() * Y.length), 1);
+  const L = kar ? [U[0], ...Y] : Array(4).fill(d.ulke), kolay = Math.floor(Math.random() * 4), P = [];
+  L.forEach((u, i) => { const H = ARMA_HAVUZ[u], a = al(i === kolay ? H.slice(0, 7) : H, P.map((x) => ks(x.a))); P.push({ a, z: H.indexOf(a) / H.length }); });
+  P.sort((x, y) => x.z - y.z).forEach((x, i) => { d["t" + (i + 1)] = x.a; sec.push(x.a); });
+  if (temaDegisir()) S.tema = S.temaOto = "skor"; S.etiket = "Bil bakalım"; d.kart = "Soru";
+ }
+ S.armaSon = [...son.filter((a) => !sec.includes(a)), ...sec].slice(-60);
+}
 function renkZemin(x, y, w, h, r, k1 = 1, k2 = 0.38) { const g = c.createLinearGradient(x, y, x + w * 0.5, y + h); g.addColorStop(0, karis(r, k1)); g.addColorStop(1, karis(r, k2)); c.fillStyle = g; c.fillRect(x, y, w, h); }
 const BY = "#fff", BYS = "rgba(255,255,255,.86)";
 function enKutular(R, y0, alan, th) {
@@ -1674,6 +1740,50 @@ const CIZ = {
    c.restore(); const qs = Math.min(300, a * 0.42); c.save(); buyu(an(0.6, 0.5), M, qy, 0.3); c.shadowColor = "rgba(0,0,0,.6)"; c.shadowBlur = 24; yaz("?", M, qy + qs * 0.36, { s: qs, w: "italic 900", al: "center", col: BY }); c.restore();
   }
   let y = h - alt + bos; if (ipH) { ipucuCiz(IP, y, ipH, th, 0.85); y += ipH + bos; } if (cH) altDavet(cta, y, th, 1.05);
+ },
+ yaris(d, th, h) {
+  const V = yarisVeri(d), n = V.n, x0 = 58, y0 = 200, N = Math.max(1, Math.min(V.T.length, num(d.adet) || 10)), ara = (x) => Math.max(0, Math.min(1, x));
+  const p = AN == null ? 1 : ara((AN - 0.8) / Math.max(1, vSure() - 2.6)), w = Math.max(0, n - 1) * p, a = Math.min(Math.max(0, n - 1), Math.floor(w)), b = Math.min(Math.max(0, n - 1), a + 1), f = w - a, e = ara((f - 0.3) / 0.7), q = e * e * (3 - 2 * e);
+  ustBaslik(d, "Puan yarışı", th, { sag: 220 });
+  c.save(); gir(an(0.2)); yaz(n ? (f > 0.6 ? b : a) + 1 : "", G, 106, { s: 136, w: "900", al: "right", col: th.yz }); yaz("HAFTA", G, 146, { s: 29, w: "700", f: "b", al: "right", col: MUT, ls: 3 });
+  kutu(0, 172, G, 8, 4, ak(.16)); if (n) kutu(0, 172, Math.max(8, G * ((w + 1) / n)), 8, 4, vurgu(th, 0, 0, G, 0)); c.restore();
+  if (!n) return;
+  const u = (h - y0) / N, bh = u - 12, P = V.T.map((t) => ({ t, p: t.p[a] + (t.p[b] - t.p[a]) * q, r: t.r[a] + (t.r[b] - t.r[a]) * q })), mx = Math.max(3, ...P.map((x) => x.p)), en = G - x0 - 112, s = Math.min(46, u * 0.42);
+  for (let i = 0; i < N; i++) { c.save(); gir(an(0.1 + i * 0.03), -30, 0); yaz(i + 1, 20, y0 + i * u + u / 2 + s * 0.36, { s, w: "800", al: "center", col: i ? MUT : th.yz }); c.restore(); }
+  c.save(); c.beginPath(); c.rect(x0 - 14, y0 - 4, G - x0 + 28, h - y0 + 4); c.clip();
+  for (const { t, p: pu, r } of P.sort((x, y) => y.r - x.r)) {
+   if (r > N + 0.98) continue; const y = y0 + (r - 1) * u, L = Math.max(u * 1.15, (Math.max(0, pu) / mx) * en), rk = takimRenk(t.o), ad = up(t.ad), as = u * 0.72, ic = L - u * 0.94 - 18, icte = olc(ad, "800", s, "h") <= ic;
+   c.save(); c.globalAlpha *= ara(N + 1 - r); gir(an(0.1 + Math.min(r, N) * 0.03), -50, 0);
+   yol(x0, y + 6, L, bh, 14); const g = c.createLinearGradient(x0, 0, x0 + L, 0); g.addColorStop(0, karis(rk, 0.5)); g.addColorStop(1, rk); c.fillStyle = g; c.fill(); c.lineWidth = r < 1.5 ? 4 : 2; c.strokeStyle = r < 1.5 ? th.ac : ak(.2); c.stroke();
+   if (icte) yaz(ad, x0 + L - u * 0.94, y + u / 2 + s * 0.36, { s, w: "800", al: "right", col: BY });
+   armaHizli(t.o, x0 + L - u * 0.48, y + u / 2, as);
+   const ps = Math.min(58, u * 0.54), pt = String(Math.round(pu)); yaz(pt, x0 + L + 18, y + u / 2 + ps * 0.36, { s: ps, w: "900" });
+   if (!icte) yaz(ad, x0 + L + 18 + olc(pt, "900", ps, "h") + 18, y + u / 2 + s * 0.36, { s, w: "800", col: MUT, max: Math.max(60, G - x0 - L - 60 - olc(pt, "900", ps, "h")) });
+   c.restore();
+  }
+  c.restore();
+ },
+ arma(d, th, h) {
+  const L = armaAdlar(d), cv_ = d.kart === "Cevap", ara = (x) => Math.max(0, Math.min(1, x)), yum = (x) => x * x * (3 - 2 * x), sure = vSure(), t1 = Math.max(2.6, sure * 0.5);
+  // cevap videosu soruyla başlar; süre dolunca armalar sırayla açılır
+  const acik = cv_ ? (AN == null ? 1 : ara((AN - t1) / 0.3)) : 0, bas = (t, al, k) => { if (k <= 0) return; c.save(); c.globalAlpha *= k; gir(an(0.1)); yaz(up(t), M, 92, { s: 100, w: "italic 900", al: "center", max: G }); if (al) yaz(up(al), M, 148, { s: 32, w: "700", f: "b", al: "center", col: th.yz, ls: 2, max: G }); c.restore(); };
+  bas(d.baslik || "Bu arma kimin?", cv_ ? "" : armaAlt(d, L.length), 1 - acik); bas(L.length > 1 ? "Cevaplar" : "Cevap", d.cevapNot, acik);
+  if (cv_ && AN != null && acik < 1) { const k = 1 - ara((AN - 0.4) / (t1 - 0.4)); c.save(); c.globalAlpha *= 1 - acik; kutu(M - 230, 130, 460, 14, 7, ak(.18)); if (k > 0.02) kutu(M - 230, 130, 460 * k, 14, 7, th.ac); c.restore(); }
+  const n = L.length, y0 = 182, bos = 26, sat = Math.ceil(n / 2), hh = (h - y0 - bos * (sat - 1)) / Math.max(1, sat);
+  L.forEach((ad, i) => {
+   const tek = n % 2 && i === n - 1, w = tek ? G : (G - bos) / 2, x = tek ? 0 : (i % 2) * (w + bos), y = y0 + (i >> 1) * (hh + bos), k = KESIT.get(takimAnahtar(ad)), kes = k || { x: 50, y: 45, v: 30 }, im = S.marka.gercekLogo === false ? null : resim((k && k.im) || takimBul(ad).logo);
+   const u = cv_ ? (AN == null ? 1 : yum(ara((AN - t1 - 0.2 - i * 0.3) / 0.8))) : 0, sr = 76;
+   c.save(); buyu(an(0.2 + i * 0.09, 0.45), x + w / 2, y + hh / 2, 0.8);
+   c.save(); yol(x, y, w, hh, 28); c.clip(); c.fillStyle = "#eceef2"; c.fillRect(x, y, w, hh);
+   if (im) {
+    // yakın çekimden bütün armaya tek noktadan uzaklaşır
+    const gw = gen(im), gh = yuk(im), k0 = Math.sqrt(w * hh) / ((kes.v / 100) * Math.max(gw, gh)), k1 = Math.min((w * 0.7) / gw, ((hh - sr) * 0.86) / gh), kay = AN != null && !cv_ ? 1.25 - 0.25 * ara(AN / sure) : 1, z = k0 * kay * Math.pow(k1 / k0, u), o = (1 / z - 1 / k0) / (1 / k1 - 1 / k0), v = u <= 0 ? 0 : o;
+    const fx = gw * (kes.x / 100) * (1 - v) + (gw / 2) * v, fy = gh * (kes.y / 100) * (1 - v) + (gh / 2) * v; c.imageSmoothingQuality = "high"; c.drawImage(im, x + w / 2 - fx * z, y + hh / 2 - (sr / 2) * v - fy * z, gw * z, gh * z);
+   } else yaz("?", x + w / 2, y + hh / 2 + 70, { s: 200, w: "900", al: "center", col: "#a9afba" });
+   if (u > 0) { const yb = y + hh - sr * u; c.fillStyle = "#14161b"; c.fillRect(x, yb, w, sr + 2); yaz(up(ad), x + w / 2, yb + 53, { s: 46, w: "800", al: "center", col: "#ffffff", max: w - 40 }); }
+   c.restore(); c.lineWidth = 3; c.strokeStyle = ak(.24); yol(x, y, w, hh, 28); c.stroke();
+   c.beginPath(); c.arc(x + 52, y + 52, 35, 0, 7); c.fillStyle = th.ac; c.fill(); yaz(i + 1, x + 52, y + 54, { s: 48, w: "900", al: "center", bl: "middle", col: on(th.ac) }); c.restore();
+  });
  },
  secim(d, th, h) {
   const son = d.mod === "Sonuç", o1 = Math.max(0, num(d.aOy)), o2 = Math.max(0, num(d.bOy)), top = o1 + o2, bs = sigdir(up(d.baslik || "O mu, bu mu?"), G, 1, 150, 60, "italic 900", "h"), sr = String(d.soru || "").trim(), ust = bs.s * 0.86 + (sr ? 58 : 14) + 14, alt = son ? 128 : String(d.cta || "").trim() ? 96 : 0, pH = h - ust - alt, eg = 52, ar = 7;
@@ -2835,6 +2945,17 @@ const ACIK = {
   if (d.kart === "Cevap") return `✅ CEVAP: ${up(d.oyuncu || "")}\n\n${yol_ ? yol_ + "\n\n" : ""}${d.cevapNot || "Bildin mi?"} 👇\n\n${etiketler([d.oyuncu, "bilbakalım"])}`;
   return `🕵️ ${up(d.baslik || "Bu oyuncu kim?")}\n\n${d.mod !== "Siluet" && yol_ ? yol_ + "\n\n" : ""}${ip ? `İpuçları:\n${ip}\n\n` : ""}${d.cta || "Cevabını yorumlara yaz"} 👇\nDoğru cevap hikâyede! 👀\n\n${etiketler(["bilbakalım", "futbolquiz"])}`;
  },
+ yaris(d) {
+  const V = yarisVeri(d), n = V.n, s = n - 1, T_ = [...V.T].sort((x, y) => x.r[s] - y.r[s]); if (!n) return "";
+  const lk = T_.map((t) => ({ t, n: t.r.filter((x) => x === 1).length })).sort((x, y) => y.n - x.n), cik = n > 6 ? T_.map((t) => ({ t, k: t.r[4] - t.r[s] })).sort((x, y) => y.k - x.k)[0] : null;
+  const N = [lk[0].n > 1 && (!lk[1] || lk[1].n < lk[0].n) ? `👑 Zirvede en çok kalan: ${lk[0].t.ad} (${lk[0].n} hafta)` : "", cik && cik.k > 2 ? `📈 En çok yükselen: ${cik.t.ad} (5. haftada ${cik.t.r[4]}. sıradaydı, şimdi ${cik.t.r[s]}.)` : ""].filter(Boolean).join("\n");
+  return `🏁 ${up(d.baslik || "Puan yarışı")}${S.etiketGoster !== false && S.etiket ? ` | ${S.etiket}` : ""}\n${n > 1 ? `1. haftadan ${n}. haftaya kim nereden nereye geldi?` : "İlk haftanın sıralaması"}\n\n${T_.slice(0, 5).map((t, i) => `${i + 1}. ${t.ad} - ${t.p[s]} puan`).join("\n")}${N ? `\n\n${N}` : ""}\n\nSezon sonunda ilk sırada kim olur? 👇\n\n${etiketler([T_[0].ad, "puandurumu"])}`;
+ },
+ arma(d) {
+  const L = armaAdlar(d), N = ["1️⃣", "2️⃣", "3️⃣", "4️⃣"];
+  if (d.kart === "Cevap") return `✅ CEVAPLAR\n\n${L.map((a, i) => `${N[i]} ${a}`).join("\n")}\n\n${d.cevapNot || "Kaçını bildin?"} 👇\n\n${etiketler([...L, "buarmakimin"])}`;
+  return `🔍 ${up(d.baslik || "Bu arma kimin?")}\n\n${L.map((a, i) => `${N[i]} ❓`).join("\n")}\n\n${armaAlt(d, L.length) || "Cevabını yorumlara yaz"} 👇\nDoğru cevap${L.length > 1 ? "lar" : ""} hikâyede! 👀\n\n${etiketler(["buarmakimin", "futbolquiz"])}`;
+ },
  secim(d) {
   const son = d.mod === "Sonuç", t = num(d.aOy) + num(d.bOy), p1 = t ? Math.round((num(d.aOy) / t) * 100) : 0, s = (n, ad, tk, nt, oy) => `${n} ${ad}${tk ? ` (${tk})` : ""}${nt ? ` · ${nt}` : ""}${son && t ? ` · %${oy}` : ""}`;
   return `🤔 ${up(d.baslik || "O mu, bu mu?")}\n\n${d.soru && !son ? d.soru + "\n\n" : ""}${s("1️⃣", d.aAd, d.aTakim, d.aNot, p1)}\n${s("2️⃣", d.bAd, d.bTakim, d.bNot, 100 - p1)}\n\n${son ? `${t && p1 !== 50 ? `🏆 Takipçilerin seçimi: ${p1 > 50 ? d.aAd : d.bAd}\n\n` : ""}Sonuç seni şaşırttı mı? 👇` : `${d.cta || "Yorumlara 1 ya da 2 yaz"} 👇`}\n\n${etiketler([d.aAd, d.bAd, "omubumu"])}`;
@@ -2948,6 +3069,8 @@ function alanHTML([k, label, tip, ek, yarim]) {
  if (tip === "range") return `<label class="f"><span>${esc(label)}</span><input id="${id}" data-k="${k}" type="range" min="0" max="100" value="${esc(v ?? 50)}"></label>`;
  if (tip === "select") return `<label class="f${half}"><span>${esc(label)}</span><select id="${id}" data-k="${k}">${(typeof ek === "function" ? ek() : ek).map((o) => `<option${o === v ? " selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
  if (tip === "img") { const src = logoSrc(v); return `<div class="f"><span>${esc(label)}</span><div class="row"><span class="thumb" style="${src ? `background-image:url(&quot;${esc(src)}&quot;);background-size:cover` : ""}"></span><label class="btn file">Fotoğraf seç<input type="file" id="${id}" data-k="${k}" accept="image/*"></label>${v ? `<button class="btn" type="button" data-sil="${k}">Kaldır</button>` : ""}${IMG[v] && !arkaPlanKapali ? `<button class="btn" type="button" data-bg="${k}" title="Deneysel: ilk kullanımda yaklaşık 40 MB model indirilir">Arka planı sil</button>` : ""}</div></div>`; }
+ if (tip === "takim") return `<label class="f${half}"><span>${esc(label)}</span><input id="${id}" data-k="${k}" type="text" list="takimlar" value="${esc(v)}"></label>`;
+ if (tip === "armasec") return `<div class="row"><button class="btn" type="button" data-armasec="-1">Rastgele 4 arma seç</button></div><div class="row"><span class="lbl">Tek tek değiştir</span>${[1, 2, 3, 4].map((n) => `<button class="btn" type="button" data-armasec="${n - 1}" aria-label="${n}. armayı değiştir">${n}</button>`).join("")}</div>`;
  const yard = typeof ek === "string" ? `<em>${esc(ek)}</em>` : "";
  return `<label class="f${yard ? "" : half}"><span>${esc(label)}</span><input id="${id}" data-k="${k}" type="text"${tip === "num" ? ' inputmode="numeric"' : ""} value="${esc(v)}">${yard}</label>`;
 }
@@ -2971,7 +3094,7 @@ function formCiz() {
  $("#zemin").value = S.zemin || "yok";
  $("#cik-bar").hidden = S.fmt !== "9x16"; $("#cik").checked = !!(S.cik && S.cik.on); $("#cik-yer").value = (S.cik && S.cik.yer) || "Altta"; $("#cik-yer").disabled = !(S.cik && S.cik.on);
  $("#m-logo-th").style.backgroundImage = IMG[S.marka.logo] ? `url(${IMG[S.marka.logo]})` : "";
- logolarCiz(); apiAlaniCiz(); karUI();
+ logolarCiz(); apiAlaniCiz(); karUI(); sureUI();
  $("#hint").textContent = S.fmt === "9x16" ? "1080×1920 · Hikâye, Reels ve TikTok. İçerik, uygulama düğmelerinin kapatmadığı orta alanda durur." : S.fmt === "1x1" ? "1080×1080 · Kare gönderi." : "1080×1350 · Instagram akışında en çok yer kaplayan gönderi boyutu.";
 }
 // logo düğmeleri kartta çıkacak rengi, temanın zemini üstünde gösterir
@@ -3025,6 +3148,7 @@ form.addEventListener("input", (e) => {
 });
 form.addEventListener("change", async (e) => {
  if (S.tpl === "hesap" && e.target.tagName === "TEXTAREA") { formCiz(); return; }
+ if (e.target.dataset.k === "ulke") { armaSec(); yenile(true); return; }
  const el = e.target; if (el.type !== "file" || !el.files[0]) return;
  const fs = el.closest("fieldset"), logo = !!fs;
  const id = await yukle(el.files[0], logo ? 520 : 1600, logo);
@@ -3035,6 +3159,7 @@ form.addEventListener("change", async (e) => {
 });
 form.addEventListener("click", (e) => {
  if (e.target.closest("[data-sktemiz]")) { set("mac", satir(get("mac")).map((l) => { const p = parca(l); p[1] = "-"; return p.join(" | "); }).join("\n")); yenile(true); return; }
+ const as = e.target.closest("[data-armasec]"); if (as) { armaSec(+as.dataset.armasec); yenile(true); return; }
  const bg = e.target.closest("[data-bg]"); if (bg) { arkaPlanSil(bg.dataset.bg); return; }
  const b = e.target.closest("[data-sil]"); if (!b) return;
  const k = b.dataset.sil, v = get(k);
@@ -3213,7 +3338,7 @@ function videoTipi(ses) {
 $("#oynat").addEventListener("click", async () => {
  if (mesgul) return; mesgulYap(true, "Oynatılıyor…");
  let dur = null;
- try { ciz(); await resimleriBekle(); const sure = SES ? S.vsure || 6 : Math.min(S.vsure || 6, 4.5); if (SES) { await sesBaglam().resume(); dur = sesCal(sure, sesBaglam().destination); } await oynat(sure); } finally { if (dur) dur(); mesgulYap(false); }
+ try { ciz(); await resimleriBekle(); const tam = SES || S.tpl === "yaris" || (S.tpl === "arma" && S.d.arma.kart === "Cevap"), sure = tam ? vSure() : Math.min(vSure(), 4.5); if (SES) { await sesBaglam().resume(); dur = sesCal(sure, sesBaglam().destination); } await oynat(sure); } finally { if (dur) dur(); mesgulYap(false); }
 });
 // kartı videoya çevirir. k.dur dolarsa kayıt yarıda kesilir ve null döner
 async function videoYap(ilerle, k = {}) {
@@ -3229,7 +3354,7 @@ async function videoYap(ilerle, k = {}) {
   const o = { videoBitsPerSecond: 10000000 }; if (SES) o.audioBitsPerSecond = 192000; if (tip) o.mimeType = tip;
   const rec = new MediaRecorder(st, o), par = [];
   rec.ondataavailable = (e) => { if (e.data && e.data.size) par.push(e.data); };
-  const durdu = new Promise((r) => (rec.onstop = r)), sure = S.vsure || 6;
+  const durdu = new Promise((r) => (rec.onstop = r)), sure = vSure();
   rec.start(500);
   if (sesDst) sesDur = sesCal(sure, sesDst);
   await oynat(sure, (t) => { if (k.dur) return false; ilerle(Math.min(sure, t), sure); });
@@ -3251,7 +3376,8 @@ $("#video").addEventListener("click", async () => {
  } catch (e) { console.error(e); toast("Video kaydedilemedi: " + (e && e.message ? e.message : e)); }
  finally { mesgulYap(false); }
 });
-$("#v-sure").addEventListener("change", (e) => { S.vsure = +e.target.value || 6; kaydet(); });
+$("#v-sure").addEventListener("change", (e) => { const n = +e.target.value || 6; if (S.tpl === "yaris") S.vyar = n; else S.vsure = n; kaydet(); });
+function sureUI() { $("#v-sure").innerHTML = (S.tpl === "yaris" ? [8, 11, 15, 20] : [6, 10, 15]).map((n) => `<option value="${n}">${n} sn</option>`).join(""); $("#v-sure").value = String(vSure()); }
 /* her maç için ayrı kart */
 async function karneToplu() {
  let L; mesgulYap(true, "Lig verisi okunuyor…");
@@ -3270,16 +3396,16 @@ async function karneToplu() {
  const n = F.length; F.push({ ad: "aciklamalar.txt", blob: new Blob([A.join("\n\n")], { type: "text/plain;charset=utf-8" }) });
  await dosyaKaydet(await zipYap(F), dosyaAdi("zip", "-takimlar"), `${n} takımın karnesi (ZIP)`);
 }
-/* bil bakalım: soru ve cevap birlikte, cevabın hikâye boyu da içinde */
-async function bilToplu() {
- clearTimeout(kayitT); mesgulYap(true, "Soru ve cevap hazırlanıyor…"); const kart = S.d.bil.kart, fmt = S.fmt, F = [], A = [];
+/* bil bakalım ve bu arma kimin: soru ve cevap birlikte, cevabın hikâye boyu da içinde */
+async function bilToplu(tpl = "bil") {
+ clearTimeout(kayitT); mesgulYap(true, "Soru ve cevap hazırlanıyor…"); const kart = S.d[tpl].kart, fmt = S.fmt, F = [], A = [];
  const is = [["Soru", fmt, "soru"], ["Cevap", fmt, "cevap"], ...(fmt === "9x16" ? [] : [["Cevap", "9x16", "cevap-hikaye"]])];
  try {
   for (const [i, [k, f, ad]] of is.entries()) {
-   S.d.bil.kart = k; S.fmt = f; ciz(); await resimleriBekle(); ciz(); const blob = await pngAl(); if (blob) F.push({ ad: `${i + 1}-${ad}-${f}.png`, blob });
-   if (f === fmt) A.push(`--- ${ad} ---\n${ACIK.bil(S.d.bil).replace(/\n{3,}/g, "\n\n")}`);
+   S.d[tpl].kart = k; S.fmt = f; ciz(); await resimleriBekle(); ciz(); const blob = await pngAl(); if (blob) F.push({ ad: `${i + 1}-${ad}-${f}.png`, blob });
+   if (f === fmt) A.push(`--- ${ad} ---\n${ACIK[tpl](S.d[tpl]).replace(/\n{3,}/g, "\n\n")}`);
   }
- } finally { S.d.bil.kart = kart; S.fmt = fmt; ciz(); kaydet(); mesgulYap(false); }
+ } finally { S.d[tpl].kart = kart; S.fmt = fmt; ciz(); kaydet(); mesgulYap(false); }
  if (!F.length) { toast("Kartlar oluşturulamadı."); return; }
  const n = F.length; F.push({ ad: "aciklamalar.txt", blob: new Blob([A.join("\n\n")], { type: "text/plain;charset=utf-8" }) });
  await dosyaKaydet(await zipYap(F), dosyaAdi("zip", "-soru-cevap"), `Soru ve cevap (${n} görsel, ZIP)`);
@@ -3287,7 +3413,7 @@ async function bilToplu() {
 $("#toplu").addEventListener("click", async () => {
  if (mesgul) return;
  if (S.tpl === "karne") return karneToplu();
- if (S.tpl === "bil") return bilToplu();
+ if (S.tpl === "bil" || S.tpl === "arma") return bilToplu(S.tpl);
  const kay = S.tpl, d = S.d[kay], L = satir(d.veri);
  if (!L.some((l) => !l.startsWith("#"))) { toast("Listede maç yok."); return; }
  clearTimeout(kayitT); mesgulYap(true, "Kartlar hazırlanıyor…");
@@ -3394,7 +3520,7 @@ async function payHazirla() {
  PAY.gorsel = PAY.video = null; payHazir(false); $("#pay-indir").hidden = true; for (const b of $("#pay-fmt").children) b.setAttribute("aria-pressed", b.dataset.v === S.fmt);
  const n = karAktif() ? sayfalar().length : 1, k = $("#pay-gorsel small");
  $("#pay-gorsel b").textContent = n > 1 ? "Sayfaları paylaş" : "Görseli paylaş"; k.textContent = "Hazırlanıyor…";
- $("#pay-video small").textContent = `${S.vsure || 6} saniye, ${SES ? "seçtiğin sesle" : "sessiz"}.${n > 1 ? " Önizlemede açık olan sayfa." : ""}`;
+ $("#pay-video small").textContent = `${vSure()} saniye, ${SES ? "seçtiğin sesle" : "sessiz"}.${n > 1 ? " Önizlemede açık olan sayfa." : ""}`;
  mesgulYap(true, "Hazırlanıyor…");
  try {
   const F = await sayfaPNGleri(); if (F.some((f) => !f.blob)) throw new Error("boş görsel");
@@ -3445,7 +3571,7 @@ function karUI() {
  $("#kar-on").checked = !!S.kar.on; $("#kar-kapak").checked = !!S.kar.kapak;
  if (document.activeElement !== $("#kar-n")) $("#kar-n").value = karN();
  $("#indir-t").textContent = karAktif() ? "ZIP indir" : "PNG indir";
- const tp = { sonuclar: "Her maça ayrı sonuç kartı (ZIP)", takvim: "Her maça ayrı maç günü kartı (ZIP)", karne: tffMi() ? `Bütün takımların karnesi (ZIP)` : "", bil: "Soru ve cevap birlikte (ZIP)" }[S.tpl];
+ const tp = { sonuclar: "Her maça ayrı sonuç kartı (ZIP)", takvim: "Her maça ayrı maç günü kartı (ZIP)", karne: tffMi() ? `Bütün takımların karnesi (ZIP)` : "", bil: "Soru ve cevap birlikte (ZIP)", arma: "Soru ve cevap birlikte (ZIP)" }[S.tpl];
  $("#toplu").hidden = !tp; if (tp) $("#toplu").textContent = tp;
  $("#paket").hidden = !["sonuc", "istat", "anlik"].includes(S.tpl);
 }
@@ -3510,9 +3636,11 @@ $("#kopya").addEventListener("click", async () => {
 $("#yenile").addEventListener("click", () => acikYaz(true));
 function aciklamaVerisi() {
  const t = T[S.tpl], d = S.d[S.tpl], o = { tur: t.ad, etiket: S.etiket, turnuva: temaAd(tema()) };
- for (const [k, , tip] of t.alan) { if (tip === "img" || tip === "range" || tip === "chk") continue; const v = get(k); o[k.replace("m.", "")] = v && typeof v === "object" ? v.ad : v; }
+ for (const [k, , tip] of t.alan) { if (tip === "img" || tip === "range" || tip === "chk" || tip === "armasec") continue; const v = get(k); o[k.replace("m.", "")] = v && typeof v === "object" ? v.ad : v; }
  if (d.motmGoster === false) delete o.motm;
  if (S.tpl === "bil" && d.kart !== "Cevap") { delete o.oyuncu; delete o.cevapNot; o.kural = "Bu bir bilmece: oyuncunun adını yazma, tahmin de etme."; }
+ if (S.tpl === "arma") { delete o.ulke; if (d.kart !== "Cevap") { for (const k of ["t1", "t2", "t3", "t4", "cevapNot"]) delete o[k]; o.kural = "Bu bir bilmece: görselde armaların yakın çekimi var. Hiçbir takımın adını yazma, ipucu da verme."; } }
+ if (S.tpl === "yaris") { const V = yarisVeri(d), s = V.n - 1; delete o.adet; o.veri = [...V.T].sort((x, y) => x.r[s] - y.r[s]).slice(0, 10).map((t) => `${t.r[s]}. ${t.ad}: ${t.p[s]} puan (${[0, 4, 9, 14, 19, 24, 29].filter((w) => w < s).map((w) => `${w + 1}. haftada ${t.r[w]}.`).join(", ")})`).join("\n"); }
  return o;
 }
 $("#ai").addEventListener("click", async () => {
@@ -4132,6 +4260,11 @@ Object.assign(TFF_ISLER, {
   tffEtiket(lg); sayfaNo = 0;
   return `${sayfalar().length} sayfalık özet hazır (${kaynakAd()} · ${tffZaman(L)}). Önizlemenin altındaki oklarla sayfaları gez; ZIP indir hepsini birden indirir.`;
  },
+ async yaris() {
+  const L = await tffLig(), n = L.sonOynanan, d = S.d.yaris, lg = TFF_LIG[tffAnahtar()].ad; if (!n) throw new Error("Bu sezon henüz oynanmış maç yok.");
+  d.veri = haftaPuan(L, n).map((t) => `${t.ad} | ${t.p.join(" ")} | ${t.r.join(" ")}`).join("\n"); d.baslik = "Puan yarışı"; d.alt = n < L.haftalar.length || L.tablo.some((t) => t.o < L.haftalar.length) ? "1. haftadan bugüne" : "Bütün sezon"; tffEtiket(lg);
+  return `${n} haftanın puan yarışı hazır (${kaynakAd()} · ${tffZaman(L)}). "Video indir" ile ${vSure()} saniyelik videoyu al.`;
+ },
  async secim() {
   const L = await tffLig(), d = S.d.secim, B = L.tablo.map((t) => ({ ...t, ad: tffTakim(t.t) })), bul = (a) => B.find((t) => takimAnahtar(t.ad) === takimAnahtar(a)); let x = bul(d.aAd), y = bul(d.bAd); if (!x || !y || x === y) [x, y] = B;
   for (const [k, t] of [["a", x], ["b", y]]) { if (norm(d[k + "Ad"]) !== norm(t.ad)) d[k + "Foto"] = ""; d[k + "Ad"] = t.ad; d[k + "Takim"] = ""; d[k + "Not"] = `${t.s}. sıra · ${t.p} puan`; d[k + "Oy"] = ""; }
@@ -4182,12 +4315,12 @@ function apiAlaniCiz() {
  const sec = (tl) => sr(...tl.map((tp) => b("maclar", tp === "son" ? "Son maçları listele" : "Yaklaşan maçları listele", ` data-tip="${tp}"`))) + `<label class="f" id="a-secim" hidden><span>Maç</span><select id="a-mac"></select></label>`;
  const tff = tffMi() && S.tpl !== "haber", apiVar = !!MAC_TIP[S.tpl] || ["tablo", "sonuclar", "takvim", "gol", "onbir", "haber"].includes(S.tpl);
  const tffYok = `<p class="note" style="margin:0;grid-column:span 2">Bu şablon için hazır veri yok (istatistik, kadro, anlık olaylar, rakiple geçmiş ve oyuncu puanları TFF'de ve ücretsiz Avrupa verisinde bulunmuyor). Veri kaynağını API-Football yap ya da elle doldur.</p>`;
- const h = tff ? (TFF_MAC[S.tpl] ? sec(TFF_MAC[S.tpl]) : { tablo: sr(b("tablo", "Puan tablosunu çek"), b("tablotur", "İç saha", ' data-tip="ic"'), b("tablotur", "Deplasman", ' data-tip="dis"'), b("tablotur", "Son 5 maç", ' data-tip="form"')), karne: karneAlan(b, sr), sonuclar: sr(b("sonuclar", "Son haftanın sonuçlarını çek"), avMi() ? b("avgun", "4 ligin son sonuçları", ' data-tip="sonuc"') : ""), takvim: sr(b("takvim", "Sıradaki haftanın programını çek"), avMi() ? b("avgun", "4 ligin maçları", ' data-tip="program"') : ""), gol: sr(b("gol", "Gol krallığını çek"), avMi() ? b("avgol", "4 ligin golcüleri") : ""), zirve: sr(b("zirve", "Zirve yarışını doldur")), enler: sr(b("enler", "Son haftanın enleri", ' data-tip="hafta"'), b("enler", "Sezonun enleri", ' data-tip="sezon"')), hesap: sr(b("hesap", "Sıradaki haftayı ve tabloyu getir")), devre: sr(b("devre", "Özeti doldur")), secim: sr(b("secim", "İki takımı tablodan doldur")) }[S.tpl] || (apiVar ? tffYok : "")) : MAC_TIP[S.tpl] ? sec(MAC_TIP[S.tpl]) : {
+ const h = tff ? (TFF_MAC[S.tpl] ? sec(TFF_MAC[S.tpl]) : { tablo: sr(b("tablo", "Puan tablosunu çek"), b("tablotur", "İç saha", ' data-tip="ic"'), b("tablotur", "Deplasman", ' data-tip="dis"'), b("tablotur", "Son 5 maç", ' data-tip="form"')), karne: karneAlan(b, sr), sonuclar: sr(b("sonuclar", "Son haftanın sonuçlarını çek"), avMi() ? b("avgun", "4 ligin son sonuçları", ' data-tip="sonuc"') : ""), takvim: sr(b("takvim", "Sıradaki haftanın programını çek"), avMi() ? b("avgun", "4 ligin maçları", ' data-tip="program"') : ""), gol: sr(b("gol", "Gol krallığını çek"), avMi() ? b("avgol", "4 ligin golcüleri") : ""), zirve: sr(b("zirve", "Zirve yarışını doldur")), enler: sr(b("enler", "Son haftanın enleri", ' data-tip="hafta"'), b("enler", "Sezonun enleri", ' data-tip="sezon"')), hesap: sr(b("hesap", "Sıradaki haftayı ve tabloyu getir")), devre: sr(b("devre", "Özeti doldur")), secim: sr(b("secim", "İki takımı tablodan doldur")), yaris: sr(b("yaris", "Videosunu hazırla")) }[S.tpl] || (apiVar ? tffYok : "")) : MAC_TIP[S.tpl] ? sec(MAC_TIP[S.tpl]) : {
   tablo: sr(b("tablo", "Puan tablosunu çek")), sonuclar: sr(b("sonuclar", "Son haftanın sonuçlarını çek")), takvim: sr(b("takvim", "Sıradaki haftanın programını çek")), gol: sr(b("gol", "Gol krallığını çek")), onbir: sr(b("onbir", "Son haftanın 11'ini oluştur")),
-  karne: tffIste("Karne ligin bütün sonuçlarından hesaplanır"), enler: tffIste("Enler ligin bütün sonuçlarından hesaplanır"), hesap: tffIste("Puan hesabı ligin tablosu ve programıyla dolar"), devre: tffIste("Özet ligin tablosundan ve sonuçlarından hazırlanır"),
+  karne: tffIste("Karne ligin bütün sonuçlarından hesaplanır"), enler: tffIste("Enler ligin bütün sonuçlarından hesaplanır"), hesap: tffIste("Puan hesabı ligin tablosu ve programıyla dolar"), devre: tffIste("Özet ligin tablosundan ve sonuçlarından hazırlanır"), yaris: tffIste("Puan yarışı ligin bütün sonuçlarından hesaplanır"),
   haber: `<label class="f"><span>RSS adresi</span><input id="a-rss" type="text" inputmode="url" spellcheck="false" value="${esc(S.api.rss || RSS0)}"><em>Varsayılan NTV Spor. Başka bir sitenin RSS adresini de yazabilirsin; akış rss2json.com üzerinden okunur, API anahtarı gerekmez.</em></label>` + sr(b("rss", "Son haberleri getir")) + `<label class="f" id="a-hsecim" hidden><span>Haber</span><select id="a-haber"></select></label>`,
  }[S.tpl];
- $("#api-is").innerHTML = (h || `<p class="note" style="margin:0;grid-column:span 2">Bu şablon için otomatik veri yok; elle doldur.</p>`) + `<div id="a-ek" class="grid" style="grid-column:span 2" hidden></div>`;
+ $("#api-is").innerHTML = (h || `<p class="note" style="margin:0;grid-column:span 2">${S.tpl === "arma" ? "Bu şablon lig verisi kullanmaz. Armaları yukarıdaki düğme seçer." : "Bu şablon için otomatik veri yok; elle doldur."}</p>`) + `<div id="a-ek" class="grid" style="grid-column:span 2" hidden></div>`;
  $("#api-sec h2 small").textContent = S.tpl === "haber" ? "RSS haber akışı" : tff ? kaynakAd() : "API-Football";
  for (const e of document.querySelectorAll("[data-api]")) e.hidden = S.tpl === "haber" || tff;
  for (const e of document.querySelectorAll("[data-tff]")) e.hidden = !tff;
@@ -4271,6 +4404,7 @@ function oneriler(v, t = Date.now(), sec = "") {
    ekle(30 + w, lig, "sonuclar", "h" + son, `${son}. hafta bitti · ${lg}`, "Haftanın sonuçları", `${W.length} maç tek kartta`, is("sonuclar"));
    ekle(31 + w, lig, "tablo", "h" + son, `${son}. hafta bitti · ${lg}`, "Puan tablosu", "Son durum", is("tablo"));
    ekle(32 + w, lig, "enler", "h" + son, `${son}. hafta bitti · ${lg}`, "Haftanın enleri", "En farklı galibiyet, en gollü maç…", is("enler", "hafta"));
+   if (ana && son > 4) ekle(34, lig, "yaris", "h" + son, `${son}. hafta bitti · ${lg}`, "Puan yarışı videosu", "1. haftadan bugüne kim nerede?", is("yaris"));
    if (ana && L.gol?.length) ekle(33, lig, "gol", "h" + son, `${son}. hafta bitti · ${lg}`, "Gol krallığı", "İlk 10 oyuncu", is("gol"));
   }
   if (yar.length) { const m = iyi(yar, 1)[0]; if (yar.length > 1) ekle(40 + w, lig, "takvim", "yarin", `Yarın · ${lg}`, `Yarın ${yar.length} maç var`, "Yarının programı", listele("takvim", yar, "Yarının maçları")); ekle(41 + w, lig, "tahmin", m.id, `Yarın${m.saat ? " " + m.saat : ""} · ${lg}`, ad(m).join(" - "), "Skor tahmini, yorum getirir", al(m), ad(m), onem(m)); }
@@ -4280,6 +4414,7 @@ function oneriler(v, t = Date.now(), sec = "") {
   if (son && bos && ((or >= 0.42 && or <= 0.58) || or > 0.97) && !(ileri && ileri <= gun(4))) ekle(50 + w, lig, "devre", "d" + son, `${lg}`, or > 0.97 ? "Sezon özeti" : `${TFF_LIG[lig].ara === 0 ? "Sezon ortası" : "Devre arası"} özeti`, "Kaydırmalı gönderi, sayfaları hazır", is("devre"));
   if (son && bos && !taze) {
    ekle(52 + w, lig, "enler", "sezon", lg, "Sezonun enleri", "En farklı galibiyet, en gollü maç…", is("enler", "sezon"));
+   if (ana && son > 4) ekle(51, lig, "yaris", "h" + son, lg, "Puan yarışı videosu", "1. haftadan bugüne kim nerede?", is("yaris"));
    if (ana) { const l = tffTakim(L.tablo[(new Date(t).getDate() - 1) % Math.min(6, L.tablo.length)].t); ekle(53, lig, "karne", "g", lg, `${l} karnesi`, "Bugünün takımı", is("karne", l), [l]); ekle(55, lig, "tablo", "ic", lg, "İç saha tablosu", "Evinde en güçlü kim?", is("tablotur", "ic")); if (av && L.gol?.length) ekle(56, lig, "gol", "g", lg, "Gol krallığı", "İlk 10 oyuncu", is("gol")); }
   }
   if (ana && sonraki && son) ekle(ileri && ileri <= gun(6) ? 46 : 54, lig, "hesap", "h" + sonraki, `${sonraki}. hafta · ${lg}`, "Puan hesabı", "Skorları yaz, tablo değişsin", is("hesap"));
@@ -4295,6 +4430,7 @@ function oneriler(v, t = Date.now(), sec = "") {
   O.length = 0; O.push(...TR, ...A);
  }
  ekle(70, "", "bil", "b", "Her gün olur", "Bil bakalım: bu oyuncu kim?", "Soru ve cevap kartı", null);
+ ekle(70.5, "", "arma", "a", "Her gün olur", "Bu arma kimin?", "4 yakın çekim, cevabı da hazır", async () => { armaSec(); });
  ekle(71, "", "secim", "s", "Her gün olur", "O mu, bu mu?", "Takipçi yorumda seçer", null);
  if (!v) { ekle(72, "", "bilgi", "b", "Her gün olur", "Biliyor muydunuz?", "Rekor, seri, istatistik", null); ekle(73, "", "haber", "h", "Gündem", "Son dakika", claudeIci ? "Haber kartı" : "RSS'ten haber getirebilirsin", null); ekle(74, "", "transfer", "t", "Gündem", "Transfer", "Resmî, iddia, görüşme", null); }
  return O.sort((x, y) => x.p - y.p || x.on - y.on).slice(0, 20);
@@ -4345,7 +4481,7 @@ $("#bg-bas").addEventListener("click", () => { BG.kapali = !BG.kapali; bgKaydet(
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (Date.now() - bgZaman > 18e5 || BG.gun !== gunAl(Date.now()))) bugunYukle(); });
 
 /* ---------- başlat ---------- */
-$("#v-sure").value = String(S.vsure || 6); taslakCiz();
+taslakCiz();
 formCiz(); ciz(); acikYaz(true); bugunCiz(); bugunYukle();
 const ornek = "AaĞğŞşİıÇçÖöÜü0123456789";
 Promise.all(["900", "800", "700", "600", "italic 900", "italic 800", "italic 700"].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`, ornek)).concat(["500", "600", "700"].map((w) => document.fonts.load(`${w} 40px Barlow`, ornek)))).catch(() => {}).then(() => ciz());
