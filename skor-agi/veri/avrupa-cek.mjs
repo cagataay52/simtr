@@ -1,4 +1,4 @@
-// Premier Lig, La Liga, Serie A ve Bundesliga: football-data.org (ücretsiz üyelik) -> skor-agi/veri/avrupa.json
+// Premier Lig, La Liga, Serie A ve Bundesliga: football-data.org (ücretsiz üyelik) -> skor-agi/veri/avrupa.json. Web sitesi ve editör okur
 // Anahtar yalnız GitHub'daki FOOTBALL_DATA_KEY gizli kaydından okunur, hiçbir dosyaya ya da çıktıya yazılmaz.
 // Ücretsiz üyelikte dakikada 10 istek hakkı var; istekler arasında 7 saniye beklenir.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
@@ -27,10 +27,10 @@ export function cevir(ad, mac, puan, gol) { // üç yanıtı sitenin okuduğu k�
   const T = puan.standings.find((s) => s.type === "TOTAL").table, takim = T.map((t) => t.team.name), no = new Map(T.map((t, i) => [t.team.id, i]));
   const canli = new Set(mac.matches.filter((m) => ["IN_PLAY", "PAUSED"].includes(m.status)).flatMap((m) => [m.homeTeam.id, m.awayTeam.id]));
   const M = mac.matches.filter((m) => m.matchday && no.has(m.homeTeam.id) && no.has(m.awayTeam.id) && m.status !== "CANCELLED").map((m) => {
-    const bitti = ["FINISHED", "AWARDED"].includes(m.status) && m.score?.fullTime?.home != null, [g, s] = zaman(m.utcDate);
+    const bitti = ["FINISHED", "AWARDED"].includes(m.status) && m.score?.fullTime?.home != null, [g, s] = zaman(m.utcDate), iy = m.score?.halfTime;
     // SCHEDULED: gün ve saat henüz kesin değil; POSTPONED: ertelendi. İkisinde de tarih yazılmaz
     const t = bitti || !["SCHEDULED", "POSTPONED", "SUSPENDED"].includes(m.status) ? [g, s] : ["", ""];
-    return [m.id, m.matchday, no.get(m.homeTeam.id), no.get(m.awayTeam.id), ...t, ...(bitti ? [m.score.fullTime.home, m.score.fullTime.away] : [])];
+    return [m.id, m.matchday, no.get(m.homeTeam.id), no.get(m.awayTeam.id), ...t, ...(bitti ? [m.score.fullTime.home, m.score.fullTime.away, ...(iy?.home != null && iy?.away != null ? [iy.home, iy.away] : [])] : [])]; // son iki sayı ilk yarı skoru
   }).sort((a, b) => a[1] - b[1] || a[0] - b[0]);
   const H = Math.max(...M.map((m) => m[1])), oran = (n) => { const X = M.filter((m) => m[1] === n); return X.filter((m) => m.length > 6).length / (X.length || 1); };
   let son = 0; for (let n = 1; n <= H; n++) if (oran(n) >= 0.5) son = n; // öne alınmış tek maç haftayı oynanmış saydırmaz

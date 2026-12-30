@@ -32,7 +32,7 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 - **Basketbol:** maç sonucu, çeyrek skorları ve öne çıkan oyuncular
 
 ## Özellikler
-- **Bugün ne paylaşsam?** Editör açılınca üstte o günün önerileri çıkar: günün maçları, maç günü kartları, dünün sonuçları, haftanın enleri, devre arası özeti gibi. Dokununca kart dolu gelir, hazırlananlar işaretlenir. Öneriler TFF verisinden (Süper Lig ve 1. Lig) kurulur; veri yoksa yalnızca her gün paylaşılabilecek kartlar önerilir. Başlığa dokununca liste kapanır.
+- **Bugün ne paylaşsam?** Editör açılınca üstte o günün önerileri çıkar: günün maçları, maç günü kartları, dünün sonuçları, haftanın enleri, devre arası özeti gibi. Dokununca kart dolu gelir, hazırlananlar işaretlenir. Üstteki düğmelerle tek bir lige bakılır (Tümü, Süper Lig, 1. Lig, Premier Lig, La Liga, Serie A, Bundesliga); "Tümü"nde Süper Lig'e yer ayrılır, Avrupa'dan öne çıkanlar ve "Avrupa'da bugün" kartı aralarına girer. Veri yoksa yalnızca her gün paylaşılabilecek kartlar önerilir. Başlığa dokununca liste kapanır.
 - **Puan hesabı:** sıradaki haftanın maçlarına skor yaz, tablo o anda yeniden dizilir; takım seçilince başlık ve cümle ("5. sıradan 3. sıraya yükseliyor") kendiliğinden yazılır. Eşit puanda averaja, sonra atılan gole bakılır; ikili averaj hesaba katılmaz.
 - **Devre arası özeti:** lider, gol kralı, en iyi hücum, en iyi savunma, son 5 maçın en formdası, sezonun enleri ve soru sayfası tek ZIP olarak iner. Sayfalar metin alanındaki `# Başlık` satırlarıyla ayrılır; silinebilir, eklenebilir.
 - **Bil bakalım:** kariyer yolu ya da siluet. Arka planı silinmiş (saydam) fotoğraf gerçek siluete döner, normal fotoğraf buzlanır. "Soru ve cevap birlikte (ZIP)" düğmesi soru kartını, cevap kartını, cevabın hikâye boyunu ve açıklama metinlerini indirir.
@@ -69,7 +69,7 @@ Kullanıcı adı küçük harfle ve Türkçe karakterler sadeleştirilerek yazı
 - PNG olarak dışa aktarma
 
 ## Canlı veri: TFF (Süper Lig ve 1. Lig)
-"Canlı veri" bölümünde kaynak varsayılan olarak **TFF**'dir; anahtar gerekmez ve güncel sezonu verir. Tek tuşla dolanlar:
+"Canlı veri" bölümünde kaynak varsayılan olarak **Hazır veri**'dir; anahtar gerekmez ve güncel sezonu verir. Süper Lig ve 1. Lig TFF'den gelir. Tek tuşla dolanlar:
 - **İç saha, Deplasman ve Son 5 maç tabloları:** Puan tablosu şablonundaki düğmelerle sezonun bütün sonuçlarından hesaplanır. Eşit puanda önce averaja, sonra atılan gole bakılır (TFF'nin ikili averaj kuralı yalnızca resmî tabloda geçerlidir).
 - **Takım karnesi:** listeden takım seçilince kart dolar. Sıra ve puan TFF tablosundan, seriler ve skorlar maç sonuçlarından gelir. "Bütün takımların karnesi (ZIP)" ligdeki her takım için bir kart ve hepsinin açıklama metnini (`aciklamalar.txt`) indirir. Golcü satırı yalnızca TFF'nin gol krallığı listesinde kesin olarak görünen takımlarda çıkar. Seriler hafta sırasına göre sayılır; ertelenen maç kendi haftasında sayılır.
 - Puan tablosu (bölge renkleriyle), haftanın sonuçları (günlere ayrılmış), sıradaki haftanın programı (gün ve saatiyle)
@@ -86,8 +86,18 @@ Nasıl çalışır:
 - TFF istatistik, ilk 11 dizilişi, anlık olay ve oyuncu puanı yayımlamaz; bu şablonlar için kaynağı API-Football yap ya da elle doldur. Yayın kanalı da TFF'de yok, elle eklenir.
 - TFF sitesinin düzeni değişirse iş hata verir ve son veri olduğu gibi kalır; o zaman betiğin güncellenmesi gerekir.
 
+## Canlı veri: Premier Lig, La Liga, Serie A, Bundesliga
+Aynı bölümde lig listesinden seçilir; anahtar gerekmez. Süper Lig'de tek tuşla dolan her şey bu liglerde de dolar: puan tablosu, iç saha, deplasman ve son 5 maç tabloları, haftanın sonuçları, program, gol krallığı, zirve yarışı, takım karnesi, enler, puan hesabı, sezon özeti, maç günü, skor tahmini, maç sonucu, "O mu, bu mu?". Lig seçilince tema, etiket ve hashtag'ler de o lige döner.
+- **4 lig birlikte:** Maç takvimi, Haftanın sonuçları ve Gol krallığı şablonlarında ek düğme çıkar: "Avrupa'da bugün", "Avrupa'dan sonuçlar" ve "Avrupa'nın golcüleri". O gün 10'dan çok maç varsa her ligden en az biri kalacak biçimde öne çıkanlar seçilir ve kartta "Öne çıkan maçlar" yazar.
+- Kaynak: `veri/avrupa.json`. "Avrupa verisi" işi (`.github/workflows/avrupa-veri.yml`) football-data.org'un ücretsiz üyeliğinden Türkiye saatiyle 14.00 - 02.30 arası yarım saatte bir okur; web sitesi de aynı dosyayı kullanır. Koşulları gereği "Football data provided by the Football-Data.org API" satırı editörde kalmalı.
+- Bu kaynakta golü atanlar (maç maç), stadyum, istatistik ve kadro yok; skorlar gecikmeli gelir. İlk yarı skoru kaynak verdiğinde dolar.
+- Eşit puanda sıra kaynağın resmî tablosundan alınır. İç saha, deplasman ve form tabloları editörde hesaplanır: averaj, sonra atılan gol. Seriler ve form maçların oynandığı tarihe göre sayılır.
+- Avrupa bileti renkleri ligin olağan dağılımıdır; kupa kazananlar ve ek kontenjan değiştirebilir, "Renkli bölgeler" alanından düzeltilir.
+- Kulüp logoları web sitesinin `site/logo/` klasöründen gelir. Yeni çıkan kulüp için `index.html` içindeki `TAKIM` listesine bir satır ve o klasöre logo eklemek yeter; eklenmezse kulübün adıyla iki renkli arma çizilir.
+- Yabancı kulüp, lig ve oyuncu adları büyük harfe çevrilirken i, I olur (MANCHESTER CITY); Türkçe adlarda İ kalır.
+
 ## Canlı veri (API-Football)
-Diğer ligler için "Canlı veri" bölümünde kaynağı API-Football yap ve anahtarını gir. Anahtar yalnızca o tarayıcıda saklanır.
+Başka ligler ve maç istatistiği, kadro gibi ayrıntılar için "Canlı veri" bölümünde kaynağı API-Football yap ve anahtarını gir. Anahtar yalnızca o tarayıcıda saklanır.
 - Puan tablosu: Avrupa ve küme düşme bölgeleriyle birlikte
 - Son haftanın sonuçları, sıradaki haftanın programı (İstanbul saatiyle)
 - Gol krallığı

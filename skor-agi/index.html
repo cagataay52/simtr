@@ -133,6 +133,11 @@ input:disabled{opacity:.45;cursor:not-allowed}
 #bugun.kapali #bg-bas i{transform:rotate(45deg);margin-top:-4px}
 #bg-liste{display:flex;gap:10px;overflow-x:auto;padding:4px 16px 8px;scrollbar-width:thin;scrollbar-color:var(--ln) transparent;scroll-snap-type:x proximity;scroll-padding:0 16px}
 #bg-not{padding:0 16px}
+#bg-lig{display:flex;gap:6px;overflow-x:auto;padding:0 16px 8px;scrollbar-width:none}
+#bg-lig::-webkit-scrollbar{display:none}
+#bg-lig[hidden]{display:none}
+#bg-lig button{flex:none;min-height:38px;padding:0 13px;border:1px solid var(--ln);border-radius:19px;background:transparent;color:var(--mut);font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer}
+#bg-lig button[aria-pressed=true]{background:var(--p2);border-color:var(--ac);color:var(--ink)}
 .oneri{flex:0 0 244px;display:flex;flex-direction:column;gap:3px;min-height:90px;padding:10px 14px;border:1px solid var(--ln);border-radius:12px;background:var(--p);text-align:left;cursor:pointer;scroll-snap-align:start}
 .oneri:hover{border-color:#454b58;background:var(--p2)}
 .oneri .ou{font-size:13px;font-weight:600;color:#ff9a4d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -256,6 +261,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 
 <section id="bugun" aria-label="Bugün ne paylaşsam?">
  <button type="button" id="bg-bas" aria-expanded="true" aria-controls="bg-liste"><b>Bugün ne paylaşsam?</b><small id="bg-gun"></small><i aria-hidden="true"></i></button>
+ <div id="bg-lig" role="group" aria-label="Önerilerin ligi" hidden></div>
  <div id="bg-liste"></div>
  <p class="note" id="bg-not" hidden></p>
 </section>
@@ -315,8 +321,8 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
    <summary><h2>Canlı veri <small>TFF</small></h2></summary>
    <div class="ic">
    <div class="grid">
-    <label class="f" id="kaynak-alan"><span>Veri kaynağı</span><select id="api-kaynak"><option value="tff">TFF · Süper Lig ve 1. Lig (anahtarsız, güncel sezon)</option><option value="api">API-Football · diğer ligler (anahtar gerekir)</option></select></label>
-    <label class="f h" data-tff><span>Lig</span><select id="tff-lig"><option value="superlig">Süper Lig</option><option value="birlig">1. Lig</option></select></label>
+    <label class="f" id="kaynak-alan"><span>Veri kaynağı</span><select id="api-kaynak"><option value="tff">Hazır veri (anahtarsız)</option><option value="api">API-Football (anahtar gerekir)</option></select></label>
+    <label class="f h" data-tff><span>Lig</span><select id="tff-lig"><optgroup label="Türkiye"><option value="superlig">Süper Lig</option><option value="birlig">1. Lig</option></optgroup><optgroup label="Avrupa"><option value="premier">Premier Lig</option><option value="laliga">La Liga</option><option value="seriea">Serie A</option><option value="bundesliga">Bundesliga</option></optgroup></select></label>
     <label class="f" data-api><span>API anahtarı</span><input id="api-key" type="password" autocomplete="off" spellcheck="false" placeholder="API-Football anahtarını yapıştır"></label>
     <label class="f h" data-api><span>Lig</span><select id="api-lig"></select></label>
     <label class="f h" data-api><span>Sezon (başladığı yıl)</span><input id="api-sezon" type="text" inputmode="numeric" maxlength="4"></label>
@@ -324,6 +330,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
     <div class="row" data-api><button class="btn" id="api-kontrol" type="button">Anahtarı ve kotayı kontrol et</button></div>
    </div>
    <p class="note" id="api-durum" role="status" aria-live="polite">Anahtar yalnızca bu tarayıcıda saklanır; sayfaya ya da GitHub'a yazılmaz.</p>
+   <p class="note" id="av-kaynak" hidden>Football data provided by the <a style="color:inherit" href="https://www.football-data.org/" target="_blank" rel="noopener">Football-Data.org</a> API</p>
    </div>
   </details>
 
@@ -542,13 +549,13 @@ const TAKIM = [
  ["Konyaspor","KON","#00843d","#ffffff"],["Antalyaspor","ANT","#e2001a","#ffffff"],["Alanyaspor","ALN","#f39200","#00843d"],
  ["Gaziantep FK","GFK","#c8001e","#151515"],["Kayserispor","KAY","#f5c400","#c8102e"],["Rizespor","RİZ","#00843d","#0a5bb8"],
  ["Kocaelispor","KOC","#00843d","#151515"],["Gençlerbirliği","GB","#e30613","#151515"],["Fatih Karagümrük","FKG","#d0101b","#151515"],
- ["Real Madrid","RMA","#f4f4f4","#c9a227"],["Barcelona","BAR","#a50044","#004d98"],["Atlético Madrid","ATM","#cb3524","#272e61"],
- ["Manchester City","MCI","#6cabdd","#1c2c5b"],["Liverpool","LIV","#c8102e","#00b2a9"],["Arsenal","ARS","#ef0107","#ffffff"],
- ["Chelsea","CHE","#034694","#ffffff"],["Manchester United","MUN","#da291c","#fbe122"],["Tottenham","TOT","#f4f4f4","#132257"],
- ["Newcastle","NEW","#222222","#ffffff"],["Bayern Münih","BAY","#dc052d","#0066b2"],["Borussia Dortmund","BVB","#fde100","#151515"],
- ["Bayer Leverkusen","B04","#e32221","#151515"],["Paris Saint-Germain","PSG","#004170","#da291c"],["Inter","INT","#0068a8","#151515"],
- ["Milan","MIL","#d8090b","#151515"],["Juventus","JUV","#151515","#ffffff"],["Napoli","NAP","#12a0d7","#ffffff"],
- ["Roma","ROM","#8e1f2f","#f0bc42"],["Atalanta","ATA","#1e71b8","#151515"],["Benfica","BEN","#e83030","#ffffff"],
+ ["Real Madrid","RMA","#f4f4f4","#c9a227","real-madrid"],["Barcelona","BAR","#a50044","#004d98","barcelona"],["Atlético Madrid","ATM","#cb3524","#272e61","atletico-de-madrid"],
+ ["Manchester City","MCI","#6cabdd","#1c2c5b","manchester-city"],["Liverpool","LIV","#c8102e","#00b2a9","liverpool"],["Arsenal","ARS","#ef0107","#ffffff","arsenal"],
+ ["Chelsea","CHE","#034694","#ffffff","chelsea"],["Manchester United","MUN","#da291c","#fbe122","manchester-united"],["Tottenham","TOT","#f4f4f4","#132257","tottenham"],
+ ["Newcastle","NEW","#222222","#ffffff","newcastle"],["Bayern Münih","BAY","#dc052d","#0066b2","bayern-munchen"],["Borussia Dortmund","BVB","#fde100","#151515","borussia-dortmund"],
+ ["Bayer Leverkusen","B04","#e32221","#151515","leverkusen"],["Paris Saint-Germain","PSG","#004170","#da291c"],["Inter","INT","#0068a8","#151515","internazionale"],
+ ["Milan","MIL","#d8090b","#151515","ac-milan"],["Juventus","JUV","#151515","#ffffff","juventus"],["Napoli","NAP","#12a0d7","#ffffff","napoli"],
+ ["Roma","ROM","#8e1f2f","#f0bc42","as-roma"],["Atalanta","ATA","#1e71b8","#151515","atalanta"],["Benfica","BEN","#e83030","#ffffff"],
  ["Porto","POR","#003893","#ffffff"],["Sporting CP","SCP","#008057","#ffffff"],["Ajax","AJA","#d2122e","#ffffff"],
  ["PSV","PSV","#ed1c24","#ffffff"],["Olympiakos","OLY","#e30613","#ffffff"],["Celtic","CEL","#018749","#ffffff"],
  ["Türkiye","TÜR","#e30a17","#ffffff"],["Anadolu Efes","EFS","#0a2d6e","#e2001a"],
@@ -564,8 +571,24 @@ const TAKIM = [
  ["Sakaryaspor","SAK","#00843d","#151515"],["Serikspor","SER","#00843d","#ffffff"],["Ankaragücü","ANK","#f6d000","#0b2a6f"],
  ["Adanaspor","ADN","#f39200","#ffffff"],["Şanlıurfaspor","URF","#00843d","#f6d000"],["Eskişehirspor","ES","#e30613","#151515"],
  ["Altay","ALT","#151515","#ffffff"],["Giresunspor","GRS","#00843d","#ffffff"],["Denizlispor","DEN","#00843d","#151515"],
+ // Premier Lig, La Liga, Serie A, Bundesliga. Beşinci alan sitedeki logo dosyası (site/logo/<ad>.webp); kaynaktaki kulüp adını tanımaya da yarar
+ ["Brighton","BHA","#0057b8","#ffffff","brighton"],["Leeds United","LEE","#1d428a","#ffcd00","leeds"],["Aston Villa","AVL","#670e36","#95bfe5","aston-villa"],["Brentford","BRE","#d20000","#ffffff","brentford"],
+ ["Hull City","HUL","#f18a01","#241f20","hull-city"],["Bournemouth","BOU","#b50e12","#111111","bournemouth"],["Everton","EVE","#003399","#ffffff","everton"],["Nottingham Forest","NFO","#dd0000","#ffffff","nottingham"],
+ ["Sunderland","SUN","#d8101f","#ffffff","sunderland"],["Coventry City","COV","#5bb4e5","#12305e","coventry"],["Fulham","FUL","#111111","#cc0000","fulham"],["Crystal Palace","CRY","#1b458f","#c4122e","crystal-palace"],
+ ["Ipswich Town","IPS","#0044a9","#ffffff","ipswich"],["Espanyol","ESP","#007fc8","#ffffff","espanyol"],["Real Betis","BET","#00854a","#ffffff","real-betis"],["Sevilla","SEV","#d4021d","#ffffff","sevilla"],
+ ["Athletic Bilbao","ATH","#d50f18","#ffffff","athletic-club"],["Villarreal","VIL","#ffe667","#005187","villarreal"],["Real Sociedad","RSO","#0067b1","#ffffff","real-sociedad"],["Alaves","ALA","#0a4ba0","#ffffff","alaves"],
+ ["Rayo Vallecano","RAY","#e53027","#ffffff","rayo-vallecano"],["Racing Santander","RAC","#00764b","#ffffff","santander"],["Deportivo","DEP","#0a6abf","#ffffff","la-coruna"],["Osasuna","OSA","#c8102e","#0a346f","osasuna"],
+ ["Valencia","VAL","#f4f4f4","#d5341b","valencia"],["Getafe","GET","#004fa3","#ffffff","getafe"],["Celta Vigo","CEL","#8ac3ee","#2f6da8","celta-de-vigo"],["Levante","LEV","#b4053f","#005ca5","levante"],
+ ["Elche","ELC","#05642c","#ffffff","elche"],["Malaga","MLG","#0a5bab","#ffffff","malaga"],["Lazio","LAZ","#87d8f7","#15366f","lazio"],["Como","COM","#1a4fa0","#ffffff","como-1907"],
+ ["Frosinone","FRO","#ffd800","#004292","frosinone"],["Bologna","BOL","#a21c26","#1a2f48","bologna"],["Torino","TOR","#8a1e03","#ffffff","torino"],["Monza","MON","#d0021b","#ffffff","monza"],
+ ["Cagliari","CAG","#a5122a","#002350","cagliari"],["Genoa","GEN","#ad1919","#002037","genoa"],["Sassuolo","SAS","#007a43","#111111","sassuolo"],["Lecce","LEC","#d40f1c","#ffed00","lecce"],
+ ["Fiorentina","FIO","#50278f","#ffffff","fiorentina"],["Udinese","UDI","#2a2a2a","#ffffff","udinese"],["Venezia","VEN","#f15a22","#12492f","venezia"],["Parma","PAR","#ffd200","#1b4094","parma"],
+ ["Freiburg","SCF","#c4001f","#ffffff","freiburg"],["RB Leipzig","RBL","#0c2a5b","#dd0741","rb-leipzig"],["Augsburg","FCA","#ba3733","#46714d","augsburg"],["Elversberg","ELV","#1d3c7c","#ffffff","elversberg"],
+ ["Frankfurt","SGE","#d3010c","#111111","eintracht-frankfurt"],["Hoffenheim","TSG","#1961b5","#ffffff","hoffenheim"],["Werder Bremen","SVW","#1d7a4f","#ffffff","werder-bremen"],["Köln","KOE","#d8101c","#ffffff","fc-koln"],
+ ["Mainz","M05","#c3141e","#ffffff","mainz"],["Stuttgart","VFB","#d8181f","#ffffff","vfb-stuttgart"],["Hamburg","HSV","#0a3f86","#ffffff","hamburger-sv"],["Paderborn","SCP","#005ca8","#111111","paderborn"],
+ ["Schalke 04","S04","#004d9d","#ffffff","schalke"],["Union Berlin","FCU","#c8080e","#ffed00","union-berlin"],["Mönchengladbach","BMG","#1f7a3a","#ffffff","monchengladbach"],
 ];
-/* Kulüp armaları: Wikipedia'daki dosyalar; tarayıcı doğrudan oradan yükler. */
+/* Kulüp armaları: Wikipedia'daki dosyalar; tarayıcı doğrudan oradan yükler. Avrupa kulüpleri sitedeki logolardan gelir. */
 const LOGO_URL = {
  "Galatasaray": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Galatasaray_S.K._Logo_2026_5-stars.svg/960px-Galatasaray_S.K._Logo_2026_5-stars.svg.png",
  "Fenerbahçe": "https://thumb.wikimedia.org/wikipedia/en/thumb/3/39/Fenerbah%C3%A7e.svg/960px-Fenerbah%C3%A7e.svg.png",
@@ -585,26 +608,7 @@ const LOGO_URL = {
  "Kocaelispor": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/8e/Kocaelispor_logo.svg/960px-Kocaelispor_logo.svg.png",
  "Gençlerbirliği": "https://thumb.wikimedia.org/wikipedia/en/thumb/1/13/Gen%C3%A7lerbirli%C4%9Fi_S.K._crest.svg/960px-Gen%C3%A7lerbirli%C4%9Fi_S.K._crest.svg.png",
  "Fatih Karagümrük": "https://upload.wikimedia.org/wikipedia/en/e/ea/Fatih_Karag%C3%BCmr%C3%BCk_S.K..png",
- "Real Madrid": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/56/Real_Madrid_CF.svg/960px-Real_Madrid_CF.svg.png",
- "Barcelona": "https://thumb.wikimedia.org/wikipedia/en/thumb/4/47/FC_Barcelona_%28crest%29.svg/960px-FC_Barcelona_%28crest%29.svg.png",
- "Atlético Madrid": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f9/Atletico_Madrid_Logo_2024.svg/960px-Atletico_Madrid_Logo_2024.svg.png",
- "Manchester City": "https://thumb.wikimedia.org/wikipedia/en/thumb/e/eb/Manchester_City_FC_badge.svg/960px-Manchester_City_FC_badge.svg.png",
- "Liverpool": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/0c/Liverpool_FC.svg/960px-Liverpool_FC.svg.png",
- "Arsenal": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/53/Arsenal_FC.svg/960px-Arsenal_FC.svg.png",
- "Chelsea": "https://thumb.wikimedia.org/wikipedia/en/thumb/c/cc/Chelsea_FC.svg/960px-Chelsea_FC.svg.png",
- "Manchester United": "https://thumb.wikimedia.org/wikipedia/en/thumb/7/7a/Manchester_United_FC_crest.svg/960px-Manchester_United_FC_crest.svg.png",
- "Tottenham": "https://thumb.wikimedia.org/wikipedia/en/thumb/b/b4/Tottenham_Hotspur.svg/960px-Tottenham_Hotspur.svg.png",
- "Newcastle": "https://thumb.wikimedia.org/wikipedia/en/thumb/8/87/Newcastle_United_FC_2026_crest.svg/960px-Newcastle_United_FC_2026_crest.svg.png",
- "Bayern Münih": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg/960px-FC_Bayern_M%C3%BCnchen_logo_%282024%29.svg.png",
- "Borussia Dortmund": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Borussia_Dortmund_logo.svg/960px-Borussia_Dortmund_logo.svg.png",
- "Bayer Leverkusen": "https://thumb.wikimedia.org/wikipedia/en/thumb/5/59/Bayer_04_Leverkusen_logo.svg/960px-Bayer_04_Leverkusen_logo.svg.png",
  "Paris Saint-Germain": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a7/Paris_Saint-Germain_F.C..svg/960px-Paris_Saint-Germain_F.C..svg.png",
- "Inter": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/FC_Internazionale_Milano_2021.svg/960px-FC_Internazionale_Milano_2021.svg.png",
- "Milan": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Logo_of_AC_Milan.svg/960px-Logo_of_AC_Milan.svg.png",
- "Juventus": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg/960px-Juventus_FC_-_logo_black_%28Italy%2C_2020%29.svg.png",
- "Napoli": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/SSC_Napoli_2025_%28white_and_azure%29.svg/960px-SSC_Napoli_2025_%28white_and_azure%29.svg.png",
- "Roma": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f7/AS_Roma_logo_%282017%29.svg/960px-AS_Roma_logo_%282017%29.svg.png",
- "Atalanta": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f2/Atalanta_BC_new_logo.svg/960px-Atalanta_BC_new_logo.svg.png",
  "Benfica": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a2/SL_Benfica_logo.svg/960px-SL_Benfica_logo.svg.png",
  "Porto": "https://thumb.wikimedia.org/wikipedia/en/thumb/f/f1/FC_Porto.svg/960px-FC_Porto.svg.png",
  "Sporting CP": "https://thumb.wikimedia.org/wikipedia/en/thumb/9/97/Sporting_Clube_de_Portugal_logo_%282026%29.svg/960px-Sporting_Clube_de_Portugal_logo_%282026%29.svg.png",
@@ -645,10 +649,11 @@ const LOGO_URL = {
  "Giresunspor": "https://upload.wikimedia.org/wikipedia/en/c/c1/Giresunspor.png",
  "Denizlispor": "https://thumb.wikimedia.org/wikipedia/en/thumb/0/05/Denizlispor_logo.svg/960px-Denizlispor_logo.svg.png"
 };
+for (const t of TAKIM) if (t[4]) LOGO_URL[t[0]] = `https://cagataay52.github.io/cg/site/logo/${t[4]}.webp`;
 const LOGO_K = Object.fromEntries(Object.entries(LOGO_URL).map(([k, v]) => [String(k).toLocaleLowerCase("tr-TR"), v]));
-const LOGO_SET = new Set(Object.values(LOGO_URL));
-const LOGO_RENK = { juventus: "beyaz", altay: "ters" };
-const ALIAS = { "çaykur rizespor": "rizespor", "rams başakşehir": "başakşehir", "istanbul başakşehir": "başakşehir", "bayern": "bayern münih", "psg": "paris saint-germain", "man city": "manchester city", "man united": "manchester united", "dortmund": "borussia dortmund", "leverkusen": "bayer leverkusen", "atletico madrid": "atlético madrid", "inter milan": "inter", "ac milan": "milan", "sporting": "sporting cp", "olympiacos": "olympiakos", "karagümrük": "fatih karagümrük", "gaziantep": "gaziantep fk", "fenerbahçe beko": "fenerbahçe", "efes": "anadolu efes", "beşiktaş gain": "beşiktaş", "galatasaray mcdonald's": "galatasaray", "bb erzurumspor": "erzurumspor", "erzurum bb": "erzurumspor", "erzurum": "erzurumspor", "amed": "amedspor", "amed sportif faaliyetler": "amedspor", "ahlatcı çorum": "çorum fk", "bodrumspor": "bodrum fk", "sipay bodrum": "bodrum fk", "ankara keçiörengücü": "keçiörengücü", "mke ankaragücü": "ankaragücü", "serik belediyespor": "serikspor", "serik": "serikspor", "van spor": "vanspor", "erokspor": "esenler erokspor", "batman petrol": "batman petrolspor", "manisa büyükşehir belediyespor": "manisa fk", "mardin 1969 spor": "mardin 1969" };
+const LOGO_SET = { has: (u) => LOGO_SET_.has(u) || /^https:\/\/(thumb|upload)\.wikimedia\.org\//.test(u) }, LOGO_SET_ = new Set(Object.values(LOGO_URL)); // eski taslaklardaki Wikipedia adresleri de hazır logo sayılır
+const LOGO_RENK = { altay: "ters" };
+const ALIAS = { "brighton & hove albion": "brighton", "leeds": "leeds united", "hull": "hull city", "nottingham": "nottingham forest", "n. forest": "nottingham forest", "coventry": "coventry city", "palace": "crystal palace", "ipswich": "ipswich town", "tottenham hotspur": "tottenham", "newcastle united": "newcastle", "betis": "real betis", "athletic club": "athletic bilbao", "bilbao": "athletic bilbao", "alavés": "alaves", "málaga": "malaga", "deportivo la coruña": "deportivo", "la coruña": "deportivo", "celta": "celta vigo", "celta de vigo": "celta vigo", "rayo": "rayo vallecano", "atletico": "atlético madrid", "leipzig": "rb leipzig", "eintracht frankfurt": "frankfurt", "tsg hoffenheim": "hoffenheim", "bremen": "werder bremen", "1. fc köln": "köln", "mainz 05": "mainz", "vfb stuttgart": "stuttgart", "hamburger sv": "hamburg", "hsv": "hamburg", "schalke": "schalke 04", "borussia mönchengladbach": "mönchengladbach", "gladbach": "mönchengladbach", "çaykur rizespor": "rizespor", "rams başakşehir": "başakşehir", "istanbul başakşehir": "başakşehir", "bayern": "bayern münih", "psg": "paris saint-germain", "man city": "manchester city", "man united": "manchester united", "dortmund": "borussia dortmund", "leverkusen": "bayer leverkusen", "atletico madrid": "atlético madrid", "inter milan": "inter", "ac milan": "milan", "sporting": "sporting cp", "olympiacos": "olympiakos", "karagümrük": "fatih karagümrük", "gaziantep": "gaziantep fk", "fenerbahçe beko": "fenerbahçe", "efes": "anadolu efes", "beşiktaş gain": "beşiktaş", "galatasaray mcdonald's": "galatasaray", "bb erzurumspor": "erzurumspor", "erzurum bb": "erzurumspor", "erzurum": "erzurumspor", "amed": "amedspor", "amed sportif faaliyetler": "amedspor", "ahlatcı çorum": "çorum fk", "bodrumspor": "bodrum fk", "sipay bodrum": "bodrum fk", "ankara keçiörengücü": "keçiörengücü", "mke ankaragücü": "ankaragücü", "serik belediyespor": "serikspor", "serik": "serikspor", "van spor": "vanspor", "erokspor": "esenler erokspor", "batman petrol": "batman petrolspor", "manisa büyükşehir belediyespor": "manisa fk", "mardin 1969 spor": "mardin 1969" };
 // Türkçe karakter ve "FK, SK, JK" gibi ekler olmadan karşılaştırma: "Corum FK" = "Çorum FK" = "Çorum"
 const katla = (x) => String(x ?? "").toLocaleLowerCase("tr-TR").replace(/[çğıöşüâîû]/g, (m) => ({ ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u", â: "a", î: "i", û: "u" }[m])).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 const kok = (x) => katla(x).replace(/\b(fk|sk|jk|sfk|bb|bbsk|fc|cf|as|futbol kulubu|spor kulubu)\b/g, " ").replace(/\s+/g, " ").trim();
@@ -658,7 +663,10 @@ const TAKIM_K = new Map(TAKIM.map((t) => [kok(t[0]), t]));
 /* ---------- yardımcılar ---------- */
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-const up = (s) => String(s ?? "").toLocaleUpperCase("tr-TR");
+// Türkçe büyük harf. Yabancı kulüp, lig ve oyuncu adlarında i, I olur: MANCHESTER CITY, ERLING HAALAND
+const YABANCI = new Set(TAKIM.filter((t) => t[4]).flatMap((t) => t[0].split(" ")).concat("Paris", "Germain", "Benfica", "Sporting", "Celtic", "Olympiakos", "Premier", "Serie", "Liga", "Bundesliga", "Ligue").map((w) => w.toLowerCase()).filter((w) => w.includes("i") && w !== "münih"));
+try { for (const w of JSON.parse(localStorage.getItem("skoragi-yabanci") || "[]")) YABANCI.add(String(w)); } catch (e) {}
+const up = (s) => { s = String(s ?? ""); const u = s.toLocaleUpperCase("tr-TR"); return u.includes("İ") ? s.replace(/[\p{L}\p{M}]+/gu, (w) => (YABANCI.has(w.toLowerCase()) ? w.toUpperCase() : w.toLocaleUpperCase("tr-TR"))) : u; };
 const norm = (s) => String(s ?? "").toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim();
 const satir = (s) => String(s ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
 const parca = (s) => s.split("|").map((x) => x.trim());
@@ -2748,10 +2756,11 @@ function zonRenk(ad, th) {
 
 /* ---------- açıklama metni ---------- */
 function etiketle(s) { s = String(s || "").replace(/[^\p{L}\p{N}]/gu, ""); return s ? "#" + s : ""; }
+const LIG_TAG = { "Süper Lig": ["#SüperLig"], "1. Lig": ["#TFF1Lig"], "Premier Lig": ["#PremierLig", "#PremierLeague"], "La Liga": ["#LaLiga"], "Serie A": ["#SerieA"], "Bundesliga": ["#Bundesliga"], "Avrupa ligleri": ["#PremierLig", "#LaLiga", "#SerieA", "#Bundesliga"] };
 function etiketler(ek) {
  const m = S.marka, th = tema(); const b = String(m.alt || "").trim().startsWith("#") ? m.alt.trim().split(/\s+/)[0] : etiketle(m.ad);
- const lig1 = /^1\. Lig/.test(S.etiket || "") && S.etiketGoster !== false;
- return [...new Set([b, ...th.tag.map((t) => (lig1 && t === "#SüperLig" ? "#TFF1Lig" : t)), ...ek.map(etiketle), "#futbol", "#spor", "#keşfet", "#fyp"].filter(Boolean))].join(" ");
+ const et = S.etiketGoster !== false ? String(S.etiket || "") : "", lig1 = /^1\. Lig/.test(et), lg = (th.grup && Object.entries(LIG_TAG).find(([k]) => et.startsWith(k))?.[1]) || []; // genel ve kulüp temalarında ligi etiket söyler
+ return [...new Set([b, ...th.tag.map((t) => (lig1 && t === "#SüperLig" ? "#TFF1Lig" : t)), ...lg, ...ek.map(etiketle), "#futbol", "#spor", "#keşfet", "#fyp"].filter(Boolean))].join(" ");
 }
 function golListe(s) { return satir(s).join(", "); }
 const ACIK = {
@@ -2766,7 +2775,7 @@ const ACIK = {
  },
  devre(d) {
   const P = sayfaBol(d.veri).map((p) => { const b = p[0].replace(/^#+\s*/, ""), R = p.slice(1).map(parca); if (/enler/i.test(b)) return `✨ ${b}:\n${R.map(([a, v, t]) => { const T2 = takimlar(t); return `▪️ ${a}: ${skorAl(v) && T2.length > 1 ? `${T2[0]} ${v} ${T2[1]}` : `${T2.join(", ")} (${v})`}`; }).join("\n")}`; const A = R[0]; return `🏅 ${b}: ${A[0]}${A[4] ? ` (${A[4]})` : ""} - ${A[1] || ""}${A[2] ? " " + A[2] : ""}`; });
-  return `📚 ${up(d.baslik || "Devre arası özeti")}${d.alt ? ` | ${d.alt}` : ""}\n\nKaydır, hepsi burada 👉\n\n${P.join("\n")}\n\n${d.soru ? d.soru + " " : "En çok hangisi şaşırttı? "}👇\n\n${etiketler(["devrearası", "puantablosu", "golkrallığı"])}`;
+  return `📚 ${up(d.baslik || "Devre arası özeti")}${d.alt ? ` | ${d.alt}` : ""}\n\nKaydır, hepsi burada 👉\n\n${P.join("\n")}\n\n${d.soru ? d.soru + " " : "En çok hangisi şaşırttı? "}👇\n\n${etiketler([/devre arası/.test(norm(d.baslik)) ? "devrearası" : "sezonözeti", "puantablosu", "golkrallığı"])}`;
  },
  bil(d) {
   const ip = satir(d.ipucu).map(parca).filter((p) => p[0]).map(([a, b]) => `▪️ ${a}: ${b || ""}`).join("\n"), yol_ = satir(d.veri).map(parca).filter((p) => p[0]).map(([a, b]) => `${a}${b ? ` (${b})` : ""}`).join(" ➡️ ");
@@ -3025,7 +3034,7 @@ $("#tabs").addEventListener("click", (e) => {
 });
 $("#tema").innerHTML = ["Genel", "Turnuva", "Kulüp"].map((g) => `<optgroup label="${g}">${TEMA.filter((t) => (t.grup || "Turnuva") === g).map((t) => `<option value="${t.id}">${esc(t.ad)}</option>`).join("")}</optgroup>`).join("");
 $("#tema").addEventListener("change", (e) => {
- const eski = tema(); S.tema = e.target.value;
+ const eski = tema(); S.tema = e.target.value; S.temaOto = "";
  const yeni = temaAd(tema()), bas = [eski.ad, temaAd(eski)].find((a) => S.etiket === a || S.etiket.startsWith(a + " "));
  if (!S.etiket || bas) { S.etiket = S.etiket ? yeni + S.etiket.slice(bas.length) : yeni; $("#etiket").value = S.etiket; }
  yenile(true);
@@ -3176,7 +3185,7 @@ $("#video").addEventListener("click", async () => {
 $("#v-sure").addEventListener("change", (e) => { S.vsure = +e.target.value || 6; kaydet(); });
 /* her maç için ayrı kart */
 async function karneToplu() {
- let L; mesgulYap(true, "TFF verisi okunuyor…");
+ let L; mesgulYap(true, "Lig verisi okunuyor…");
  try { L = await tffLig(); if (!L.sonOynanan) throw new Error("Bu sezon henüz oynanmış maç yok."); } catch (e) { mesgulYap(false); durum(e.message, true); toast(e.message); return; }
  clearTimeout(kayitT);
  const yedek = JSON.stringify({ karne: S.d.karne, tema: S.tema, etiket: S.etiket }), R = tffTakimMac(L), F = [], A = [];
@@ -3543,7 +3552,7 @@ const lig = () => { const l = LIG.find((x) => x[0] === +S.api.lig) || LIG[0]; re
 const sezon = () => parseInt(S.api.sezon, 10) || buSezon();
 const bitti = (f) => ["FT", "AET", "PEN", "AWD", "WO"].includes(f.fixture?.status?.short);
 function durum(m, hata) { const e = $("#api-durum"); e.textContent = m + (apiKalan != null && !hata && !tffMi() ? `  ·  Bugün kalan istek: ${apiKalan}` : ""); e.style.color = hata ? "#ff8a7a" : ""; }
-function temaLig(alt) { const l = lig(); if ((TEMA.find((t) => t.id === S.tema)?.grup || "Turnuva") === "Turnuva") S.tema = l.tema; S.etiket = alt || l.ad; }
+function temaLig(alt) { const l = lig(); if (temaDegisir()) S.tema = l.tema; S.etiket = alt || l.ad; }
 async function sezonMaclari() { return (await api("fixtures", { league: lig().id, season: sezon() })) || []; }
 const oynanmadi = (f) => ["NS", "TBD"].includes(f.fixture?.status?.short);
 function sonTur(list, enYeni) {
@@ -3771,29 +3780,63 @@ const ISLER = {
  },
 };
 /* ---------- TFF verisi (GitHub'daki zamanlanmış iş veri/tff.json'a yazar) ---------- */
-const TFF_LIG = { superlig: { ad: "Süper Lig", bolge: "Süper Lig" }, birlig: { ad: "1. Lig", bolge: "TFF 1. Lig" } };
+// av: 1 olan ligler veri/avrupa.json'dan gelir (football-data.org) ve aynı biçime açılır; ara: 0 olan ligde devre arası yok
+const TFF_LIG = { superlig: { ad: "Süper Lig", bolge: "Süper Lig", tema: "superlig" }, birlig: { ad: "1. Lig", bolge: "TFF 1. Lig", tema: "superlig" },
+ premier: { ad: "Premier Lig", bolge: "Premier Lig", tema: "pl", av: 1, ara: 0 }, laliga: { ad: "La Liga", bolge: "La Liga", tema: "laliga", av: 1 }, seriea: { ad: "Serie A", bolge: "Serie A", tema: "seriea", av: 1 }, bundesliga: { ad: "Bundesliga", bolge: "Bundesliga", tema: "bundes", av: 1 } };
+const AV_LIG = Object.keys(TFF_LIG).filter((k) => TFF_LIG[k].av);
 const tffMi = () => (S.api.kaynak || "tff") === "tff";
 const tffAnahtar = () => (TFF_LIG[S.api.tffLig] ? S.api.tffLig : "superlig");
-let tffOnb = null, macKaynak = "";
-function tffAdresleri() {
+const avMi = () => !!TFF_LIG[tffAnahtar()].av, kaynakAd = () => (avMi() ? "football-data.org" : "TFF"), yariAd = () => (TFF_LIG[tffAnahtar()].ara === 0 ? "Sezon ortası" : "Devre arası");
+let tffOnb = null, avOnb = null, macKaynak = "";
+function tffAdresleri(ad = "tff.json") {
  const a = [], h = location.hostname.match(/^([\w-]+)\.github\.io$/i), p = location.pathname.split("/").filter(Boolean);
- if (/^https?:$/.test(location.protocol)) a.push(new URL("veri/tff.json", location.href).href);
- if (h && p.length) { const dir = p.slice(1).filter((x) => !/\.html?$/i.test(x)).join("/"); a.push(`https://raw.githubusercontent.com/${h[1]}/${p[0]}/main/${dir ? dir + "/" : ""}veri/tff.json`); }
- else a.push("https://raw.githubusercontent.com/cagataay52/cg/main/skor-agi/veri/tff.json");
+ if (/^https?:$/.test(location.protocol)) a.push(new URL("veri/" + ad, location.href).href);
+ if (h && p.length) { const dir = p.slice(1).filter((x) => !/\.html?$/i.test(x)).join("/"); a.push(`https://raw.githubusercontent.com/${h[1]}/${p[0]}/main/${dir ? dir + "/" : ""}veri/${ad}`); }
+ else a.push("https://raw.githubusercontent.com/cagataay52/cg/main/skor-agi/veri/" + ad);
  return a;
 }
+// Pages kopyası ile depodaki kopyadan hangisi daha yeniyse onu kullan
+async function veriDosya(ad) {
+ const sonuc = await Promise.all(tffAdresleri(ad).map((u) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
+ return sonuc.filter((j) => j && j.ligler).sort((x, y) => String(y.guncel || "").localeCompare(String(x.guncel || "")))[0] || null;
+}
+const veriYok = (ne, is) => new Error(claudeIci ? `Claude içindeki sürüm güvenlik gereği dış adreslere bağlanamaz; ${ne} için editörü GitHub Pages adresinden aç.` : `${ne} okunamadı. İnternet bağlantını kontrol et; sorun sürerse GitHub'daki "${is}" işinin çalıştığına bak.`);
 async function tffVeri() {
  if (tffOnb && Date.now() - tffOnb.t < 300000) return tffOnb.v;
- // Pages kopyası ile depodaki kopyadan hangisi daha yeniyse onu kullan
- const sonuc = await Promise.all(tffAdresleri().map((u) => fetch(u + (u.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)));
- const v = sonuc.filter((j) => j && j.ligler).sort((x, y) => String(y.guncel || "").localeCompare(String(x.guncel || "")))[0];
- if (!v) throw new Error(claudeIci ? "Claude içindeki sürüm güvenlik gereği dış adreslere bağlanamaz; TFF verisi için editörü GitHub Pages adresinden aç." : "TFF verisi okunamadı. İnternet bağlantını kontrol et; sorun sürerse GitHub'daki \"TFF verisi\" işinin çalıştığına bak.");
+ const v = await veriDosya("tff.json"); if (!v) throw veriYok("TFF verisi", "TFF verisi");
  tffOnb = { t: Date.now(), v }; return v;
 }
+async function avVeri() {
+ if (avOnb && Date.now() - avOnb.t < 300000) return avOnb.v;
+ const j = await veriDosya("avrupa.json"); if (!j) throw veriYok("Avrupa ligleri verisi", "Avrupa verisi");
+ const v = { guncel: j.guncel, ligler: Object.fromEntries(Object.entries(j.ligler).filter(([k, l]) => TFF_LIG[k]?.av && l?.takim?.length).map(([k, l]) => [k, avAc(l)])) };
+ yabanciEkle(Object.values(v.ligler).flatMap((l) => l.gol.map((g) => g.ad))); avOnb = { t: Date.now(), v }; return v;
+}
 async function tffLig() {
- const j = await tffVeri(), L = j.ligler?.[tffAnahtar()];
- if (!L || !L.tablo?.length) throw new Error(`TFF verisinde ${TFF_LIG[tffAnahtar()].ad} yok.`);
+ const k = tffAnahtar(), j = await (avMi() ? avVeri() : tffVeri()), L = j.ligler?.[k];
+ if (!L || !L.tablo?.length) throw new Error(`Hazır veride ${TFF_LIG[k].ad} yok.`);
  return { ...L, guncel: j.guncel };
+}
+/* Avrupa ligleri: kaynaktaki uzun kulüp adında geçen parça -> editördeki ad. En önde geçen kazanır: "RCD Espanyol de Barcelona" Espanyol'dur */
+const AV_ANAHTAR = TAKIM.filter((t) => t[4]).map((t) => [" " + t[4].replace(/-/g, " "), t[0]]);
+const avTakim = (ham) => {
+ const k = " " + kat(ham), t = AV_ANAHTAR.map(([a, ad]) => [k.indexOf(a), ad]).filter((x) => x[0] >= 0).sort((x, y) => x[0] - y[0])[0]; if (t) return t[1];
+ return String(ham).replace(/\b(FC|AFC|CF|SC|AC|AS|SS|US|UD|CD|RCD|RC|SV|VfL|VfB|TSG|FSV|BC|Calcio)\b|\b(18|19)\d\d\b|^1\.\s/g, " ").replace(/\s+/g, " ").trim() || String(ham);
+};
+// kaynağın Türkçe harfsiz ya da alışılmadık yazdığı oyuncu adları
+const AV_OYUNCU = { "arda guler": "Arda Güler", "hakan calhanoglu": "Hakan Çalhanoğlu", "kenan yildiz": "Kenan Yıldız", "ferdi kadioglu": "Ferdi Kadıoğlu", "zeki celik": "Zeki Çelik", "semih kilicsoy": "Semih Kılıçsoy", "orkun kokcu": "Orkun Kökçü", "altay bayindir": "Altay Bayındır", "eren dinkci": "Eren Dinkçi", "caglar soyuncu": "Çağlar Söyüncü", "marcus thuram ulien": "Marcus Thuram", "francesco esposito": "Francesco Pio Esposito", "felix kalu nmecha": "Felix Nmecha", "kiernan dewsbury hall": "Kiernan Dewsbury-Hall", "matias soule": "Matías Soulé" };
+const AV_ADLI = new Set(), TR_ISIM = new Set("ali emir emin deniz halil ibrahim ismail semih merih demiral kerim yasin idris selim nuri ilkay ilker melih fatih talip".split(" "));
+function yabanciEkle(L) { // golcülerin adlarını büyük harfe doğru çevirmek için hatırla; Türk oyuncular Türkçe kalır
+ const n = YABANCI.size; for (const ad of L) if (!/[ığşĞŞİ]/.test(ad) && !/^(arda güler|zeki çelik|orkun kökçü|eren dinkçi)$/i.test(ad)) for (const w of ad.match(/[\p{L}\p{M}]+/gu) || []) { const k = w.toLowerCase(); if (k.includes("i") && !TR_ISIM.has(k)) YABANCI.add(k); }
+ if (YABANCI.size !== n) try { localStorage.setItem("skoragi-yabanci", JSON.stringify([...YABANCI].slice(-600))); } catch (e) {}
+}
+function avAc(l) { // mac: [no, hafta, ev, dep, gün, saat, ev golü, dep golü, ilk yarı ev, ilk yarı dep]
+ const ad = l.takim.map(avTakim), H = Array.from({ length: l.hafta }, () => []), maclar = {}, X = []; for (const a of ad) AV_ADLI.add(a);
+ for (const [id, n, e, d, tarih, saat, es = null, ds = null, i1, i2] of l.mac) {
+  const m = { id, ev: ad[e], dep: ad[d], es, ds }; (H[n - 1] ||= []).push(m); maclar[id] = { tarih, saat, ...(i1 != null && i2 != null ? { iy: [i1, i2] } : {}) }; X.push({ ...m, tarih, saat, iso: tffTarihIso(tarih, saat), hafta: n, d: maclar[id] });
+ }
+ // seri ve form gerçek oynanma sırasıyla sayılır; ertelenip sonra oynanan maç yerine otursun
+ return { ...l, haftalar: H, maclar, sirali: X.sort((x, y) => (x.iso || "9").localeCompare(y.iso || "9")), tablo: l.tablo.map((t, i) => ({ ...t, s: i + 1, t: ad[t.t] })), gol: (l.gol || []).map((g) => ({ ad: AV_OYUNCU[kat(g.ad)] || g.ad, takim: ad[g.t], gol: g.gol })) };
 }
 function tffZaman(j) { if (!j?.guncel) return ""; const d = new Date(j.guncel); return isNaN(d) ? "" : `${gunBasligi(d.toISOString())} ${saatAl(d.toISOString())}`; }
 // TFF resmî adları ("TÜMOSAN KONYASPOR", "GAZİANTEP FUTBOL KULÜBÜ A.Ş.") -> editördeki adlar
@@ -3802,7 +3845,7 @@ const tffTemiz = (x) => kat(x).replace(/\b(a s|as|fk|sk|jk|spor kulubu|futbol ku
 const trBaslik = (s) => String(s || "").toLocaleLowerCase("tr-TR").replace(/(^|[\s-])(\S)/g, (m, a, c) => a + c.toLocaleUpperCase("tr-TR"));
 let tffAdOnb = null;
 function tffTakim(ad) {
- const ham = String(ad || "").trim(); if (!ham) return "";
+ const ham = String(ad || "").trim(); if (!ham) return ""; if (AV_ADLI.has(ham)) return ham;
  if (!tffAdOnb) { tffAdOnb = new Map(); for (const t of TAKIM) { const k = tffTemiz(t[0]); if (k && !tffAdOnb.has(k)) tffAdOnb.set(k, t[0]); const b = k.replace(/ /g, ""); if (b && !tffAdOnb.has(b)) tffAdOnb.set(b, t[0]); } }
  const k = kat(ham); if (TFF_OZEL[k]) return TFF_OZEL[k];
  const w = tffTemiz(ham).split(" ").filter(Boolean);
@@ -3824,7 +3867,8 @@ function tffGunlere(maclar, satirF) {
  for (const m of maclar) { const g = gun(m); if (cok && g !== g0) { out.push("# " + g); g0 = g; } out.push(satirF(m)); }
  return out.join("\n");
 }
-function tffEtiket(alt) { const L = TFF_LIG[tffAnahtar()]; if ((TEMA.find((t) => t.id === S.tema)?.grup || "Turnuva") === "Turnuva") S.tema = "superlig"; S.etiket = alt || L.ad; }
+const temaDegisir = () => (TEMA.find((t) => t.id === S.tema)?.grup || "Turnuva") === "Turnuva" || (!!S.temaOto && S.temaOto === S.tema);
+function tffEtiket(alt) { const L = TFF_LIG[tffAnahtar()]; if (temaDegisir()) S.tema = L.tema; S.etiket = alt || L.ad; }
 function tffGolSatir(g) { return `${g.kisa || g.ad} ${g.dk}'${g.tip === "P" ? " (P)" : g.tip === "K" ? " (KK)" : ""}`; }
 // TFF golleri skordan saatler sonra yazabiliyor: gol sayısı skoru tutmuyorsa ilk yarı skoru uydurulmaz
 const golTam = (m) => !!m.d?.gol && m.es != null && m.d.gol[0].length === m.es && m.d.gol[1].length === m.ds;
@@ -3833,7 +3877,7 @@ function tffMacYaz(m, L) {
  S.mac.ev = takimNesne(tffTakim(m.ev)); S.mac.dep = takimNesne(tffTakim(m.dep));
  const oyn = m.es != null && m.ds != null; S.mac.es = oyn ? String(m.es) : ""; S.mac.ds = oyn ? String(m.ds) : "";
  const g = d.gol || [[], []], ilk = (l) => l.filter((x) => +String(x.dk).split("+")[0] <= 45).length;
- S.mac.iy = golTam(m) ? `${ilk(g[0])}-${ilk(g[1])}` : "";
+ S.mac.iy = d.iy ? d.iy.join("-") : m.es === 0 && m.ds === 0 ? "0-0" : golTam(m) ? `${ilk(g[0])}-${ilk(g[1])}` : "";
  S.mac.evGol = g[0].map(tffGolSatir).join("\n"); S.mac.depGol = g[1].map(tffGolSatir).join("\n");
  S.mac.tarih = m.iso ? tarihUzun(m.iso) : ""; S.mac.saat = m.saat || ""; S.mac.stad = d.stad || ""; S.mac.kanal = "";
  S.mac.hafta = `${ad} · ${m.hafta}. Hafta`; tffEtiket(S.mac.hafta);
@@ -3841,7 +3885,7 @@ function tffMacYaz(m, L) {
 // bütün haftalardan takım başına maç listesi. TFF'de takım sezon içinde ad değiştirebildiği için editördeki ada göre eşlenir
 function tffTakimMac(L) {
  const R = new Map(), al = (ad) => { const a = tffTakim(ad), k = norm(a); if (!R.has(k)) R.set(k, { ad: a, M: [], sonraki: [] }); return R.get(k); };
- for (const h of L.haftalar || []) for (const f of h) {
+ for (const f of L.sirali || (L.haftalar || []).flat()) {
   const E = al(f.ev), D = al(f.dep);
   if (f.es == null) { E.sonraki.push(`${D.ad} (İ)`); D.sonraki.push(`${E.ad} (D)`); continue; }
   E.M.push({ a: f.es, y: f.ds, ic: true, rakip: D.ad }); D.M.push({ a: f.ds, y: f.es, ic: false, rakip: E.ad });
@@ -3857,6 +3901,12 @@ function tffTopla(M) {
 function enUzunSeri(M, f) { let e = 0, s = 0; for (const m of M) { s = f(macHarf(m)) ? s + 1 : 0; if (s > e) e = s; } return e; }
 const arti = (n) => (n > 0 ? "+" + n : String(n));
 const TABLO_TUR = { ic: ["İç saha tablosu", (M) => M.filter((m) => m.ic)], dis: ["Deplasman tablosu", (M) => M.filter((m) => !m.ic)], form: ["Form tablosu", (M) => M.slice(-5)] };
+// hafta bitmeden alınan tabloda "18. Hafta sonrası" yazmasın
+function haftaDurum(L, bit = "sonrası") {
+ const son = L.sonOynanan || 0, yakin = (m) => m.iso && Math.abs(Date.parse(m.iso) - Date.now()) < 4 * 864e5;
+ for (const n of [son + 1, son]) { const M = tffMaclar(L, n); if (M.some((m) => m.es != null && yakin(m)) && M.some((m) => m.es == null && yakin(m))) return `${n}. Hafta sürüyor`; }
+ return `${son}. Hafta ${bit}`;
+}
 // iç saha, deplasman ya da form tablosundan genel tabloya dönünce başlık da döner
 function tabloAdi(d) { if (Object.values(TABLO_TUR).some(([a]) => norm(a) === norm(d.baslik))) d.baslik = "Puan tablosu"; }
 /* takım karnesi: sıra ve puan TFF tablosundan, gerisi sezonun bütün maçlarından hesaplanır */
@@ -3875,7 +3925,7 @@ function karneYaz(L, R, t) {
  if (bm) V.push(`En ağır yenilgi | ${bm.a}-${bm.y} | ${yer(bm)}`);
  if (M.length) V.push(`Gol yemediği maç | ${M.filter((m) => !m.y).length}`);
  d.takim = takimNesne(ad); d.sira = String(t.s); d.puan = String(t.p);
- d.baslik = oran > 0.97 ? "Sezon sonu karnesi" : oran >= 0.42 && oran <= 0.56 ? "Devre arası karnesi" : "Sezon karnesi"; d.alt = `${t.o} maç sonunda`;
+ d.baslik = oran > 0.97 ? "Sezon sonu karnesi" : oran >= 0.42 && oran <= 0.56 ? `${yariAd()} karnesi` : "Sezon karnesi"; d.alt = `${t.o} maç sonunda`;
  d.rakam = `Galibiyet | ${t.g}\nBeraberlik | ${t.b}\nMağlubiyet | ${t.m}\nGol | ${t.a}-${t.y}`;
  d.form = M.map(macHarf).join(" "); d.saha = `İç saha | ${ic.g} | ${ic.b} | ${ic.m} | ${ic.p}\nDeplasman | ${dis.g} | ${dis.b} | ${dis.m} | ${dis.p}`; d.veri = V.slice(0, 6).join("\n");
  tffEtiket(`${lg} · ${L.sonOynanan}. Hafta`);
@@ -3886,27 +3936,26 @@ const TFF_ISLER = {
   const L = await tffLig(), d = S.d.tablo, [baslik, sec] = TABLO_TUR[tur];
   const X = [...tffTakimMac(L).values()].map((t) => { const M = sec(t.M); return { ad: t.ad, M, ...tffTopla(M) }; }).filter((t) => t.o).sort((x, y) => y.p - x.p || y.av - x.av || y.a - x.a || x.ad.localeCompare(y.ad, "tr"));
   if (!X.length) throw new Error("Bu sezon henüz oynanmış maç yok.");
-  d.baslik = baslik; d.alt = `${tur === "form" ? "Son 5 maç · " : ""}${L.sonOynanan}. Hafta sonrası`; d.aralik = `1-${X.length}`; d.lig = "Elle"; d.bolge = "";
+  d.baslik = baslik; d.alt = `${tur === "form" ? "Son 5 maç · " : ""}${haftaDurum(L)}`; d.aralik = `1-${X.length}`; d.lig = "Elle"; d.bolge = "";
   d.veri = X.map((t) => `${t.ad} | ${t.o} | ${t.g} | ${t.b} | ${t.m} | ${arti(t.av)} | ${t.p}${tur === "form" ? ` | ${t.M.map(macHarf).join(" ")}` : ""}`).join("\n");
   tffEtiket(TFF_LIG[tffAnahtar()].ad);
-  return `${X.length} takımlık ${norm(baslik)} hesaplandı (TFF · ${tffZaman(L)}). Eşit puanda averaj, sonra atılan gol bakılır.`;
+  return `${X.length} takımlık ${norm(baslik)} hesaplandı (${kaynakAd()} · ${tffZaman(L)}). Eşit puanda averaj, sonra atılan gol bakılır.`;
  },
  async karne(ad) {
   const L = await tffLig(); if (!L.sonOynanan) throw new Error("Bu sezon henüz oynanmış maç yok.");
   const a = norm(ad || S.d.karne.takim?.ad), t = L.tablo.find((x) => norm(tffTakim(x.t)) === a) || L.tablo[0], y = karneYaz(L, tffTakimMac(L), t);
-  return `${y} karnesi dolduruldu (TFF · ${tffZaman(L)}). Başka takım için listeden seç.`;
+  return `${y} karnesi dolduruldu (${kaynakAd()} · ${tffZaman(L)}). Başka takım için listeden seç.`;
  },
  async tablo() {
   const L = await tffLig(), d = S.d.tablo, ad = TFF_LIG[tffAnahtar()]; tabloAdi(d);
   d.veri = L.tablo.map((t) => `${tffTakim(t.t)} | ${t.o} | ${t.g} | ${t.b} | ${t.m} | ${t.av > 0 ? "+" + t.av : t.av} | ${t.p}`).join("\n");
-  const oyn = Math.max(0, ...L.tablo.map((t) => t.o || 0));
-  d.alt = oyn ? `${oyn}. Hafta sonrası` : ""; d.aralik = `1-${L.tablo.length}`;
+  d.alt = L.sonOynanan ? haftaDurum(L) : ""; d.aralik = `1-${L.tablo.length}`;
   d.lig = ad.bolge; d.bolge = BOLGE[ad.bolge] || d.bolge; tffEtiket(ad.ad);
-  return `${L.tablo.length} takımlık tablo geldi (TFF · ${tffZaman(L)}).`;
+  return `${L.tablo.length} takımlık tablo geldi (${kaynakAd()} · ${tffZaman(L)}).`;
  },
  async sonuclar() {
   const L = await tffLig(), n = L.sonOynanan; if (!n) throw new Error("Bu sezon henüz oynanmış maç yok.");
-  const M = tffMaclar(L, n), d = S.d.sonuclar, kalan = M.filter((m) => m.es == null).length; if (/^(bugünün|dünün) sonuçları$/.test(norm(d.baslik))) d.baslik = "Haftanın sonuçları";
+  const M = tffMaclar(L, n), d = S.d.sonuclar, kalan = M.filter((m) => m.es == null).length; if (/^((bugünün|dünün) sonuçları|avrupa'dan sonuçlar)$/.test(norm(d.baslik))) d.baslik = "Haftanın sonuçları";
   d.veri = tffGunlere(M, (m) => `${tffTakim(m.ev)} | ${m.es != null ? `${m.es}-${m.ds}` : m.saat ? m.saat.replace(":", ".") : "-"} | ${tffTakim(m.dep)}`);
   d.alt = `${TFF_LIG[tffAnahtar()].ad} · ${n}. Hafta`; tffEtiket(d.alt);
   return `${n}. haftanın ${M.length} maçı geldi${kalan ? `; ${kalan} maç henüz oynanmadı (saatiyle gösterilir)` : ""}.`;
@@ -3915,29 +3964,32 @@ const TFF_ISLER = {
   const L = await tffLig(); let n = L.buHafta || L.sonOynanan + 1, M = tffMaclar(L, n);
   if (M.length && M.every((m) => m.es != null)) { n++; M = tffMaclar(L, n); }
   if (!M.length) throw new Error("Sıradaki hafta bulunamadı; sezon bitmiş olabilir.");
-  const d = S.d.takvim; if (/^(bugünün|yarının) maçları$/.test(norm(d.baslik))) d.baslik = "Maç takvimi"; const saatsiz = M.filter((m) => !m.saat).length;
+  const oyn = M.filter((m) => m.es != null).length; M = M.filter((m) => m.es == null); // hafta sürüyorsa yalnız kalan maçlar
+  const d = S.d.takvim; if (/^((bugünün|yarının) maçları|avrupa'da (bugün|yarın|maç günü))$/.test(norm(d.baslik))) d.baslik = "Maç takvimi"; const saatsiz = M.filter((m) => !m.saat).length;
   d.veri = tffGunlere(M, (m) => `${m.saat || "—"} | ${tffTakim(m.ev)} | ${tffTakim(m.dep)}`);
   d.alt = `${TFF_LIG[tffAnahtar()].ad} · ${n}. Hafta`; tffEtiket(d.alt);
-  return `${n}. haftanın ${M.length} maçı geldi.${saatsiz ? " TFF bu haftanın gün ve saatlerini henüz açıklamamış." : ""} Yayın kanallarını elle ekleyebilirsin: satır sonuna | kanal.`;
+  return `${n}. haftanın ${oyn ? `kalan ${M.length}` : M.length} maçı geldi.${saatsiz ? (avMi() ? " Bazı maçların gün ve saati henüz kesinleşmemiş." : " TFF bu haftanın gün ve saatlerini henüz açıklamamış.") : ""} Yayın kanallarını elle ekleyebilirsin: satır sonuna | kanal.`;
  },
  async gol() {
-  const L = await tffLig(); if (!L.gol?.length) throw new Error("TFF'de gol krallığı listesi yok.");
+  const L = await tffLig(); if (!L.gol?.length) throw new Error("Bu lig için gol krallığı listesi yok.");
   const d = S.d.gol, s = String(L.sezon || "").match(/^(\d{4})-\d{2}(\d{2})$/);
+  if (norm(d.baslik) === "avrupa'nın golcüleri") d.baslik = "Gol krallığı";
   d.veri = L.gol.slice(0, 10).map((p) => `${p.kisa || p.ad} | ${tffTakim(p.takim)} | ${p.gol}`).join("\n");
-  d.alt = `${TFF_LIG[tffAnahtar()].ad}${s ? ` · ${s[1]}-${s[2]}` : ""}${L.sonOynanan ? ` · ${L.sonOynanan}. Hafta sonrası` : ""}`; tffEtiket(TFF_LIG[tffAnahtar()].ad);
-  return `${Math.min(10, L.gol.length)} oyuncu geldi. Adlar TFF'deki resmî addan kısaltıldı; gerekirse düzelt.`;
+  d.alt = `${TFF_LIG[tffAnahtar()].ad}${s ? ` · ${s[1]}-${s[2]}` : ""}${L.sonOynanan ? ` · ${haftaDurum(L)}` : ""}`; tffEtiket(TFF_LIG[tffAnahtar()].ad);
+  return `${Math.min(10, L.gol.length)} oyuncu geldi.${avMi() ? "" : " Adlar TFF'deki resmî addan kısaltıldı; gerekirse düzelt."}`;
  },
  async zirve() {
   const L = await tffLig(), R = tffTakimMac(L), al = (t) => R.get(norm(tffTakim(t))) || { M: [], sonraki: [] };
   const d = S.d.zirve, ilk = L.tablo.slice(0, 4);
   d.veri = ilk.map((t) => `${tffTakim(t.t)} | ${t.p} | ${al(t.t).sonraki.slice(0, 3).join(", ")} | ${al(t.t).M.slice(-5).map(macHarf).join(" ")}`).join("\n");
   d.kalan = String(Math.max(0, L.haftalar.length - (ilk[0]?.o || 0)) || "");
-  d.alt = `${TFF_LIG[tffAnahtar()].ad} · ${L.sonOynanan}. Hafta sonrası`; tffEtiket(d.alt);
+  d.alt = `${TFF_LIG[tffAnahtar()].ad} · ${haftaDurum(L)}`; tffEtiket(d.alt);
   return "İlk 4 takım, son 5 maçlık form ve sıradaki 3 maç dolduruldu.";
  },
  async maclar(tip) {
   const L = await tffLig(); let M = [];
-  if (tip === "son") { for (let n = L.sonOynanan; n > 0 && M.length < 12; n--) M = M.concat(tffMaclar(L, n).filter((m) => m.es != null).reverse()); }
+  if (L.sirali) { const X = L.sirali.filter((m) => m.iso && (m.es != null) === (tip === "son")); M = tip === "son" ? X.slice(-12).reverse() : X.slice(0, 12); } // süren haftanın oynanan maçları da çıksın
+  else if (tip === "son") { for (let n = Math.max(L.sonOynanan || 0, L.buHafta || 0); n > 0 && M.length < 12; n--) M = M.concat(tffMaclar(L, n).filter((m) => m.es != null).reverse()); }
   else { for (let n = L.buHafta || L.sonOynanan + 1; n <= L.haftalar.length && M.length < 12; n++) M = M.concat(tffMaclar(L, n).filter((m) => m.es == null)); }
   if (!M.length) throw new Error(tip === "son" ? "Oynanmış maç bulunamadı." : "Oynanmamış maç kalmadı.");
   macListesi = M; macTip = tip; macKaynak = "tff"; macSecili = "";
@@ -3951,8 +4003,9 @@ const TFF_ISLER = {
   if (S.d.macgunu && S.d.macgunu.not === T.macgunu.ornek.not) S.d.macgunu.not = "";
   if (S.tpl === "sonuc" && S.d.sonuc && S.d.sonuc.motm === T.sonuc.ornek.motm) S.d.sonuc.motm = "";
   if (S.tpl === "tahmin" && S.d.tahmin.soru === T.tahmin.ornek.soru) S.d.tahmin.soru = "Bu maçı kim kazanır?";
+  if (S.tpl === "sonuc" && avMi()) return `Skor${m.d.iy ? " ve ilk yarı skoru" : ""} dolduruldu. Bu kaynak golü atanları vermiyor; istersen golleri ve maçın oyuncusunu elle ekle.`;
   if (S.tpl === "sonuc") return golTam(m) ? "Skor, ilk yarı ve goller dolduruldu. Adlar TFF'deki resmî addan kısaltıldı; gerekirse düzelt. Maçın oyuncusunu elle yaz." : "Skor dolduruldu. TFF bu maçın gollerini henüz yazmamış; golleri ve ilk yarı skorunu elle ekle.";
-  return m.saat ? "Maç bilgileri dolduruldu. Yayın kanalını elle yaz." : "Takımlar dolduruldu. TFF maçın gün ve saatini henüz açıklamamış.";
+  return m.saat ? `Maç bilgileri dolduruldu. ${avMi() ? "Stadyumu ve yayın" : "Yayın"} kanalını elle yaz.` : "Takımlar dolduruldu. Maçın gün ve saati henüz açıklanmamış.";
  },
 };
 /* haftanın ve sezonun enleri */
@@ -3981,8 +4034,8 @@ const yariMi = (L) => { const t = L.haftalar?.length || 0; return t ? (L.sonOyna
 Object.assign(TFF_ISLER, {
  async enler(tip) {
   const L = await tffLig(), n = sonTamHafta(L), d = S.d.enler, lg = TFF_LIG[tffAnahtar()].ad; if (!n) throw new Error("Bu sezon henüz oynanmış maç yok.");
-  const V = enlerSatir(L, tip, n), sz = tip === "sezon"; d.baslik = sz ? "Sezonun enleri" : "Haftanın enleri"; d.alt = `${lg} · ${n}. Hafta${sz ? " sonunda" : ""}`; d.veri = V.join("\n"); tffEtiket(lg);
-  return `${sz ? "Sezonun" : `${n}. haftanın`} enleri hesaplandı (TFF · ${tffZaman(L)}).`;
+  const V = enlerSatir(L, tip, n), sz = tip === "sezon"; d.baslik = sz ? "Sezonun enleri" : "Haftanın enleri"; d.alt = `${lg} · ${sz ? haftaDurum(L, "sonunda") : `${n}. Hafta`}`; d.veri = V.join("\n"); tffEtiket(lg);
+  return `${sz ? "Sezonun" : `${n}. haftanın`} enleri hesaplandı (${kaynakAd()} · ${tffZaman(L)}).`;
  },
  async hesap() {
   const L = await tffLig(), d = S.d.hesap, lg = TFF_LIG[tffAnahtar()].ad; let n = L.buHafta || L.sonOynanan + 1, M = tffMaclar(L, n).filter((m) => m.es == null);
@@ -4005,10 +4058,10 @@ Object.assign(TFF_ISLER, {
   const fm = [...R.values()].map((t) => ({ ad: t.ad, ...tffTopla(t.M.slice(-5)) })).sort((x, y) => y.p - x.p || y.av - x.av || y.a - x.a);
   if (n >= 6) P.push("# Son 5 maçın en formdası", ...bes(fm, (t, i) => `${t.ad} | ${t.p}${i ? "" : ` | puan | ${[[t.g, "galibiyet"], [t.b, "beraberlik"], [t.m, "mağlubiyet"]].filter((x) => x[0]).map((x) => x.join(" ")).join(", ")} · ${t.a}-${t.y} gol`}`));
   P.push("# Sezonun enleri", ...enlerSatir(L, "sezon", n));
-  const son = or > 0.97, yari = or >= 0.42 && or <= 0.58; d.baslik = son ? "Sezon özeti" : yari ? "Devre arası özeti" : "Sezonun özeti"; d.alt = `${lg} · ${n}. Hafta sonunda`; d.veri = P.join("\n");
+  const son = or > 0.97, yari = or >= 0.42 && or <= 0.58; d.baslik = son ? "Sezon özeti" : yari ? `${yariAd()} özeti` : "Sezonun özeti"; d.alt = `${lg} · ${haftaDurum(L, "sonunda")}`; d.veri = P.join("\n");
   if (son) d.soru = "Sezonun takımı sence kimdi?"; else if (lg === "1. Lig") d.soru = yari ? "İkinci yarıda kimler Süper Lig'e çıkar?" : "Kimler Süper Lig'e çıkar?"; else d.soru = yari ? "İkinci yarıda şampiyonluğu kim alır?" : "Şampiyonluğu kim alır?";
   tffEtiket(lg); sayfaNo = 0;
-  return `${sayfalar().length} sayfalık özet hazır (TFF · ${tffZaman(L)}). Önizlemenin altındaki oklarla sayfaları gez; ZIP indir hepsini birden indirir.`;
+  return `${sayfalar().length} sayfalık özet hazır (${kaynakAd()} · ${tffZaman(L)}). Önizlemenin altındaki oklarla sayfaları gez; ZIP indir hepsini birden indirir.`;
  },
  async secim() {
   const L = await tffLig(), d = S.d.secim, B = L.tablo.map((t) => ({ ...t, ad: tffTakim(t.t) })), bul = (a) => B.find((t) => takimAnahtar(t.ad) === takimAnahtar(a)); let x = bul(d.aAd), y = bul(d.bAd); if (!x || !y || x === y) [x, y] = B;
@@ -4017,26 +4070,59 @@ Object.assign(TFF_ISLER, {
   return `${x.ad} ve ${y.ad} geldi. Başka iki takım için adlarını yazıp yeniden bas.`;
  },
 });
+/* Premier Lig, La Liga, Serie A ve Bundesliga tek kartta */
+const BUYUK = new Set(["Manchester City", "Liverpool", "Arsenal", "Chelsea", "Manchester United", "Tottenham", "Real Madrid", "Barcelona", "Atlético Madrid", "Inter", "Milan", "Juventus", "Napoli", "Roma", "Bayern Münih", "Borussia Dortmund", "Bayer Leverkusen"]);
+// küçük olan daha önemli: iki takımın sırası, büyük kulüpler öne
+const avOnem = (sr, m) => [m.ev, m.dep].reduce((s, a) => s + (sr.get(norm(a)) || 20) - (BUYUK.has(a) ? 12 : 0), 0);
+function avGunMac(v, gun, oynandi, en = 10) { // o günün maçları; çoksa her ligden en az biri kalacak biçimde öne çıkanlar
+ const X = [];
+ for (const k of AV_LIG) {
+  const L = v?.ligler?.[k]; if (!L) continue; const sr = new Map(L.tablo.map((x) => [norm(x.t), x.s]));
+  for (const m of L.sirali) if (m.iso && (m.es != null) === oynandi && m.tarih.split(".").reverse().join("-") === gun) X.push({ k, m, o: avOnem(sr, m) });
+ }
+ X.sort((x, y) => x.o - y.o); const S1 = new Set(AV_LIG.map((k) => X.find((x) => x.k === k)).filter(Boolean)); for (const x of X) { if (S1.size >= en) break; S1.add(x); }
+ return { toplam: X.length, lig: AV_LIG.map((k) => ({ ad: TFF_LIG[k].ad, M: [...S1].filter((x) => x.k === k).map((x) => x.m).sort((a, b) => a.iso.localeCompare(b.iso)) })).filter((x) => x.M.length) };
+}
+function avEtiket(ad) { if (temaDegisir()) S.tema = S.temaOto = "skor"; S.etiket = ad || "Avrupa ligleri"; }
+Object.assign(TFF_ISLER, {
+ async avgun(tip, gun) {
+  const v = await avVeri(), son = tip === "sonuc", bu = gunAl(Date.now()), d = S.d[son ? "sonuclar" : "takvim"]; let g = gun, R = null;
+  if (g) R = avGunMac(v, g, son); else for (let i = 0; i < 15 && !R?.toplam; i++) { g = gunAl(Date.now() + (son ? -i : i) * 864e5); R = avGunMac(v, g, son); }
+  if (!R?.toplam) throw new Error(son ? "Son iki haftada oynanmış maç yok." : "Önümüzdeki iki haftada günü belli maç yok.");
+  const n = R.lig.reduce((s, x) => s + x.M.length, 0);
+  d.baslik = son ? "Avrupa'dan sonuçlar" : g === bu ? "Avrupa'da bugün" : g === gunAl(Date.now() + 864e5) ? "Avrupa'da yarın" : "Avrupa'da maç günü";
+  d.alt = `${gunBasligi(R.lig[0].M[0].iso)}${n < R.toplam ? " · Öne çıkan maçlar" : ""}`;
+  d.veri = R.lig.flatMap((x) => [`# ${x.ad}`, ...x.M.map((m) => (son ? `${m.ev} | ${m.es}-${m.ds} | ${m.dep}` : `${m.saat || "—"} | ${m.ev} | ${m.dep}`))]).join("\n");
+  avEtiket(R.lig.length === 1 ? R.lig[0].ad : ""); return `${R.lig.length} ligden ${n} maç geldi${n < R.toplam ? `; o gün ${R.toplam} maç var, öne çıkanlar seçildi` : ""}.${son ? "" : " Yayın kanalını satır sonuna ekleyebilirsin: | kanal."}`;
+ },
+ async avgol() {
+  const v = await avVeri(), X = AV_LIG.flatMap((k) => v.ligler[k]?.gol || []).sort((x, y) => y.gol - x.gol).slice(0, 10), d = S.d.gol, s = String(v.ligler[AV_LIG[0]]?.sezon || "").match(/^(\d{4})-\d{2}(\d{2})$/);
+  if (!X.length) throw new Error("Golcü listesi henüz yok.");
+  d.baslik = "Avrupa'nın golcüleri"; d.alt = `Premier Lig, La Liga, Serie A, Bundesliga${s ? ` · ${s[1]}-${s[2]}` : ""}`; d.veri = X.map((p) => `${p.ad} | ${p.takim} | ${p.gol}`).join("\n");
+  avEtiket(); return `4 ligin en golcü ${X.length} oyuncusu geldi (yalnız lig golleri).`;
+ },
+});
 const TFF_MAC = { macgunu: ["gelecek"], tahmin: ["gelecek"], sonuc: ["son"] };
 function karneAlan(b, sr) {
- const L = tffOnb?.v?.ligler?.[tffAnahtar()], a = norm(S.d.karne.takim?.ad);
+ const L = (avMi() ? avOnb : tffOnb)?.v?.ligler?.[tffAnahtar()], a = norm(S.d.karne.takim?.ad);
  return (L?.tablo?.length ? `<label class="f"><span>Takım</span><select id="a-takim">${L.tablo.map((t) => { const ad = tffTakim(t.t); return `<option value="${esc(ad)}"${norm(ad) === a ? " selected" : ""}>${t.s}. ${esc(ad)}</option>`; }).join("")}</select></label>` : "") + sr(b("karne", L ? "Seçili takımı yeniden doldur" : "Takım karnesini doldur"));
 }
-const tffIste = (t) => `<p class="note" style="margin:0;grid-column:span 2">${t}. Veri kaynağını TFF yap ya da elle doldur.</p>`;
+const tffIste = (t) => `<p class="note" style="margin:0;grid-column:span 2">${t}. Veri kaynağını "Hazır veri" yap ya da elle doldur.</p>`;
 function apiAlaniCiz() {
  const b = (is, t, x = "") => `<button class="btn" type="button" data-is="${is}"${x}>${t}</button>`, sr = (...h) => `<div class="row">${h.join("")}</div>`;
  const sec = (tl) => sr(...tl.map((tp) => b("maclar", tp === "son" ? "Son maçları listele" : "Yaklaşan maçları listele", ` data-tip="${tp}"`))) + `<label class="f" id="a-secim" hidden><span>Maç</span><select id="a-mac"></select></label>`;
  const tff = tffMi() && S.tpl !== "haber", apiVar = !!MAC_TIP[S.tpl] || ["tablo", "sonuclar", "takvim", "gol", "onbir", "haber"].includes(S.tpl);
- const tffYok = `<p class="note" style="margin:0;grid-column:span 2">Bu şablon için TFF'de veri yok (istatistik, kadro, anlık olaylar, rakiple geçmiş ve oyuncu puanları TFF'de yayımlanmıyor). Veri kaynağını API-Football yap ya da elle doldur.</p>`;
- const h = tff ? (TFF_MAC[S.tpl] ? sec(TFF_MAC[S.tpl]) : { tablo: sr(b("tablo", "Puan tablosunu çek"), b("tablotur", "İç saha", ' data-tip="ic"'), b("tablotur", "Deplasman", ' data-tip="dis"'), b("tablotur", "Son 5 maç", ' data-tip="form"')), karne: karneAlan(b, sr), sonuclar: sr(b("sonuclar", "Son haftanın sonuçlarını çek")), takvim: sr(b("takvim", "Sıradaki haftanın programını çek")), gol: sr(b("gol", "Gol krallığını çek")), zirve: sr(b("zirve", "Zirve yarışını doldur")), enler: sr(b("enler", "Son haftanın enleri", ' data-tip="hafta"'), b("enler", "Sezonun enleri", ' data-tip="sezon"')), hesap: sr(b("hesap", "Sıradaki haftayı ve tabloyu getir")), devre: sr(b("devre", "Özeti doldur")), secim: sr(b("secim", "İki takımı tablodan doldur")) }[S.tpl] || (apiVar ? tffYok : "")) : MAC_TIP[S.tpl] ? sec(MAC_TIP[S.tpl]) : {
+ const tffYok = `<p class="note" style="margin:0;grid-column:span 2">Bu şablon için hazır veri yok (istatistik, kadro, anlık olaylar, rakiple geçmiş ve oyuncu puanları TFF'de ve ücretsiz Avrupa verisinde bulunmuyor). Veri kaynağını API-Football yap ya da elle doldur.</p>`;
+ const h = tff ? (TFF_MAC[S.tpl] ? sec(TFF_MAC[S.tpl]) : { tablo: sr(b("tablo", "Puan tablosunu çek"), b("tablotur", "İç saha", ' data-tip="ic"'), b("tablotur", "Deplasman", ' data-tip="dis"'), b("tablotur", "Son 5 maç", ' data-tip="form"')), karne: karneAlan(b, sr), sonuclar: sr(b("sonuclar", "Son haftanın sonuçlarını çek"), avMi() ? b("avgun", "4 ligin son sonuçları", ' data-tip="sonuc"') : ""), takvim: sr(b("takvim", "Sıradaki haftanın programını çek"), avMi() ? b("avgun", "4 ligin maçları", ' data-tip="program"') : ""), gol: sr(b("gol", "Gol krallığını çek"), avMi() ? b("avgol", "4 ligin golcüleri") : ""), zirve: sr(b("zirve", "Zirve yarışını doldur")), enler: sr(b("enler", "Son haftanın enleri", ' data-tip="hafta"'), b("enler", "Sezonun enleri", ' data-tip="sezon"')), hesap: sr(b("hesap", "Sıradaki haftayı ve tabloyu getir")), devre: sr(b("devre", "Özeti doldur")), secim: sr(b("secim", "İki takımı tablodan doldur")) }[S.tpl] || (apiVar ? tffYok : "")) : MAC_TIP[S.tpl] ? sec(MAC_TIP[S.tpl]) : {
   tablo: sr(b("tablo", "Puan tablosunu çek")), sonuclar: sr(b("sonuclar", "Son haftanın sonuçlarını çek")), takvim: sr(b("takvim", "Sıradaki haftanın programını çek")), gol: sr(b("gol", "Gol krallığını çek")), onbir: sr(b("onbir", "Son haftanın 11'ini oluştur")),
-  karne: tffIste("Karne TFF'nin sonuçlarından hesaplanır"), enler: tffIste("Enler TFF'nin sonuçlarından hesaplanır"), hesap: tffIste("Puan hesabı TFF'nin tablosu ve programıyla dolar"), devre: tffIste("Özet TFF verisinden hazırlanır"),
+  karne: tffIste("Karne ligin bütün sonuçlarından hesaplanır"), enler: tffIste("Enler ligin bütün sonuçlarından hesaplanır"), hesap: tffIste("Puan hesabı ligin tablosu ve programıyla dolar"), devre: tffIste("Özet ligin tablosundan ve sonuçlarından hazırlanır"),
   haber: `<label class="f"><span>RSS adresi</span><input id="a-rss" type="text" inputmode="url" spellcheck="false" value="${esc(S.api.rss || RSS0)}"><em>Varsayılan NTV Spor. Başka bir sitenin RSS adresini de yazabilirsin; akış rss2json.com üzerinden okunur, API anahtarı gerekmez.</em></label>` + sr(b("rss", "Son haberleri getir")) + `<label class="f" id="a-hsecim" hidden><span>Haber</span><select id="a-haber"></select></label>`,
  }[S.tpl];
  $("#api-is").innerHTML = (h || `<p class="note" style="margin:0;grid-column:span 2">Bu şablon için otomatik veri yok; elle doldur.</p>`) + `<div id="a-ek" class="grid" style="grid-column:span 2" hidden></div>`;
- $("#api-sec h2 small").textContent = S.tpl === "haber" ? "RSS haber akışı" : tff ? "TFF" : "API-Football";
+ $("#api-sec h2 small").textContent = S.tpl === "haber" ? "RSS haber akışı" : tff ? kaynakAd() : "API-Football";
  for (const e of document.querySelectorAll("[data-api]")) e.hidden = S.tpl === "haber" || tff;
  for (const e of document.querySelectorAll("[data-tff]")) e.hidden = !tff;
+ $("#av-kaynak").hidden = !(tff && avMi());
  $("#kaynak-alan").hidden = S.tpl === "haber";
  const mt = tff ? TFF_MAC : MAC_TIP;
  if (mt[S.tpl] && mt[S.tpl].includes(macTip) && macListesi.length && macKaynak === (tff ? "tff" : "api")) { $("#a-mac").innerHTML = macSecenek(macTip); $("#a-secim").hidden = false; }
@@ -4066,15 +4152,15 @@ $("#api-sec").addEventListener("change", (e) => {
 $("#api-sec").addEventListener("input", (e) => { if (e.target.id === "a-rss") { S.api.rss = e.target.value.trim(); kaydet(); } });
 if (window.claude && typeof window.claude.use === "function") {
  $("#api-sec .grid").hidden = true;
- durum("Claude içindeki sürüm güvenlik gereği dış sitelere bağlanamaz. Canlı veri için editörü GitHub Pages adresinden aç; orada TFF'den Süper Lig ve 1. Lig'in tablo, sonuç, takvim ve gol krallığını anahtarsız çekebilir, API-Football anahtarıyla diğer ligleri alabilir, RSS'ten son dakika haberi okuyabilirsin.");
+ durum("Claude içindeki sürüm güvenlik gereği dış sitelere bağlanamaz. Canlı veri için editörü GitHub Pages adresinden aç; orada Süper Lig, 1. Lig, Premier Lig, La Liga, Serie A ve Bundesliga'nın tablo, sonuç, takvim ve gol krallığını anahtarsız çekebilir, API-Football anahtarıyla diğer ligleri alabilir, RSS'ten son dakika haberi okuyabilirsin.");
 }
 $("#api-lig").innerHTML = LIG.map(([id, ad]) => `<option value="${id}">${esc(ad)}</option>`).join("");
 $("#api-lig").value = S.api.lig; $("#api-sezon").value = S.api.sezon; $("#api-key").value = apiKey;
 $("#api-kaynak").value = tffMi() ? "tff" : "api"; $("#tff-lig").value = tffAnahtar();
-const kaynakNotu = () => durum(tffMi() ? "TFF verisi GitHub'da yarım saatte bir güncellenir (09.00 - 01.00 arası). Anahtar gerekmez." : "Anahtar yalnızca bu tarayıcıda saklanır; sayfaya ya da GitHub'a yazılmaz.");
+const kaynakNotu = () => durum(tffMi() ? (avMi() ? "Avrupa ligleri yarım saatte bir güncellenir (14.00 - 02.30 arası); skorlar biraz gecikmeli gelir. Anahtar gerekmez." : "TFF verisi GitHub'da yarım saatte bir güncellenir (09.00 - 01.00 arası). Anahtar gerekmez.") : "Anahtar yalnızca bu tarayıcıda saklanır; sayfaya ya da GitHub'a yazılmaz.");
 if (!claudeIci) kaynakNotu();
 $("#api-kaynak").addEventListener("change", (e) => { S.api.kaynak = e.target.value; macListesi = []; macTip = ""; macKaynak = ""; apiAlaniCiz(); kaydet(); kaynakNotu(); });
-$("#tff-lig").addEventListener("change", (e) => { S.api.tffLig = e.target.value; macListesi = []; macTip = ""; macKaynak = ""; apiAlaniCiz(); kaydet(); });
+$("#tff-lig").addEventListener("change", (e) => { S.api.tffLig = e.target.value; macListesi = []; macTip = ""; macKaynak = ""; apiAlaniCiz(); kaydet(); kaynakNotu(); });
 $("#api-lig").addEventListener("change", (e) => { S.api.lig = +e.target.value; macListesi = []; macTip = ""; apiAlaniCiz(); kaydet(); });
 $("#api-sezon").addEventListener("input", (e) => { S.api.sezon = parseInt(e.target.value, 10) || ""; kaydet(); });
 $("#api-key").addEventListener("input", (e) => { apiKey = e.target.value.trim(); apiOnb.clear(); try { localStorage.setItem("skoragi-api-key", apiKey); } catch (er) {} });
@@ -4086,51 +4172,63 @@ $("#api-kontrol").addEventListener("click", async (e) => {
 
 /* ---------- bugün ne paylaşsam? ---------- */
 const BKEY = "skoragi-bugun";
-let BG = {}, ONERI = [], bgZaman = 0, bgNot = "";
+let BG = {}, ONERI = [], bgZaman = 0, bgNot = "", bgVeri = null;
 try { BG = JSON.parse(localStorage.getItem(BKEY) || "{}") || {}; } catch (e) {}
 const gunAl = (t) => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(t)).map((x) => [x.type, x.value])); return `${p.year}-${p.month}-${p.day}`; };
 function bgKaydet() { try { localStorage.setItem(BKEY, JSON.stringify(BG)); } catch (e) {} }
 function bgGun() { const g = gunAl(Date.now()); if (BG.gun !== g) { BG = { gun: g, kapali: false, bitti: [] }; bgKaydet(); } if (!Array.isArray(BG.bitti)) BG.bitti = []; return g; }
 // o güne göre öneriler; p küçük olan önde
-function oneriler(v, t = Date.now()) {
- const O = [], bugun = gunAl(t), gun = (n) => gunAl(t + n * 864e5), ekle = (p, lig, tpl, id, ust, ad, alt, f, tk = []) => O.push({ p, lig, tpl, id: `${lig || "x"}-${tpl}-${id}`, ust, ad, alt, f, tk });
- for (const lig of ["superlig", "birlig"]) {
+// sec: yalnız o ligin önerileri. Boşsa Süper Lig önde, Avrupa'dan öne çıkanlar aralarında
+function oneriler(v, t = Date.now(), sec = "") {
+ const O = [], bugun = gunAl(t), gun = (n) => gunAl(t + n * 864e5), ekle = (p, lig, tpl, id, ust, ad, alt, f, tk = [], on = 0) => O.push({ p, lig, tpl, id: `${lig || "x"}-${tpl}-${id}`, ust, ad, alt, f, tk, on });
+ for (const lig of sec ? [sec] : Object.keys(TFF_LIG)) {
   const L = v?.ligler?.[lig]; if (!L?.tablo?.length || !L.haftalar?.length) continue;
-  const lg = TFF_LIG[lig].ad, w = lig === "superlig" ? 0 : 6, cok = lig === "superlig" ? 4 : 2, sr = new Map(L.tablo.map((x) => [norm(tffTakim(x.t)), x.s])), son = L.sonOynanan || 0, F = [];
-  for (let n = Math.max(1, son - 1); n <= Math.min(L.haftalar.length, Math.max(L.buHafta || 0, son) + 1); n++) F.push(...tffMaclar(L, n).filter((m) => m.iso));
-  const ad = (m) => [tffTakim(m.ev), tffTakim(m.dep)], onem = (m) => ad(m).reduce((s, a) => s + (sr.get(norm(a)) || 20), 0), g = (d) => F.filter((m) => gunAl(m.iso) === d), iyi = (M, k) => [...M].sort((x, y) => onem(x) - onem(y)).slice(0, k), al = (m) => async () => { macListesi = [m]; macTip = ""; macKaynak = "tff"; return TFF_ISLER.mac(0); };
+  const lg = TFF_LIG[lig].ad, av = !!TFF_LIG[lig].av, ana = !!sec || lig === "superlig", w = ana ? 0 : av ? 3 : 6, wl = av && !ana ? 4 : w, cok = ana ? 4 : 2, sr = new Map(L.tablo.map((x) => [norm(tffTakim(x.t)), x.s])), son = L.sonOynanan || 0, F = [];
+  if (av) F.push(...L.sirali.filter((m) => m.iso && Math.abs(Date.parse(m.iso) - t) < 8 * 864e5)); // ertelenen maç haftasından çok sonra oynanabilir, tarihe bakılır
+  else for (let n = Math.max(1, son - 1); n <= Math.min(L.haftalar.length, Math.max(L.buHafta || 0, son) + 1); n++) F.push(...tffMaclar(L, n).filter((m) => m.iso));
+  const ad = (m) => [tffTakim(m.ev), tffTakim(m.dep)], onem = (m) => (av ? avOnem(sr, m) : ad(m).reduce((s, a) => s + (sr.get(norm(a)) || 20), 0)), g = (d) => F.filter((m) => gunAl(m.iso) === d), iyi = (M, k) => [...M].sort((x, y) => onem(x) - onem(y)).slice(0, k), al = (m) => async () => { macListesi = [m]; macTip = ""; macKaynak = "tff"; return TFF_ISLER.mac(0); };
   const bu = g(bugun), canli = bu.filter((m) => m.es == null && m.saat && Date.parse(m.iso) <= t && t - Date.parse(m.iso) < 78e5), gel = bu.filter((m) => m.es == null && (!m.saat || Date.parse(m.iso) > t)), bit = bu.filter((m) => m.es != null), dun = g(gun(-1)).filter((m) => m.es != null), yar = g(gun(1)).filter((m) => m.es == null);
   const listele = (tpl, M, bas) => async () => { const o = await TFF_ISLER[tpl === "takvim" ? "gunTakvim" : "gunSonuc"](M, bas); return o; };
-  for (const m of iyi(canli, cok)) ekle(0 + w, lig, "anlik", m.id, "Şu an oynanıyor", ad(m).join(" - "), "Maç başladı, gol ve kart anları", async () => { const yeni = Date.now() - Date.parse(m.iso) < 9e5; tffMacYaz(m); S.mac.es = S.mac.ds = yeni ? "0" : ""; Object.assign(S.d.anlik, { tur: yeni ? "MAÇ BAŞLADI" : "GOL", dakika: "", oyuncu: "", detay: "", taraf: yeni ? "Yok" : "Ev sahibi" }); return "Takımlar geldi. TFF canlı skor vermez; olayı, dakikayı ve skoru elle yaz."; }, ad(m));
-  if (gel.length > 1) ekle(10 + w, lig, "takvim", "bugun", `Bugün · ${lg}`, `Bugün ${gel.length} maç var`, "Günün maçları tek kartta", listele("takvim", gel, "Bugünün maçları"));
-  for (const m of iyi(gel, cok)) ekle(11 + w, lig, "macgunu", m.id, `Bugün${m.saat ? " " + m.saat : ""} · ${lg}`, ad(m).join(" - "), "Maç günü kartı", al(m), ad(m));
-  if (gel.length) { const m = iyi(gel, 1)[0]; ekle(13 + w, lig, "tahmin", m.id, `Bugün · ${lg}`, ad(m).join(" - "), "Skor tahmini, yorum getirir", al(m), ad(m)); }
+  for (const m of iyi(canli, av && !ana ? 1 : cok)) ekle(0 + w, lig, "anlik", m.id, "Şu an oynanıyor", ad(m).join(" - "), "Maç başladı, gol ve kart anları", async () => { const yeni = Date.now() - Date.parse(m.iso) < 9e5; tffMacYaz(m); S.mac.es = S.mac.ds = yeni ? "0" : ""; Object.assign(S.d.anlik, { tur: yeni ? "MAÇ BAŞLADI" : "GOL", dakika: "", oyuncu: "", detay: "", taraf: yeni ? "Yok" : "Ev sahibi" }); return "Takımlar geldi. Canlı skor kendiliğinden gelmez; olayı, dakikayı ve skoru elle yaz."; }, ad(m), onem(m));
+  if (gel.length > 1) ekle(10 + wl, lig, "takvim", "bugun", `Bugün · ${lg}`, `Bugün ${gel.length} maç var`, "Günün maçları tek kartta", listele("takvim", gel, "Bugünün maçları"));
+  for (const m of iyi(gel, cok)) ekle(11 + w, lig, "macgunu", m.id, `Bugün${m.saat ? " " + m.saat : ""} · ${lg}`, ad(m).join(" - "), av && ad(m).every((a) => BUYUK.has(a)) ? "Büyük maç · maç günü kartı" : "Maç günü kartı", al(m), ad(m), onem(m));
+  if (gel.length) { const m = iyi(gel, 1)[0]; ekle(13 + wl, lig, "tahmin", m.id, `Bugün · ${lg}`, ad(m).join(" - "), "Skor tahmini, yorum getirir", al(m), ad(m), onem(m)); }
   for (const [M, p, ne, bas] of [[bit, 8, "Bugün", "Bugünün sonuçları"], [dun, 20, "Dün", "Dünün sonuçları"]]) {
-   if (M.length > 1) ekle(p + w, lig, "sonuclar", ne, `${ne} · ${lg}`, `${ne} ${M.length} maç oynandı`, "Sonuçlar tek kartta", listele("sonuclar", M, bas));
-   for (const m of iyi(M, cok)) { const [a, b] = ad(m); ekle(p + 1 + w, lig, "sonuc", m.id, `${ne} · ${lg}`, `${a} ${m.es}-${m.ds} ${b}`, golTam(m) ? "Maç sonucu, goller hazır" : "Maç sonucu, golleri elle ekle", al(m), [a, b]); }
+   if (M.length > 1) ekle(p + wl, lig, "sonuclar", ne, `${ne} · ${lg}`, `${ne} ${M.length} maç oynandı`, "Sonuçlar tek kartta", listele("sonuclar", M, bas));
+   for (const m of iyi(M, cok)) { const [a, b] = ad(m); ekle(p + 1 + w, lig, "sonuc", m.id, `${ne} · ${lg}`, `${a} ${m.es}-${m.ds} ${b}`, golTam(m) ? "Maç sonucu, goller hazır" : av ? "Maç sonucu kartı" : "Maç sonucu, golleri elle ekle", al(m), [a, b], onem(m)); }
   }
   const is = (f, a) => async () => TFF_ISLER[f](a), W = son ? tffMaclar(L, son) : [], tam = W.length && W.every((m) => m.es != null), sonG = W.filter((m) => m.iso).map((m) => gunAl(m.iso)).sort().pop() || "", taze = tam && sonG >= gun(-3) && sonG <= bugun;
   if (taze) {
    ekle(30 + w, lig, "sonuclar", "h" + son, `${son}. hafta bitti · ${lg}`, "Haftanın sonuçları", `${W.length} maç tek kartta`, is("sonuclar"));
    ekle(31 + w, lig, "tablo", "h" + son, `${son}. hafta bitti · ${lg}`, "Puan tablosu", "Son durum", is("tablo"));
    ekle(32 + w, lig, "enler", "h" + son, `${son}. hafta bitti · ${lg}`, "Haftanın enleri", "En farklı galibiyet, en gollü maç…", is("enler", "hafta"));
-   if (!w && L.gol?.length) ekle(33, lig, "gol", "h" + son, `${son}. hafta bitti · ${lg}`, "Gol krallığı", "İlk 10 oyuncu", is("gol"));
+   if (ana && L.gol?.length) ekle(33, lig, "gol", "h" + son, `${son}. hafta bitti · ${lg}`, "Gol krallığı", "İlk 10 oyuncu", is("gol"));
   }
-  if (yar.length) { const m = iyi(yar, 1)[0]; if (yar.length > 1) ekle(40 + w, lig, "takvim", "yarin", `Yarın · ${lg}`, `Yarın ${yar.length} maç var`, "Yarının programı", listele("takvim", yar, "Yarının maçları")); ekle(41 + w, lig, "tahmin", m.id, `Yarın${m.saat ? " " + m.saat : ""} · ${lg}`, ad(m).join(" - "), "Skor tahmini, yorum getirir", al(m), ad(m)); }
+  if (yar.length) { const m = iyi(yar, 1)[0]; if (yar.length > 1) ekle(40 + w, lig, "takvim", "yarin", `Yarın · ${lg}`, `Yarın ${yar.length} maç var`, "Yarının programı", listele("takvim", yar, "Yarının maçları")); ekle(41 + w, lig, "tahmin", m.id, `Yarın${m.saat ? " " + m.saat : ""} · ${lg}`, ad(m).join(" - "), "Skor tahmini, yorum getirir", al(m), ad(m), onem(m)); }
   const ileri = F.filter((m) => m.es == null && gunAl(m.iso) > bugun).map((m) => gunAl(m.iso)).sort()[0], or = yariMi(L), sonraki = L.haftalar.findIndex((h) => h.some((f) => f.es == null)) + 1;
   if (ileri && ileri > gun(1) && ileri <= gun(6)) ekle(45 + w, lig, "takvim", "hafta", `Yaklaşıyor · ${lg}`, `${sonraki}. hafta programı`, "Gün ve saatler belli", is("takvim"));
   const bos = !gel.length && !canli.length && !bit.length && !dun.length && !yar.length;
-  if (son && bos && ((or >= 0.42 && or <= 0.58) || or > 0.97) && !(ileri && ileri <= gun(4))) ekle(50 + w, lig, "devre", "d" + son, `${lg}`, or > 0.97 ? "Sezon özeti" : "Devre arası özeti", "Kaydırmalı gönderi, sayfaları hazır", is("devre"));
+  if (son && bos && ((or >= 0.42 && or <= 0.58) || or > 0.97) && !(ileri && ileri <= gun(4))) ekle(50 + w, lig, "devre", "d" + son, `${lg}`, or > 0.97 ? "Sezon özeti" : `${TFF_LIG[lig].ara === 0 ? "Sezon ortası" : "Devre arası"} özeti`, "Kaydırmalı gönderi, sayfaları hazır", is("devre"));
   if (son && bos && !taze) {
    ekle(52 + w, lig, "enler", "sezon", lg, "Sezonun enleri", "En farklı galibiyet, en gollü maç…", is("enler", "sezon"));
-   if (!w) { const l = tffTakim(L.tablo[(new Date(t).getDate() - 1) % Math.min(6, L.tablo.length)].t); ekle(53, lig, "karne", "g", lg, `${l} karnesi`, "Bugünün takımı", is("karne", l), [l]); ekle(55, lig, "tablo", "ic", lg, "İç saha tablosu", "Evinde en güçlü kim?", is("tablotur", "ic")); }
+   if (ana) { const l = tffTakim(L.tablo[(new Date(t).getDate() - 1) % Math.min(6, L.tablo.length)].t); ekle(53, lig, "karne", "g", lg, `${l} karnesi`, "Bugünün takımı", is("karne", l), [l]); ekle(55, lig, "tablo", "ic", lg, "İç saha tablosu", "Evinde en güçlü kim?", is("tablotur", "ic")); if (av && L.gol?.length) ekle(56, lig, "gol", "g", lg, "Gol krallığı", "İlk 10 oyuncu", is("gol")); }
   }
-  if (!w && sonraki && son) ekle(ileri && ileri <= gun(6) ? 46 : 54, lig, "hesap", "h" + sonraki, `${sonraki}. hafta · ${lg}`, "Puan hesabı", "Skorları yaz, tablo değişsin", is("hesap"));
+  if (ana && sonraki && son) ekle(ileri && ileri <= gun(6) ? 46 : 54, lig, "hesap", "h" + sonraki, `${sonraki}. hafta · ${lg}`, "Puan hesabı", "Skorları yaz, tablo değişsin", is("hesap"));
+ }
+ if (sec) return O.sort((x, y) => x.p - y.p || x.on - y.on).slice(0, 16);
+ if (AV_LIG.some((k) => v?.ligler?.[k])) {
+  const dn = gun(-1), yr = gun(1), topla = (id, g, son, p, ne, alt) => { const R = avGunMac(v, g, son); if (R.toplam > 1 && R.lig.length > 1) ekle(p, "avrupa", son ? "sonuclar" : "takvim", id, `${ne} · ${R.lig.length} lig`, `Avrupa'da ${norm(ne)} ${R.toplam} maç ${son ? "oynandı" : "var"}`, alt, async () => TFF_ISLER.avgun(son ? "sonuc" : "program", g)); };
+  topla("bugun", bugun, false, 12.9, "Bugün", "Öne çıkanlar tek kartta"); topla("sbugun", bugun, true, 10.9, "Bugün", "Sonuçlar tek kartta"); topla("dun", dn, true, 22.9, "Dün", "Sonuçlar tek kartta"); topla("yarin", yr, false, 42.9, "Yarın", "Yarının programı");
+  ekle(57, "avrupa", "gol", "g", "Premier Lig, La Liga, Serie A, Bundesliga", "Avrupa'nın golcüleri", "4 ligin en golcü 10 oyuncusu", async () => TFF_ISLER.avgol());
+  // Avrupa'nın yoğun günleri paneli doldurmasın: Süper Lig ve 1. Lig'e yer ayrılır, bir ligden en çok 3 öneri
+  const avv = (o) => o.lig === "avrupa" || TFF_LIG[o.lig]?.av, TR = O.filter((o) => !avv(o)).sort((x, y) => x.p - y.p).slice(0, 12), yer = Math.max(7, 16 - TR.length), sy = {}, A = [];
+  for (const o of O.filter(avv).sort((x, y) => x.p - y.p || x.on - y.on)) { if (A.length >= yer) break; sy[o.lig] = (sy[o.lig] || 0) + 1; if (o.lig === "avrupa" || sy[o.lig] <= 3) A.push(o); }
+  O.length = 0; O.push(...TR, ...A);
  }
  ekle(70, "", "bil", "b", "Her gün olur", "Bil bakalım: bu oyuncu kim?", "Soru ve cevap kartı", null);
  ekle(71, "", "secim", "s", "Her gün olur", "O mu, bu mu?", "Takipçi yorumda seçer", null);
  if (!v) { ekle(72, "", "bilgi", "b", "Her gün olur", "Biliyor muydunuz?", "Rekor, seri, istatistik", null); ekle(73, "", "haber", "h", "Gündem", "Son dakika", claudeIci ? "Haber kartı" : "RSS'ten haber getirebilirsin", null); ekle(74, "", "transfer", "t", "Gündem", "Transfer", "Resmî, iddia, görüşme", null); }
- return O.sort((x, y) => x.p - y.p).slice(0, 16);
+ return O.sort((x, y) => x.p - y.p || x.on - y.on).slice(0, 20);
 }
 Object.assign(TFF_ISLER, {
  async gunTakvim(M, bas) { const d = S.d.takvim, lg = TFF_LIG[tffAnahtar()].ad; d.baslik = bas; d.alt = `${gunBasligi(M[0].iso)} · ${lg}`; d.veri = M.map((m) => `${m.saat || "—"} | ${tffTakim(m.ev)} | ${tffTakim(m.dep)}`).join("\n"); tffEtiket(`${lg} · ${M[0].hafta}. Hafta`); return `${M.length} maç geldi. Yayın kanalını satır sonuna ekleyebilirsin: | kanal.`; },
@@ -4141,18 +4239,28 @@ function bugunCiz() {
  $("#bugun").classList.toggle("kapali", !ac); $("#bg-bas").setAttribute("aria-expanded", ac); $("#bg-liste").hidden = !ac;
  $("#bg-gun").textContent = `${ONERI.length ? `${n ? `${n} öneri` : "Hepsi hazırlandı"} · ` : ""}${gunBasligi(g + "T09:00:00Z")}`;
  $("#bg-liste").innerHTML = ONERI.length ? ONERI.map((o, i) => { const bt = BG.bitti.includes(o.id), lg = o.tk.slice(0, 2).map((a) => { const s = logoSrc(takimBul(a).logo); return s ? `<img src="${esc(s)}" alt="" loading="lazy">` : ""; }).join(""); return `<button type="button" class="oneri${bt ? " bitti" : ""}" data-on="${i}"><span class="ou">${esc(o.ust)}</span><span class="oa">${lg ? `<span class="ol">${lg}</span>` : ""}<b>${esc(o.ad)}</b></span><small>${bt ? "✓ Hazırlandı · " : ""}${esc(o.alt)}</small></button>`; }).join("") : `<p class="note" style="margin:0">Öneriler hazırlanıyor…</p>`;
+ const LG = Object.keys(TFF_LIG).filter((k) => bgVeri?.ligler?.[k]?.tablo?.length); $("#bg-lig").hidden = !ac || LG.length < 2;
+ $("#bg-lig").innerHTML = [["", "Tümü"], ...LG.map((k) => [k, TFF_LIG[k].ad])].map(([k, a]) => `<button type="button" data-bl="${k}" aria-pressed="${(BG.lig || "") === k}">${a}</button>`).join("");
  $("#bg-not").textContent = ac ? bgNot : ""; $("#bg-not").hidden = !ac || !bgNot;
 }
 async function bugunYukle() {
  bgZaman = Date.now(); bgGun(); let v = null; bgNot = "";
  if (claudeIci) bgNot = "Maçlara göre öneriler Claude içinde çalışmaz; editörü GitHub Pages adresinden açınca o günün maçları da gelir.";
- else try { v = await tffVeri(); const y = Date.now() - Date.parse(v.guncel); if (y > 36 * 36e5) bgNot = `TFF verisi en son ${tffZaman(v)} güncellendi; bugünün maçları eksik olabilir.`; } catch (e) { bgNot = "TFF verisi okunamadı, maça bağlı öneriler gelmedi. Bağlantın gelince sayfayı yenile."; }
- try { ONERI = oneriler(v); } catch (e) { console.error(e); ONERI = oneriler(null); }
+ else {
+  const [a, b] = await Promise.all([tffVeri().catch(() => null), avVeri().catch(() => null)]); if (a || b) v = { ligler: { ...a?.ligler, ...b?.ligler } };
+  const y = a ? Date.now() - Date.parse(a.guncel) : 0;
+  bgNot = !v ? "Lig verileri okunamadı, maça bağlı öneriler gelmedi. Bağlantın gelince sayfayı yenile." : !a ? "TFF verisi okunamadı; Süper Lig ve 1. Lig önerileri gelmedi." : !b ? "Avrupa ligleri okunamadı; yalnız Süper Lig ve 1. Lig önerileri var." : y > 36 * 36e5 ? `TFF verisi en son ${tffZaman(a)} güncellendi; bugünün maçları eksik olabilir.` : "";
+ }
+ bgVeri = v; oneriKur();
+}
+function oneriKur() {
+ if (BG.lig && !bgVeri?.ligler?.[BG.lig]) BG.lig = "";
+ try { ONERI = oneriler(bgVeri, Date.now(), BG.lig || ""); } catch (e) { console.error(e); ONERI = oneriler(null); }
  bugunCiz();
 }
 async function oneriUygula(i) {
  const o = ONERI[i]; if (!o || mesgul) return;
- if (o.lig) { S.api.kaynak = "tff"; S.api.tffLig = o.lig; $("#api-kaynak").value = "tff"; $("#tff-lig").value = o.lig; }
+ if (o.lig) { S.api.kaynak = "tff"; $("#api-kaynak").value = "tff"; const k = TFF_LIG[o.lig] ? o.lig : avMi() ? S.api.tffLig : AV_LIG[0]; S.api.tffLig = k; $("#tff-lig").value = k; }
  S.tpl = o.tpl; sayfaNo = 0; capElle = false; let m = "";
  try { m = o.f ? await o.f() : ""; } catch (e) { toast(e.message || String(e)); yenile(true); return; }
  yenile(true); acikYaz(true); if (m) durum(m);
@@ -4162,6 +4270,7 @@ async function oneriUygula(i) {
 }
 $("#bg-liste").addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
 $("#bg-liste").addEventListener("click", (e) => { const b = e.target.closest("[data-on]"); if (b) oneriUygula(+b.dataset.on); });
+$("#bg-lig").addEventListener("click", (e) => { const b = e.target.closest("[data-bl]"); if (!b) return; BG.lig = b.dataset.bl; bgKaydet(); oneriKur(); $("#bg-liste").scrollLeft = 0; $(`#bg-lig [data-bl="${BG.lig}"]`)?.focus({ preventScroll: true }); });
 $("#bg-bas").addEventListener("click", () => { BG.kapali = !BG.kapali; bgKaydet(); bugunCiz(); });
 // sayfa uzun süre açık kaldıysa ya da gün değiştiyse öneriler yenilenir
 document.addEventListener("visibilitychange", () => { if (!document.hidden && (Date.now() - bgZaman > 18e5 || BG.gun !== gunAl(Date.now()))) bugunYukle(); });
