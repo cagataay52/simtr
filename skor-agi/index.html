@@ -217,7 +217,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 #pay-ic h2{outline:0}
 #pay-kapat{width:44px;min-height:44px;padding:0;margin-right:-10px;background:transparent;border-color:transparent;color:var(--mut)}
 #pay-sec{display:grid;gap:10px}
-#pay-fmt{display:flex;margin-bottom:4px}#pay-fmt button{flex:1 1 auto;min-height:44px;padding:0 8px;font-size:14px;white-space:nowrap}
+#pay-fmt{display:flex;margin-bottom:4px}#pay-fmt button{flex:1 1 auto;min-height:44px;padding:4px 6px;font-size:14px;line-height:1.25}
 .pay-s{display:grid;grid-template-columns:28px 1fr;gap:14px;align-items:center;width:100%;min-height:76px;padding:14px 16px;border:1px solid var(--ln);border-radius:12px;background:var(--p2);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pay-s svg{width:28px;height:28px;color:var(--ac)}
 .pay-s b{display:block;font-size:17px;line-height:1.25}
@@ -276,7 +276,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
   <div class="cvwrap"><canvas id="cv" width="1080" height="1350" aria-label="Gönderi önizlemesi"></canvas><div id="cik-kil" hidden><span>Anket ya da soru çıkartması için boşluk<small>Bu çerçeve görsele çıkmaz</small></span></div></div>
   <div class="bar">
    <div class="seg" id="fmt" role="group" aria-label="Boyut">
-    <button data-v="4x5">Gönderi 4:5</button><button data-v="1x1">Kare 1:1</button><button data-v="9x16">Hikâye · TikTok 9:16</button>
+    <button data-v="4x5">Gönderi 4:5</button><button data-v="1x1">Kare 1:1</button><button data-v="9x16">Hikâye 9:16</button><button data-v="tiktok">TikTok 9:16</button>
    </div>
   </div>
   <div class="bar" id="cik-bar" hidden>
@@ -417,7 +417,7 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
  <div id="pay-ic">
   <header><h2 id="pay-baslik" tabindex="-1" autofocus>Paylaş</h2><button class="btn" id="pay-kapat" type="button" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
   <div id="pay-sec">
-   <div class="seg" id="pay-fmt" role="group" aria-label="Boyut"><button type="button" data-v="4x5">Gönderi 4:5</button><button type="button" data-v="1x1">Kare 1:1</button><button type="button" data-v="9x16">TikTok · Reels 9:16</button></div>
+   <div class="seg" id="pay-fmt" role="group" aria-label="Boyut"><button type="button" data-v="4x5">Gönderi 4:5</button><button type="button" data-v="1x1">Kare 1:1</button><button type="button" data-v="9x16">Hikâye 9:16</button><button type="button" data-v="tiktok">TikTok 9:16</button></div>
    <button class="pay-s" id="pay-gorsel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 18l5.5-5 3.5 3 3-2.5L20.5 18"/></svg><span><b>Görseli paylaş</b><small></small></span></button>
    <button class="pay-s" id="pay-video" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg><span><b>Video hazırla</b><small></small></span></button>
   </div>
@@ -529,7 +529,9 @@ html.kilitli #giris{display:grid;min-height:100vh;min-height:100dvh;place-items:
 {
 /* ---------- sabitler ---------- */
 const W = 1080;
-const FMT = { "4x5": [1350, 64, 64], "1x1": [1080, 56, 56], "9x16": [1920, 150, 300] };
+// [yükseklik, üst boşluk, alt boşluk, sağ boşluk]. TikTok ve Reels sağ alttaki düğmelerle altta açıklamayı görüntünün üstüne bindirir: o bölgeler boş kalır
+const FMT = { "4x5": [1350, 64, 64, 64], "1x1": [1080, 56, 56, 64], "9x16": [1920, 150, 300, 64], tiktok: [1920, 170, 430, 160] };
+const FMT_NOT = { "4x5": "1080×1350 · Instagram akışı için. TikTok'ta üstü ve altı siyah kalır, düğmeler yazıları kapatır; oraya TikTok boyunu kullan.", "1x1": "1080×1080 · Kare gönderi.", "9x16": "1080×1920 · Instagram hikâyesi için. TikTok ve Reels'te yandaki TikTok boyunu kullan.", tiktok: "1080×1920 · TikTok ve Reels için. Sağdaki düğmelerin ve alttaki açıklamanın geleceği yerler boş kalır." };
 const HF = '"Barlow Condensed","Arial Narrow",Arial,sans-serif', BF = 'Barlow,Arial,sans-serif';
 
 // lg: Skor Ağı logosunun o temadaki rengi; yazılmayan temada kendi turuncusu kalır
@@ -1023,11 +1025,19 @@ function sigdirResim(im, cx, cy, s) {
  const k = Math.min(s / gen(im), s / yuk(im)), iw = gen(im) * k, ih = yuk(im) * k;
  c.drawImage(im, cx - iw / 2, cy - ih / 2, iw, ih);
 }
+// Videoda arma gölgesiyle bir kez çizilip saklanır, sonra düz resim olarak basılır. Hızlıdır; ayrıca iPhone'da gölgeli resim satırın saydamlığını almıyor, armalar satırlarından önce görünüyordu
+const AO = new Map(); let armaIc = false;
+function armaHazir(t, ad, cx, cy, s) {
+ const b = Math.ceil(s * 1.3), k = `${ad}|${b}`; let r = AO.get(k);
+ if (!r) { r = tuval(b * 1.5, b * 1.5); const o = c; c = r.getContext("2d"); c.scale(1.5, 1.5); armaIc = true; try { arma(t, b / 2, b / 2, s); } finally { armaIc = false; c = o; } if (AO.size > 80) AO.clear(); AO.set(k, r); }
+ c.drawImage(r, cx - b / 2, cy - b / 2, b, b);
+}
 function arma(t, cx, cy, s) {
  t = t || {}; let lid = t.logo || "";
  if (lid.startsWith("u:") && S.marka.gercekLogo === false && LOGO_SET.has(lid.slice(2).replace(/#(beyaz|ters)$/, ""))) lid = "";
  if (!lid && t.ad) lid = takimBul(t.ad).logo;
  const im = resim(lid);
+ if (AN != null && !armaIc) return armaHazir(t, im ? lid : `${t.ad}|${t.kisa}|${t.r1}|${t.r2}`, cx, cy, s);
  c.save();
  if (im) { c.shadowColor = "rgba(0,0,0,.35)"; c.shadowBlur = s * 0.08; c.shadowOffsetY = s * 0.03; sigdirResim(im, cx, cy, s); c.restore(); return; }
  const w = s * 0.82, h = s, r1 = t.r1 || "#444", r2 = t.r2 || "#fff";
@@ -1100,7 +1110,7 @@ function tema() { const t = TEMA.find((x) => x.id === S.tema) || TEMA[0]; if (t.
 /* takım rengi: koyu zeminde beyaz yazı taşıyabilen ton */
 function takimRenk(t) { const b = t && t.r1 ? t : takimBul((t && t.ad) || ""), r1 = b.r1 || "#444444", r2 = b.r2 || "#222222"; return lum(r1) <= 0.24 ? r1 : lum(r2) <= 0.24 ? r2 : karis(r1, 0.5); }
 /* maç kartlarında armaların arkasına iki takımın rengi: tuvalin kenarından ortaya doğru söner */
-let KEN = 64; const RBC = {};
+let KEN = 64, OL = 1; const RBC = {};
 function renkBandi(ev, dep, cy, h) {
  const a = takimRenk(ev), b = takimRenk(dep), k = a + b; let q = RBC[k];
  if (!q) {
@@ -1133,7 +1143,8 @@ function skorZemin(th, H, foto) {
  bant(W * 0.79 + 116, 26, -2, mt + 94);
  bant(W * 0.79 + 158, 9, -2, mt + 108);
  c.restore();
- // sol alt: ince çizgiler ve kalın şerit
+ // sol alt: ince çizgiler ve kalın şerit; TikTok açıklaması oraya geldiği için o boyda çizilmez
+ if (S.fmt === "tiktok") return;
  p = an(0.15, 0.6);
  c.save(); c.translate(0, 160 * (1 - p));
  const y0 = H - mb + 8, x0 = W * 0.06 + (H - y0) * e;
@@ -1242,7 +1253,7 @@ function cikKilavuz() {
 }
 let SAYFA = null, sayfaNo = 0;
 function ciz() {
- const t = T[S.tpl], th = tema(), [H, mt, mb] = FMT[S.fmt];
+ const t = T[S.tpl], th = tema(), [H, mt, mb, sg] = FMT[S.fmt], ew = W - 64 - sg;
  murekkep(th);
  const P = karAktif() ? sayfalar() : null; if (P) sayfaNo = Math.max(0, Math.min(sayfaNo, P.length - 1));
  const sy = P ? P[sayfaNo] : null; SAYFA = P ? { i: sayfaNo, n: P.length, kapak: !!(sy && sy.kapak) } : null;
@@ -1264,7 +1275,7 @@ function ciz() {
   c.fillStyle = hexA(th.b2, (d.karart ?? 70) / 100); c.fillRect(0, 0, W, H);
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, hexA(th.b2, 0.55)); g.addColorStop(0.3, hexA(th.b2, 0)); g.addColorStop(0.75, hexA(th.b2, 0.1)); g.addColorStop(1, hexA(th.b2, 0.9)); c.fillStyle = g; c.fillRect(0, 0, W, H);
  } else if (ft && fm === "ust") {
-  const ph = H * (S.fmt === "9x16" ? 0.6 : S.fmt === "1x1" ? 0.62 : 0.66);
+  const ph = H * (H > 1800 ? 0.6 : S.fmt === "1x1" ? 0.62 : 0.66);
   if (!zm) { c.fillStyle = th.b2; c.fillRect(0, 0, W, H); }
   else { const g = c.createLinearGradient(0, ph - 2, 0, ph + 260); g.addColorStop(0, hexA(th.b2, 1)); g.addColorStop(1, hexA(th.b2, 0)); c.fillStyle = g; c.fillRect(0, ph - 2, W, 262); }
   kapla(ft, 0, 0, W, ph, (d.odak ?? 30) / 100, z);
@@ -1284,9 +1295,9 @@ function ciz() {
  }
  // içerik kutusu
  const cik = cikAlan(), cu = S.cik && S.cik.yer === "Üstte";
- const top = mt + 120 + (cik && cu ? cik : 0), bot = H - mb - 96 - (cik && !cu ? cik : 0), av = bot - top, k = Math.min(1, av / t.minH), bh = av / k;
+ const top = mt + 120 + (cik && cu ? cik : 0), bot = H - mb - 96 - (cik && !cu ? cik : 0), av = bot - top, k = Math.min(1, av / t.minH, ew / 952), bh = av / k;
  const pi = an(0.1, 0.4);
- G = 952 / k; M = G / 2; KEN = 64 / k;
+ G = ew / k; M = G / 2; KEN = sg / k; OL = k;
  c.save(); c.globalAlpha = pi; c.translate(64, top + 24 * (1 - pi)); c.scale(k, k);
  try { (SAYFA && SAYFA.kapak ? kapakCiz : CIZ[S.tpl])(d, th, bh, ft); } catch (e) { console.error(e); }
  c.restore();
@@ -1355,23 +1366,23 @@ function baslikCiz(th, mt) {
  }
 }
 function altCiz(th, H, mb) {
- const y = H - mb - 18;
- c.fillStyle = ak(.16); c.fillRect(64, y - 50, 952, 2);
+ const y = H - mb - 18, sg = W - FMT[S.fmt][3];
+ c.fillStyle = ak(.16); c.fillRect(64, y - 50, sg - 64, 2);
  c.fillStyle = vurgu(th, 64, 0, 184, 0); c.fillRect(64, y - 51, 120, 4);
  if (SAYFA && SAYFA.n > 1) {
-  const n = SAYFA.n, g = 26, x0 = W / 2 - ((n - 1) * g) / 2;
+  const n = SAYFA.n, g = 26, x0 = (64 + sg) / 2 - ((n - 1) * g) / 2;
   for (let i = 0; i < n; i++) { c.beginPath(); c.arc(x0 + i * g, y - 10, i === SAYFA.i ? 7 : 5, 0, 7); c.fillStyle = i === SAYFA.i ? th.ac : ak(.35); c.fill(); }
   const sag = SAYFA.i < n - 1;
   yaz(S.marka.kul, 64, y, { s: 30, w: "700", f: "b", max: x0 - 64 - 30 });
-  if (sag) { yaz("KAYDIR", W - 64 - 40, y, { s: 26, w: "700", f: "b", col: th.yz, al: "right", ls: 3 }); c.save(); c.strokeStyle = th.ac; c.lineWidth = 5; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(W - 64 - 24, y - 22); c.lineTo(W - 64 - 8, y - 10); c.lineTo(W - 64 - 24, y + 2); c.stroke(); c.restore(); }
-  else yaz(S.marka.alt, W - 64, y, { s: 28, w: "600", f: "b", col: MUT, al: "right", max: W - 64 - (x0 + (n - 1) * g) - 40 });
+  if (sag) { yaz("KAYDIR", sg - 40, y, { s: 26, w: "700", f: "b", col: th.yz, al: "right", ls: 3 }); c.save(); c.strokeStyle = th.ac; c.lineWidth = 5; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); c.moveTo(sg - 24, y - 22); c.lineTo(sg - 8, y - 10); c.lineTo(sg - 24, y + 2); c.stroke(); c.restore(); }
+  else yaz(S.marka.alt, sg, y, { s: 28, w: "600", f: "b", col: MUT, al: "right", max: sg - (x0 + (n - 1) * g) - 40 });
   return;
  }
  yaz(S.marka.kul, 64, y, { s: 30, w: "700", f: "b", max: 460 });
- yaz(S.marka.alt, W - 64, y, { s: 28, w: "600", f: "b", col: MUT, al: "right", max: 440 });
+ yaz(S.marka.alt, sg, y, { s: 28, w: "600", f: "b", col: MUT, al: "right", max: 440 });
 }
 
-/* ---------- şablon çizimleri (yerel genişlik G; kenarlar her boyutta 64 px) ---------- */
+/* ---------- şablon çizimleri (yerel genişlik G; kenarlar 64 px, TikTok boyunda sağ kenar 160 px) ---------- */
 function golSatir(g, x, y, sag, th, s = 35) {
  const m = g.match(/^(.*?)[\s,]+(\d+(?:\+\d+)?'?(?:\s*\([^)]*\))?)$/);
  const ad = m ? m[1] : g, dk = m ? m[2].replace(/^(\d+(?:\+\d+)?)(?![\d+'])/, "$1'") : "";
@@ -1524,14 +1535,6 @@ function haftaPuan(L, n) {
   if (w === n) T_.forEach((t, i) => t.r.push(i + 1)); else [...T_].sort((a, b) => b.x[0] - a.x[0] || b.x[1] - a.x[1] || b.x[2] - a.x[2] || a.ad.localeCompare(b.ad, "tr")).forEach((t, i) => t.r.push(i + 1));
  }
  return T_;
-}
-// video sırasında arma her karede gölgesiyle yeniden çizilmesin: bir kez çizilip saklanır
-const AO = new Map();
-function armaHizli(t, cx, cy, s) {
- const lid = t.logo || takimBul(t.ad).logo; if (AN == null || !resim(lid)) { arma(t, cx, cy, s); return; }
- const b = Math.ceil(s * 1.3), k = `${lid}|${b}|${S.marka.gercekLogo}`; let r = AO.get(k);
- if (!r) { r = document.createElement("canvas"); r.width = r.height = b * 1.5; const c0 = c; c = r.getContext("2d"); c.scale(1.5, 1.5); arma(t, b / 2, b / 2, s); c = c0; if (AO.size > 80) AO.clear(); AO.set(k, r); }
- c.drawImage(r, cx - b / 2, cy - b / 2, b, b);
 }
 /* bu arma kimin: Takım,x,y,genişlik[,dosya]. x ve y yakın çekimin ortası, genişlik görünen kesit; hepsi armanın yüzdesi. Adı okutmayan yerler elle seçildi, bilinenden az bilinene */
 const ARMA_ULKE = {
@@ -1710,7 +1713,7 @@ const CIZ = {
   let bas = 1, son = N;
   if (r1 > 0) { bas = Math.min(r1, Math.max(1, N)); son = r2 >= bas ? Math.min(r2, N) : N; }
   else { const sg = Math.max(4, Math.min(N, Math.floor((ta - hh) / Math.max(60, (46 * G) / 952)))); if (v && v.yeni > sg) { bas = Math.min(N - sg + 1, v.yeni - Math.floor(sg / 2)); } son = bas + sg - 1; }
-  const L = H.L.slice(bas - 1, son), iki = L.length >= 10 && ((ta - hh) / L.length) * ((W - 128) / G) < 42, ks = iki ? 2 : 1, sat = Math.ceil(L.length / ks), rh = Math.min(76, (ta - hh) / Math.max(1, sat)), cw = (G - (ks - 1) * 32) / ks, fs = Math.min(rh * 0.64, 44);
+  const L = H.L.slice(bas - 1, son), iki = L.length >= 10 && ((ta - hh) / L.length) * OL < 42, ks = iki ? 2 : 1, sat = Math.ceil(L.length / ks), rh = Math.min(76, (ta - hh) / Math.max(1, sat)), cw = (G - (ks - 1) * 32) / ks, fs = Math.min(rh * 0.64, 44);
   const used = tb + hh + sat * rh + cH; c.translate(0, Math.max(0, (h - used) / 2));
   c.save(); gir(an(0.1), -50, 0); const rw = rozet(d.baslik || "Puan hesabı", 0, 0, th.ac, { s: 28 }); if (altVar(d.alt)) yaz(up(d.alt), rw + 20, 34, { s: 28, w: "700", f: "b", ls: 1.5, max: G - rw - 20 }); c.restore();
   bs.ls.forEach((l, i) => { c.save(); gir(an(0.18 + i * 0.08), -60, 0); yaz(l, 0, 62 + bs.s * 0.82 + i * bs.s * 0.94, { s: bs.s, w: "italic 900", max: G }); c.restore(); });
@@ -1809,7 +1812,7 @@ const CIZ = {
    c.save(); c.globalAlpha *= ara(N + 1 - r); gir(an(0.1 + Math.min(r, N) * 0.03), -50, 0);
    yol(x0, y + 6, L, bh, 14); const g = c.createLinearGradient(x0, 0, x0 + L, 0); g.addColorStop(0, karis(rk, 0.5)); g.addColorStop(1, rk); c.fillStyle = g; c.fill(); c.lineWidth = r < 1.5 ? 4 : 2; c.strokeStyle = r < 1.5 ? th.ac : ak(.2); c.stroke();
    if (icte) yaz(ad, x0 + L - u * 0.94, y + u / 2 + s * 0.36, { s, w: "800", al: "right", col: BY });
-   armaHizli(t.o, x0 + L - u * 0.48, y + u / 2, as);
+   arma(t.o, x0 + L - u * 0.48, y + u / 2, as);
    const ps = Math.min(58, u * 0.54), pt = String(Math.round(pu)); yaz(pt, x0 + L + 18, y + u / 2 + ps * 0.36, { s: ps, w: "900" });
    if (!icte) yaz(ad, x0 + L + 18 + olc(pt, "900", ps, "h") + 18, y + u / 2 + s * 0.36, { s, w: "800", col: MUT, max: Math.max(60, G - x0 - L - 60 - olc(pt, "900", ps, "h")) });
    c.restore();
@@ -1848,7 +1851,7 @@ const CIZ = {
    c.translate(0, Math.max(0, (h - (y0 + rh * n + dip)) / 2)); ustBaslik(d, "Harcama limitleri", th);
    R.forEach((r, i) => {
     const y = y0 + (i % n) * rh, my = y + rh / 2, ty = my + fs * 0.355, as = Math.min(rh * 0.84, 58), ax = 66 + as / 2, nx = 78 + as; c.save(); c.translate(Math.floor(i / n) * (w + ar), 0); sira(i, 0.3, 0.05); kutu(0, y + 2, w, rh - 4, 9, ak(.055)); c.save(); yol(0, y + 2, w, rh - 4, 9); c.clip(); c.fillStyle = th.ac; c.fillRect(0, y + 2, 7, rh - 4); c.globalAlpha *= AYDIN ? 0.24 : 0.4; c.fillStyle = vurgu(th, 0, 0, w, 0); c.fillRect(0, y + 2, Math.max(12, w * (r.n / mx) * an(0.4 + i * 0.05, 0.7)), rh - 4); c.restore();
-    yaz(i + 1, 40, ty, { s: fs * 0.92, w: "800", al: "center", col: ak(.8) }); armaHizli(takimBul(r.ad), ax, my, as); yaz(up(r.ad), nx, ty, { s: fs, w: "700", max: sg - yw - tut - 18 - nx });
+    yaz(i + 1, 40, ty, { s: fs * 0.92, w: "800", al: "center", col: ak(.8) }); arma(takimBul(r.ad), ax, my, as); yaz(up(r.ad), nx, ty, { s: fs, w: "700", max: sg - yw - tut - 18 - nx });
     yaz(r.n.toLocaleString("tr-TR"), sg - yw, ty, { s: fs, w: "800", al: "right" }); if (eski && r.y != null) yaz(yuzde(r.y), sg, ty, { s: fs * 0.86, w: "800", al: "right", col: yr(r.y) }); c.restore(); c.restore();
    });
    if (dip) alt(y0 + rh * n + 34, eski ? "TL  ·  Yüzdeler önceki limite göre değişim" : "TL"); return;
@@ -1858,7 +1861,7 @@ const CIZ = {
    if (!A.length) { yaz("Önceki limitleri de yaz", M, y0 + 120, { s: 48, w: "800", al: "center", col: ak(.7) }); return; }
    const ys = Math.min(84, rh * 0.62), yw = Math.max(...A.map((r) => olc(yuzde(r.y), "900", ys, "h"))) + 26, x0 = 132, bw = G - x0 - yw - 28;
    A.forEach((r, i) => {
-    const y = y0 + i * rh, ih = rh - 12, my = y + ih / 2, p = an(0.55 + i * 0.12, 0.8); sira(i, 0.3, 0.12); kutu(0, y, G, ih, 16, ak(.065)); solSerit(0, y, G, ih, 16, vurgu(th, 0, y, 0, y + ih), 8); armaHizli(takimBul(r.ad), 72, my, Math.min(92, ih * 0.78));
+    const y = y0 + i * rh, ih = rh - 12, my = y + ih / 2, p = an(0.55 + i * 0.12, 0.8); sira(i, 0.3, 0.12); kutu(0, y, G, ih, 16, ak(.065)); solSerit(0, y, G, ih, 16, vurgu(th, 0, y, 0, y + ih), 8); arma(takimBul(r.ad), 72, my, Math.min(92, ih * 0.78));
     const fs = Math.min(44, ih * 0.34), b1 = my + ih * 0.02, bh = Math.max(12, ih * 0.13), [a, ab] = kisaPara(r.e), [b, bb] = kisaPara(r.n); yaz(up(r.ad), x0, my - ih * 0.13, { s: fs, w: "800", max: bw });
     kutu(x0, b1, bw * (r.e / mx), bh, bh / 2, ak(.34)); kutu(x0, b1 + bh + 5, Math.max(bh, bw * ((r.e + (r.n - r.e) * p) / mx)), bh, bh / 2, vurgu(th, x0, 0, x0 + bw, 0)); const et = ab === bb ? `${a} → ${b} ${bb}` : `${a} ${ab} → ${b} ${bb}`, nw = Math.min(bw, olc(up(r.ad), "800", fs, "h")), ew = olc(et, "700", 26, "b"); if (nw + 20 + ew <= bw) yaz(et, x0 + bw, my - ih * 0.13, { s: 26, w: "700", f: "b", al: "right", col: ak(.86) });
     yaz(yuzde(r.y), G - 22, my + ys * 0.355, { s: ys, w: "900", al: "right", col: yr(r.y) }); c.restore();
@@ -1873,7 +1876,7 @@ const CIZ = {
    const x = gw * i + gw / 2, tam = r.n / bir, t0 = 0.35 + i * 0.12, gor = tam * (AN == null ? 1 : Math.max(0, Math.min(1, (AN - t0) / 1.3))), R_ = rnd(31 + i * 7), kx = [], ck = Math.ceil(tam); for (let j = 0; j < ck; j++) kx.push((R_() - 0.5) * 9);
    c.save(); c.globalAlpha *= an(t0, 0.3); c.fillStyle = "rgba(0,0,0,.35)"; c.beginPath(); c.ellipse(x, tb + 6, pw * 0.6, 24 * pk * 1.5, 0, 0, 7); c.fill(); c.restore();
    let ty = tb; for (let j = 0; j < Math.ceil(gor - 1e-6); j++) { ty = tb - Math.min(j + 1, gor) * ka; c.drawImage(para, x - pw / 2 + kx[j], ty - 34 * pk, pw, kh); }
-   const p = an(t0, 0.35), zip = AN == null || gor >= tam ? 0 : Math.abs(Math.sin(AN * 14)) * 5; c.save(); c.globalAlpha *= p; armaHizli(takimBul(r.ad), x, ty - 34 * pk - as / 2 - 8 - zip, as); c.restore();
+   const p = an(t0, 0.35), zip = AN == null || gor >= tam ? 0 : Math.abs(Math.sin(AN * 14)) * 5; c.save(); c.globalAlpha *= p; arma(takimBul(r.ad), x, ty - 34 * pk - as / 2 - 8 - zip, as); c.restore();
    const [v, bm] = kisaPara(r.n * Math.min(1, gor / tam)); c.save(); gir(an(t0 + 0.1)); yaz(up(r.ad), x, tb + 58, { s: 30, w: "700", al: "center", col: ak(.9), max: gw - 14 }); yaz(v, x, tb + 110, { s: 60, w: "900", al: "center", max: gw - 14 }); yaz(bm + " TL", x, tb + 138, { s: 23, w: "600", f: "b", al: "center", col: ak(.76) }); c.restore();
    if (eski && r.y != null) { c.save(); buyu(an(t0 + 1.35, 0.4), x, tb + 160, 0.4); const t = r.y ? `%${Math.abs(r.y)}` : "aynı", w = olc(t, "800", 30, "h") + (r.y ? 26 : 0); if (r.y) oku(x - w / 2, tb + 175, 18, r.y, yr(r.y)); yaz(t, x + w / 2, tb + 177, { s: 30, w: "800", al: "right", col: r.y ? yr(r.y) : ak(.8) }); c.restore(); }
   });
@@ -2179,7 +2182,7 @@ const CIZ = {
   const kullanilan = zon.filter((z) => rows.some(([n]) => n >= z.a && n <= z.b)), ls = 26;
   let lx = 0, lsat = kullanilan.length ? 1 : 0;
   for (const z of kullanilan) { const w = olc(z.ad, "600", ls, "b") + 40; if (lx + w > G && lx) { lsat++; lx = 0; } lx += w + 24; }
-  const legH = lsat * 38 + (lsat ? 12 : 0), y0 = ustYuk(d) - 16, hh = 42, olcek = (W - 128) / G;
+  const legH = lsat * 38 + (lsat ? 12 : 0), y0 = ustYuk(d) - 16, hh = 42, olcek = OL;
   // satır tuvalde 38 pikselin altına inerse iki sütuna geç: telefonda okunabilir kalsın
   const tekRh = (h - y0 - hh - legH) / Math.max(1, rows.length), iki = rows.length >= 10 && tekRh * olcek < 38, sut = iki ? 2 : 1, ns = Math.ceil(rows.length / sut);
   const rh = Math.min(74, (h - y0 - hh - legH) / Math.max(1, ns)), fs = Math.min(rh * 0.66, 42), cw = (G - (sut - 1) * 36) / sut;
@@ -2752,7 +2755,7 @@ const CIZ = {
  karne(d, th, h) {
   const t = d.takim || {}, RK = satir(d.rakam).map(parca).filter((p) => p[0]).slice(0, 4), SH = satir(d.saha).map(parca).filter((p) => p[0]).slice(0, 2), BR = satir(d.veri).map(parca).filter((p) => p[0]).slice(0, 6), F = formHarf(d.form).slice(-38);
   const e = Math.max(0, Math.min(1, (h - 1060) / 200)), bos = 22 + 10 * e, hd = 304 + 52 * e, tH = RK.length ? 142 + 24 * e : 0, fH = F.length ? 94 + 14 * e : 0, sH = SH.length ? 142 + 20 * e : 0;
-  const sabit = hd + [tH, fH, sH].filter(Boolean).reduce((a, b) => a + b + bos, 0), tek = BR.length ? (h - sabit) / BR.length : 0, iki = BR.length > 3 && (tek * (W - 128)) / G < 42, sut = iki ? 2 : 1, ns_ = Math.ceil(BR.length / sut), rh = BR.length ? Math.min(iki ? 78 : 72, (h - sabit) / ns_) : 0, used = sabit + rh * ns_, sw = (G - (sut - 1) * 44) / sut;
+  const sabit = hd + [tH, fH, sH].filter(Boolean).reduce((a, b) => a + b + bos, 0), tek = BR.length ? (h - sabit) / BR.length : 0, iki = BR.length > 3 && tek * OL < 42, sut = iki ? 2 : 1, ns_ = Math.ceil(BR.length / sut), rh = BR.length ? Math.min(iki ? 78 : 72, (h - sabit) / ns_) : 0, used = sabit + rh * ns_, sw = (G - (sut - 1) * 44) / sut;
   c.translate(0, Math.max(0, (h - used) / 2));
   // takım rengi: armanın arkasından yayılır
   const cs = hd - 42, ax = G - cs / 2 - 2, ay = cs / 2, sol = G - cs - 40, tr = takimRenk(t), R = cs * 2.3;
@@ -3240,7 +3243,7 @@ function formCiz() {
  $("#cik-bar").hidden = S.fmt !== "9x16"; $("#cik").checked = !!(S.cik && S.cik.on); $("#cik-yer").value = (S.cik && S.cik.yer) || "Altta"; $("#cik-yer").disabled = !(S.cik && S.cik.on);
  $("#m-logo-th").style.backgroundImage = IMG[S.marka.logo] ? `url(${IMG[S.marka.logo]})` : "";
  logolarCiz(); apiAlaniCiz(); karUI(); sureUI();
- $("#hint").textContent = S.fmt === "9x16" ? "1080×1920 · Hikâye, Reels ve TikTok. İçerik, uygulama düğmelerinin kapatmadığı orta alanda durur." : S.fmt === "1x1" ? "1080×1080 · Kare gönderi." : "1080×1350 · Instagram akışında en çok yer kaplayan gönderi boyutu.";
+ $("#hint").textContent = FMT_NOT[S.fmt];
 }
 // logo düğmeleri kartta çıkacak rengi, temanın zemini üstünde gösterir
 function logoSec() {
